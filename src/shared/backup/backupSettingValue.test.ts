@@ -19,10 +19,9 @@ const table: [BackupSettingId, number, number, number, number][] = [
   ["backupKeepManual", 3, 1, 0, 20],
   ["backupTestEveryDays", 7, 7, 1, 30],
   ["backupTestMinutes", 60, 60, 15, 600],
-  ["backupTestSlowMinutes", 30, 30, 5, 240],
+  ["backupTestSlowMinutes", 120, 120, 5, 240],
   ["backupFreeSpacePercent", 10, 10, 5, 50],
   ["backupSizeJumpPercent", 50, 50, 10, 500],
-  ["backupUncopiedHours", 4, 24, 1, 24],
 ];
 
 describe("backup settings", () => {
@@ -67,7 +66,6 @@ describe("backup settings", () => {
       ["backupTestSlowMinutes", limits.restoreTestWarnMinutes],
       ["backupFreeSpacePercent", limits.freeSpacePct],
       ["backupSizeJumpPercent", limits.sizeChangePct],
-      ["backupUncopiedHours", limits.uncopiedHours],
     ];
     expect(pairs).toHaveLength(Object.keys(limits).length - 1);
     for (const [id, { min, max }] of pairs) expect(backupSettings[id]).toMatchObject({ min, max });

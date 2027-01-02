@@ -1,5 +1,5 @@
 // RF-US-13 RF-CF-15 RF-AU-14
-// The text of Privacidad: only what the app really does (ADR-0031, ADR-0034 §7, ADR-0048 §15, RNF-01, RNF-22), in
+// The text of Privacidad: only what the app really does (ADR-0031, ADR-0034 §7, ADR-0048 §19, RNF-01, RNF-22), in
 // plain words. The backups' paragraph is CU-20's approved text, the activity log's CU-21's (ActivityLog), and what
 // goes with an account taken away and what stays in the browser after «Salir», RF-US-13's, word for word.
 // A change to what the app keeps or shares changes this text and its date.
@@ -89,10 +89,11 @@ const WhereAndHowLong = (): JSX.Element => (
       <li>Antes de cada actualización se guarda una copia en el mismo servidor.</li>
       <li>
         El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del
-        negocio; sin fotos ni planillas) en el Google Drive del negocio. Las copias se guardan un tiempo y
-        después se borran solas; una por año se guarda 10 años, por las obligaciones de conservación de
-        registros. Si pedís que se borren tus datos, se borran del sistema; en las copias de seguridad pueden
-        quedar hasta que esas copias venzan.
+        negocio y, si el negocio lo elige, también las fotos, los documentos leídos, las planillas y las
+        capturas de Sugerencias) en el Google Drive del negocio. Las copias se guardan un tiempo y después se
+        borran solas; una por año se guarda 10 años, por las obligaciones de conservación de registros. Si
+        pedís que se borren tus datos, se borran del sistema; en las copias de seguridad pueden quedar hasta
+        que esas copias venzan.
       </li>
       <li>Las ventas, los movimientos de stock y los precios se guardan siempre.</li>
       <li>

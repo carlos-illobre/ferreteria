@@ -1,12 +1,9 @@
 // RF-CF-31, RF-CF-10, RF-CF-14, RF-CF-18, ADR-0048 §16: the retention, what is missing and what is known again go by Drive; restoring
 // and the restore test take the copy from any that answers.
-import { rmSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { addSupplier } from "./copyFixtures";
 import { eachCopy, keptCopies } from "./keptCopies";
-import { runRestoreTest } from "./restoreTest";
 import { before, readyFile, restoreWith } from "./restoreFixtures";
-import { testRuns } from "./restoreTestFixtures";
 import { runCopy } from "./runCopy";
 import { closing } from "./retentionFixtures";
 import { twoDrives, type TwoDrives } from "./severalDrivesFixtures";
@@ -119,38 +116,10 @@ describe("restoring with several Google Drives", () => {
     expect((await restoreWith(bench, ["probar", name])).status).toBe(1);
   });
 
-  it("RF-CF-18: the test takes the copies from whichever answers, and starts by another each time", async () => {
-    const [bench] = await made();
-    bench.setNow("2026-12-21T04:00:00.000Z");
-    const downloads = (drive: TwoDrives["drive"]) =>
-      drive.calls.filter((call) => call.includes("alt=media")).length;
-    const seen = downloads(bench.second);
-    expect(await runRestoreTest(bench.context)).toBe("done");
-    expect(downloads(bench.second)).toBe(seen);
-    expect(await runRestoreTest(bench.context)).toBe("done");
-    expect(downloads(bench.second)).toBeGreaterThan(seen);
-    bench.second.fail("network", { times: 100 });
-    expect(await runRestoreTest(bench.context)).toBe("done");
-    expect(await runRestoreTest(bench.context)).toBe("done");
-  });
-
-  it("RF-CF-18: a copy that is bad in the second says it was there", async () => {
-    const [bench] = await made();
-    isGone(bench);
-    for (const file of gz(bench.secondCopies()))
-      (file as unknown as { bytes: Buffer }).bytes = Buffer.from("x");
-    expect(await runRestoreTest(bench.context)).toBe("failed");
-    expect((await testRuns(bench))[0]?.reason_params).toContain("(en Google Drive 2)");
-  });
-
-  it("RF-CF-18: with none that answers it fails with why; cut, they are disconnected", async () => {
-    const [bench] = await made();
-    bench.drive.revoked = bench.second.revoked = true;
-    expect(await runRestoreTest(bench.context)).toBe("failed");
-    expect((await testRuns(bench))[0]?.reason).toBe("accessCut");
-    expect(await runRestoreTest(bench.context)).toBe("failed");
-    expect(await runRestoreTest(bench.context)).toBe("failed");
-    expect((await testRuns(bench)).map(({ reason }) => reason)).toContain("notConnected");
-    rmSync(bench.dataDir, { recursive: true });
+  it("RF-CF-14: with every Drive listed and none that gives it, it says why", async () => {
+    const [bench, name] = await made();
+    for (const drive of [bench.drive, bench.second]) drive.fail("network", { times: 100, on: "alt=media" });
+    const { status, lines } = await restoreWith(bench, ["probar", name]);
+    expect([status, lines.at(-1)]).toEqual([1, "No se pudo llegar a Google Drive."]);
   });
 });

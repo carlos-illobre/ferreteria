@@ -4,7 +4,7 @@
 import type { BackupSettingId } from "./backupSettings";
 
 export const backupSettingNames = {
-  backupEveryHours: "Cada cuántas horas se hace una copia",
+  backupEveryHours: "Lo máximo que se puede perder",
   backupClosingCopy: "Hacer la copia de cierre",
   backupClosingMinutes: "Espera de la copia de cierre",
   backupSkipUnchanged: "Saltear la copia si no hubo cambios",
@@ -17,10 +17,13 @@ export const backupSettingNames = {
   backupAnnualNoticeDays: "Aviso antes de borrar una copia anual",
   backupTestEveryDays: "Cada cuántos días se prueba una restauración",
   backupTestMinutes: "Espera de la prueba de restauración",
-  backupTestSlowMinutes: "Aviso si la prueba tarda más de",
+  backupTestSlowMinutes: "En cuánto tiempo hay que volver a andar",
   backupFreeSpacePercent: "Lugar libre mínimo en el servidor",
   backupSizeJumpPercent: "Aviso si una copia cambia de tamaño más de",
-  backupUncopiedHours: "Aviso si hay cambios sin copiar hace más de",
+  backupFilesPhotos: "Copiar las fotos de productos y los logos",
+  backupFilesDocuments: "Copiar los documentos leídos",
+  backupFilesSheets: "Copiar las planillas de los proveedores",
+  backupFilesCaptures: "Copiar las capturas de Sugerencias",
 } as const satisfies Partial<Record<BackupSettingId, string>>;
 
 export type NamedBackupSettingId = keyof typeof backupSettingNames;

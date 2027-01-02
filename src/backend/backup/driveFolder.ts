@@ -1,7 +1,7 @@
 // The copies' folder in Drive, when Drive is connected (ADR-0048 §2 capas 2 and 3, §3.4 and §3.5; RF-CF-11): the
 // first time, <ambiente> in the root of Mi unidad with the description that says where to move it, and its mark with
 // this install's installId (backup_drive, made once); reconnecting uses the saved folder while Drive shows it with its
-// mark, and makes another only when it is gone, in the trash or without it.
+// mark, and otherwise the one that account already has with that mark (a new server); it makes another only without any.
 import type { Kysely } from "kysely";
 import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
@@ -28,7 +28,7 @@ const ownerRow = async (trx: Kysely<Database>, now: Date): Promise<void> => {
     .limit(1)
     .executeTakeFirst();
   if (found) return;
-  const empty = { folder_id: null, connected_at: null, cut_at: null };
+  const empty = { folder_id: null, connected_at: null, cut_at: null, files_folder_id: null };
   await trx
     .insertInto("backup_drive")
     .values({ install_id: newId(now), created_at: now.toISOString(), ...empty })
@@ -44,8 +44,9 @@ const otherRow = async (trx: Kysely<Database>, slot: number, { userId, now }: Ne
   if (found?.user_id === userId) return;
   await trx.deleteFrom("backup_drive_more").where("slot", "=", slot).execute();
   await trx.deleteFrom("backup_drive_copy").where("slot", "=", slot).execute();
+  await trx.deleteFrom("backup_drive_file").where("slot", "=", slot).execute();
   await trx.deleteFrom("backup_drive_space").where("slot", "=", slot).execute();
-  const empty = { folder_id: null, connected_at: null, cut_at: null };
+  const empty = { folder_id: null, connected_at: null, cut_at: null, files_folder_id: null };
   await trx
     .insertInto("backup_drive_more")
     .values({ slot, user_id: userId, install_id: newId(now), created_at: now.toISOString(), ...empty })
@@ -85,9 +86,18 @@ const created = async ({ drive, config, now }: DriveFolder, installId: string): 
   return folderId;
 };
 
+// The one this app and environment already has in that account: a new server, whose database is empty, goes on with it, and so
+// sees the copies to restore (§12). Only its own project's folders are seen (§2, capa 1).
+const foundFolder = async ({ drive, config }: DriveFolder): Promise<string | null> => {
+  for (const folderId of await drive.foldersWith(driveMark.nameOf(config.app, config.environment)))
+    if (await isOurs(drive, folderId, config)) return folderId;
+  return null;
+};
+
 // A DriveError when Drive cannot be reached or refuses.
 export const ensureDriveFolder = async (folder: DriveFolder): Promise<void> => {
   const { installId, folderId: saved } = await installOf(folder);
   if (saved !== null && (await isOurs(folder.drive, saved, folder.config))) return;
-  await changeDrive(folder.db, folder.slot, { folder_id: await created(folder, installId) });
+  const folderId = (await foundFolder(folder)) ?? (await created(folder, installId));
+  await changeDrive(folder.db, folder.slot, { folder_id: folderId });
 };

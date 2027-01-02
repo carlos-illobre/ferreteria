@@ -26,7 +26,7 @@ export const permissions: PermissionDeclaration[] = [
     id: "backups.settings",
     name: "Ajustes de las copias",
     explanation:
-      "Cambiar cada cuánto se copia, cuántas copias se guardan, la prueba de restauración y cuándo avisa, y marcar revisadas las anomalías de las copias.",
+      "Cambiar cada cuánto se copia, qué se copia, cuántas copias se guardan, la prueba de restauración y cuándo avisa, y marcar revisadas las anomalías de las copias.",
   },
   // Whoever connects a Drive decides who gets every datum of the business: it belongs to no other role (RF-CF-08).
   {

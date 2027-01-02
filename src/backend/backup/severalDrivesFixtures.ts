@@ -30,7 +30,7 @@ export const fetchOf =
       ({ accessToken, refreshToken }) =>
         signed === `Bearer ${accessToken}` || (signed === null && refresh === refreshToken),
     );
-    return (own ?? (drives[0] as FakeDrive)).fetch(input, init);
+    return (own as FakeDrive).fetch(input, init);
   };
 
 export const addSuperAdmin = async (db: Kysely<Database>, id: string, email: string): Promise<void> => {

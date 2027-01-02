@@ -32,7 +32,7 @@ const keepSpace = async (
   };
   await run.db
     .insertInto("backup_drive_space")
-    .values({ slot, ...seen })
+    .values({ slot, files_pending: null, files_reason: null, ...seen })
     .onConflict((conflict) => conflict.column("slot").doUpdateSet(seen))
     .execute();
 };

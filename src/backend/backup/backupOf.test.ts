@@ -50,7 +50,7 @@ describe("the state of the copies", () => {
       toSafekeep: null,
       lastCopy: { copyKind: "diaria", status: "done", when: "Ayer, 17:15", sizeBytes: 1_000_000 },
     });
-    expect(data.settings).toHaveLength(17);
+    expect(data.settings).toHaveLength(20);
     expect(data.settings).toContainEqual({
       id: "backupEveryHours",
       unit: "hours",
@@ -71,10 +71,10 @@ describe("the state of the copies", () => {
         {
           ...{ slot: 1, isConnected: true, since: "Hoy, 12:00", lastGood: null, copies: 0, bytes: 0 },
           ...{ freeBytes: null, problem: null },
-          folderToMove: {
-            name: "pruebas",
-            url: `https://drive.google.com/drive/folders/${folder?.folder_id}`,
-          },
+          ...{ filesPending: 0, filesProblem: null },
+          foldersToMove: [
+            { name: "pruebas", url: `https://drive.google.com/drive/folders/${folder?.folder_id}` },
+          ],
         },
       ],
       lastCopy: null,
@@ -129,7 +129,7 @@ describe("the state of the copies", () => {
       name: "mensual-de-prueba.db.gz",
       url: "https://drive.google.com/file/d/id-mensual/view",
     });
-    expect(data.drives.map(({ folderToMove }) => folderToMove)).toEqual([null]);
+    expect(data.drives.map(({ foldersToMove }) => foldersToMove)).toEqual([[]]);
   });
 
   it("RF-CF-09: a copy whose time passed (the server was down) is due now", async () => {

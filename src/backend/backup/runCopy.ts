@@ -6,6 +6,7 @@
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
+import { recordFailure } from "@backend/app/recordFailure";
 import { copyKindOf, pastRuns, type CopyRequest } from "./copyKind";
 import { noticeAnnualSoon } from "./copyNotices";
 import { copyFailed } from "./copyProblems";
@@ -17,6 +18,7 @@ import { leftRuns } from "./leftRuns";
 import { openDrives, type ReadyDrive } from "./openDrives";
 import { packCopy, takeCopySnapshot } from "./prepareCopy";
 import { readBackupSettings } from "./readBackupSettings";
+import { neededFiles, sendFiles, type NeededFiles } from "./sendFiles";
 import { completeLast, makeNew } from "./sendToDrives";
 import { startBackupRun } from "./startBackupRun";
 import { tellMissed } from "./tellMissed";
@@ -24,16 +26,22 @@ import { tellMissed } from "./tellMissed";
 // busy: another copy or test is running; unconfigured: the server lacks BACKUP_APP or BACKUP_ENVIRONMENT.
 export type CopyOutcome = "done" | "unchanged" | "failed" | "busy" | "unconfigured";
 
+// What is left for after the copy, found while its snapshot is there.
+interface FilingRun extends CopyRun {
+  filing: { needed: NeededFiles | null };
+}
+
 // The Drives that do not have the last good copy.
 const lackingOf = async (run: CopyRun, ready: readonly ReadyDrive[], last: GoodCopy) => {
   const kept = (await keptCopies(run.db)).filter(({ id }) => id === last.id);
   return ready.filter((drive) => !kept.some(({ slot }) => slot === drive.slot));
 };
 
-const makeCopy = async (run: CopyRun, settings: BackupSettingValues): Promise<"done" | "unchanged"> => {
+const makeCopy = async (run: FilingRun, settings: BackupSettingValues): Promise<"done" | "unchanged"> => {
   const opened = await openDrives(run, settings);
   const last = await lastGoodCopy(run.db, run.startedAt);
   const snapshot = await takeCopySnapshot(run, { settings, last });
+  run.filing.needed = await neededFiles(snapshot, opened.ready, settings);
   if (!snapshot.isUnchanged || !last)
     return makeNew(run, opened, { settings, last, copy: await packCopy(snapshot) });
   const lacking = await lackingOf(run, opened.ready, last);
@@ -51,7 +59,7 @@ const makeCopy = async (run: CopyRun, settings: BackupSettingValues): Promise<"d
 
 // ADR-0048 §7: the annual soon deleted is looked for on every scheduled copy that did not fail.
 const copyWithNotices = async (
-  run: CopyRun,
+  run: FilingRun,
   settings: BackupSettingValues,
 ): Promise<"done" | "unchanged"> => {
   const outcome = await makeCopy(run, settings);
@@ -59,7 +67,7 @@ const copyWithNotices = async (
   return outcome;
 };
 
-const finishCopy = async (run: CopyRun, settings: BackupSettingValues): Promise<CopyOutcome> => {
+const finishCopy = async (run: FilingRun, settings: BackupSettingValues): Promise<CopyOutcome> => {
   try {
     return await copyWithNotices(run, settings);
   } catch (error) {
@@ -70,8 +78,20 @@ const finishCopy = async (run: CopyRun, settings: BackupSettingValues): Promise<
   }
 };
 
-// A copy that took the slot, and the rest of it on its way; or why none started.
-export type StartedCopy = { done: Promise<CopyOutcome> } | "busy" | "unconfigured";
+// RF-CF-32: the files go once the copy ended, also when nothing changed: some may be left from before. A fault of theirs is
+// told as any other of the copies, and never changes how the copy ended.
+const fileAfter = async (run: FilingRun, done: Promise<CopyOutcome>): Promise<void> => {
+  const outcome = await done.catch(() => "failed" as const);
+  const { needed } = run.filing;
+  if (outcome === "failed" || !needed) return;
+  await sendFiles(run, needed).catch(async (error: unknown) => {
+    console.error("The files of a copy could not be sent:", error);
+    await recordFailure(run, { where: "copias de seguridad", error });
+  });
+};
+
+// A copy that took the slot, and the rest of it on its way; then its files. Or why none started.
+export type StartedCopy = { done: Promise<CopyOutcome>; files: Promise<void> } | "busy" | "unconfigured";
 
 // «Hacer una copia ahora» answers once the copy holds the slot, so the state already shows it running (C16).
 export const startCopy = async (context: CopyContext, request: CopyRequest): Promise<StartedCopy> => {
@@ -87,7 +107,9 @@ export const startCopy = async (context: CopyContext, request: CopyRequest): Pro
   });
   if (runId === null) return "busy";
   const work = join(dirname(context.filesDir), "backup-tmp");
-  return { done: finishCopy({ ...context, target, kind, runId, startedAt, work }, settings) };
+  const run = { ...context, target, kind, runId, startedAt, work, filing: { needed: null } };
+  const done = finishCopy(run, settings);
+  return { done, files: fileAfter(run, done) };
 };
 
 export const runCopy = async (context: CopyContext, request: CopyRequest): Promise<CopyOutcome> => {

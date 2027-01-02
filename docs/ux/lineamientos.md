@@ -368,7 +368,7 @@
   «Guardar cambios» dice cuál es y en qué sección, y lleva a su caja (RF-GE-14).
 - **[SI]** El Horario del local es una sección más de Parámetros. **[OK]** Plegado dice cuándo abre; se guarda con la barra de todos.
 - **[SI]** Las copias de seguridad no son parámetros: tienen su pestaña. **[OK]** Primero cómo andan y «Hacer una copia ahora», después
-  Drive y lo guardado; al costado, los avisos y las operaciones. Los ajustes, que se tocan muy poco, se abren al costado.
+  Drive y lo guardado; al costado, los avisos y las operaciones. Después lo que se elige y, al lado, lo que ocuparía; los ajustes que se tocan muy poco, plegados.
 - **[OK]** Cuánto se guarda la actividad se elige en Actividad.
 - **[SI]** Claves de servicios dice solo lo que ayuda a decidir o a hacer algo: una idea por renglón, nada repetido ni obvio, ninguna
   opción que no cambie nada, y a la vista solo el proveedor de IA que se usa (RF-CF-29).

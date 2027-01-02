@@ -1,0 +1,96 @@
+/* What is chosen on the left and what it takes on the right; one under the other on the phone or with little room. */
+@layer components {
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--s5);
+    align-items: start;
+    padding: 0 var(--s5) var(--s3);
+  }
+  .chosen {
+    display: grid;
+    gap: var(--s3);
+  }
+  .main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2);
+  }
+  .note {
+    margin: 0;
+    font-size: var(--t12-5);
+    line-height: 1.35;
+    color: var(--text-2);
+  }
+  .kinds {
+    display: grid;
+    gap: 6px;
+  }
+  .kind {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--s3);
+    min-height: var(--h48);
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    font-size: var(--t14);
+  }
+  .isChanged {
+    background: var(--action-soft);
+    border-color: var(--action);
+  }
+  .text {
+    display: grid;
+    gap: 1px;
+  }
+  .size {
+    display: grid;
+    justify-items: end;
+    gap: 1px;
+    white-space: nowrap;
+  }
+  .why {
+    font-size: var(--t12-5);
+    line-height: 1.35;
+    color: var(--text-2);
+  }
+  .always {
+    grid-column: 2 / -1;
+    font-size: var(--t13);
+    font-weight: 700;
+    color: var(--text-2);
+  }
+  .more {
+    padding: 0 var(--s4) var(--s3);
+  }
+  .foot {
+    display: flex;
+    padding: var(--s3) var(--s5) var(--s4);
+    border-top: 1px solid var(--rule);
+  }
+  @container tight (max-width: 66em) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container screen (min-width: 1px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 899px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0 14px var(--s3);
+    }
+    .more {
+      padding-inline: 6px;
+    }
+    .foot {
+      padding-inline: 14px;
+    }
+  }
+}

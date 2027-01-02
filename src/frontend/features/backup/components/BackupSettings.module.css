@@ -1,4 +1,4 @@
-/* The settings by group: the group's name, then its tiles, two by row. */
+/* The settings by group: the group's name, then its tiles, three by row (two on the phone). */
 @layer components {
   .groups {
     display: grid;
@@ -13,7 +13,7 @@
   }
   .cells {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s2);
   }
   .foot {
@@ -27,7 +27,15 @@
     flex: 1;
   }
   /* The count over its buttons, which stand apart: they are not pressed one for the other. */
+  @container tight (max-width: 66em) {
+    .cells {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @media (max-width: 899px) {
+    .cells {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .count {
       flex-basis: 100%;
       text-align: center;

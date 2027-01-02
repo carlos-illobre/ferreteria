@@ -132,4 +132,20 @@ describe("connecting Google Drive", () => {
       expect([...google.drive.files.values()].filter(({ name }) => name === "pruebas")).toHaveLength(2);
     },
   );
+
+  it("ADR-0048 §12: on a new server, whose database is empty, it goes on with the folder that account has, not with another's", async () => {
+    const { test, google, secretsDir } = await connectTestApp();
+    await connectThroughGoogle(test, google);
+    const first = await test.db.selectFrom("backup_drive").select("folder_id").executeTakeFirst();
+    const mark = [...google.drive.files.values()].find(({ name }) => name.startsWith("marca-"));
+    google.drive.files.set("otra", {
+      ...(mark as NonNullable<typeof mark>),
+      id: "otra",
+      parents: ["borrada"],
+    });
+    await forgetToken(secretsDir);
+    await test.db.deleteFrom("backup_drive").execute();
+    await connectThroughGoogle(test, google);
+    expect(await test.db.selectFrom("backup_drive").select("folder_id").executeTakeFirst()).toEqual(first);
+  });
 });

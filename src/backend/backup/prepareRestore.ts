@@ -18,6 +18,7 @@ import { businessDay } from "@backend/app/businessDay";
 import { shopClock } from "@backend/app/shopClock";
 import { accessChanges, nameIn } from "./accessChanges";
 import { readAccessNow, type AccessNow } from "./accessNow";
+import { bringItsFiles } from "./bringItsFiles";
 import { dropCopyAnomalies } from "./dropCopyAnomalies";
 import { dropOffline } from "./dropOffline";
 import { dropPayroll } from "./dropPayroll";
@@ -129,6 +130,7 @@ export const prepareRestore = async (run: RestoreRun, preparing: Preparing): Pro
     return refuse(run, problem);
   }
   await finish(run, copy, preparing);
+  await bringItsFiles(run, copy.manifest, file);
   run.print(`La copia ${copy.name} está comprobada y lista para restaurar.`);
   return true;
 };

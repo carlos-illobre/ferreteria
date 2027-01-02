@@ -24,7 +24,7 @@ const walk = async (page: Page, token?: string): Promise<void> => {
   await expect(page.getByText(NO_COPIES)).toBeVisible();
   await expect(page.getByRole("button", { name: "Conectar Google Drive" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Hacer una copia ahora" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Ajustes" })).toHaveCount(0);
+  await expect(page.getByText("Qué se copia y cuánto ocupa")).toHaveCount(0);
   expect(errors).toEqual([]);
 };
 

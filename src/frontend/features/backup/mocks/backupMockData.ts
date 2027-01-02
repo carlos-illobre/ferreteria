@@ -6,6 +6,7 @@ import { backupSettingNames, type NamedBackupSettingId } from "@shared/backup/ba
 import { backupSettings } from "@shared/backup/backupSettings";
 import { backupSettingRange, backupSettingValues } from "@shared/backup/backupSettingValue";
 import type { BackupData, BackupDriveShown, BackupRunShown, BackupSettingShown } from "@shared/backup/types";
+import type { SpaceFacts } from "@shared/backup/estimateSpace";
 import { noticeKinds } from "@shared/notices/noticeKinds";
 import type { PermissionNotice } from "@shared/notices/types";
 
@@ -99,15 +100,36 @@ const kept = [
   { kind: "manual", count: 2, bytes: 25 * MB },
 ] as const;
 
+// RF-CF-32: what the estimate comes from.
+const space: SpaceFacts = {
+  copyBytes: 12.9 * MB,
+  monthlyGrowthBytes: 0.8 * MB,
+  files: {
+    photos: { count: 214, bytes: 31 * MB },
+    documents: { count: 3, bytes: 1.1 * MB },
+    sheets: { count: 9, bytes: 14.2 * MB },
+    captures: { count: 6, bytes: 2.4 * MB },
+  },
+};
+
 const firstDrive: BackupDriveShown = {
   ...{ slot: 1, isConnected: true, since: "20/11, 09:30", lastGood: "Ayer, 17:15" },
-  ...{ copies: 33, bytes: 413 * MB, freeBytes: 11_400 * MB, problem: null, folderToMove: null },
+  ...{
+    copies: 33,
+    bytes: 413 * MB,
+    freeBytes: 11_400 * MB,
+    problem: null,
+    foldersToMove: [],
+    filesPending: 0,
+    filesProblem: null,
+  },
 };
 
 const usual: BackupData = {
   connection: "connected",
   drives: [firstDrive],
   hasDrivePlace: true,
+  space,
   lastCopy: usualRuns[0] ?? null,
   lastTest: {
     ...run({ id: "run-7", when: "08/12, 18:00", operation: "test", copyKind: null }),
@@ -130,7 +152,14 @@ const several: BackupData = {
     firstDrive,
     {
       ...{ slot: 2, isConnected: true, since: "02/12, 11:20", lastGood: "Ayer, 11:00" },
-      ...{ copies: 29, bytes: 366 * MB, freeBytes: 0, folderToMove: null },
+      ...{
+        copies: 29,
+        bytes: 366 * MB,
+        freeBytes: 0,
+        foldersToMove: [],
+        filesPending: 0,
+        filesProblem: null,
+      },
       problem: backupReasons.driveFull.text({}),
     },
   ],
@@ -226,7 +255,13 @@ export const backupMockData: Record<BackupScenario, () => BackupData> = {
   busy: () => usual,
   running: () => running,
   failed: () => failed,
-  unconfigured: () => ({ ...empty, connection: "unconfigured", hasDrivePlace: false, settings: [] }),
+  unconfigured: () => ({
+    ...empty,
+    connection: "unconfigured",
+    hasDrivePlace: false,
+    space: null,
+    settings: [],
+  }),
   // RF-CF-31: two Drives, the second without room since yesterday.
   several: () => several,
   // RF-CF-23: preproduction, after a copy of production was restored in it.
@@ -234,6 +269,7 @@ export const backupMockData: Record<BackupScenario, () => BackupData> = {
     ...empty,
     connection: "noCopies",
     hasDrivePlace: false,
+    space: null,
     settings: [],
     notices: [
       notice(
@@ -260,7 +296,7 @@ export const backupMockData: Record<BackupScenario, () => BackupData> = {
       {
         ...firstDrive,
         ...{ since: "Hoy, 10:00", lastGood: null, copies: 0, bytes: 0, freeBytes: null },
-        folderToMove: { name: "produccion", url: folderUrl },
+        foldersToMove: [{ name: "produccion", url: folderUrl }],
       },
     ],
     nextCopy: "Hoy, 11:00",

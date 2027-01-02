@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
-- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, CU-20,
+- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
   ADR-0050 (auditoría)
@@ -10,11 +10,11 @@
 ## Contexto
 - Hoy todo vive en el disco de la VPS (RNF-01): si se pierden la máquina, su disco o la cuenta de Oracle, se
   pierden los datos. Las copias de `switch.sh` (ADR-0032 §5) nunca salen de la máquina y no son respaldos.
-- **Qué se copia (decisión del responsable): solo la base.** Lo que no se puede recuperar son los datos propios de
+- **Qué se copia (decisión del responsable): siempre la base y, si se elige, los archivos (§17).** Lo que no se puede recuperar son los datos propios de
   el negocio: ventas, caja, cuentas corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios,
   roles y demás datos operativos. Las fotos (productos, logos, documentos), las planillas y las capturas de
-  Sugerencias quedan afuera: se vuelven a sacar o se vuelven a pedir a los proveedores.
-- **Sin cifrado en el MVP** (decisión del responsable). Fuera de eso, la copia sigue las prácticas de una empresa
+  Sugerencias quedan afuera al principio: se vuelven a sacar o se vuelven a pedir a los proveedores.
+- **Sin cifrado** (decisión del responsable: las cuentas están protegidas con la verificación en dos pasos). Fuera de eso, la copia sigue las prácticas de una empresa
   grande que depende de su software para operar y tiene obligaciones legales; cada una tiene su decisión en §11.
 - El destino es el Google Drive del responsable, configurado desde Administración. **Condición:** la cuenta tiene que
   tener
@@ -151,7 +151,8 @@
       `<ambiente>`: moverla a copias-de-seguridad/`<app>`/», escribe la marca y guarda el id. La pestaña pide
       «Mové la carpeta `<ambiente>` a copias-de-seguridad/`<app>`/ en tu Drive», con un enlace, hasta la primera
       copia buena. Moverla no le quita el acceso: `drive.file` es por archivo, no por lugar (la sonda lo comprobó, §13).
-   5. Reconectar usa la carpeta guardada si la ve con su marca correcta; no crea otra.
+   5. Reconectar usa la carpeta guardada si la ve con su marca correcta; si no, la que esa cuenta ya tiene con esa marca (un servidor nuevo, con la base
+      vacía, §12); crea otra solo si no hay ninguna.
    - **Desconectar** (mismo permiso, con confirmación) revoca el token, borra el archivo y deja de copiar; lo que
      está en Drive queda. Si Google responde `invalid_grant` (el responsable sacó el acceso), hace lo mismo. Desconectar a
      mano deja un aviso; el corte de Google abre una anomalía (§11.10).
@@ -168,8 +169,7 @@
    - **No lleva**, con su motivo:
      | Qué | Por qué |
      |---|---|
-     | Fotos de productos, logos de clientes, fotos de documentos, capturas de Sugerencias | Se vuelven a sacar (decisión del responsable) |
-     | Planillas de proveedores | Se vuelven a pedir a los proveedores |
+     | Fotos de productos, logos, documentos, planillas y capturas | Van aparte y solo si se eligen (§17); sin eso, se vuelven a sacar o a pedir |
      | Fotos de ejemplo de la prueba de IA | Nunca salen del servidor, salvo hacia los proveedores que se prueban |
      | Secretos (`env`, `data/secrets/`, los del despliegue) y configuración del servidor | `env` lo vuelve a cargar el instalador; los de `data/secrets/` se cargan de nuevo desde Administración o se reconecta Drive (ADR-0049). Los ajustes públicos (`CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`) están en la base y vuelven con ella |
      | Código y parsers | Están en GitHub |
@@ -298,7 +298,7 @@
    depende de `BACKUP_ENVIRONMENT`.
    | Ajuste | Inicial producción | Inicial pruebas | Mínimo | Máximo |
    |---|---|---|---|---|
-   | Cada cuántas horas se hace una copia en el horario del local (la pérdida máxima, RPO) | 2 | 8 | 1 | 8 |
+   | Lo máximo que se puede perder (RPO): cada cuántas horas se hace una copia en el horario del local | 2 | 8 | 1 | 8 |
    | Hacer la copia de cierre | Sí | Sí | — | — |
    | Minutos después del cierre para la copia de cierre | 15 | 15 | 0 | 120 |
    | Saltear una copia programada si no hubo cambios | Sí | Sí | — | — |
@@ -311,10 +311,11 @@
    | Copias hechas a mano que se guardan | 3 | 1 | 0 | 20 |
    | Cada cuántos días se hace la prueba de restauración | 7 | 7 | 1 | 30 |
    | Minutos después del cierre para la prueba de restauración (después de la copia de cierre) | 60 | 60 | 15 | 600 |
-   | Aviso si la prueba de restauración (las dos copias juntas) tarda más de (minutos) | 30 | 30 | 5 | 240 |
+   | En cuánto tiempo hay que volver a andar (RTO), en minutos: avisa si la prueba de restauración (las dos copias juntas) tarda más | 120 | 120 | 5 | 240 |
+   | Copiar las fotos de productos y los logos; los documentos leídos; las planillas; las capturas (uno cada uno, §17) | No | No | — | — |
    | Espacio libre mínimo en el servidor para armar una copia | 10 % | 10 % | 5 % | 50 % |
    | Aviso si una copia cambia de tamaño más que | 50 % | 50 % | 10 % | 500 % |
-   | Aviso si hay cambios sin copiar hace más de (horas) | 4 | 24 | 1 | 24 |
+   - «Hay cambios sin copiar» avisa al doble del RPO (`uncopiedAlertHours`): sin ajuste propio.
    - El horario del local se cambia en su propio ajuste (RF-CF-04) y su cambio también deja aviso a quienes tienen
      `backups.view`. La prueba de restauración siempre queda después de la copia de cierre.
    - Los máximos y mínimos de seguridad: con cambios, al menos una copia cada 8 horas dentro del horario y una cada
@@ -513,8 +514,31 @@
       copias de ahí en adelante: no se le pasan las viejas.
     - **Restaurar, probar y bajar:** de cualquiera que conteste; una que bajó distinta se busca en otro antes de rechazarla. La prueba de
       restauración empieza cada vez por otro Drive, así con el tiempo se prueban todos.
-17. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
-    un dato suprimido puede quedar en ellas hasta que venzan (texto aprobado en CU-20). Cambiarlo es una tarea de construcción.
+17. **Los archivos, si se eligen** (RF-CF-32; `backupFileKinds`): fotos y logos, documentos mientras se guardan, planillas y capturas.
+    - **Incrementales por naturaleza:** se llaman por el hash de su contenido (ADR-0026 §6), así uno no cambia nunca y se sube una vez a cada Drive. Van en otra
+      carpeta, `<app>-<ambiente>-archivos` (también se mueve a mano, una vez): adentro de la de las copias, la versión anterior no sabría leerla.
+    - **Qué necesita cada copia lo dice su base** (las columnas que nombran archivos), y su `.json`, qué clases iban: no hace falta otra lista.
+    - **Cuándo:** terminada la copia, también si no hubo cambios, hasta `securityLimits.backupFilesMinutes` (30 min); lo que falta sigue con la próxima. Una falla queda
+      con su motivo en el renglón del Drive y no cambia cómo salió la copia.
+    - **Cuándo se borra uno:** de cada archivo se guarda desde y hasta qué copia se necesitó (`backup_drive_file`, técnica); va a la papelera cuando no queda en
+      ese Drive ninguna copia de ese tiempo. Después de restaurar se rearma listando la carpeta, y los que ya estaban se guardan mientras quede alguna copia de antes.
+    - **Restaurar** trae a `data/files/` los que no están en el servidor, del primer Drive que los tenga, cada uno comprobado por su nombre; uno que no está no frena la
+      restauración. La **prueba de restauración** compara la lista de la carpeta con lo que la base nombra, sin bajarlos.
+    - **El cálculo** (`estimateSpace`, la misma función pura en la pantalla y en sus pruebas): la última copia buena × las que se guardan, más los archivos una vez; a un año,
+      con lo que crecieron las copias hechas (con menos de 14 días de historia, lo dice y no supone crecimiento).
+18. **La base, entera en cada copia.** Se midió una copia incremental contra la última completa, por páginas de la base, con datos inventados en el esquema real:
+    | Base | Completa (gzip) | Incremental a las 2 h | a los 7 días | a los 30 días |
+    |---|---|---|---|---|
+    | 20.000 productos, 15.000 ventas (52 MB) | 14,1 MB | 1,7 MB | 2,5 MB | 4,1 MB |
+    | 50.000 productos, 54.000 ventas (179 MB) | 48,9 MB | 5,5 MB | 6,5 MB | 8,7 MB |
+
+    Solo podrían ser incrementales las frecuentes y las diarias (15 de las 35): ahorra unos 190 MB el primer año y unos 650 MB con la base grande, de 15 GB de una cuenta gratis, y
+    pocos segundos por copia. A cambio, restaurar depende de dos archivos sanos, la retención no puede borrar una completa que otra necesita, y la versión anterior no sabría
+    leerlas. No se construyó; la decisión es del responsable.
+19. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
+    un dato suprimido puede quedar en ellas hasta que venzan (texto en CU-20).
+    Una foto de un documento que iba en una copia anual queda en Drive lo mismo que esa copia, hasta 10 años: la pantalla avisa, al lado de su interruptor,
+    que puede tener datos de personas. Cambiarlo es una tarea de construcción.
 
 ## Justificación
 - **Seguridad y resguardo (1):** copias consistentes, comprobadas y probadas fuera de Oracle, varias por día, con

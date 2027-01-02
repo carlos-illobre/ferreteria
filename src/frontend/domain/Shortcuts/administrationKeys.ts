@@ -29,7 +29,7 @@ export const administrationKeys: KeyPlace[] = [
   ]),
   keyPlace("backups", "Copias de seguridad", [
     { id: "backups.now", name: "Hacer una copia ahora", keys: "Alt+P", needs: ["backups.copy"] },
-    { id: "backups.settings", name: "Ajustes de las copias", keys: "Alt+A", needs: ["backups.settings"] },
+    { id: "backups.save", name: "Guardar los ajustes", keys: "Alt+A", needs: ["backups.settings"] },
     { id: "backups.connect", name: "Conectar Google Drive", keys: "Alt+C", needs: ["backups.drives"] },
     {
       id: "backups.discard",

@@ -5,7 +5,7 @@ import type { JSX } from "preact";
 import { Button, ErrorText, Input, Switch } from "@modules/ui-kit/client/ui/index";
 import { backupSettingNames, type NamedBackupSettingId } from "@shared/backup/backupSettingNames";
 import type { BackupSettingShown } from "@shared/backup/types";
-import { backupSettingWhy, backupUnitTexts } from "../backupSettingLooks";
+import { backupSettingWhy, backupUnitTexts, settingInitials } from "../backupSettingLooks";
 import { typedValue } from "../createBackup";
 import { useBackup } from "../useBackup";
 import { textLimits } from "@shared/bounds/textLimits";
@@ -83,10 +83,14 @@ const SwitchField = ({ setting }: SettingProps): JSX.Element => {
 
 export const BackupSettingField = ({ setting }: SettingProps): JSX.Element => {
   const isChanged = useBackup().changed.value.includes(setting);
+  const initials = settingInitials[setting.id as NamedBackupSettingId];
   const why = backupSettingWhy[setting.id as NamedBackupSettingId];
   return (
     <div class={`${styles.cell} ${isChanged ? styles.isChanged : ""}`}>
-      <span class={styles.name}>{nameOf(setting)}</span>
+      <span class={styles.name}>
+        {nameOf(setting)}
+        {initials && <span class={styles.initials}>{initials}</span>}
+      </span>
       {why && <span class={styles.why}>{why}</span>}
       {setting.unit === "switch" ? <SwitchField setting={setting} /> : <NumberField setting={setting} />}
     </div>

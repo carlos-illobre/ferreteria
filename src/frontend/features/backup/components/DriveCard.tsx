@@ -9,7 +9,7 @@ import { driveName } from "@shared/backup/driveSlots";
 import { sizeText } from "@shared/backup/sizeText";
 import type { BackupDriveShown } from "@shared/backup/types";
 import { useBackup } from "../useBackup";
-import { FolderToMove } from "./BackupAlerts";
+import { FoldersToMove } from "./BackupAlerts";
 import { PayrollNotice } from "./PayrollNotice";
 import styles from "./Parts.module.css";
 
@@ -24,6 +24,14 @@ const factsOf = ({ copies, bytes, freeBytes, since }: BackupDriveShown): string 
 
 const lastText = ({ lastGood }: BackupDriveShown): string =>
   lastGood ? `Última copia: ${lastGood}` : "Todavía sin copias";
+
+// RF-CF-32: the files go after each copy, as many as there is time for.
+const FilesLeft = ({ drive }: { drive: BackupDriveShown }): JSX.Element | null =>
+  drive.filesPending ? (
+    <span class={drive.filesProblem ? styles.why : undefined}>
+      {`Faltan subir ${countText(drive.filesPending, "archivo")}: ${drive.filesProblem ?? "siguen con la próxima copia."}`}
+    </span>
+  ) : null;
 
 const Actions = ({ drive }: { drive: BackupDriveShown }): JSX.Element => {
   const store = useBackup();
@@ -66,12 +74,13 @@ const Drive = ({ drive }: { drive: BackupDriveShown }): JSX.Element => {
             </Pill>
           </span>
           {drive.problem && <span class={styles.why}>{drive.problem}</span>}
+          <FilesLeft drive={drive} />
           <span>{lastText(drive)}</span>
           <span class={styles.detail}>{factsOf(drive)}</span>
         </span>
         {canDo("backups.drives") && <Actions drive={drive} />}
       </div>
-      <FolderToMove drive={drive} />
+      <FoldersToMove drive={drive} />
     </>
   );
 };

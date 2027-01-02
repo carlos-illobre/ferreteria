@@ -40,5 +40,6 @@ export const copyNow = async (c: Context<AppEnv>): Promise<CopyNowAnswer> => {
     return { isAlreadyRunning: started === "busy" };
   }
   void afterCopy(context, started.done);
+  void started.files.then(() => events.sendAll("backupChanged", {}));
   return { isAlreadyRunning: false };
 };

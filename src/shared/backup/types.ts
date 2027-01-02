@@ -3,6 +3,7 @@
 import type { InferOutput } from "valibot";
 import type { PermissionNotice } from "../notices/types";
 import type { BackupSettingId, BackupSettingUnit } from "./backupSettings";
+import type { SpaceFacts } from "./estimateSpace";
 import type { saveBackupSettingsSchema } from "./schemas";
 
 // A copy, a restore test, a restore (from the terminal) or an alert of the copies (§11.10).
@@ -38,7 +39,11 @@ export interface BackupDriveShown {
   // Why the last copy is not there, in plain words.
   problem: string | null;
   // «Mové la carpeta…», with the link that opens it, until its first good copy (§3.4).
-  folderToMove: { name: string; url: string } | null;
+  // And the folder of the files, the first time (RF-CF-32).
+  foldersToMove: { name: string; url: string }[];
+  // RF-CF-32: how many files are left to send, and why the last one did not go.
+  filesPending: number;
+  filesProblem: string | null;
 }
 
 // One line of the record of the operations (RF-CF-20).
@@ -79,6 +84,8 @@ export interface BackupData {
   drives: BackupDriveShown[];
   // Whether one more may be connected (securityLimits.backupDrives).
   hasDrivePlace: boolean;
+  // RF-CF-32: the real sizes the estimate comes from; null without the copies configured.
+  space: SpaceFacts | null;
   lastCopy: BackupRunShown | null;
   lastTest: (BackupRunShown & { durationMs: number | null }) | null;
   kept: BackupKept[];

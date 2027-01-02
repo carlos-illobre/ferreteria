@@ -31,18 +31,18 @@ export const DriveReturnNotice = (): JSX.Element | null => {
   );
 };
 
-export const FolderToMove = ({ drive }: { drive: BackupDriveShown }): JSX.Element | null => {
-  const folder = drive.folderToMove;
-  if (!folder) return null;
-  return (
-    <Notice tone="info" icon="folder-open">
-      {`Mové la carpeta ${folder.name} a copias-de-seguridad/ferrebress/ en ${drive.slot === 1 ? "tu Drive" : driveName(drive.slot)}.`}
-      <Button size="sm" icon="external-link" class={styles.open} onClick={() => openInDrive(folder.url)}>
-        Abrir la carpeta
-      </Button>
-    </Notice>
-  );
-};
+export const FoldersToMove = ({ drive }: { drive: BackupDriveShown }): JSX.Element => (
+  <>
+    {drive.foldersToMove.map(({ name, url }) => (
+      <Notice key={name} tone="info" icon="folder-open">
+        {`Mové la carpeta ${name} a copias-de-seguridad/ferrebress/ en ${drive.slot === 1 ? "tu Drive" : driveName(drive.slot)}.`}
+        <Button size="sm" icon="external-link" class={styles.open} onClick={() => openInDrive(url)}>
+          Abrir la carpeta
+        </Button>
+      </Notice>
+    ))}
+  </>
+);
 
 export const UncopiedNotice = (): JSX.Element | null => {
   const hours = useBackup().data.value.uncopiedHours;

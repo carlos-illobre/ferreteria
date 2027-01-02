@@ -89,7 +89,7 @@ describe("the anomalies of a copy", () => {
     await at(bench, "2026-12-17T18:00:00.000Z");
     const uncopied = (await openedAnomalies(bench.db)).filter(({ type }) => type === "backupUncopied");
     expect(uncopied).toEqual([
-      { type: "backupUncopied", data: { hours: 25, alertHours: 24, lastGoodAt: firstAt } },
+      { type: "backupUncopied", data: { hours: 25, alertHours: 16, lastGoodAt: firstAt } },
     ]);
   });
 

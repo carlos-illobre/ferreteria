@@ -20,6 +20,10 @@ const badCopyWords: Record<(typeof badCopyReasons)[number], [note: string, fact:
     `${downloaded} no se pudo poner al día con la versión de hoy`,
     "No se pudo poner al día con la versión de hoy",
   ],
+  testFilesMissing: [
+    "En Google Drive faltan archivos que esa copia necesita",
+    "Le faltan fotos, documentos o planillas",
+  ],
 };
 
 // «Prueba de hoy», «Prueba del domingo», «Prueba del 08/12».

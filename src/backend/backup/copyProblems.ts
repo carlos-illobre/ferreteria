@@ -2,7 +2,7 @@
 // its reason; changes left uncopied longer than the setting (known when the failed copy's snapshot was not the last
 // good one), once until a copy goes well; and a copy whose size jumps from the last good one, above all if it shrinks.
 // Drive cut by Google also disconnects it (tellMissed, ADR-0048 §3); each other one cut is told too (RF-CF-31).
-import type { BackupSettingValues } from "@shared/backup/backupSettings";
+import { uncopiedAlertHours, type BackupSettingValues } from "@shared/backup/backupSettings";
 import { CopyFailure } from "./copyFailure";
 import type { CopyRun } from "./copyRun";
 import { DriveError } from "./drive/driveError";
@@ -33,7 +33,7 @@ const sawChanges = async (run: CopyRun, last: GoodCopy): Promise<boolean> => {
 const alertUncopied = async (run: CopyRun): Promise<void> => {
   const last = await lastGoodCopy(run.db, run.clock());
   if (!last || !(await sawChanges(run, last))) return;
-  const { backupUncopiedHours: alertHours } = await readBackupSettings(run.db, run.target.environment);
+  const alertHours = uncopiedAlertHours(await readBackupSettings(run.db, run.target.environment));
   await uncopiedAlert(run.db, { last, alertHours, now: run.clock() });
 };
 

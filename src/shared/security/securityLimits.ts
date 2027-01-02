@@ -190,18 +190,18 @@ export const securityLimits = {
     restoreTestDays: { min: 1, max: 30 },
     // Minutes after closing for the restore test (after the closing copy).
     restoreTestMinutes: { min: 15, max: 600 },
-    // Minutes the restore test may take before it warns.
+    // Minutes to be working again (RTO): the restore test warns past them.
     restoreTestWarnMinutes: { min: 5, max: 240 },
     // Free space on the server needed to build a copy, in %.
     freeSpacePct: { min: 5, max: 50 },
     // Change of a copy's size that warns, in %.
     sizeChangePct: { min: 10, max: 500 },
-    // Hours of changes without a copy that warn.
-    uncopiedHours: { min: 1, max: 24 },
   },
   // ADR-0048 §10, §12: bytes a copy may decompress to when it is tested or restored, so a bad .db.gz cannot fill the
   // server's disk (the database at 10 years is ~1.4 GB).
   restoreDatabaseBytes: 4096 * mib,
+  // RF-CF-32 ADR-0048 §17: minutes each copy may spend sending the files that go with it; the rest go with the next one.
+  backupFilesMinutes: 30,
   // ADR-0048 §3.1: minutes the state of «Conectar Google Drive» lasts; one alive longer is easier to reuse.
   driveConnectStateMinutes: 10,
   // RF-CF-31 ADR-0048 §16: Google Drives the copies go to at most; each one more is another account with every datum of

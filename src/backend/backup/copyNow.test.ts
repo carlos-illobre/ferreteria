@@ -52,7 +52,7 @@ describe("a copy now", () => {
     expect(data.lastCopy).toMatchObject({ copyKind: "manual", status: "done", when: "Hoy, 12:00" });
     expect(data.kept).toEqual([{ kind: "manual", count: 1, bytes: expect.any(Number) }]);
     // ADR-0048 §3.4: the first good copy, so the folder no longer asks to be moved.
-    expect(data.drives.map(({ folderToMove }) => folderToMove)).toEqual([null]);
+    expect(data.drives.map(({ foldersToMove }) => foldersToMove)).toEqual([[]]);
   });
 
   it("CU-20: with another copy running, «Ya se está haciendo una copia» and nothing else starts", async () => {

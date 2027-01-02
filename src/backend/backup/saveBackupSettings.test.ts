@@ -41,9 +41,9 @@ describe("saving the settings of the copies", () => {
       { id: "backupKeepDaily", value_e4: 10_000 },
     ]);
     expect((await backupNotices(test.db)).sort()).toEqual([
-      "Usuario de prueba cambió «Cada cuántas horas se hace una copia» de 8 horas a 4 horas.",
       "Usuario de prueba cambió «Copias diarias que se guardan» de 3 copias a 1 copia.",
       "Usuario de prueba cambió «Hacer la copia de cierre» de sí a no.",
+      "Usuario de prueba cambió «Lo máximo que se puede perder» de 8 horas a 4 horas.",
     ]);
     expect(rearm).toHaveBeenCalledOnce();
   });

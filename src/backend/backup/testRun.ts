@@ -18,5 +18,7 @@ export interface FailedCopy {
   copy: TestedCopy;
   // The Drive it was downloaded from.
   slot: number;
-  reason: Exclude<CopyCheckFailure, "otherTarget">;
+  reason: Exclude<CopyCheckFailure, "otherTarget"> | "testFilesMissing";
+  // Of the files that are not there.
+  count?: number;
 }

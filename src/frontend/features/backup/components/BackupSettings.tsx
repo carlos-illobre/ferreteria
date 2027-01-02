@@ -1,5 +1,5 @@
-// RF-CF-04 ADR-0048 §8 RF-US-29: the settings of the copies by what they are about, two tiles by row; the foot
-// discards or saves them, confirming who acts first.
+// RF-CF-04 ADR-0048 §8 RF-US-29: the settings of the copies used now and then, by what they are about; the foot
+// discards or saves all of them, confirming who acts first.
 import type { JSX } from "preact";
 import { Button } from "@modules/ui-kit/client/ui/index";
 import { DiscardButton } from "@domain/DiscardButton/DiscardButton";
@@ -10,7 +10,7 @@ import { BackupSettingField } from "./BackupSettingField";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./BackupSettings.module.css";
 
-export const BackupSettings = (): JSX.Element => {
+export const MoreSettings = (): JSX.Element => {
   const { settings } = useBackup().data.value;
   return (
     <div class={styles.groups}>
@@ -58,7 +58,7 @@ export const SettingsFoot = (): JSX.Element => {
         variant="primary"
         offWhy={stop}
         isBusy={store.isSaving.value}
-        data-shortcut="window.main"
+        data-shortcut="backups.save"
         onClick={() => void store.save()}
       >
         Guardar cambios

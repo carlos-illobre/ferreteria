@@ -15,11 +15,13 @@ import { nextShown } from "./nextShown";
 import { readBackupSettings } from "./readBackupSettings";
 import { runsShown } from "./runsShown";
 import { settingsShown } from "./settingsShown";
+import { spaceFacts } from "./spaceFacts";
 import { uncopiedHours } from "./uncopiedHours";
 
 const unconfigured: Omit<BackupData, "notices"> = {
   ...driveNotShown,
   hasDrivePlace: false,
+  space: null,
   connection: "unconfigured",
   lastCopy: null,
   lastTest: null,
@@ -49,10 +51,11 @@ export const backupOf = async (c: Context<AppEnv>): Promise<BackupData> => {
   const connected = connection === "connected";
   return {
     connection,
-    ...(await driveShown(db, { settings, environment, now, slots })),
+    ...(await driveShown(db, { settings, app: config.app, environment, now, slots })),
     hasDrivePlace: slots.length < driveSlots.length,
     ...(connected ? await nextShown(db, { environment, now }) : notScheduled),
     ...(await runsShown(db, now)),
+    space: await spaceFacts(db, { filesDir, now }),
     uncopiedHours: await uncopiedHours(db, now),
     settings: settingsShown(settings, environment),
     notices,

@@ -35,9 +35,9 @@ interface SentCopy extends ReadyDrive {
 }
 
 // The same copy to each Drive.
-const sendAll = async (run: CopyRun, drives: readonly ReadyDrive[], { copy, as, keep }: Sending) =>
+const sendAll = async (run: CopyRun, drives: readonly ReadyDrive[], sending: Sending) =>
   onEachDrive(drives, async (ready): Promise<SentCopy> => {
-    const { name, id } = await sendCopy(run, { ...ready, copy, as, keep });
+    const { name, id } = await sendCopy(run, { ...ready, ...sending });
     return { ...ready, name, fileId: id };
   });
 

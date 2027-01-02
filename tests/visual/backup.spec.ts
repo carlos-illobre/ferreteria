@@ -1,8 +1,7 @@
-// CU-20 P-31 «Copias de seguridad» (/backups): the approved look of the screen, of its settings at the side (a page on the
-// phone), of its question and of its states. The mock backend takes the state from ?backup=<scenario>; back from Google,
+// CU-20 P-31 «Copias de seguridad» (/backups): the approved look of the screen
+// of its settings, of its question and of its states. The mock backend takes the state from ?backup=<scenario>; back from Google,
 // the server sends ?drive=<result>.
-import { expect, test, type Page } from "@playwright/test";
-import { isPhone } from "./isPhone";
+import { test, type Page } from "@playwright/test";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
 
@@ -53,23 +52,27 @@ test("disconnect asks first", async ({ page }) => {
   await shot(page, "backup-disconnect");
 });
 
-// RF-CF-04 ADR-0048 §8: a changed setting stands out; one out of its range says it.
+// RF-CF-04 RF-CF-32 ADR-0048 §8 §18: what is chosen and what it would take; a changed setting stands out; one out of its range
+// says it.
 test.describe("settings", () => {
-  test.beforeEach(async ({ page }) => {
-    await openBackup(page);
-    await page.getByRole("button", { name: "Ajustes" }).click();
-    await expect(page.getByRole("dialog", { name: "Ajustes de las copias" })).toBeInViewport({
-      ratio: isPhone() ? 1 : 0.5,
-    });
-  });
+  const rpo = (page: Page) => page.getByLabel("Lo máximo que se puede perder", { exact: true });
 
-  test("changed", async ({ page }) => {
-    await page.getByLabel("Cada cuántas horas se hace una copia", { exact: true }).fill("4");
-    await shot(page, "backup-settings-changed");
+  test("what goes and what it takes", async ({ page }) => {
+    await openBackup(page, "?backup=several");
+    await page.getByRole("switch", { name: "Fotos de productos y logos" }).click();
+    await shot(page, "backup-space");
   });
 
   test("out of range", async ({ page }) => {
-    await page.getByLabel("Cada cuántas horas se hace una copia", { exact: true }).fill("12");
+    await openBackup(page);
+    await rpo(page).fill("12");
     await shot(page, "backup-settings-invalid");
+  });
+
+  test("the rest of them", async ({ page }) => {
+    await openBackup(page);
+    await page.getByText("Más ajustes", { exact: false }).click();
+    await page.getByLabel("Años que se guarda cada copia anual", { exact: true }).scrollIntoViewIfNeeded();
+    await shot(page, "backup-settings-more");
   });
 });

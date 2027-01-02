@@ -1,9 +1,10 @@
 // P-31 CU-20 RF-GE-13 RF-CF-08 RF-CF-12 RF-CF-13 RF-CF-20 ADR-0048 §3: Copias de seguridad: what asks for something now, the
 // state with «Hacer una copia ahora», Google Drive and what is kept there; beside them (under, on the phone) the notices
-// and the last operations. The settings, used now and then, open at the side.
+// and the last operations. Then the settings, with what they would take in Drive.
 import type { ComponentChildren, JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { useUnsaved } from "@lib/router/useUnsaved";
+import { canDo } from "@domain/Access/canDo";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Card, Columns, MoreBelow, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
@@ -16,7 +17,7 @@ import { DriveCard } from "./components/DriveCard";
 import { KeptCard } from "./components/KeptCard";
 import { NoCopiesCard } from "./components/NoCopiesCard";
 import { RunList } from "./components/RunList";
-import { SettingsDrawer } from "./components/SettingsDrawer";
+import { SettingsCard } from "./components/SettingsCard";
 import { StateCard } from "./components/StateCard";
 import { createBackup } from "./createBackup";
 import { readDriveReturn } from "./driveReturn";
@@ -44,6 +45,7 @@ const Parts = (): JSX.Element => {
       <StateCard />
       {isConnected && <DriveCard />}
       <KeptCard />
+      {canDo("backups.settings") && <SettingsCard />}
     </>
   );
 };
@@ -102,7 +104,6 @@ export const BackupsScreen = (): JSX.Element | null => {
   return (
     <BackupContext.Provider value={store}>
       <Body />
-      {store.isOpen.value && <SettingsDrawer />}
       {store.asking.value !== null && <DisconnectDialog />}
     </BackupContext.Provider>
   );

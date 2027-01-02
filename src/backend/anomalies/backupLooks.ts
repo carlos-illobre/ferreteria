@@ -99,6 +99,7 @@ const backupCopyMissing: Look = ({ subject, data, now }) => {
   const title = kinds.backupCopyMissing.title;
   if (!facts) return reviewOnly({ ...toCopies, title, what: subject });
   const name = copyName(facts, now);
+  const { drive = 1 } = facts;
   return reviewOnly(
     { ...toCopies, title, what: `Copia ${name}` },
     {
@@ -106,7 +107,7 @@ const backupCopyMissing: Look = ({ subject, data, now }) => {
       note: "La aplicación no la sacó: alguien la borró en Google Drive, o usó el acceso de la aplicación para hacerlo.",
       facts: [
         ["Copia", capital(name)],
-        ...((facts.drive ?? 1) > 1 ? [["Dónde", driveName(facts.drive ?? 1)] as [string, string]] : []),
+        ...(drive > 1 ? [["Dónde", driveName(drive)] as [string, string]] : []),
         ["Se vio que faltaba", whenText(new Date(facts.seenAt), now)],
       ],
     },

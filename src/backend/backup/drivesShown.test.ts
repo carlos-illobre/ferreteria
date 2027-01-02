@@ -18,7 +18,7 @@ it("RF-CF-31: one Google cut stays in sight, with why, until it is connected aga
   await test.db.updateTable("backup_drive_more").set({ cut_at: "2026-12-16T15:00:00.000Z" }).execute();
   await deleteSecret(secretsDir, "drive-token-2");
   expect((await screenData(test)).drives[1]).toMatchObject({
-    ...{ slot: 2, isConnected: false, problem: "Google cortó el acceso a Drive.", folderToMove: null },
+    ...{ slot: 2, isConnected: false, problem: "Google cortó el acceso a Drive.", foldersToMove: [] },
   });
   expect(await (await disconnect(test, 2)).json()).toEqual({ connection: "connected" });
   expect((await screenData(test)).drives).toHaveLength(1);
@@ -34,11 +34,15 @@ it("RF-CF-12: why the last copy is not in one of them, until one gets there; and
     .insertInto("backup_drive_copy")
     .values({ ...row, slot: 2, reason: "driveFull" })
     .execute();
-  await test.db.insertInto("backup_drive_space").values({ slot: 2, free_bytes: 5, seen_at: "x" }).execute();
+  await test.db
+    .insertInto("backup_drive_space")
+    .values({ slot: 2, free_bytes: 5, seen_at: "x", files_pending: 12, files_reason: "driveFull" })
+    .execute();
   await addRun(test.db, { started_at: "2026-12-16T11:00:00.000Z" });
   const data = await screenData(test);
   expect(data.drives.map(({ problem }) => problem)).toEqual([null, "No hay lugar en Google Drive."]);
   expect(data.drives.map(({ freeBytes }) => freeBytes)).toEqual([null, 5]);
+  expect(data.drives[1]).toMatchObject({ filesPending: 12, filesProblem: "No hay lugar en Google Drive." });
   expect(data.drives[0]?.lastGood).toBe("Hoy, 09:00");
   expect(data.lastCopy?.text).toBe("No llegó a Google Drive 2");
   await test.db.updateTable("backup_drive_copy").set({ reason: "de-otra-version" }).execute();

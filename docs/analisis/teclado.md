@@ -151,7 +151,7 @@ es de un renglón vale para el marcado.
 | Recibo de sueldo (emitido) | — | T ver la hoja en pantalla completa | 1 |
 | Anomalías | La solución propuesta (pedir el lector, →) | — | 1 |
 | Parámetros | Guardar cambios | X descartar (→) | 2 |
-| Copias de seguridad | Hacer una copia ahora | A ajustes · C conectar Google Drive | 3 |
+| Copias de seguridad | Hacer una copia ahora | A guardar los ajustes · C conectar Google Drive | 3 |
 | Roles | Guardar cambios (→) | N nuevo rol · X borrar | 3 |
 | Procesos | Editar; editando, Guardar | N nuevo diagrama · X borrar | 3 |
 | Sugerencias | Marcar hecho | X descartar | 2 |

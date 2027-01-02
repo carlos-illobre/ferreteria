@@ -11,7 +11,7 @@ import type { FailedCopy, TestRun } from "./testRun";
 // The first copy that failed ends the run; another one is an alert of its own.
 export const endTest = async (run: TestRun, failed: FailedCopy[]): Promise<void> => {
   const now = run.clock();
-  for (const [index, { copy, reason, slot }] of failed.entries()) {
+  for (const [index, { copy, reason, slot, count = 0 }] of failed.entries()) {
     const { copyKind, startedAt: copyAt } = copy;
     const data = {
       ...{ isCopyBad: true as const, startedAt: run.startedAt.toISOString() },
@@ -20,7 +20,8 @@ export const endTest = async (run: TestRun, failed: FailedCopy[]): Promise<void>
     const anomaly = async (): Promise<BackupAnomaly> => ({ type: "backupTestFailed", data });
     const problem = {
       reason,
-      params: { copy: `${copyWords(copy)}${slot === 1 ? "" : ` (en ${driveName(slot)})`}` },
+      // Each reason takes what it needs of them.
+      params: { copy: `${copyWords(copy)}${slot === 1 ? "" : ` (en ${driveName(slot)})`}`, count },
       now,
       anomaly,
     };

@@ -4,16 +4,20 @@
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { secretsDirOf } from "@backend/app/secretFiles";
 import type { CopyContext } from "./copyRun";
+import { restoreTargetOf } from "./copyTarget";
 import type { DriveClient } from "./drive/driveClient";
 import { DriveError } from "./drive/driveError";
 import type { DriveFile } from "./drive/driveFile";
 import { openDrive } from "./drive/openDrive";
-import { connectedSlots, driveRowOf, tokenNameOf } from "./drives";
+import { filesFolderName } from "./driveFiles";
+import { connectedSlots, driveRowOf, tokenNameOf, type DriveRow } from "./drives";
 
 export interface OpenedFolder {
   slot: number;
   drive: DriveClient;
   files: DriveFile[];
+  // Of the files that go with the copies (RF-CF-32); null: none ever went.
+  filesFolderId: string | null;
 }
 
 export interface DriveFolders {
@@ -41,17 +45,32 @@ const testsDone = async ({ db }: Pick<CopyContext, "db">): Promise<number> =>
     ).tests,
   );
 
+// On a new server it is found by its name, as a copy finds it (driveFiles).
+const filesFolderOf = async (
+  drive: DriveClient,
+  { row, context }: { row: DriveRow; context: CopyContext },
+): Promise<string | null> => {
+  const target = restoreTargetOf(context.env);
+  if (row.filesFolderId || !target) return row.filesFolderId;
+  return (await drive.foldersNamed(filesFolderName(target)))[0] ?? null;
+};
+
 const open = async (
   context: CopyContext,
   settings: BackupSettingValues,
   slot: number,
 ): Promise<OpenedFolder> => {
   const { google, env, filesDir, db } = context;
-  const folderId = (await driveRowOf(db, slot))?.folderId;
-  if (!folderId) throw new DriveError("notConnected");
+  const row = await driveRowOf(db, slot);
+  if (!row?.folderId) throw new DriveError("notConnected");
   const secretsDir = secretsDirOf(filesDir);
   const drive = await openDrive({ ...google, settings, env, secretsDir, token: tokenNameOf(slot) });
-  return { slot, drive, files: await drive.list(folderId) };
+  return {
+    slot,
+    drive,
+    files: await drive.list(row.folderId),
+    filesFolderId: await filesFolderOf(drive, { row, context }),
+  };
 };
 
 // Only Drive's failures are left for another Drive; a fault of the application is not.

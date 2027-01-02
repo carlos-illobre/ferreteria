@@ -3,6 +3,7 @@
 // setting «Avisar si hay cambios sin copiar», with something done in the app since the last good copy (its audit),
 // it opens «Hay cambios sin copiar» for whoever holds backups.view (RF-CF-13). It never throws.
 import type { Kysely } from "kysely";
+import { uncopiedAlertHours } from "@shared/backup/backupSettings";
 import type { BackupEnvironment } from "@shared/backup/backupEnvironment";
 import { recordFailure } from "@backend/app/recordFailure";
 import type { Database } from "@backend/db/schema";
@@ -28,7 +29,7 @@ const alertUncopied = async (
   { environment, since }: TimerFailure,
 ): Promise<void> => {
   const now = clock();
-  const { backupUncopiedHours: alertHours } = await readBackupSettings(db, environment);
+  const alertHours = uncopiedAlertHours(await readBackupSettings(db, environment));
   if (now.getTime() - since.getTime() < alertHours * hourMs) return;
   const last = await lastGoodCopy(db, now);
   if (last && (await hasChanges(db, last.finishedAt))) await uncopiedAlert(db, { last, alertHours, now });

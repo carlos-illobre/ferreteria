@@ -15,6 +15,7 @@ import { createGunzip } from "node:zlib";
 import type { Migration } from "kysely/migration";
 import * as v from "valibot";
 import type { BackupReason } from "@shared/backup/backupReasons";
+import { backupFileKinds, type BackupFileKind } from "@shared/backup/backupFileKinds";
 import { snapshotFacts, type SnapshotFacts } from "@backend/db/backupSnapshot";
 import { openDatabase } from "@backend/db/dialect";
 import { migrate } from "@backend/db/migrate";
@@ -34,6 +35,8 @@ const manifestSchema = v.object({
   rawBytes: v.pipe(v.number(), v.integer(), v.minValue(1)),
   sha256: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
   migration: v.pipe(v.string(), v.maxLength(200)),
+  // RF-CF-32: an older one has none.
+  files: v.optional(v.array(v.picklist(backupFileKinds)), []),
   rows: v.pipe(
     v.record(
       v.pipe(v.string(), v.regex(/^[a-z][a-z0-9_]{0,62}$/)),
@@ -127,6 +130,9 @@ const checkedManifest = (copy: DownloadedCopy): Manifest | CopyCheckFailure => {
   if (!manifest) return "testDamaged";
   return foreignOrChanged(copy, manifest) ?? manifest;
 };
+
+// What goes with it besides the database (RF-CF-32).
+export const fileKindsOf = (manifest: Buffer): BackupFileKind[] => manifestOf(manifest)?.files ?? [];
 
 // null: its .json is this app's and environment's and it came down as it was copied (`bajar`, ADR-0057 §5).
 export const checkDownload = (copy: DownloadedCopy): CopyCheckFailure | null => {

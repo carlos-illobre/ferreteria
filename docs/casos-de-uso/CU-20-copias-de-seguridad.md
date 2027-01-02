@@ -6,7 +6,7 @@ responsable, probadas solas, que se configuran y se miran desde Administración.
 **Actores:** quien tiene los permisos de las copias (`backups.*`, de fábrica solo el SuperAdministrador); el
 sistema, en el horario del local y al cierre; el responsable, por SSH, para restaurar.
 **Requisitos:** RF-CF-05, RF-CF-06, RF-CF-07, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-11, RF-CF-12, RF-CF-13, RF-CF-14,
-RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31; los ajustes en RF-CF-04; diseño en
+RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32; los ajustes en RF-CF-04; diseño en
 [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
 **Dependencias:** CU-19 (dura: permiso exclusivo y confirmación, RF-US-29); CU-02 (blanda: parámetros).
 
@@ -17,7 +17,7 @@ RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31; los ajustes en RF-CF-04; dise�
    suma el alcance `drive.file` (paso a paso en la guía de operación del servidor).
 
 ## La pestaña «Copias de seguridad» (P-31)
-De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora» y «Ajustes», Google Drive y las copias guardadas; al costado
+De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora», dónde se guardan, las copias guardadas y qué se copia con lo que ocupa; al costado
 (en el celular, los avisos arriba y lo demás abajo), los avisos y las últimas operaciones. Cada botón, solo a quien tiene su permiso (RF-CF-30).
 
 ## Flujo principal — conectar Google Drive
@@ -60,14 +60,13 @@ De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora»
 - Si ya se está haciendo una: «Ya se está haciendo una copia.»
 - Si falla, el estado dice por qué y queda una anomalía para todos los que tienen el permiso (RF-CF-13).
 
-## Flujo — cambiar los ajustes
-1. En «Ajustes» cambia cada cuántas horas se hace una copia en el horario del
-   local, si se hace la copia de cierre y cuántos minutos después del cierre, si se saltea una copia cuando no hubo
-   cambios, cuántas se guardan de cada tipo, los años de las anuales y los días de aviso antes de borrar una, cada
-   cuántos días se prueba la restauración y cuántos minutos después del cierre, el espacio libre mínimo y los
-   umbrales de los avisos, y confirma que es él. Cada valor tiene su mínimo y su máximo y su valor inicial («Entre 1
+## Flujo — elegir qué se copia, cada cuánto y cuánto ocupa (RF-CF-32)
+1. En «Qué se copia y cuánto ocupa» elige lo máximo que se puede perder, en cuánto tiempo hay que volver a andar y qué va además de la base (fotos, documentos,
+   planillas, capturas; cada una dice cuántas son y cuánto pesan). Al lado ve, mientras cambia, cuánto ocuparía en cada Google Drive hoy y en un año, de qué, y si en
+   alguno no entra. En «Más ajustes», plegados: la copia de cierre y su espera, saltear sin cambios, cuántas se guardan de cada tipo, los años de las anuales y su aviso, la prueba
+   de restauración y los umbrales de lugar y de tamaño. Cada valor tiene su mínimo, su máximo y su inicial («Entre 1
    y 8 · Inicial 2»); lo cambiado se resalta y ofrece «Volver a» su valor inicial, y uno fuera de sus límites dice
-   «Tiene que estar entre 1 y 8» y no deja guardar. El horario del local se cambia en Parámetros.
+   «Tiene que estar entre 1 y 8» y no deja guardar. Guarda y confirma que es él. El horario del local se cambia en Parámetros.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
    quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría
@@ -90,7 +89,8 @@ De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora»
 3. Toma la base sin parar el servidor, comprueba que esté sana, la comprime, la sube y comprueba que llegó igual
    (suma de control). La toma lleva solo los datos del negocio: las tablas técnicas (métricas, sesiones, avisos)
    van vacías, y «sin cambios» se mide sobre esos datos.
-4. Comprueba que no falte en Drive ninguna copia que debería estar; manda a la papelera de Drive las que sobran
+4. Con la copia ya hecha, sube los archivos elegidos que a cada Drive le falten (RF-CF-32).
+5. Comprueba que no falte en Drive ninguna copia que debería estar; manda a la papelera de Drive las que sobran
    según la retención.
 5. Si es una copia de cierre mensual o anual, deja un aviso para que alguien con el permiso la copie a mano a
    `resguardo-produccion/`.
@@ -141,13 +141,13 @@ acceso no viajan en la copia). El simulacro
 (restaurar aparte, sin tocar la base en uso) se hace igual, recomendado cada 6 meses.
 - **En una máquina nueva** faltan las fotos, las planillas y las capturas: los productos y clientes quedan sin foto
   (como si nunca la hubieran tenido, sin errores); las fotos de documentos que esperaban confirmación se pierden y
-  hay que volver a sacarlas; las planillas pendientes se descartan y rigen los precios de la última procesada.
+  hay que volver a sacarlas, salvo las que iban con las copias (RF-CF-32), que vuelven solas; las planillas pendientes se descartan y rigen los precios de la última procesada.
 
 ## Texto para Privacidad (RF-US-13)
-Aprobado por el responsable. Para sumar a la página `/privacidad` en la construcción (el texto vive en el código):
+Aprobado por el responsable, salvo qué puede ir además de la base (RF-CF-32), que falta que lo apruebe. Para sumar a la página `/privacidad` en la construcción (el texto vive en el código):
 
-> «El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del negocio;
-> sin fotos ni planillas) en el Google Drive del negocio. Las copias se guardan un tiempo y después
+> «El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del negocio
+> y, si el negocio lo elige, también las fotos, los documentos leídos, las planillas y las capturas de Sugerencias) en el Google Drive del negocio. Las copias se guardan un tiempo y después
 > se borran solas; una por año se guarda 10 años, por las obligaciones de conservación de registros. Si pedís que se
 > borren tus datos, se borran del sistema; en las copias de seguridad pueden quedar hasta que esas copias venzan.»
 

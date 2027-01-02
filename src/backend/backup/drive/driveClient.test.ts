@@ -122,4 +122,13 @@ describe("driveClient", () => {
     await expect(odd.space()).rejects.toMatchObject({ reason: "driveRefused" });
     await expect(odd.hasFolder("carpeta-1")).rejects.toMatchObject({ reason: "driveRefused" });
   });
+
+  it("ADR-0048 §12: it looks for its own folders by name, the newest first, and never by anything that is not one", async () => {
+    const drive = fakeDrive();
+    const client = opened(drive);
+    const folder = { name: "app-pruebas-archivos", description: "Archivos de prueba" };
+    const [first, second] = [await client.createFolder(folder), await client.createFolder(folder)];
+    expect(await client.foldersNamed(folder.name)).toEqual([second, first]);
+    await expect(client.foldersNamed("x' or name != '")).rejects.toThrow("Not a name of the copies.");
+  });
 });

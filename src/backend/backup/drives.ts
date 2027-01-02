@@ -14,6 +14,8 @@ export interface DriveRow {
   folderId: string | null;
   connectedAt: string | null;
   cutAt: string | null;
+  // RF-CF-32.
+  filesFolderId: string | null;
 }
 
 // secretFiles.ts refuses a name it does not know.
@@ -25,6 +27,7 @@ const columns = [
   "folder_id as folderId",
   "connected_at as connectedAt",
   "cut_at as cutAt",
+  "files_folder_id as filesFolderId",
 ] as const;
 
 // Every Drive there ever was, also those no longer connected: its folder is used again when it comes back (§3.5).
@@ -50,7 +53,9 @@ export const connectedSlots = async (filesDir: string): Promise<number[]> => {
   return slots;
 };
 
-type Change = Partial<Pick<Database["backup_drive"], "folder_id" | "connected_at" | "cut_at">>;
+type Change = Partial<
+  Pick<Database["backup_drive"], "folder_id" | "connected_at" | "cut_at" | "files_folder_id">
+>;
 
 export const changeDrive = async (db: Kysely<Database>, slot: number, change: Change): Promise<void> => {
   if (slot === 1) await db.updateTable("backup_drive").set(change).execute();

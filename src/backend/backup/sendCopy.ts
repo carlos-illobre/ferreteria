@@ -3,6 +3,8 @@
 // .db.gz with its SHA-256 in appProperties, checked against what Drive kept (C7's upload trashes it and fails if not),
 // then its .json. A .json that does not go up takes its .db.gz to the trash: a copy is both. appProperties also carry
 // what backup_run needs to be made again from Drive after a restore (§9.4): the snapshot's SHA-256 and the retention.
+import { chosenFileKinds } from "@shared/backup/backupFileKinds";
+import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { BackupCopyKind } from "@shared/backup/types";
 import { copyBaseName } from "./copyTarget";
 import type { CopyRun } from "./copyRun";
@@ -42,6 +44,7 @@ export interface CopyIdentity {
 }
 
 interface Sending {
+  settings: BackupSettingValues;
   as: CopyIdentity;
   drive: DriveClient;
   folder: CopyFolder;
@@ -49,7 +52,7 @@ interface Sending {
   keep: Keep;
 }
 
-const manifestOf = (run: CopyRun, { as, folder, copy }: Sending): Buffer =>
+const manifestOf = (run: CopyRun, { settings, as, folder, copy }: Sending): Buffer =>
   Buffer.from(
     JSON.stringify({
       format: 1,
@@ -64,6 +67,8 @@ const manifestOf = (run: CopyRun, { as, folder, copy }: Sending): Buffer =>
       rawBytes: copy.raw.bytes,
       rows: copy.facts.rows,
       audit: copy.audit,
+      // RF-CF-32: what goes with it, by its kinds; the database in it says which files.
+      files: chosenFileKinds(settings),
     }),
   );
 

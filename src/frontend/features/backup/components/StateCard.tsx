@@ -1,8 +1,8 @@
-// CU-20 RF-CF-12: the state of the copies: the last and the next copy and restore test, «Hacer una copia ahora» and the way
-// to the settings.
+// CU-20 RF-CF-12: the state of the copies: the last and the next copy and restore test, and «Hacer una copia ahora».
 import type { JSX } from "preact";
-import { Button, Card, Help, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Card, Help, useViewport } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
+import type { BackupConnection } from "@shared/backup/types";
 import { useBackup } from "../useBackup";
 import { BackupNow } from "./BackupNow";
 import { LastCopyStat, LastTestStat, NextCopyStat, NextTestStat } from "./CopyStats";
@@ -19,36 +19,21 @@ const BackupHelp = (): JSX.Element => (
       servidor.
     </p>
     <p>
-      En <b>Ajustes</b> se elige cada cuánto se copia, cuántas se guardan y cuándo avisa.
+      Más abajo se elige <b>cada cuánto se copia, qué se copia y cuántas se guardan</b>, con lo que ocuparía.
     </p>
   </Help>
 );
 
-const Actions = (): JSX.Element => {
-  const store = useBackup();
-  return (
-    <div class={styles.actions}>
-      {canDo("backups.settings") && (
-        <Button
-          variant="soft"
-          icon="sliders-horizontal"
-          data-shortcut="backups.settings"
-          onClick={() => (store.isOpen.value = true)}
-        >
-          Ajustes
-        </Button>
-      )}
-      {store.data.value.connection === "connected" && canDo("backups.copy") && <BackupNow />}
-    </div>
-  );
-};
+const hasCopyNow = (connection: BackupConnection): boolean =>
+  connection === "connected" && canDo("backups.copy");
 
 export const StateCard = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
+  const canCopy = hasCopyNow(useBackup().data.value.connection);
   const help = (
     <>
       <BackupHelp />
-      {!isPhone && <Actions />}
+      {!isPhone && canCopy && <BackupNow />}
     </>
   );
   return (
@@ -60,7 +45,7 @@ export const StateCard = (): JSX.Element => {
           <LastTestStat />
           <NextTestStat />
         </div>
-        {isPhone && <Actions />}
+        {isPhone && canCopy && <BackupNow />}
       </div>
     </Card>
   );

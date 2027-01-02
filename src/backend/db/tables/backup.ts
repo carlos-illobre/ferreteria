@@ -61,6 +61,8 @@ export interface BackupTables {
     connected_at: string | null;
     // Google cut it (accessCut) and nobody connected it again.
     cut_at: string | null;
+    // RF-CF-32: the folder of the files that go with the copies; null until one goes.
+    files_folder_id: string | null;
   };
   // RF-CF-31: the other Drives, each of its own account. Business data, as the first one's.
   backup_drive_more: {
@@ -73,6 +75,8 @@ export interface BackupTables {
     created_at: string;
     connected_at: string | null;
     cut_at: string | null;
+    // RF-CF-32: the folder of the files that go with the copies; null until one goes.
+    files_folder_id: string | null;
   };
   // Where each copy is, besides the first Drive (backup_run.drive_file_id), or why it did not get to one, the first
   // included. Not in a backup, as backup_run.
@@ -87,5 +91,22 @@ export interface BackupTables {
     missing_at: string | null;
   };
   // The free space of each Drive when its last copy went; null: the account has no limit.
-  backup_drive_space: { slot: number; free_bytes: number | null; seen_at: string };
+  backup_drive_space: {
+    slot: number;
+    free_bytes: number | null;
+    seen_at: string;
+    // RF-CF-32: the files left to send there, and the reason (DriveReason) the last one did not go.
+    files_pending: number | null;
+    files_reason: string | null;
+  };
+  // RF-CF-32: the files that each Drive has, by the hash they are named with. Not in a backup: made again from its folder.
+  backup_drive_file: {
+    slot: number;
+    name: string;
+    drive_file_id: string;
+    size_bytes: number;
+    // The first and the last copy that needed it: while one of that time is kept there, so is the file.
+    needed_from: string;
+    needed_until: string;
+  };
 }

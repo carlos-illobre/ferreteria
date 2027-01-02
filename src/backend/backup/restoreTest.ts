@@ -9,7 +9,8 @@ import type { Migration } from "kysely/migration";
 import { driveSlots } from "@shared/backup/driveSlots";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { migrationFiles } from "@backend/db/migrationFiles";
-import { checkCopy } from "./checkCopy";
+import { openDatabase } from "@backend/db/dialect";
+import { checkCopy, fileKindsOf } from "./checkCopy";
 import type { CopyContext } from "./copyRun";
 import { copyTargetOf } from "./copyTarget";
 import { DriveError } from "./drive/driveError";
@@ -17,6 +18,7 @@ import { driveFolders, type DriveFolders, type OpenedFolder } from "./driveFolde
 import { connectedSlots, forgetCutDrive } from "./drives";
 import { leftRuns } from "./leftRuns";
 import { readBackupSettings } from "./readBackupSettings";
+import { lackingFiles } from "./restoreFiles";
 import { roomLack } from "./roomLack";
 import { startBackupRun } from "./startBackupRun";
 import { testedCopies, type TestedCopy } from "./testedCopies";
@@ -27,12 +29,35 @@ import type { FailedCopy, TestRun } from "./testRun";
 // BACKUP_APP or BACKUP_ENVIRONMENT.
 export type TestOutcome = "done" | "failed" | "busy" | "noCopies" | "unconfigured";
 
+type Failure = Pick<FailedCopy, "reason" | "count">;
+
+// RF-CF-32: the files it needs, once they were all sent; while some are left, they are told as that.
+const lackIn = async (
+  run: TestRun,
+  { folder, manifest, file }: { folder: OpenedFolder; manifest: Buffer; file: string },
+): Promise<Failure | null> => {
+  const left = await run.db
+    .selectFrom("backup_drive_space")
+    .select("files_pending")
+    .where("slot", "=", folder.slot)
+    .executeTakeFirst();
+  if (left?.files_pending !== 0) return null;
+  const copy = openDatabase(file);
+  try {
+    const count = await lackingFiles(copy, folder, fileKindsOf(manifest));
+    return count > 0 ? { reason: "testFilesMissing", count } : null;
+  } finally {
+    await copy.destroy();
+  }
+};
+
 // What a copy of a Drive lacks to be restored; null: nothing.
 const testIn = async (
   run: TestRun,
-  { drive, files }: OpenedFolder,
+  folder: OpenedFolder,
   { copy, driveFileId }: { copy: TestedCopy; driveFileId: string },
-): Promise<FailedCopy["reason"] | null> => {
+): Promise<Failure | null> => {
+  const { drive, files } = folder;
   await rm(run.work, { recursive: true, force: true });
   await mkdir(run.work, { recursive: true });
   const bytes = await drive.download(driveFileId);
@@ -44,7 +69,8 @@ const testIn = async (
   const { sha256 } = copy;
   const failure = await checkCopy({ bytes, manifest, file, migrations, target, sha256, maxBytes });
   // In this server's own folder, a .json of another app or environment is a copy changed in Drive.
-  return failure === "otherTarget" ? "testDownloadChanged" : failure;
+  if (failure) return { reason: failure === "otherTarget" ? "testDownloadChanged" : failure };
+  return lackIn(run, { folder, manifest, file });
 };
 
 // From the first Drive that answers; each test starts by the next one, so in time all of them are tested (RF-CF-31).
@@ -54,8 +80,8 @@ const testOne = async (run: TestRun, folders: DriveFolders, copy: TestedCopy): P
   const inTurn = (slot: number): number => (slot >= folders.startAt ? slot : slot + 100);
   const places = [...copy.places].sort((one, other) => inTurn(one.slot) - inTurn(other.slot));
   return folders.fromAny(places, async (folder, { driveFileId, slot }) => {
-    const reason = await testIn(run, folder, { copy, driveFileId });
-    return reason ? [{ copy, reason, slot }] : [];
+    const failure = await testIn(run, folder, { copy, driveFileId });
+    return failure ? [{ copy, slot, ...failure }] : [];
   });
 };
 

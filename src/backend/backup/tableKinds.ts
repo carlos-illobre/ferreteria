@@ -30,6 +30,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   // The connection with Drive comes back with the copy: a new machine reconnects to the same folder (ADR-0048 §3.5).
   backup_drive: "business",
   backup_drive_copy: "technical",
+  backup_drive_file: "technical",
   backup_drive_more: "business",
   backup_drive_space: "technical",
   backup_run: "technical",

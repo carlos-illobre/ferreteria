@@ -2,7 +2,8 @@
 // what is on its way (saving, a copy starting, Drive disconnecting).
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import type { BackupData, BackupSettingShown, DriveConnectResult } from "@shared/backup/types";
-import type { BackupSettingId } from "@shared/backup/backupSettings";
+import { estimateSpace, type SpaceEstimate } from "@shared/backup/estimateSpace";
+import type { BackupSettingId, BackupSettingValues } from "@shared/backup/backupSettings";
 
 export interface Backup {
   data: Signal<BackupData>;
@@ -11,8 +12,6 @@ export interface Backup {
   isSaving: Signal<boolean>;
   isStarting: Signal<boolean>;
   isDisconnecting: Signal<boolean>;
-  // The settings, at the side (computer) or as a page (phone).
-  isOpen: Signal<boolean>;
   // «Desconectar» asks first: the Drive it is about (its number); null: nothing asked.
   asking: Signal<number | null>;
   // ADR-0048 §3: what Google's consent ended in, once, back on the screen.
@@ -20,6 +19,8 @@ export interface Backup {
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
   changed: ReadonlySignal<BackupSettingShown[]>;
   invalid: ReadonlySignal<BackupSettingShown[]>;
+  // RF-CF-32: what the copies would take with what is typed (the value in use where it is not valid); null: nothing to go by.
+  estimate: ReadonlySignal<SpaceEstimate | null>;
 }
 
 export const textsOf = (settings: BackupSettingShown[]): Partial<Record<BackupSettingId, string>> =>
@@ -40,6 +41,14 @@ const isChanged = (setting: BackupSettingShown, text: string | undefined): boole
   return value !== null && value !== setting.value;
 };
 
+const estimateOf = (
+  { space, settings }: BackupData,
+  typed: Backup["typed"]["value"],
+): SpaceEstimate | null => {
+  const chosen = settings.map((one) => [one.id, typedValue(one, typed[one.id]) ?? one.value]);
+  return space && estimateSpace(Object.fromEntries(chosen) as BackupSettingValues, space);
+};
+
 export const createBackup = (data: BackupData, driveReturn: DriveConnectResult | null): Backup => {
   const shown = signal(data);
   const typed = signal(textsOf(data.settings));
@@ -50,10 +59,10 @@ export const createBackup = (data: BackupData, driveReturn: DriveConnectResult |
     isSaving: signal(false),
     isStarting: signal(false),
     isDisconnecting: signal(false),
-    isOpen: signal(false),
     asking: signal(null),
     driveReturn,
     changed: computed(() => settings().filter((one) => isChanged(one, typed.value[one.id]))),
+    estimate: computed(() => estimateOf(shown.value, typed.value)),
     invalid: computed(() => settings().filter((one) => typedValue(one, typed.value[one.id]) === null)),
   };
 };

@@ -48,6 +48,7 @@ describe("an environment without copies", () => {
       connection: "noCopies",
       drives: [],
       hasDrivePlace: false,
+      space: null,
       lastCopy: null,
       lastTest: null,
       kept: [],

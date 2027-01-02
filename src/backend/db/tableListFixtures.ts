@@ -19,6 +19,7 @@ export const tables: Record<keyof Database, true> = {
   authorized_user: true,
   backup_drive: true,
   backup_drive_copy: true,
+  backup_drive_file: true,
   backup_drive_more: true,
   backup_drive_space: true,
   backup_run: true,

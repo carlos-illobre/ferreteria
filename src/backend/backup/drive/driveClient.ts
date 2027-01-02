@@ -30,6 +30,10 @@ export interface DriveClient {
   createFolder(folder: { name: string; description: string }): Promise<string>;
   // Whether the folder is there and not in the trash.
   hasFolder(folderId: string): Promise<boolean>;
+  // The folders this app made with that name, or that hold a file of that name (the mark), not in the trash, the newest first:
+  // on a new server nothing else says which is its own (§3.5, §12).
+  foldersNamed(name: string): Promise<string[]>;
+  foldersWith(fileName: string): Promise<string[]>;
   // Every file in the folder that is not in the trash.
   list(folderId: string): Promise<DriveFile[]>;
   file(fileId: string): Promise<DriveFile>;
@@ -57,6 +61,24 @@ const hasFolder = async (s: DriveSender, folderId: string): Promise<boolean> => 
   const folder = parsedFromDrive(folderSchema, await jsonOf(response));
   return folder.mimeType === folderType && !folder.trashed;
 };
+
+// Only names this app writes: letters, digits, dots and hyphens.
+const foundSchema = v.object({
+  files: v.array(v.object({ id: v.string(), parents: v.optional(v.array(v.string()), []) })),
+});
+
+const found = async (s: DriveSender, name: string, more: string) => {
+  if (!/^[\w.-]+$/.test(name)) throw new Error("Not a name of the copies.");
+  const q = `name = '${name}' and trashed = false${more}`;
+  const query = { q, fields: "files(id,parents)", orderBy: "createdTime desc", pageSize: "100" };
+  return (await s.json(foundSchema, filesUrl("", query))).files;
+};
+
+const foldersNamed = async (s: DriveSender, name: string): Promise<string[]> =>
+  (await found(s, name, ` and mimeType = '${folderType}'`)).map(({ id }) => id);
+
+const foldersWith = async (s: DriveSender, fileName: string): Promise<string[]> =>
+  (await found(s, fileName, "")).flatMap(({ parents }) => parents);
 
 // Drive may answer a list in several pages.
 const list = async (s: DriveSender, folderId: string, pageToken?: string): Promise<DriveFile[]> => {
@@ -91,6 +113,8 @@ export const driveClient = (deps: DriveDeps & { token: string }): DriveClient =>
   return {
     createFolder: (folder) => createFolder(s, folder),
     hasFolder: (folderId) => hasFolder(s, folderId),
+    foldersNamed: (name) => foldersNamed(s, name),
+    foldersWith: (fileName) => foldersWith(s, fileName),
     list: (folderId) => list(s, folderId),
     file: (fileId) => file(s, fileId),
     download: (fileId) => download(s, fileId),

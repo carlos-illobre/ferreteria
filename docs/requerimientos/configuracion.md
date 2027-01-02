@@ -43,7 +43,7 @@
   | Usuarios autorizados | Administración | RF-US-01 |
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
   | Horario del local: días y horas de apertura y cierre (inicial lunes a viernes de 9 a 17); las copias lo siguen y la ventana de servicio es este horario con su margen | Administración | RNF-16, RF-CF-09 |
-  | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Copias de seguridad, con «Ajustes de las copias» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
+  | Copias de seguridad: lo máximo que se puede perder, en cuánto hay que volver, qué se copia, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio y tamaño (valores y límites en ADR-0048 §8) | Copias de seguridad, con «Ajustes de las copias» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18, RF-CF-32 |
   | Diagramas de procesos: versiones anteriores que se guardan (valor y límites en RF-PN-13; los tamaños son de seguridad y no se editan, RF-CF-17) | Administración | RF-PN-13 |
 
 ## Copias de seguridad (ampliación, CU-20)
@@ -55,18 +55,17 @@ Diseño técnico:
   Google Drive del responsable, con las prácticas de una empresa que depende de su software para operar y tiene
   obligaciones legales (ADR-0048 §11), salvo el cifrado (RF-CF-15). Drive es solo la copia: la aplicación trabaja
   siempre con la base del servidor y ninguna pantalla depende de Google.
-- **RF-CF-06** `[SI]` **Qué lleva:** solo la base, con todos los datos propios del negocio (ventas, caja, cuentas
+- **RF-CF-06** `[SI]` **Qué lleva:** siempre la base, con todos los datos propios del negocio (ventas, caja, cuentas
   corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios, roles y demás datos operativos),
   tomada de forma consistente y comprobada antes de subirla, con una suma de control que se verifica después de
   subirla. Las tablas técnicas (métricas, tareas, sesiones e ingreso, llaves de acceso, avisos, el estado de las
   copias) van vacías: una base restaurada tiene todas sus tablas, pero todos vuelven a entrar y vuelven a registrar
   el celular. Las llaves de lo que se guarda sin internet sí van: sin ellas, lo que espera en un dispositivo no se podría
   abrir (ADR-0060 §3).
-- **RF-CF-07** `[SI]` **Qué no lleva:** fotos (productos, logos, documentos), planillas y capturas de Sugerencias,
-  porque se vuelven a sacar o a pedir; las fotos de ejemplo de la prueba de IA; los secretos y la configuración del
-  servidor; el código y los parsers; los reportes; los registros. **Al restaurar en una máquina nueva**, lo que nombra
-  un archivo que falta queda sin él y se ve como si nunca lo hubiera tenido, sin errores; las lecturas de documentos
-  que esperaban confirmación se pierden y las planillas pendientes se descartan.
+- **RF-CF-07** `[SI]` **Qué no lleva nunca:** las fotos de ejemplo de la prueba de IA; los secretos y la configuración del
+  servidor; el código y los parsers; los reportes; los registros. Las fotos, los documentos, las planillas y las capturas van solo si se eligen
+  (RF-CF-32). **Al restaurar en una máquina nueva**, lo que nombra un archivo que no está queda sin él y se ve como si nunca lo hubiera
+  tenido, sin errores; las lecturas de documentos que esperaban confirmación se pierden y las planillas pendientes se descartan.
 - **RF-CF-08** `[SI]` **Solo cuentas de un SuperAdministrador:** el primer Google Drive es el de la cuenta del ancla
   (RF-US-30); los otros (RF-CF-31), cada uno el de la cuenta de otro SuperAdministrador: quien ya puede ver todo lo que hay en una copia. Cualquier
   otra se rechaza sin decir cuáles sirven, y ninguna pantalla muestra esos correos. Nadie ve ni escribe el acceso a Drive: lo recibe el servidor directo de Google.
@@ -108,8 +107,8 @@ Diseño técnico:
   la guía pide volver a borrar a mano a quienes pidieron la supresión de sus datos después de la fecha de la copia. Ninguna pantalla
   ofrece restaurar. El simulacro de restauración también es por SSH. En preproducción, con una copia de producción
   (RF-CF-24).
-- **RF-CF-15** `[OK]` **Sin cifrar en el MVP** (decisión del responsable): quien entre a la cuenta de Google ve los
-  datos del negocio. Mitigaciones: verificación en dos pasos en la cuenta, la carpeta sin compartir y el aviso en
+- **RF-CF-15** `[SI]` **Sin cifrar** (decisión del responsable: las cuentas de Google están protegidas con la verificación en dos pasos): quien entre a
+  la cuenta ve los datos del negocio. Mitigaciones: verificación en dos pasos en la cuenta, la carpeta sin compartir y el aviso en
   Privacidad (RF-US-13). En tránsito, siempre cifrado (HTTPS). El cifrado en reposo con la passkey del responsable
   queda para una versión futura (ADR-0048).
 - **RF-CF-30** `[SI]` **Cada cosa de las copias, con su permiso** ([permisos.md](permisos.md)): ver cómo andan («Ver las copias»), hacer una
@@ -126,6 +125,18 @@ Diseño técnico:
   - `[OK]` Cada uno guarda y borra lo suyo (RF-CF-10), y se sabe si falta una copia en cada uno. Restaurar y probar la restauración la traen
     del primero que conteste; cada prueba empieza por uno distinto.
   - `[OK]` Si una de esas personas deja de ser SuperAdministrador, a su Drive no se le mandan más copias, y se avisa.
+- **RF-CF-32** `[SI]` **Qué se copia, cuánto se puede perder, en cuánto hay que volver y cuánto ocupa,** todo en la pestaña, con lo que ocuparía al lado:
+  - **Lo máximo que se puede perder** (RPO): cada cuántas horas se copia en el horario del local (RF-CF-09). `[OK]` «Hay cambios sin copiar» avisa
+    al doble de eso.
+  - **En cuánto tiempo hay que volver a andar** (RTO): la meta, inicial 2 horas (RNF-16). `[OK]` La prueba de restauración se compara con ella y avisa si
+    tarda más; al lado dice cuánto tardó la última, y que mide bajar y comprobar, no toda la restauración a mano.
+  - **Qué va además de la base**, cada cosa con su interruptor, su tamaño de hoy y cuántas son: fotos de productos y logos, documentos leídos
+    (mientras se guardan), planillas de los proveedores y capturas de Sugerencias. `[OK]` Todas apagadas al principio.
+  - `[OK]` Cada archivo se sube **una sola vez** a cada Google Drive, después de la copia de la base, que nunca lo espera; lo que no entra en el tiempo sigue
+    con la próxima. Se borra de un Drive solo cuando ninguna copia guardada ahí lo necesita. Restaurar trae los que faltan en el servidor, y la prueba de
+    restauración mira que estén.
+  - **Cuánto ocuparía** en cada Google Drive, hoy y en un año, calculado con los tamaños reales mientras se cambian los ajustes, antes de guardar: la base
+    por cuántas copias se guardan, y cada clase de archivo. `[OK]` Lo compara con el lugar de cada cuenta y dice cuando hay poca historia para saber cuánto crece.
 - **RF-CF-18** `[SI]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30),
   después del cierre, el sistema prueba dos copias: la última buena y la más vieja que se guarda (una sola vez si
   son la misma). A cada una la baja de Drive, comprueba su suma de control, que esté sana y que tenga las filas que

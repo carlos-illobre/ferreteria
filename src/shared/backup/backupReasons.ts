@@ -47,6 +47,11 @@ export const backupReasons = {
   testDamaged: reason(copy, ({ copy }) => `${copy} no pasó la revisión.`),
   testRowsChanged: reason(copy, ({ copy }) => `${copy} no tiene las filas que tenía al copiarla.`),
   testNotUpToDate: reason(copy, ({ copy }) => `${copy} no se pudo poner al día con la versión de hoy.`),
+  // RF-CF-32: files the copy needs that the Drive does not have as they were sent.
+  testFilesMissing: reason(
+    v.object({ copy: copy.entries.copy, count }),
+    ({ copy, count }) => `${copy} necesita ${count} archivos que no están en Google Drive.`,
+  ),
   // Anything else that stopped a restore test halfway (the server logs the detail).
   testFailed: fixed("La prueba de restauración no se pudo terminar."),
   // Alerts: nothing failed, but something should not have happened (ADR-0048 §11.10).

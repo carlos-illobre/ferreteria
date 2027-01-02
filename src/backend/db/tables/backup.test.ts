@@ -41,6 +41,7 @@ const expected: ColumnKinds<BackupTables> = {
     created_at: "text",
     connected_at: "text null",
     cut_at: "text null",
+    files_folder_id: "text null",
   },
   backup_drive_more: {
     slot: "integer",
@@ -50,6 +51,7 @@ const expected: ColumnKinds<BackupTables> = {
     created_at: "text",
     connected_at: "text null",
     cut_at: "text null",
+    files_folder_id: "text null",
   },
   backup_drive_copy: {
     run_id: "text",
@@ -59,7 +61,21 @@ const expected: ColumnKinds<BackupTables> = {
     trashed_at: "text null",
     missing_at: "text null",
   },
-  backup_drive_space: { slot: "integer", free_bytes: "integer null", seen_at: "text" },
+  backup_drive_space: {
+    slot: "integer",
+    free_bytes: "integer null",
+    seen_at: "text",
+    files_pending: "integer null",
+    files_reason: "text null",
+  },
+  backup_drive_file: {
+    slot: "integer",
+    name: "text",
+    drive_file_id: "text",
+    size_bytes: "integer",
+    needed_from: "text",
+    needed_until: "text",
+  },
 };
 
 it("ADR-0022 §6: the tables of Copias de seguridad match the database the migrations leave", async () => {
