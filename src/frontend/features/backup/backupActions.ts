@@ -10,6 +10,8 @@ import { textsOf, typedValue, type Backup } from "./createBackup";
 export interface BackupActions {
   type: (setting: BackupSettingShown, text: string) => void;
   backToInitial: (setting: BackupSettingShown) => void;
+  // Every setting, in the form only: «Guardar cambios» saves them, «Descartar» leaves them as they were.
+  toRecommended: () => void;
   discard: () => void;
   save: () => Promise<void>;
   copyNow: () => Promise<void>;
@@ -18,6 +20,12 @@ export interface BackupActions {
 }
 
 const SAVED = "Listo: se guardó el cambio.";
+
+const toRecommendedOf = (store: Backup) => (): void => {
+  const initials = store.data.value.settings.map(({ id, initial }) => [id, String(initial)]);
+  store.typed.value = { ...store.typed.value, ...Object.fromEntries(initials) };
+  store.isAskingRecommended.value = false;
+};
 
 const saveActions = (store: Backup): Pick<BackupActions, "type" | "backToInitial" | "discard" | "save"> => {
   const type = (setting: BackupSettingShown, text: string): void => {
@@ -70,6 +78,7 @@ const disconnectOf = (store: Backup) => async (): Promise<void> => {
 
 export const backupActions = (store: Backup): BackupActions => ({
   ...saveActions(store),
+  toRecommended: toRecommendedOf(store),
   copyNow: copyNowOf(store),
   connect: getDriveConnect,
   disconnect: disconnectOf(store),

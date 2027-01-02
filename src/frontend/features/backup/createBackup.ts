@@ -14,6 +14,8 @@ export interface Backup {
   isDisconnecting: Signal<boolean>;
   // «Desconectar» asks first: the Drive it is about (its number); null: nothing asked.
   asking: Signal<number | null>;
+  // RF-CF-34: «Volver a los valores recomendados» shows first what would change.
+  isAskingRecommended: Signal<boolean>;
   // ADR-0048 §3: what Google's consent ended in, once, back on the screen.
   driveReturn: DriveConnectResult | null;
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
@@ -68,6 +70,7 @@ export const createBackup = (data: BackupData, driveReturn: DriveConnectResult |
     isStarting: signal(false),
     isDisconnecting: signal(false),
     asking: signal(null),
+    isAskingRecommended: signal(false),
     driveReturn,
     changed: computed(() => settings().filter((one) => isChanged(one, typed.value[one.id]))),
     estimate: computed(() => estimateOf(shown.value, typed.value)),

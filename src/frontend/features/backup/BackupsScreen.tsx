@@ -17,6 +17,7 @@ import { DriveCard } from "./components/DriveCard";
 import { KeptCard } from "./components/KeptCard";
 import { NoCopiesCard } from "./components/NoCopiesCard";
 import { RecoverCard } from "./components/RecoverCard";
+import { RecommendedDialog } from "./components/RecommendedDialog";
 import { RunList } from "./components/RunList";
 import { SettingsCard } from "./components/SettingsCard";
 import { StateCard } from "./components/StateCard";
@@ -107,6 +108,7 @@ export const BackupsScreen = (): JSX.Element | null => {
     <BackupContext.Provider value={store}>
       <Body />
       {store.asking.value !== null && <DisconnectDialog />}
+      {store.isAskingRecommended.value && <RecommendedDialog />}
     </BackupContext.Provider>
   );
 };

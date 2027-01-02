@@ -156,6 +156,8 @@ Diseño técnico:
   - `[OK]` Cada incremental se arma de nuevo y se compara antes de darla por buena; si no da igual, se hace completa.
   - `[OK]` Si su completa falta o cambió en un Google Drive, las que la necesitan dejan de contar ahí, se avisa y se hace una completa. La retención no borra una completa que una
     incremental guardada necesita, y solo se ofrece recuperar lo que se puede recuperar. Cambiar de una forma a la otra no toca las copias que ya están.
+  - **«Volver a los valores recomendados»** pone todos los ajustes de las copias en su valor inicial (cada cuánto, cuántas se guardan, qué va, completas, el tiempo que se puede perder), no los
+    Google Drive conectados ni otra cosa. Antes muestra qué cambiaría («De 1 hora a 2 horas»); después se guarda o se descarta como cualquier cambio.
 - **RF-CF-18** `[SI]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30),
   después del cierre, el sistema prueba dos copias: la última buena y la más vieja que se guarda (una sola vez si
   son la misma). A cada una la baja de Drive, comprueba su suma de control, que esté sana y que tenga las filas que

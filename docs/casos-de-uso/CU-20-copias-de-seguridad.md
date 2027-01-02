@@ -69,6 +69,7 @@ De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora»
    «Tiene que estar entre 1 y 8» y no deja guardar. Guarda y confirma que es él. El horario del local se cambia en Parámetros.
    - **Cómo se copia la base** (RF-CF-34): «Completa», la recomendada, o «Incremental», cada una con cada cuánto se hace, qué pide para recuperar y cuánto ocuparía hoy y en un año;
      abajo, cuánto se ahorra. Con «Incremental» elige además cada cuántos días va una completa.
+   - «Volver a los valores recomendados» (apagado si ya lo son) muestra qué cambiaría, uno por uno, y «Usar estos valores» los deja escritos, para guardar o descartar.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
    quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría

@@ -330,7 +330,7 @@
   - «Qué se copia y cuánto ocupa» (con «Ajustes de las copias», RF-CF-32): a la izquierda lo que se elige, también si la base va «Completa» o «Incremental» (RF-CF-34), a la derecha lo que ocuparía, en vivo; abajo, «Más ajustes» plegados y la barra que guarda;
   - «Recuperar una copia» (RF-CF-33, solo el SuperAdministrador): elegir, preparar, qué se pierde y la palabra para seguir;
   - al costado (en el celular, los avisos arriba y lo demás abajo), los avisos de las copias y las últimas operaciones.
-- **Acciones,** cada una con su permiso (RF-CF-30): «Hacer una copia ahora» · cambiar los ajustes de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, y guardarlos juntos · «Conectar Google Drive» y
+- **Acciones,** cada una con su permiso (RF-CF-30): «Hacer una copia ahora» · cambiar los ajustes de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, y guardarlos juntos · «Volver a los valores recomendados» (RF-CF-34), que antes muestra qué cambiaría · «Conectar Google Drive» y
   «Conectar otro» (hasta tres, RF-CF-31) · «Desconectar» cada uno, que pregunta antes.
 - **Estados:** sin configurar · sin copias (preproducción) · sin conectar · haciendo la copia · la última falló, con el motivo · un Drive con un problema, o que Google cortó · volver de Google.
 

@@ -71,6 +71,14 @@ test.describe("settings", () => {
     await shot(page, "backup-incremental");
   });
 
+  // RF-CF-34.
+  test("back to the recommended ones", async ({ page }) => {
+    await openBackup(page);
+    await rpo(page).fill("4");
+    await page.getByRole("button", { name: "Volver a los valores recomendados" }).click();
+    await shot(page, "backup-recommended");
+  });
+
   test("out of range", async ({ page }) => {
     await openBackup(page);
     await rpo(page).fill("12");

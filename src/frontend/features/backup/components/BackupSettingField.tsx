@@ -7,6 +7,7 @@ import { backupSettingNames, type NamedBackupSettingId } from "@shared/backup/ba
 import type { BackupSettingShown } from "@shared/backup/types";
 import { backupSettingWhy, backupUnitTexts, settingInitials } from "../backupSettingLooks";
 import { typedValue } from "../createBackup";
+import { settingValueText } from "../settingValueText";
 import { useBackup } from "../useBackup";
 import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./BackupSettingField.module.css";
@@ -20,10 +21,6 @@ const nameOf = (setting: BackupSettingShown): string =>
 
 const unitOf = (setting: BackupSettingShown): string =>
   setting.unit === "switch" ? "" : backupUnitTexts[setting.unit];
-
-// «2 horas», «10 %».
-const withUnit = (setting: BackupSettingShown, value: number): string =>
-  setting.unit === "percent" ? `${value} %` : `${value} ${unitOf(setting)}`;
 
 // Under the field: the range and the initial value, or, once changed, the way back to it.
 const Foot = ({ setting }: SettingProps): JSX.Element => {
@@ -42,7 +39,7 @@ const Foot = ({ setting }: SettingProps): JSX.Element => {
       class={styles.back}
       onClick={() => store.backToInitial(setting)}
     >
-      {`Volver a ${withUnit(setting, setting.initial)}`}
+      {`Volver a ${settingValueText(setting, String(setting.initial))}`}
     </Button>
   );
 };

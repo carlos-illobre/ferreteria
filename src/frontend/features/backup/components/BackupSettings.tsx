@@ -1,10 +1,11 @@
-// RF-CF-04 ADR-0048 §8 RF-US-29: the settings of the copies used now and then, by what they are about; the foot
-// discards or saves all of them, confirming who acts first.
+// RF-CF-04 RF-CF-34 ADR-0048 §8 RF-US-29: the settings of the copies used now and then, by what they are about; the foot goes
+// back to the recommended values, discards or saves all of them, confirming who acts first.
 import type { JSX } from "preact";
 import { Button } from "@modules/ui-kit/client/ui/index";
 import { DiscardButton } from "@domain/DiscardButton/DiscardButton";
 import { countText } from "@modules/es-ar/shared/countText";
 import { backupSettingGroups } from "../backupSettingLooks";
+import { recommendedChanges } from "../recommended";
 import { useBackup } from "../useBackup";
 import { BackupSettingField } from "./BackupSettingField";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -45,6 +46,15 @@ export const SettingsFoot = (): JSX.Element => {
       <span class={`${text.quiet} ${styles.count}`}>
         {count ? countText(count, "cambio sin guardar", { many: "cambios sin guardar" }) : "Sin cambios"}
       </span>
+      <Button
+        variant="plain"
+        icon="rotate-ccw"
+        class={styles.recommended}
+        offWhy={recommendedChanges(store).length > 0 ? null : "Ya son los valores recomendados."}
+        onClick={() => (store.isAskingRecommended.value = true)}
+      >
+        Volver a los valores recomendados
+      </Button>
       <DiscardButton
         variant="plain"
         offWhy={count ? null : "No hay cambios para descartar."}
