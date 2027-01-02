@@ -16,14 +16,38 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: produccion
-  cancel-in-progress: false
+# Con -eo pipefail: un comando que falla en el medio de una tubería frena el paso.
+defaults:
+  run:
+    shell: bash
 
 jobs:
+  # Una corrida que quedó esperando la aprobación ocuparía el turno hasta 30 días: la nueva toma su lugar. Solo las que
+  # esperan: una ya aprobada termina.
+  anteriores:
+    name: Reemplazar las que quedaron esperando
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Cancelar las que esperan
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions"
+          auth=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json")
+          waiting=$(curl -fsS "${auth[@]}" "$api/workflows/publicar.yml/runs?status=waiting&per_page=100" |
+            jq -r --argjson this "$GITHUB_RUN_ID" '.workflow_runs[] | select(.id < $this) | .id')
+          for run in $waiting; do
+            curl -fsS -o /dev/null -X POST "${auth[@]}" "$api/runs/$run/cancel"
+            echo "Cancelada la corrida $run, que esperaba la aprobación."
+          done
+
   resumen:
     name: Qué trae
-    if: github.ref == 'refs/heads/main'
+    needs: anteriores
     runs-on: ubuntu-24.04
     environment: pruebas
     timeout-minutes: 10
@@ -84,9 +108,11 @@ jobs:
         env:
           COMMIT: ${{ steps.version.outputs.commit }}
         run: |
-          current=$(tools/ci/main-image-commit.sh estable)
+          # Sin el resumen entero no se pide la aprobación.
+          current=$(tools/ci/approved-commit.sh)
+          node tools/ci/approval-summary.mjs "$current" "$COMMIT" > "$RUNNER_TEMP/summary.md"
           {
-            node tools/ci/approval-summary.mjs "$current" "$COMMIT"
+            cat "$RUNNER_TEMP/summary.md"
             echo "**Ya corre en pruebas.** Para ponerla en producción: *Review deployments* → *produccion* → *Approve and deploy*."
             echo "Hacelo **con el local cerrado**: la aplicación se corta unos segundos."
           } | tee -a "$GITHUB_STEP_SUMMARY"
@@ -97,6 +123,10 @@ jobs:
     runs-on: ubuntu-24.04
     environment: produccion
     timeout-minutes: 20
+    # Dos aprobadas a la vez van de a una.
+    concurrency:
+      group: produccion
+      cancel-in-progress: false
     # id-token: el certificado de un solo uso con el que cosign firma la aprobación; ningún secreto.
     permissions:
       contents: read
@@ -143,8 +173,9 @@ jobs:
           VERSION_FIELD: ${{ needs.resumen.outputs.campo }}
         run: |
           if [[ -z $DEPLOY_URL || -z $DEPLOY_NTFY_TOPIC ]]; then
-            echo "::notice title=Aprobada, sin servidor::Faltan los secretos del ambiente produccion: la versión queda aprobada para cuando se instale."
-            exit 0
+            echo "**Aprobada, pero producción NO cambió:** nadie le avisó, porque faltan DEPLOY_URL y DEPLOY_NTFY_TOPIC en el ambiente produccion." >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Aprobada, pero producción no cambió::Faltan los secretos DEPLOY_URL y DEPLOY_NTFY_TOPIC del ambiente produccion. Si todavía no está instalada, es lo esperado: el instalador toma esta versión. Si ya lo está, cargalos y aprobala de nuevo."
+            exit 1
           fi
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST --data-binary '' "https://ntfy.sh/$DEPLOY_NTFY_TOPIC") || true
           [[ $code == 200 ]] || { echo "::error::ntfy no aceptó el aviso ($code): en el servidor, sudo <clon>/deploy/switch.sh."; exit 1; }

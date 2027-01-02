@@ -279,6 +279,10 @@ sudo <clon de producción>/deploy/google-keys.sh
 curl -s https://<subdominio>/api/health; echo; curl -s https://<subdominio de producción>/api/health; echo
 ```
 
+**7. Lo último, sin esto las próximas aprobaciones no llegan:** en GitHub, *Settings* → *Environments* → `produccion` → *Environment
+secrets*, los dos de producción: `DEPLOY_URL` (`https://<subdominio de producción>`, sin `/` al final) y `DEPLOY_NTFY_TOPIC`, la línea que
+muestra, en [tu terminal](#tu-terminal-por-ssh), `sudo cat /home/ferrebress-produccion/ntfy-topic` (después, `clear`).
+
 Sin carpeta de sitios, sin `--caddy-sites-dir`. **Si GitHub no da máquinas** no hay botón para aprobar: agregar `--commit <commit>`, el de
 la última versión con imagen firmada, y después `sudo <clon de producción>/deploy/build-here.sh`.
 
@@ -295,7 +299,8 @@ existe es la de preproducción.
 3. *Deployment branches and tags* → *Selected branches and tags* → `main`.
 4. *Environment secrets*, los dos de [A5](#4-conectar-github-con-el-servidor-a5) con los valores de producción: `DEPLOY_URL`
    (`https://<subdominio de producción>`) y `DEPLOY_NTFY_TOPIC` (`sudo cat /home/ferrebress-produccion/ntfy-topic`, en tu terminal). Antes de
-   instalar no existen: se cargan después.
+   instalar no existen: se cargan al final de la instalación. Hasta entonces, una aprobación termina **en rojo** y dice «Aprobada,
+   pero producción NO cambió»: la primera vez es lo esperado, y el instalador toma esa versión.
 
 **Cada vez**, con el local cerrado:
 1. *Actions* → «Pasar a producción» → *Run workflow* → *Run workflow*.
@@ -331,8 +336,11 @@ sumar las direcciones nuevas sin sacar las viejas ([Cambiar la dirección](#camb
 1. **En cada computadora que vende:** con internet, abrir la aplicación y mirar que no diga «ventas guardadas». Si dice, esperar que salgan. «Salir».
 2. **En el viejo**, sacar los datos y apagarlo, así nadie carga nada que se pierda:
    ```sh
-   sudo <clon de producción>/deploy/data-copy.sh export ~/mudanza.tar.gz && fbr systemctl --user stop ferrebress-produccion
+   sudo <clon de producción>/deploy/data-copy.sh export ~/mudanza.tar.gz
+   sudo loginctl disable-linger ferrebress-produccion && sudo systemctl stop user@$(id -u ferrebress-produccion)
    ```
+   El segundo apaga todo lo de producción, también quien escucha los avisos de versión, y no lo prende un reinicio de la máquina ni
+   una aprobación. No alcanza con parar la aplicación: quedarían dos producciones andando.
 3. Pasar el archivo con `scp` y, **en el nuevo**:
    ```sh
    sudo <clon de producción>/deploy/data-copy.sh --instalacion ferrebress-produccion import ~/mudanza.tar.gz
@@ -344,10 +352,13 @@ sumar las direcciones nuevas sin sacar las viejas ([Cambiar la dirección](#camb
      --email <correo> --email-again <correo> --ambiente produccion
    ```
 6. En la aplicación: conectar Google Drive y el Gmail, y cargar las claves. No viajan en ningún archivo.
-7. Una venta chica, anularla, y «Hacer una copia ahora». Borrar `mudanza.tar.gz` en los dos: tiene datos de clientes.
-8. Una semana después, en el viejo: `sudo <clon de producción>/deploy/uninstall.sh --instalacion ferrebress-produccion --borrar-datos`.
+7. **En GitHub**, ambiente `produccion`: `DEPLOY_NTFY_TOPIC` con el tema del servidor **nuevo** (es otro) y, si cambió la
+   dirección, `DEPLOY_URL`. Si no, las aprobaciones le siguen avisando al viejo.
+8. Una venta chica, anularla, y «Hacer una copia ahora». Borrar `mudanza.tar.gz` en los dos: tiene datos de clientes.
+9. Una semana después, en el viejo: `sudo <clon de producción>/deploy/uninstall.sh --instalacion ferrebress-produccion --borrar-datos`.
 
-**Si algo sale mal antes del 7:** volver la IP en DuckDNS y, en el viejo, `fbr systemctl --user start ferrebress-produccion`.
+**Si algo sale mal antes de vender en el nuevo:** volver la IP en DuckDNS y los secretos de GitHub, y en el viejo
+`sudo loginctl enable-linger ferrebress-produccion`, que prende todo otra vez.
 
 | Cómo van los datos | Huellas y sesiones | Fotos de productos | Cuándo |
 | --- | --- | --- | --- |

@@ -245,6 +245,13 @@ muda después: [guía](../../deploy/oracle/README.md#producción-en-el-servidor-
 **El día, en orden.**
 0. **Pendiente, lo primero: proponerle otra vez al responsable la vigilancia desde afuera** (UptimeRobot, §8). Pidió que se le vuelva a
    preguntar cuando diga que pasa a producción. No hay nada construido.
+   **Y la otra decisión, proteger `main`** (ADR-0041): hoy cualquiera con permiso de escritura en el repositorio puede cambiar el flujo que
+   aprueba y poner una versión sin el responsable.
+   - *Recomendado: sí,* antes de instalar: una regla en GitHub para que a `main` se entre solo por PR con «revisar» en verde, sin excepciones.
+   - *Qué cambia:* lo que hoy va derecho a `main` (`proceso-sdd/`, Constitución 8.5) pasaría por un PR, y hay que cambiar esa regla. El
+     robot de las capturas no se entera: empuja a la rama de cada PR, no a `main`. Publicar la demo tampoco: usa otra rama.
+   - *Límite:* un PR con todo en verde lo puede mergear cualquiera con escritura. Pedir además la aprobación del responsable en los que
+     tocan `.github/` y `deploy/` lo cierra del todo, pero frena cada uno de esos cambios hasta que la dé.
 1. Días antes: el nombre de DuckDNS, los proyectos de Google (`deploy/google.sh`), el ambiente `produccion` de GitHub, las planillas a mano.
 2. `majorVersion` a 1 (A16) y, cuando corra en pruebas, aprobarla para producción.
 3. Con el local cerrado, los comandos de la [guía](../../deploy/oracle/README.md#producción-en-el-servidor-de-pruebas). Cargar los dos secretos de GitHub.

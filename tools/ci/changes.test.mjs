@@ -330,7 +330,7 @@ describe("workflows", () => {
     let readers = 0;
     for (const name of readdirSync(workflows).filter((file) => file.endsWith(".yml")))
       for (const job of jobsOf(readFileSync(new URL(name, workflows), "utf8"))) {
-        const reads = job.search(/tools\/ci\/(docs-only|main-image-commit)\.sh/);
+        const reads = job.search(/tools\/ci\/(docs-only|main-image-commit|approved-commit)\.sh/);
         if (reads === -1) continue;
         readers++;
         const install = job.search(

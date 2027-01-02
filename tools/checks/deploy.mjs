@@ -29,9 +29,15 @@ const steps = [
     run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/image-sha.test.mjs"],
   },
   {
-    name: "pruebas de tools/ci/approval-summary.mjs",
-    tools: ["git"],
-    run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/approval-summary.test.mjs"],
+    name: "pruebas de publicar.yml y su resumen",
+    tools: ["git", "bash", "jq"],
+    run: [
+      process.execPath,
+      "--test",
+      "--test-reporter=dot",
+      "tools/ci/approval-summary.test.mjs",
+      "tools/ci/publicar.test.mjs",
+    ],
   },
   {
     name: "pruebas de tools/ci/url-dependencies.mjs",
@@ -62,7 +68,7 @@ const steps = [
   { name: "pruebas de la instalación", tools: ["bash"], run: ["bash", "deploy/install_test.sh"] },
   {
     name: "pruebas de varias instalaciones en una máquina",
-    tools: ["bash", "flock", "python3"],
+    tools: ["bash", "flock", "python3", "fallocate"],
     run: ["bash", "deploy/several_test.sh"],
   },
   { name: "pruebas de ntfy-listen.sh", tools: ["bash"], run: ["bash", "deploy/ntfy-listen_test.sh"] },

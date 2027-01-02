@@ -72,10 +72,20 @@ check_room() {
   echo "Lugar: bien (memoria: hay $available MB libres y hacen falta $needed; disco: $disk_gb GB para esta y quedan $((free / GB - disk_gb)))."
 }
 
+# Whether every byte of that disk is really taken, after taking again what is not: making its file system, or an
+# «fstrim -a», gives blocks back to the machine and leaves the file with holes that anyone could fill.
+hold_disk() {
+  local size blocks
+  size=$(stat -c %s "$1")
+  fallocate -l "$size" "$1" 2>/dev/null || return 1
+  blocks=$(stat -c %b "$1")
+  ((blocks * 512 >= size))
+}
+
 mount_unit() { systemd-escape --path --suffix=mount "$APP_HOME"; }
 
 # Production's own disk: a file with every block taken, mounted as its home on each boot. Before its user exists, so its
-# home never changes place afterwards. Run again, it only mounts it; one cut halfway leaves a .new that starts over.
+# home never changes place afterwards. Run again, it takes back what was given up and mounts it; one cut halfway leaves a .new that starts over.
 own_disk() {
   local disk unit
   disk=$(app_disk)
@@ -83,8 +93,12 @@ own_disk() {
     if id "$APP_USER" &>/dev/null || ! wants_own_disk; then return 0; fi
     rm -f -- "${disk:?}.new"
     (umask 077 && fallocate -l "${PRODUCTION_DISK_GB}GB" "$disk.new")
-    mkfs.ext4 -q -F -m 0 "$disk.new"
+    mkfs.ext4 -q -F -m 0 -E nodiscard "$disk.new"
+    hold_disk "$disk.new" ||
+      fail "El disco de $APP_NAME no quedó reservado entero ($disk.new): otra instalación podría ocupar su lugar. No instalé nada; mirá el disco de la máquina (df -h $DISKS)."
     mv -f -- "$disk.new" "$disk"
+  elif ! hold_disk "$disk"; then
+    echo "AVISO: el disco de $APP_NAME ($disk) no está reservado entero y no hay lugar para completarlo: liberá espacio en la máquina y volvé a correr el instalador."
   fi
   unit=$(mount_unit)
   printf '# %s (deploy/install-room.sh): its own disk, which no other installation can fill (ADR-0032 §12).\n[Mount]\nWhat=%s\nWhere=%s\nType=ext4\nOptions=loop\n\n[Install]\nWantedBy=multi-user.target\n' \

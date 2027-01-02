@@ -144,7 +144,8 @@ anterior (se actualizan al abrir, ADR-0036).
      1. toma la versión que **corre en pruebas en ese momento** (se la pregunta), comprueba su firma y escribe qué agrega a la última
         aprobada: los títulos de los cambios y si cambia la base;
      2. el ambiente `produccion` de GitHub espera la **aprobación de su revisor**. Sin ella no corre nada ni se entregan los
-        secretos; si el ambiente no tiene revisor, el paso 1 falla;
+        secretos; si el ambiente no tiene revisor, o no se pudo armar el resumen, el paso 1 falla. Una corrida nueva cancela las que
+        quedaron esperando;
      3. aprobada, firma **el mismo digest** con la identidad de este workflow en `main` (anotaciones `commit`, `canal=estable` y
         `orden`, la hora), mueve `:estable`, avisa a producción por su propio tema y espera su salud.
      No construye nada. El servidor exige **las dos firmas**, así que mover la etiqueta, o publicar desde otra rama, no alcanza; y
@@ -162,8 +163,13 @@ anterior (se actualizan al abrir, ADR-0036).
 ## Lo que se pierde
 - El proceso de actualización es complejo.
 - Volver a antes de una migración pierde lo cargado desde entonces. La página de la aprobación lo avisa antes.
-- **Quien administra el repositorio puede aprobar, sacar el revisor o cambiar `main`:** la aprobación vale lo que vale esa cuenta, con su
-  verificación en dos pasos.
+- **La firma de la aprobación no prueba que alguien aprobó.** Prueba que la hizo `publicar.yml` desde `main`; el certificado no dice
+  que el ambiente `produccion` haya esperado a su revisor. Quien pueda escribir en `main` puede sacarle ese paso al archivo y firmar
+  cualquier versión publicada. **Hoy `main` no está protegida,** así que eso incluye a toda cuenta, token o agente con permiso de
+  escritura en el repositorio. Proteger `main` lo cierra; es una decisión pendiente del responsable
+  ([análisis](../analisis/instalacion-facil.md), «El día, en orden»).
+- Quien administra el repositorio puede aprobar, sacar el revisor o la protección: vale lo que vale esa cuenta, con su verificación en
+  dos pasos.
 - Un cambio que rompe el contrato y no sube el número se descubre en uso; lo cubre la revisión del PR.
 
 ## Se revisa si

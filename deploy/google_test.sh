@@ -21,7 +21,7 @@ setup() {
 echo "gcloud $*" >>"$FAKE/calls"
 case "$1 $2" in
   "config get-value") echo dueno@example.com ;;
-  "projects list") cat "$FAKE/projects" ;;
+  "projects list") [[ ! -f $FAKE/list-fails ]] || exit 1; cat "$FAKE/projects" ;;
   "projects create") echo "$3" >>"$FAKE/projects" ;;
 esac
 E
@@ -78,6 +78,11 @@ test_the_project_is_made_once_and_only_with_a_yes() {
   check "again: the same one" "$(google 's\n\n\n\n\n\n' --parte ingreso --domain shop.test) $(made) $(said 'sigo con ese')" "0 1 1"
   echo another >>"$FAKE/projects"
   check "two with the same labels: it stops" "$(google 's\n' --parte ingreso --domain shop.test) $(said 'Hay más de un proyecto')" "1 1"
+  : >"$FAKE/projects"
+  : >"$FAKE/calls"
+  touch "$FAKE/list-fails"
+  check "Google does not say which there are: it stops, without taking it as none" \
+    "$(google 's\ns\n\n\n\n\n\n' --parte ingreso --domain shop.test) $(made) $(said 'no dijo qué proyectos hay')" "1 0 1"
   check "no project is ever deleted" "$(grep -c delete "$FAKE/calls" || true)" 0
 }
 

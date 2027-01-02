@@ -93,10 +93,12 @@ find_project() {
 }
 
 choose_project() {
-  local found=() name="$APP_NAME $PART $ENVIRONMENT"
+  local found=() projects name="$APP_NAME $PART $ENVIRONMENT"
   PROJECT=$APP_NAME-$PART-xxxxxx
   if [[ $DRY == no ]]; then
-    mapfile -t found < <(find_project)
+    projects=$(find_project) ||
+      fail "Google no dijo qué proyectos hay (arriba dice por qué). Sin saberlo no creo otro: volvé a correr el comando. No cambió nada."
+    [[ -z $projects ]] || mapfile -t found <<<"$projects"
     [[ ${#found[@]} -le 1 ]] || fail "Hay más de un proyecto de Google para esto (${found[*]}): dejale las etiquetas solo al que se usa, en $CONSOLE/iam-admin/labels. No cambió nada."
   fi
   if [[ ${#found[@]} -eq 1 ]]; then

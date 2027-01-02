@@ -71,7 +71,7 @@ E
     fake groupdel <<<'rm "${FAKE:?}/groups/${1:?}"'
     fake getent quiet <<<'[[ -f $FAKE/groups/$2 ]] && echo "$2:x:1500:caddy"'
     fake systemd-escape quiet <<<'echo "$(basename "${*: -1}").mount"'
-    fake fallocate <<<'echo "$2" >"$3"'
+    fake fallocate <<<'[[ -s $3 ]] || echo "$2" >"$3"'
     fake ss quiet <<<'cat "$FAKE/listening" 2>/dev/null || true'
   }
   fake systemctl <<'E'
@@ -271,6 +271,32 @@ test_production_goes_first() {
   machine
   check "production alone on its machine: the whole disk is its" \
     "$(installer "$PROD" --domain produccion.test --ambiente produccion --commit "$OLD") $(ls "$FAKE/disks")" "0 "
+}
+
+# With the real fallocate and mkfs.ext4, on a small disk: making the file system must not give its blocks back.
+test_productions_disk_is_really_taken() {
+  local real_path=$PATH:/usr/sbin:/sbin out status=0
+  machine
+  rm "$FAKE/bin/fallocate" "$FAKE/bin/mkfs.ext4"
+  installer "$TEST" --domain pruebas.test --ambiente pruebas >/dev/null
+  PATH=$FAKE/bin:$real_path
+  # shellcheck disable=SC2016 # the script's own text
+  sed -i 's/fallocate -l "${PRODUCTION_DISK_GB}GB"/fallocate -l 64MB/' "$PROD/install-room.sh"
+  installer "$PROD" --domain produccion.test --ambiente produccion --commit "$OLD" >/dev/null
+  out=$FAKE/disks/$APP_NAME-produccion-disk.img
+  check "every block of its 64 MB is the file's, and it is a file system" \
+    "$(stat -c %s "$out") $(($(stat -c '%b * 512 >= %s' "$out"))) $(od -An -tx2 -j1080 -N2 "$out" | tr -d ' ')" "64000000 1 ef53"
+  fallocate --punch-hole -o 30000000 -l 20000000 "$out"
+  check "  given up afterwards (fstrim -a), the installer takes them again" \
+    "$(($(stat -c '%b * 512 >= %s' "$out"))) $(installer "$PROD" --domain produccion.test --ambiente produccion) $(($(stat -c '%b * 512 >= %s' "$out")))" "0 0 1"
+  machine
+  installer "$TEST" --domain pruebas.test --ambiente pruebas >/dev/null
+  # A machine that says yes and takes nothing.
+  # shellcheck disable=SC2016 # expanded by the fake
+  fake fallocate <<<'truncate -s 64MB "$3"'
+  installer "$PROD" --domain produccion.test --ambiente produccion --commit "$OLD" >/dev/null || status=$?
+  check "a disk that is not really taken stops, and says so, before the user is made" \
+    "$(said 'no quedó reservado entero') $(ls "$FAKE/home") $([[ -e $FAKE/disks/$APP_NAME-produccion-disk.img ]] && echo disk)" "1 $APP_NAME "
 }
 
 test_caddy_is_installed_when_missing() {

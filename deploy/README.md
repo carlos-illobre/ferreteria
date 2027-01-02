@@ -44,7 +44,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
 | `../.github/workflows/imagen.yml` | Construye la imagen al lado de la revisión de `main` (la llama `revision.yml`), comprueba su peso y la deja en un artefacto, con su SHA-256 en el registro del trabajo, sin publicar; lee `app.conf` | Genérico |
 | `../.github/workflows/deploy.yml` | «Despliegue»: si la revisión pasó, publica la imagen del artefacto (solo con el SHA-256 de ese registro, `tools/ci/image-sha.mjs`), la firma, avisa y espera la salud; lee `app.conf` | Genérico |
-| `../.github/workflows/publicar.yml` | «Pasar a producción»: a mano y con la aprobación del responsable, la versión que corre en pruebas pasa a `:estable` (`tools/ci/approval-summary.mjs` escribe qué trae) | Genérico |
+| `../.github/workflows/publicar.yml` | «Pasar a producción»: a mano y con la aprobación del responsable, la versión que corre en pruebas pasa a `:estable` (`tools/ci/approval-summary.mjs` escribe qué trae desde la última aprobada, `tools/ci/approved-commit.sh`) | Genérico |
 | `../.github/workflows/revision.yml` (trabajo `cambios`), `../tools/ci/` | Decide qué corre un cambio: `changes.mjs` (documentación o código; si cambió la imagen), `docs-only.sh`, `main-image-commit.sh` (el commit de `:main`, solo si está firmada); `url-dependencies.mjs` audita las dependencias instaladas desde una dirección; `image-sha.mjs` compara la imagen bajada con el SHA-256 del registro que la construyó | Genérico; las carpetas de código de `changes.mjs` se ajustan si el proyecto tiene otra estructura |
 
 ## app.conf
@@ -127,7 +127,8 @@ su dirección. No comparten nada más que la máquina y Caddy.
   el disco 15 GB para producción (5 para otra) dejando libre el 10 % (5 GB como mínimo).
 - **Producción primero:** más peso en el procesador (`user-<uid>.slice.d/`), la última en cortarse si falta memoria
   (`user@<uid>.service.d/`) y, con otra instalación al lado, un disco propio de 15 GB: `/var/lib/<nombre>-disk.img`, montado en
-  `/home/<nombre>` por `home-….mount`. Agrandarlo, sin parar nada:
+  `/home/<nombre>` por `home-….mount`. El instalador comprueba que esté reservado entero; un `fstrim -a` a mano lo suelta, y volver a correr el
+  instalador lo toma otra vez. Agrandarlo, sin parar nada:
   ```sh
   sudo fallocate -l 30GB /var/lib/<nombre>-disk.img
   disco=$(findmnt -no SOURCE /home/<nombre>) && sudo losetup -c "$disco" && sudo resize2fs "$disco"
