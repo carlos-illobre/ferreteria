@@ -58,6 +58,11 @@ const fill = async (load) => {
   const { seedFile } = await load("/src/backend/db/seed/seedFile.ts");
   await seedFile(E2E_DB_FILE, now);
   const db = openDatabase(E2E_DB_FILE);
+  // At its minimum: a machine with little room left is not what this tries.
+  await db
+    .insertInto("param")
+    .values({ id: "backupFreeSpacePercent", value_e4: 5 * 10_000, updated_at: now.toISOString() })
+    .execute();
   await vacuumInto(db, join(E2E_DB_FILE, "..", `${basename(E2E_DB_FILE)}.before-20261210T150000Z`));
   await db
     .insertInto("customer")
