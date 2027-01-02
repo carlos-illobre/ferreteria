@@ -27,6 +27,7 @@ const {
   E2E_BACK_TOKEN,
 } = process.env;
 const { E2E_RECEIPT_TOKEN, E2E_OFFLINE_SELLER_TOKEN, E2E_CUT_LEAVER_TOKEN } = process.env;
+const { E2E_ANA_TOKEN, E2E_ANA_PHONE_TOKEN, E2E_BETO_TOKEN } = process.env;
 const { E2E_LEAVING_EMAIL, E2E_LEAVING_PHONE_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
@@ -166,6 +167,7 @@ await db
 // RF-PN-12: two more invented accounts, of Procesos only (no other test uses them; adminPartial adds the seventh):
 // the eighth may only look at the diagrams, the ninth may also change them but not delete them.
 const { businessRoles } = await load("/src/shared/roles/factoryRoles.ts");
+const sells = ["sell.charge", "products.view", "sales.view", "sales.paper", "reports.view"];
 const ownRoles = [
   { n: 8, name: "Mira procesos", permissions: ["processes.view"], token: E2E_PROCESSES_VIEW_TOKEN },
   {
@@ -189,13 +191,16 @@ const ownRoles = [
     ...{ n: 24, name: "Mira los números", token: E2E_MANAGER_TOKEN },
     permissions: businessRoles.find(({ name }) => name === "Gerente").permissions,
   },
+  // RF-VE-19, RF-VE-20, RF-RE-06: two that sell on the same day (whoSold.spec.ts only).
+  { n: 25, name: "Vende a la mañana", person: "Ana Prueba", permissions: sells, token: E2E_ANA_TOKEN },
+  { n: 26, name: "Vende a la tarde", person: "Beto Prueba", permissions: sells, token: E2E_BETO_TOKEN },
 ];
-for (const { n, name, permissions, token, isConfirmed } of ownRoles) {
+for (const { n, name, person = null, permissions, token, isConfirmed } of ownRoles) {
   const userId = `00000000-0000-7000-8000-000000000${900 + n}`;
   const roleId = `00000000-0000-7000-8000-000000000${950 + n}`;
   await db
     .insertInto("authorized_user")
-    .values({ id: userId, email: `usuario${n}@ejemplo.com`, created_at: now.toISOString() })
+    .values({ id: userId, email: `usuario${n}@ejemplo.com`, name: person, created_at: now.toISOString() })
     .execute();
   await db
     .insertInto("role")
@@ -227,6 +232,7 @@ await db
     [
       [E2E_CAREFUL_PHONE_TOKEN, "923"],
       [E2E_MANAGER_PHONE_TOKEN, "924"],
+      [E2E_ANA_PHONE_TOKEN, "925"],
     ].map(([token, user]) => ({
       ...session(token, 0, "phone", monthLater, dayEnd),
       user_id: `00000000-0000-7000-8000-000000000${user}`,
