@@ -1,0 +1,1 @@
+import{a as e}from"./logo-B3pDz33d.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};

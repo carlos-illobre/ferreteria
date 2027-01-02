@@ -1,0 +1,1 @@
+import{k as e}from"./logo-B3pDz33d.js";var t=(t,n)=>e(()=>{let e=t.current;if(!e||!n)return;let r=Object.entries({focus:()=>e.select(),mousedown:t=>{document.activeElement!==e&&(t.preventDefault(),e.focus())}});for(let[t,n]of r)e.addEventListener(t,n);return()=>{for(let[t,n]of r)e.removeEventListener(t,n)}},[n]);export{t};
