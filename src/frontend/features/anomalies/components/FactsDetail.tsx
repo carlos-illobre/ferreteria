@@ -12,7 +12,11 @@ type FactsOf = Extract<AnomalyDetail, { type: "facts" }>;
 // RF-VE-09 RF-US-22: the sale that closed the cash register of another day.
 const SaleLink = ({ label, path }: NonNullable<FactsOf["saleLink"]>): JSX.Element | null => {
   const navigate = useNavigate();
-  return canDo("sales.view") ? <LinkButton onClick={() => navigate(path)}>{label}</LinkButton> : null;
+  return canDo("sales.view") ? (
+    <LinkButton class={styles.link} onClick={() => navigate(path)}>
+      {label}
+    </LinkButton>
+  ) : null;
 };
 
 // An error, a suspicious request or a copy: what it means in words and what is known of it; for an error, where in

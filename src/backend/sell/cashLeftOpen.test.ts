@@ -50,7 +50,7 @@ describe("a day left open", () => {
         ...{ alt: "Ver la venta", origin: sold },
         detail: {
           facts: [
-            ["Se abrió", "mar 22/12 · 09:12"],
+            ["Se abrió", "mar\u00a022/12\u00a009:12"],
             ["Con la venta", "$ 2.000"],
             ["Cambio", "$ 1.000"],
           ],
@@ -62,11 +62,11 @@ describe("a day left open", () => {
         detail: {
           note: expect.stringContaining("Nadie contó la plata"),
           facts: [
-            ["Se cerró", "Con la última venta · lun 21/12 · 18:42"],
+            ["Se cerró", "Con la última venta · lun\u00a021/12\u00a018:42"],
             ["Tendría que haber", "$ 9.000"],
             ["Efectivo", "$ 4.000"],
             ["Mercado Pago", "$ 5.000"],
-            ["La cerró la venta", "mar 22/12 · 09:12 · $ 2.000"],
+            ["La cerró la venta", "mar\u00a022/12\u00a009:12 · $ 2.000"],
           ],
           saleLink: { path: sold },
         },

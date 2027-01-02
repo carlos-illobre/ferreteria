@@ -11,9 +11,9 @@ describe("the anomalies of a cash register that moved by itself", () => {
     });
     expect(shown?.detail).toMatchObject({
       facts: [
-        ["Se cerró", "Sin ventas · lun 14/12 · 08:30"],
+        ["Se cerró", "Sin ventas · lun\u00a014/12\u00a008:30"],
         ["Tendría que haber", "$ 0"],
-        ["La cerró la venta", "mar 15/12 · 09:12 · $ 2.000"],
+        ["La cerró la venta", "mar\u00a015/12\u00a009:12 · $ 2.000"],
       ],
     });
   });

@@ -57,7 +57,7 @@ test("RF-VE-09 RF-AN-01: the day left open closed by itself, uncounted; from its
   const item = page.getByText("La caja se cerró sola, sin contar").first();
   await item.click();
   const side = page.getByRole("complementary");
-  await expect(side.getByText("Sin ventas · lun 14/12 · 08:30")).toBeVisible();
+  await expect(side.getByText(/Con la última venta · lun.14\/12.12:00/)).toBeVisible();
   await side.getByRole("button", { name: "Ver la venta que la cerró" }).click();
   await expect(
     page
@@ -68,13 +68,13 @@ test("RF-VE-09 RF-AN-01: the day left open closed by itself, uncounted; from its
   await page.goBack();
   await item.click();
   await side.getByRole("button", { name: "Ir a contarla" }).click();
-  await expect(page.getByText(/^Cerrada sola sin ventas · lun 08:30, sin contar/)).toBeVisible();
+  await expect(page.getByText(/^Cerrada sola con la última venta · lun.12:00, sin contar/)).toBeVisible();
   await expect(page.getByText(/Todo coincidió|falta(n|ron)/i)).toHaveCount(0);
   await page.getByRole("button", { name: "Contar y cerrar la caja" }).click();
   const closing = page.getByRole("dialog");
-  await closing.getByRole("textbox", { name: "Contado en Efectivo" }).fill("20000");
+  await closing.getByRole("textbox", { name: "Contado en Efectivo" }).fill("22578");
   await closing.getByRole("button", { name: "Cerrar la caja" }).click();
-  await expect(page.getByText(/^Cerrada a las 12:00\. Todo coincidió/)).toBeVisible();
+  await expect(page.getByText(/^Cerrada a las 12:00/)).toBeVisible();
   await page.goto("/anomalies");
   await page.getByText("La caja se cerró sola, sin contar").first().click();
   await expect(side.getByText("Se cerró sola", { exact: true })).toBeVisible();

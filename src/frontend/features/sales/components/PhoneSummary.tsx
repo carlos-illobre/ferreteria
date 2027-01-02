@@ -33,7 +33,7 @@ const openText = ({ time, change, isAutomatic }: CashOpening): string =>
 // Closed: a pill with how it went; open: how many sales and since when; or not opened yet.
 const State = ({ day }: { day: SalesDay }): JSX.Element => {
   if (day.close) return <ClosedPill {...day.close} />;
-  if (day.uncounted) return <Pill class={styles.wide}>Cerrada sola, sin contar</Pill>;
+  if (day.uncounted) return <>Falta contar la plata de ese día</>;
   if (!day.opening) return <>La caja todavía no se abrió</>;
   const live = day.sales.filter((sale) => !sale.voidNote).length;
   return <>{`${countText(live, "venta")} · ${openText(day.opening)}`}</>;

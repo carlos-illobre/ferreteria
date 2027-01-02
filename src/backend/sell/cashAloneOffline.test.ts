@@ -70,10 +70,11 @@ describe("a sale that arrives later", () => {
     await act("open", { day: tuesday, time: "08:00", change: 0 });
     at(wednesday, "08:00");
     await act("open", { day: wednesday, time: "08:00", change: 0 });
+    await arrives(tuesday, "17:00");
     await arrives(tuesday, "18:30");
     expect((await day(wednesday)).uncounted).toBeNull();
     await sell();
-    expect((await day(tuesday)).uncounted).toMatchObject({ time: "18:30", expected: 18_000, late: null });
+    expect((await day(tuesday)).uncounted).toMatchObject({ time: "18:30", expected: 36_000, late: null });
   });
 
   it("RF-SC-18: if its day had closed by itself, it says what arrived later; counted then, it is in the count", async () => {

@@ -10,7 +10,7 @@ const Correct = (): JSX.Element => {
   const { layer } = useSales();
   return (
     <>
-      {" · "}
+      {" "}
       <LinkButton onClick={() => (layer.value = { kind: "change" })}>Corregir el cambio</LinkButton>
     </>
   );

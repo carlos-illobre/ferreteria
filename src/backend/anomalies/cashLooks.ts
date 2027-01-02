@@ -11,10 +11,10 @@ import { sumBy } from "@shared/arrays/sumBy";
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { parsed, reviewOnly, type Look } from "./anomalyLook";
 
-// «lun 14/12 · 18:42».
+// «lun 14/12 18:42», in one line.
 const moment = (at: string): string => {
   const day = businessDay(new Date(at));
-  return `${weekdayName(day, true).toLowerCase()} ${dayMonth(day)} · ${shopClock(new Date(at))}`;
+  return `${weekdayName(day, true).toLowerCase()}\u00a0${dayMonth(day)}\u00a0${shopClock(new Date(at))}`;
 };
 
 type Sale = AnomalyData<"cashAutoOpened">["sale"];
