@@ -1,56 +1,52 @@
-// One copy of the database to Drive (RF-CF-06, RF-CF-09, RF-CF-11, RF-CF-13, ADR-0048 §4, §6 and §9), for the timer
+// One copy of the database to every Google Drive (RF-CF-31, RF-CF-06, RF-CF-09, RF-CF-11, RF-CF-13, ADR-0048 §4, §6 and §9), for the timer
 // (C13) and «Hacer una copia ahora» (C16): one at a time; first the mark and the room, then the snapshot (nothing
 // uploaded when it did not change), the checks, the upload checked against Drive and its .json. Whatever happens, the
 // temporary files go; a failure ends the run with its reason and frees the slot for the next one. Its kind comes from
-// what asks for it and the copies before (copyKind); after a good one, Drive's list and the retention (tidyDrive).
+// what asks for it and the copies before (copyKind). With nothing changed it only goes where the last good one is not (sendToDrives).
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
-import { secretsDirOf } from "@backend/app/secretFiles";
 import { copyKindOf, pastRuns, type CopyRequest } from "./copyKind";
-import { noticeAnnualSoon, noticeSafekeep } from "./copyNotices";
-import { alertSizeJump, copyFailed } from "./copyProblems";
+import { noticeAnnualSoon } from "./copyNotices";
+import { copyFailed } from "./copyProblems";
 import { endRun, type CopyContext, type CopyRun } from "./copyRun";
 import { copyTargetOf } from "./copyTarget";
-import { openDrive } from "./drive/openDrive";
-import { lastGoodCopy } from "./lastGoodCopy";
+import { keptCopies } from "./keptCopies";
+import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { leftRuns } from "./leftRuns";
-import { prepareCopy } from "./prepareCopy";
+import { openDrives, type ReadyDrive } from "./openDrives";
+import { packCopy, takeCopySnapshot } from "./prepareCopy";
 import { readBackupSettings } from "./readBackupSettings";
-import { keepOf } from "./retention";
-import { checkedFolder, sendCopy } from "./sendCopy";
+import { completeLast, makeNew } from "./sendToDrives";
 import { startBackupRun } from "./startBackupRun";
-import { tidyDrive } from "./tidyDrive";
+import { tellMissed } from "./tellMissed";
 
 // busy: another copy or test is running; unconfigured: the server lacks BACKUP_APP or BACKUP_ENVIRONMENT.
 export type CopyOutcome = "done" | "unchanged" | "failed" | "busy" | "unconfigured";
 
+// The Drives that do not have the last good copy.
+const lackingOf = async (run: CopyRun, ready: readonly ReadyDrive[], last: GoodCopy) => {
+  const kept = (await keptCopies(run.db)).filter(({ id }) => id === last.id);
+  return ready.filter((drive) => !kept.some(({ slot }) => slot === drive.slot));
+};
+
 const makeCopy = async (run: CopyRun, settings: BackupSettingValues): Promise<"done" | "unchanged"> => {
-  const secretsDir = secretsDirOf(run.filesDir);
-  const drive = await openDrive({ ...run.google, settings, env: run.env, secretsDir });
-  const folder = await checkedFolder(run, drive);
+  const opened = await openDrives(run, settings);
   const last = await lastGoodCopy(run.db, run.startedAt);
-  const copy = await prepareCopy(run, { settings, last });
-  if (copy.isUnchanged) {
+  const snapshot = await takeCopySnapshot(run, { settings, last });
+  if (!snapshot.isUnchanged || !last)
+    return makeNew(run, opened, { settings, last, copy: await packCopy(snapshot) });
+  const lacking = await lackingOf(run, opened.ready, last);
+  if (lacking.length === 0) {
     await endRun(run, { status: "unchanged" });
+    await tellMissed(run, opened.missed);
     return "unchanged";
   }
-  const keep = keepOf({ kind: run.kind, startedAt: run.startedAt.toISOString() }, settings);
-  const sent = await sendCopy(run, { drive, folder, copy, keep });
-  const sizeBytes = copy.bytes.length;
-  await endRun(run, {
-    status: "done",
-    file_name: sent.name,
-    drive_file_id: sent.id,
-    size_bytes: sizeBytes,
-    sha256: copy.sha256,
-    keep_count: keep.keepCount,
-    keep_until: keep.keepUntil,
-  });
-  await alertSizeJump(run, { settings, last, sizeBytes });
-  await tidyDrive(run, { drive, folderId: folder.folderId, settings });
-  await noticeSafekeep(run, run.kind);
-  return "done";
+  const copy = await packCopy(snapshot);
+  // Compressed otherwise (another version of the server) it would not be the same file: it is a new copy.
+  return copy.sha256 === last.sha256
+    ? completeLast(run, { ...opened, ready: lacking }, { settings, last, copy })
+    : makeNew(run, opened, { settings, last, copy });
 };
 
 // ADR-0048 §7: the annual soon deleted is looked for on every scheduled copy that did not fail.

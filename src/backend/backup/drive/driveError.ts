@@ -13,12 +13,15 @@ export type DriveReason = Extract<
   | "folderMissing"
   | "wrongFolder"
   | "uploadChanged"
+  | "accountOut"
 >;
 
 export class DriveError extends Error {
   readonly reason: DriveReason;
   // Google's answer, when there was one.
   readonly status: number | null;
+  // The Drive it came from, when there are several (RF-CF-31); none, the first.
+  slot = 1;
 
   constructor(reason: DriveReason, status: number | null = null) {
     super(`Google Drive failed: ${reason}${status === null ? "" : ` (HTTP ${status})`}.`);

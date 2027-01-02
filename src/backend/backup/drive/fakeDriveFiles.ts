@@ -123,7 +123,9 @@ const oneFile = ({ drive }: Fake, url: URL, init: RequestInit): Response => {
 
 const usage = ({ drive }: Fake): Response => {
   const usedBytes = [...drive.files.values()].reduce((sum, file) => sum + file.bytes.length, 0);
-  return reply(200, { storageQuota: { usage: String(usedBytes), limit: "15000000000" } });
+  return reply(200, {
+    storageQuota: { usage: String(usedBytes), ...(!drive.isUnlimited && { limit: "15000000000" }) },
+  });
 };
 
 const routes: Record<string, (fake: Fake, url: URL, init: RequestInit) => Response> = {

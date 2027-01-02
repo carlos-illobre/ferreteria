@@ -67,9 +67,9 @@ Diseño técnico:
   servidor; el código y los parsers; los reportes; los registros. **Al restaurar en una máquina nueva**, lo que nombra
   un archivo que falta queda sin él y se ve como si nunca lo hubiera tenido, sin errores; las lecturas de documentos
   que esperaban confirmación se pierden y las planillas pendientes se descartan.
-- **RF-CF-08** `[SI]` **Solo la cuenta del responsable:** se conecta únicamente la cuenta de Google del ancla del
-  SuperAdministrador (RF-US-30); cualquier otra se rechaza sin decir cuál es la correcta, y ninguna pantalla muestra
-  ese correo. Nadie ve ni escribe el acceso a Drive: lo recibe el servidor directo de Google.
+- **RF-CF-08** `[SI]` **Solo cuentas de un SuperAdministrador:** el primer Google Drive es el de la cuenta del ancla
+  (RF-US-30); los otros (RF-CF-31), cada uno el de la cuenta de otro SuperAdministrador: quien ya puede ver todo lo que hay en una copia. Cualquier
+  otra se rechaza sin decir cuáles sirven, y ninguna pantalla muestra esos correos. Nadie ve ni escribe el acceso a Drive: lo recibe el servidor directo de Google.
 - **RF-CF-09** `[SI]` **Cuándo y cuánto se puede perder:** dentro del horario del local, cada cuántas horas se
   elige en Administración (al principio, cada 2; entre 1 y 8), más una **copia de cierre** todos los días, que tiene
   el día entero, y cuando se toca «Hacer una copia ahora». Una copia programada **se saltea si nada cambió** desde la
@@ -117,6 +117,15 @@ Diseño técnico:
   SuperAdministrador: quien conecta un Drive decide quién recibe todos los datos. Los otros vienen solo con él, que los tiene siempre, y se
   le pueden dar a un rol, con la huella (RF-US-29); hacer una copia y los ajustes necesitan el de ver. Los avisos y las anomalías de
   las copias los ve quien ve las copias; las marca revisadas quien cambia los ajustes. La pestaña aparece con cualquiera; cada botón, solo a quien puede usarlo.
+- **RF-CF-31** `[SI]` **Más de un Google Drive:** se pueden conectar varios, para que las copias estén en más de un lugar; cada copia va a todos.
+  - `[OK]` Hasta tres (`securityLimits.backupDrives`), cada uno con su cuenta de Google y su permiso; la misma cuenta dos veces se rechaza.
+    Se llaman «Google Drive», «Google Drive 2» y «Google Drive 3», y de cada uno se ve desde cuándo, la última copia que llegó, cuánto ocupan, cuánto
+    queda libre y, si anda mal, por qué. Desconectar uno pregunta antes y no toca a los otros.
+  - `[OK]` Uno que falla no frena a los demás. Una copia es buena si está en uno por lo menos, y dice en cuál no está. En el que falló se vuelve a intentar
+    con la copia siguiente; si nada cambió, se le manda la última, sin repetirla en los otros. Avisa con una anomalía, una vez hasta que le llegue otra.
+  - `[OK]` Cada uno guarda y borra lo suyo (RF-CF-10), y se sabe si falta una copia en cada uno. Restaurar y probar la restauración la traen
+    del primero que conteste; cada prueba empieza por uno distinto.
+  - `[OK]` Si una de esas personas deja de ser SuperAdministrador, a su Drive no se le mandan más copias, y se avisa.
 - **RF-CF-18** `[SI]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30),
   después del cierre, el sistema prueba dos copias: la última buena y la más vieja que se guarda (una sola vez si
   son la misma). A cada una la baja de Drive, comprueba su suma de control, que esté sana y que tenga las filas que

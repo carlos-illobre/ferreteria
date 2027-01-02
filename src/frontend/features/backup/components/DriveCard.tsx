@@ -1,29 +1,83 @@
-// CU-20 RF-CF-08 ADR-0048 §3: where the copies go: Google Drive connected, never with the account's email, with the folder
-// to move and «Desconectar», which asks first; or the way to connect it. The copies in Drive stay either way.
+// CU-20 RF-CF-08 RF-CF-31 ADR-0048 §3 §16: where the copies go: each Google Drive connected, by its number and never by its
+// account, with the last copy that got there, what the copies take, what is free and why the last one is not there; and
+// connecting another, or the first one. «Desconectar» asks first; the copies in it stay.
 import type { JSX } from "preact";
-import { Button, Card, Icon } from "@modules/ui-kit/client/ui/index";
+import { countText } from "@modules/es-ar/shared/countText";
+import { Button, Card, Icon, Pill } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
+import { driveName } from "@shared/backup/driveSlots";
+import { sizeText } from "@shared/backup/sizeText";
+import type { BackupDriveShown } from "@shared/backup/types";
 import { useBackup } from "../useBackup";
 import { FolderToMove } from "./BackupAlerts";
 import { PayrollNotice } from "./PayrollNotice";
 import styles from "./Parts.module.css";
 
-const Connected = (): JSX.Element => {
+const factsOf = ({ copies, bytes, freeBytes, since }: BackupDriveShown): string =>
+  [
+    `${countText(copies, "copia")}, ${sizeText(bytes)}`,
+    freeBytes === null ? null : `${sizeText(freeBytes)} libres`,
+    since && `conectado: ${since}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+const lastText = ({ lastGood }: BackupDriveShown): string =>
+  lastGood ? `Última copia: ${lastGood}` : "Todavía sin copias";
+
+const Actions = ({ drive }: { drive: BackupDriveShown }): JSX.Element => {
   const store = useBackup();
   return (
-    <div class={styles.row}>
-      <Icon name="shield-check" class={styles.icon} />
-      <b class={styles.text}>Conectado</b>
-      {canDo("backups.drives") && (
-        <Button size="sm" variant="danger" icon="cloud-off" onClick={() => (store.isAsking.value = true)}>
-          Desconectar
+    <span class={styles.driveActions}>
+      {!drive.isConnected && (
+        <Button size="sm" variant="soft" icon="link" onClick={() => void store.connect()}>
+          Volver a conectar
         </Button>
       )}
-    </div>
+      <Button
+        size="sm"
+        variant="danger"
+        icon="cloud-off"
+        label={`Desconectar ${driveName(drive.slot)}`}
+        onClick={() => (store.asking.value = drive.slot)}
+      >
+        Desconectar
+      </Button>
+    </span>
   );
 };
 
-const Connect = (): JSX.Element => {
+const looks = {
+  well: { icon: "shield-check", tone: "success", text: "Anda bien", row: "" },
+  bad: { icon: "cloud-off", tone: "error", text: "Con un problema", row: styles.isBad },
+} as const;
+
+const Drive = ({ drive }: { drive: BackupDriveShown }): JSX.Element => {
+  const look = looks[drive.isConnected && !drive.problem ? "well" : "bad"];
+  return (
+    <>
+      <div class={`${styles.row} ${look.row}`}>
+        <Icon name={look.icon} class={styles.icon} />
+        <span class={styles.text}>
+          <span class={styles.driveName}>
+            <b>{driveName(drive.slot)}</b>
+            <Pill size="sm" tone={look.tone}>
+              {look.text}
+            </Pill>
+          </span>
+          {drive.problem && <span class={styles.why}>{drive.problem}</span>}
+          <span>{lastText(drive)}</span>
+          <span class={styles.detail}>{factsOf(drive)}</span>
+        </span>
+        {canDo("backups.drives") && <Actions drive={drive} />}
+      </div>
+      <FolderToMove drive={drive} />
+    </>
+  );
+};
+
+// What the screen waits for: the first one.
+const NotConnected = (): JSX.Element => {
   const store = useBackup();
   return (
     <>
@@ -46,12 +100,35 @@ const Connect = (): JSX.Element => {
   );
 };
 
-export const DriveCard = (): JSX.Element => (
-  <Card title="Google Drive" isPop delay={40}>
-    <div class={styles.body}>
-      {useBackup().data.value.connection === "connected" ? <Connected /> : <Connect />}
-      <FolderToMove />
-      <PayrollNotice />
-    </div>
-  </Card>
-);
+// In the card's head: one more, for who wants the copies in more than one place.
+const ConnectAnother = (): JSX.Element | null => {
+  const store = useBackup();
+  if (!store.data.value.hasDrivePlace || !canDo("backups.drives")) return null;
+  return (
+    <Button
+      variant="soft"
+      size="sm"
+      icon="plus"
+      data-shortcut="backups.connect"
+      onClick={() => void store.connect()}
+    >
+      Conectar otro
+    </Button>
+  );
+};
+
+export const DriveCard = (): JSX.Element => {
+  const { connection, drives } = useBackup().data.value;
+  const isConnected = connection === "connected";
+  return (
+    <Card title="Dónde se guardan" help={isConnected && <ConnectAnother />} isPop delay={40}>
+      <div class={styles.body}>
+        {!isConnected && <NotConnected />}
+        {drives.map((drive) => (
+          <Drive key={drive.slot} drive={drive} />
+        ))}
+        <PayrollNotice />
+      </div>
+    </Card>
+  );
+};

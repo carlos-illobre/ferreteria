@@ -3,7 +3,7 @@
 // tells everyone with backups.view.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { noticesOf } from "@backend/app/noticesOf";
-import { connectTestApp, backupNotices, savedToken } from "./connectTestApp";
+import { connectTestApp, backupNotices, forgetToken, savedToken } from "./connectTestApp";
 import { connectThroughGoogle } from "./driveConnectFixtures";
 import { fakeDriveDeps, fakeRefreshToken } from "./drive/driveFixtures";
 import { openDrive } from "./drive/openDrive";
@@ -25,7 +25,7 @@ describe("connecting Google Drive", () => {
       redirect_uri: "http://localhost/api/backup/drive/callback",
       scope: "openid email https://www.googleapis.com/auth/drive.file",
       access_type: "offline",
-      prompt: "consent",
+      prompt: "select_account consent",
       code_challenge: expect.any(String),
       code_challenge_method: "S256",
       state: expect.any(String),
@@ -104,9 +104,10 @@ describe("connecting Google Drive", () => {
   });
 
   it("ADR-0048 §3.5: reconnecting uses the saved folder while Drive shows it with its mark", async () => {
-    const { test, google } = await connectTestApp();
+    const { test, google, secretsDir } = await connectTestApp();
     await connectThroughGoogle(test, google);
     const first = await test.db.selectFrom("backup_drive").selectAll().execute();
+    await forgetToken(secretsDir);
     const again = await connectThroughGoogle(test, google);
     expect(again.callback.headers.get("Location")).toBe("/backups?drive=connected");
     expect(await test.db.selectFrom("backup_drive").selectAll().execute()).toEqual(first);
@@ -119,8 +120,9 @@ describe("connecting Google Drive", () => {
   ])(
     "ADR-0048 §3.5: when the saved folder %s, reconnecting makes a new one, same installId",
     async (_, name, change) => {
-      const { test, google } = await connectTestApp();
+      const { test, google, secretsDir } = await connectTestApp();
       await connectThroughGoogle(test, google);
+      await forgetToken(secretsDir);
       const first = await test.db.selectFrom("backup_drive").selectAll().executeTakeFirstOrThrow();
       Object.assign([...google.drive.files.values()].find((file) => file.name === name) as object, change);
       await connectThroughGoogle(test, google);

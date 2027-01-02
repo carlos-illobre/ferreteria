@@ -35,7 +35,31 @@ const expected: ColumnKinds<BackupTables> = {
     is_waiting: "integer",
     held: "integer",
   },
-  backup_drive: { install_id: "text", folder_id: "text null", created_at: "text" },
+  backup_drive: {
+    install_id: "text",
+    folder_id: "text null",
+    created_at: "text",
+    connected_at: "text null",
+    cut_at: "text null",
+  },
+  backup_drive_more: {
+    slot: "integer",
+    user_id: "text",
+    install_id: "text",
+    folder_id: "text null",
+    created_at: "text",
+    connected_at: "text null",
+    cut_at: "text null",
+  },
+  backup_drive_copy: {
+    run_id: "text",
+    slot: "integer",
+    drive_file_id: "text null",
+    reason: "text null",
+    trashed_at: "text null",
+    missing_at: "text null",
+  },
+  backup_drive_space: { slot: "integer", free_bytes: "integer null", seen_at: "text" },
 };
 
 it("ADR-0022 §6: the tables of Copias de seguridad match the database the migrations leave", async () => {

@@ -323,13 +323,14 @@
 - **Muestra** (CU-20, con «Ver las copias»), de lo primero que importa a lo último:
   - lo que pide algo ahora: qué pasó al volver de Google, «Hay cambios sin copiar…»;
   - el estado: la última y la próxima copia, la última y la próxima prueba de restauración;
-  - Google Drive: conectado (nunca el correo), «Mové la carpeta…» hasta la primera copia buena. Sin conectar, esta tarjeta va primera;
+  - dónde se guardan: cada Google Drive con «Anda bien» o su problema, la última copia que le llegó, cuánto ocupan, cuánto queda libre y desde
+    cuándo (nunca el correo), y «Mové la carpeta…» hasta su primera copia buena. Sin ninguno conectado, esta tarjeta va primera;
   - las copias guardadas de cada tipo y lo que ocupan, la próxima anual que se borra y la copia para resguardar;
   - al costado (en el celular, los avisos arriba y lo demás abajo), los avisos de las copias y las últimas operaciones.
 - **Acciones,** cada una con su permiso (RF-CF-30): «Hacer una copia ahora» · «Ajustes», que se abren al costado (en el celular, una página) con
-  cada número de ADR-0048 §8, «Entre … y …» y su valor inicial, y se guardan desde el pie · «Conectar Google Drive» ·
-  «Desconectar», que pregunta antes.
-- **Estados:** sin configurar · sin copias (preproducción) · sin conectar · haciendo la copia · la última falló, con el motivo.
+  cada número de ADR-0048 §8, «Entre … y …» y su valor inicial, y se guardan desde el pie · «Conectar Google Drive» y
+  «Conectar otro» (hasta tres, RF-CF-31) · «Desconectar» cada uno, que pregunta antes.
+- **Estados:** sin configurar · sin copias (preproducción) · sin conectar · haciendo la copia · la última falló, con el motivo · un Drive con un problema, o que Google cortó · volver de Google.
 
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
@@ -515,7 +516,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16 | Parámetros por sección; el horario del local |
 | RF-CF-29 | P-23 | El modelo de IA, la clave de su proveedor y cada cuánto falla la lectura |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
-| RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20, RF-CF-30 | P-31 | Conexión, estado, avisos, registro y ajustes de las copias; cada cosa con su permiso |
+| RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31 | P-31 | Conexión, estado, avisos, registro y ajustes de las copias; cada cosa con su permiso |
 | RF-EM-01 a RF-EM-04 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
 | RNF-07 | Todas | Nada se imprime |

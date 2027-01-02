@@ -1,21 +1,27 @@
-// The copies Drive has against the ones backup_run keeps (RF-CF-13, ADR-0048 §9.4 and §11.6), after each good copy.
+// The copies each Drive has against the ones kept there (RF-CF-13, ADR-0048 §9.4 and §11.6), after each good copy.
 // After a restore backup_run comes empty (the snapshot does not carry it): first it is made again from the folder's
 // list, by the names and appProperties of this app's and environment's copies. Then a kept copy that Drive no longer
 // has, and that the app did not take out, is told once through reportBackupProblem and no longer counts as kept.
 import type { BackupCopyKind } from "@shared/backup/types";
+import type { Kysely } from "kysely";
 import { newId } from "@backend/app/newId";
+import type { Database } from "@backend/db/schema";
+import { leavePlace, placeCopy } from "./copyPlaces";
 import type { CopyTarget } from "./copyTarget";
 import type { CopyRun } from "./copyRun";
 import type { DriveFile } from "./drive/driveFile";
+import { keptCopies } from "./keptCopies";
 import { reportBackupProblem } from "./reportBackupProblem";
 
 const kinds = "frecuente|diaria|semanal|mensual|anual|manual";
 
+interface NamedCopy {
+  startedAt: string;
+  kind: BackupCopyKind;
+}
+
 // <app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz of this target only (§2, capa 4).
-export const copyNameOf = (
-  target: CopyTarget,
-  name: string,
-): { startedAt: string; kind: BackupCopyKind } | null => {
+export const copyNameOf = (target: CopyTarget, name: string): NamedCopy | null => {
   const prefix = `${target.app}-${target.environment}-`;
   const rest = name.startsWith(prefix) ? name.slice(prefix.length) : "";
   const found = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})T(\\d{2})(\\d{2})Z-(${kinds})\\.db\\.gz$`).exec(rest);
@@ -30,7 +36,7 @@ const countOf = (text: string | undefined): number | null =>
 const instantOf = (text: string | undefined): string | null =>
   text !== undefined && !Number.isNaN(Date.parse(text)) ? new Date(text).toISOString() : null;
 
-const rebuiltRow = (file: DriveFile, copy: { startedAt: string; kind: BackupCopyKind }) => ({
+const rebuiltRow = (file: DriveFile, copy: NamedCopy) => ({
   id: newId(new Date(copy.startedAt)),
   operation: "copy" as const,
   copy_kind: copy.kind,
@@ -39,7 +45,7 @@ const rebuiltRow = (file: DriveFile, copy: { startedAt: string; kind: BackupCopy
   started_at: copy.startedAt,
   finished_at: copy.startedAt,
   file_name: file.name,
-  drive_file_id: file.id,
+  drive_file_id: null,
   size_bytes: file.size,
   raw_bytes: null,
   sha256: file.appProperties["sha256"] ?? null,
@@ -55,59 +61,82 @@ const rebuiltRow = (file: DriveFile, copy: { startedAt: string; kind: BackupCopy
   is_notified: 1 as const,
 });
 
-// Only when backup_run has no copy but the one running.
-const rebuild = async (run: CopyRun, listed: readonly DriveFile[]): Promise<void> => {
-  const other = await run.db
+export interface ListedCopies {
+  slot: number;
+  listed: readonly DriveFile[];
+  // The copy that Drive just took.
+  lastId: string;
+}
+
+// Whether another copy was ever kept in that Drive.
+const hasOthers = async (db: Kysely<Database>, { slot, lastId }: ListedCopies): Promise<boolean> => {
+  const found =
+    slot === 1
+      ? await db
+          .selectFrom("backup_run")
+          .select("id")
+          .where("operation", "=", "copy")
+          .where("drive_file_id", "is not", null)
+          .where("id", "!=", lastId)
+          .executeTakeFirst()
+      : await db
+          .selectFrom("backup_drive_copy")
+          .select("run_id")
+          .where("slot", "=", slot)
+          .where("drive_file_id", "is not", null)
+          .where("run_id", "!=", lastId)
+          .executeTakeFirst();
+  return found !== undefined;
+};
+
+// The same copy, already known from another Drive, by its name; or a new row.
+const runOf = async (db: Kysely<Database>, file: DriveFile, copy: NamedCopy): Promise<string> => {
+  const known = await db
     .selectFrom("backup_run")
     .select("id")
     .where("operation", "=", "copy")
-    .where("id", "!=", run.runId)
+    .where("status", "=", "done")
+    .where("file_name", "=", file.name)
     .executeTakeFirst();
-  if (other) return;
-  const sent = await run.db
-    .selectFrom("backup_run")
-    .select("drive_file_id")
-    .where("id", "=", run.runId)
-    .executeTakeFirstOrThrow();
-  for (const file of listed) {
-    const copy = copyNameOf(run.target, file.name);
-    if (copy && file.id !== sent.drive_file_id)
-      await run.db.insertInto("backup_run").values(rebuiltRow(file, copy)).execute();
-  }
+  if (known) return known.id;
+  const row = rebuiltRow(file, copy);
+  await db.insertInto("backup_run").values(row).execute();
+  return row.id;
 };
 
-const reportMissing = async (run: CopyRun, listed: readonly DriveFile[]): Promise<void> => {
+// Only when nothing is known of that Drive but the copy it just took.
+const rebuild = async (run: CopyRun, asked: ListedCopies): Promise<void> => {
+  const { slot, listed } = asked;
+  if (await hasOthers(run.db, asked)) return;
+  const here = (await keptCopies(run.db)).filter((copy) => copy.slot === slot);
+  const known = new Set(here.map(({ driveFileId }) => driveFileId));
+  const found = listed.flatMap((file) => {
+    const copy = known.has(file.id) ? null : copyNameOf(run.target, file.name);
+    return copy ? [{ file, copy }] : [];
+  });
+  for (const { file, copy } of found)
+    await placeCopy(run.db, { runId: await runOf(run.db, file, copy), slot }, file.id);
+};
+
+const reportMissing = async (run: CopyRun, { slot, listed }: ListedCopies): Promise<void> => {
   const ids = new Set(listed.map(({ id }) => id));
-  const kept = await run.db
-    .selectFrom("backup_run")
-    .select(["id", "file_name", "drive_file_id", "copy_kind as copyKind", "started_at as copyAt"])
-    .where("operation", "=", "copy")
-    .where("status", "=", "done")
-    .where("trashed_at", "is", null)
-    .where("missing_at", "is", null)
-    .$narrowType<{ copyKind: BackupCopyKind }>()
-    .execute();
+  const gone = (await keptCopies(run.db)).filter((copy) => copy.slot === slot && !ids.has(copy.driveFileId));
   const now = run.clock();
-  for (const copy of kept.filter(({ drive_file_id }) => drive_file_id !== null && !ids.has(drive_file_id))) {
-    const { copyKind, copyAt } = copy;
+  for (const { id, kind: copyKind, startedAt: copyAt, fileName } of gone) {
     await reportBackupProblem(run.db, {
       reason: "copyMissing",
-      params: { name: String(copy.file_name) },
+      params: { name: fileName, drive: slot },
       now,
       anomaly: async () => ({
         type: "backupCopyMissing",
-        data: { copyKind, copyAt, seenAt: now.toISOString() },
+        data: { copyKind, copyAt, seenAt: now.toISOString(), drive: slot },
       }),
     });
-    await run.db
-      .updateTable("backup_run")
-      .set({ missing_at: now.toISOString() })
-      .where("id", "=", copy.id)
-      .execute();
+    await leavePlace(run.db, { runId: id, slot }, { missing_at: now.toISOString() });
   }
 };
 
-export const compareDriveCopies = async (run: CopyRun, listed: readonly DriveFile[]): Promise<void> => {
-  await rebuild(run, listed);
-  await reportMissing(run, listed);
+export const compareDriveCopies = async (run: CopyRun, asked: ListedCopies): Promise<void> => {
+  await rebuild(run, asked);
+  await reportMissing(run, asked);
 };

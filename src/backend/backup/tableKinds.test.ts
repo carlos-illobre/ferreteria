@@ -34,6 +34,8 @@ describe("tableKinds", () => {
     expect(technical.sort()).toEqual(
       [
         "audit_chain_check",
+        "backup_drive_copy",
+        "backup_drive_space",
         "backup_run",
         "backup_turn",
         "daily_run",

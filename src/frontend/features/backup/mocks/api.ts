@@ -74,10 +74,12 @@ export const getDriveConnect = async (): Promise<never> => {
   return new Promise(() => undefined);
 };
 
-// ADR-0048 §3: no more copies; those in Drive stay.
-export const deleteDrive: (key: string) => Promise<BackupData> = async () => {
+// ADR-0048 §3, §16: no more copies to that Drive; those in it stay.
+export const deleteDrive: (slot: number, key: string) => Promise<BackupData> = async (slot) => {
   await mockDelay(700);
-  return change(backupMockData.disconnected());
+  const data = state.get();
+  const drives = data.drives.filter((drive) => drive.slot !== slot);
+  return change(drives.length > 0 ? { ...data, drives, hasDrivePlace: true } : backupMockData.disconnected());
 };
 
 // The server's event when an operation ends (C16: backupChanged): the screen shows it without asking.

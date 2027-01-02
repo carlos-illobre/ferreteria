@@ -3,6 +3,7 @@
 // for the permission and a confirmation.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
+import { postJson } from "@backend/app/postJson";
 import { backupNotices, connectTestApp, savedToken } from "./connectTestApp";
 import { disconnectDrive } from "./disconnectDrive";
 import { connectThroughGoogle } from "./driveConnectFixtures";
@@ -15,7 +16,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const disconnect = { method: "POST" };
+const disconnect = postJson({});
 
 describe("disconnecting Google Drive", () => {
   it("CU-20: the token goes back to Google and its file away; the copies in Drive stay", async () => {
@@ -36,7 +37,7 @@ describe("disconnecting Google Drive", () => {
     test.setNow("2026-12-16T15:01:00.000Z");
     await test.request("/api/backup/drive/disconnect", disconnect);
     expect(await backupNotices(test.db, new Date("2026-12-16T15:01:00.000Z"))).toEqual([
-      "Usuario de prueba desconectó Google Drive: se dejan de hacer copias. Las que están en Drive quedan.",
+      "Usuario de prueba desconectó Google Drive: ahí no se guardan más copias. Las que están quedan.",
       "Usuario de prueba conectó Google Drive para las copias.",
     ]);
   });
@@ -67,7 +68,7 @@ describe("disconnecting Google Drive", () => {
       },
     };
     const now = new Date("2026-12-16T15:00:00Z");
-    await disconnectDrive({ db: test.db, deps, secretsDir, now, userId: test.userId });
+    await disconnectDrive({ db: test.db, deps, filesDir: test.filesDir, now, userId: test.userId, slot: 1 });
     expect(await savedToken(secretsDir)).toBeUndefined();
   });
 

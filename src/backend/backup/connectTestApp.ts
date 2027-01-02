@@ -4,7 +4,7 @@
 import type { Kysely } from "kysely";
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { noticesOf } from "@backend/app/noticesOf";
-import { readSecret, secretsDirOf } from "@backend/app/secretFiles";
+import { deleteSecret, readSecret, secretsDirOf } from "@backend/app/secretFiles";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { Database } from "@backend/db/schema";
 import { useFakeGoogle, type FakeGoogle, type GoogleConsent } from "./driveConnectFixtures";
@@ -28,6 +28,9 @@ export const connectTestApp = async (
 // The refresh token kept for Drive, if any.
 export const savedToken = (secretsDir: string): Promise<string | undefined> =>
   readSecret(secretsDir, "drive-token", {});
+
+// Google cut it, or somebody disconnected it: it can be connected again (§3.5).
+export const forgetToken = (secretsDir: string): Promise<void> => deleteSecret(secretsDir, "drive-token");
 
 // What everyone with backups.view sees above «Copias de seguridad».
 export const backupNotices = async (

@@ -26,16 +26,20 @@ export interface RawSnapshot {
   sha256: string;
 }
 
-export type PreparedCopy =
-  | { isUnchanged: true; raw: RawSnapshot }
-  | {
-      isUnchanged: false;
-      raw: RawSnapshot;
-      facts: SnapshotFacts;
-      audit: AuditHead;
-      bytes: Buffer;
-      sha256: string;
-    };
+export interface TakenSnapshot {
+  file: string;
+  raw: RawSnapshot;
+  // The business data is the last good copy's: a scheduled one is not made again (§6).
+  isUnchanged: boolean;
+}
+
+export interface PackedCopy {
+  raw: RawSnapshot;
+  facts: SnapshotFacts;
+  audit: AuditHead;
+  bytes: Buffer;
+  sha256: string;
+}
 
 interface Preparing {
   settings: BackupSettingValues;
@@ -61,7 +65,7 @@ const snapshotOf = async (run: CopyRun, settings: BackupSettingValues): Promise<
   return file;
 };
 
-export const prepareCopy = async (run: CopyRun, preparing: Preparing): Promise<PreparedCopy> => {
+export const takeCopySnapshot = async (run: CopyRun, preparing: Preparing): Promise<TakenSnapshot> => {
   const file = await snapshotOf(run, preparing.settings);
   const raw = await rawOf(file);
   // Kept before anything else can fail: a failed copy that had changes counts toward «cambios sin copiar».
@@ -70,7 +74,11 @@ export const prepareCopy = async (run: CopyRun, preparing: Preparing): Promise<P
     .set({ raw_bytes: raw.bytes, raw_sha256: raw.sha256 })
     .where("id", "=", run.runId)
     .execute();
-  if (isSkipped(run, preparing, raw)) return { isUnchanged: true, raw };
+  return { file, raw, isUnchanged: isSkipped(run, preparing, raw) };
+};
+
+// The checks and the .db.gz.
+export const packCopy = async ({ file, raw }: TakenSnapshot): Promise<PackedCopy> => {
   const facts = await snapshotFacts(file, tables);
   if (!facts) throw new CopyFailure("badDatabase");
   const audit = await auditHeadOf(file);
@@ -79,5 +87,5 @@ export const prepareCopy = async (run: CopyRun, preparing: Preparing): Promise<P
   // by parts from the file instead.
   const bytes = await readFile(`${file}.gz`);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
-  return { isUnchanged: false, raw, facts, audit, bytes, sha256 };
+  return { raw, facts, audit, bytes, sha256 };
 };

@@ -742,7 +742,9 @@ cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta)
    ```sh
    sudo <clon>/deploy/backup-restore.sh lista
    ```
-   Muestra las copias de Ferrebress de este ambiente en Drive, de la más nueva a la más vieja, con su tamaño. El
+   Muestra las copias de Ferrebress de este ambiente en Drive, de la más nueva a la más vieja, con su tamaño. Con varios
+   Google Drive conectados las junta: cada una sale una vez, y al restaurarla la trae del primero que conteste y la tenga
+   sana. Si uno no contesta, lo dice y sigue con los otros. El
    nombre dice la fecha y la hora (UTC) y el tipo: `ferrebress-<ambiente>-2026-12-20T0600Z-diaria.db.gz`.
 2. **Restaurarla**, con el nombre de la instalación (el que dice «Instalación:» al empezar, `ferrebress`):
    ```sh
@@ -768,8 +770,8 @@ cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta)
    - Revisar los pedidos de supresión de datos que llegaron después de la fecha de la copia (al correo de
      Privacidad) y volver a borrar desde la aplicación a esas personas. La copia no lleva una lista de supresiones:
      si no se hace, sus datos vuelven a estar en el sistema.
-4. Todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves no viajan en la copia). En
-   «Copias de seguridad» muestra el aviso «Se restauró la copia…» a quienes tienen ese permiso.
+4. Todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves no viajan en la copia). En la
+   aplicación, «Copias de seguridad» muestra el aviso «Se restauró la copia…» a quienes tienen ese permiso.
    La restauración no queda en la auditoría: no la hizo nadie desde la aplicación.
 
 **El simulacro**, recomendado cada 6 meses: `sudo <clon>/deploy/backup-restore.sh probar <copia>` hace las mismas

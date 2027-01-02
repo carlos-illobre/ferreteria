@@ -19,7 +19,27 @@ export type BackupRunStatus = "running" | "done" | "unchanged" | "failed";
 export type BackupConnection = "unconfigured" | "noCopies" | "disconnected" | "connected";
 
 // How «Conectar Google Drive» came back from Google (CU-20, §3): the browser ends on /backups?drive=<result>.
-export type DriveConnectResult = "connected" | "otherAccount" | "notConnected";
+// RF-CF-31: sameAccount, one already connected; noPlace, every other place is taken.
+export type DriveConnectResult = "connected" | "otherAccount" | "sameAccount" | "noPlace" | "notConnected";
+
+// RF-CF-31: one Google Drive of the copies, by its number, never by its account (RF-CF-08).
+export interface BackupDriveShown {
+  slot: number;
+  // false: Google cut it; it waits to be connected again or disconnected.
+  isConnected: boolean;
+  // «03/12, 10:00»; null: connected before it was kept.
+  since: string | null;
+  // The last copy that got there.
+  lastGood: string | null;
+  copies: number;
+  bytes: number;
+  // When the last copy went; null: not known, or an account without a limit.
+  freeBytes: number | null;
+  // Why the last copy is not there, in plain words.
+  problem: string | null;
+  // «Mové la carpeta…», with the link that opens it, until its first good copy (§3.4).
+  folderToMove: { name: string; url: string } | null;
+}
 
 // One line of the record of the operations (RF-CF-20).
 export interface BackupRunShown {
@@ -56,8 +76,9 @@ export interface BackupSettingShown {
 // place «backups».
 export interface BackupData {
   connection: BackupConnection;
-  // «Mové la carpeta…», with the link that opens it, until the first good copy (§3.4).
-  folderToMove: { name: string; url: string } | null;
+  drives: BackupDriveShown[];
+  // Whether one more may be connected (securityLimits.backupDrives).
+  hasDrivePlace: boolean;
   lastCopy: BackupRunShown | null;
   lastTest: (BackupRunShown & { durationMs: number | null }) | null;
   kept: BackupKept[];

@@ -10,33 +10,59 @@ import type { BackupConfig } from "./backupConfig";
 import type { DriveClient } from "./drive/driveClient";
 import { DriveError } from "./drive/driveError";
 import { driveMark } from "./drive/driveMark";
+import { changeDrive, driveRowOf, type DriveRow } from "./drives";
 
 export interface DriveFolder {
   db: Kysely<Database>;
   drive: DriveClient;
   config: BackupConfig;
   now: Date;
+  // Its place, and whose account it is; null: the owner's, in the first (ADR-0048 §16).
+  slot: number;
+  userId: string | null;
 }
 
-interface Install {
-  install_id: string;
-  folder_id: string | null;
+// The row of the first Drive; read with forUpdate so two connections never make two installIds.
+const ownerRow = async (trx: Kysely<Database>, now: Date): Promise<void> => {
+  const found = await forUpdate(trx.selectFrom("backup_drive").select("install_id"))
+    .limit(1)
+    .executeTakeFirst();
+  if (found) return;
+  const empty = { folder_id: null, connected_at: null, cut_at: null };
+  await trx
+    .insertInto("backup_drive")
+    .values({ install_id: newId(now), created_at: now.toISOString(), ...empty })
+    .execute();
+};
+
+// The row of another Drive, its account's. The place of an account that is no longer connected starts again: nothing of
+// that one is known any more, and its folder stays in its Drive.
+const otherRow = async (trx: Kysely<Database>, slot: number, { userId, now }: NewDrive): Promise<void> => {
+  const found = await forUpdate(
+    trx.selectFrom("backup_drive_more").select("user_id").where("slot", "=", slot),
+  ).executeTakeFirst();
+  if (found?.user_id === userId) return;
+  await trx.deleteFrom("backup_drive_more").where("slot", "=", slot).execute();
+  await trx.deleteFrom("backup_drive_copy").where("slot", "=", slot).execute();
+  await trx.deleteFrom("backup_drive_space").where("slot", "=", slot).execute();
+  const empty = { folder_id: null, connected_at: null, cut_at: null };
+  await trx
+    .insertInto("backup_drive_more")
+    .values({ slot, user_id: userId, install_id: newId(now), created_at: now.toISOString(), ...empty })
+    .execute();
+};
+
+interface NewDrive {
+  userId: string;
+  now: Date;
 }
 
-// The one row of backup_drive; read with forUpdate so two connections never make two installIds.
-const installOf = (db: Kysely<Database>, now: Date): Promise<Install> =>
-  db.transaction().execute(async (trx) => {
-    const found = await forUpdate(trx.selectFrom("backup_drive").select(["install_id", "folder_id"]))
-      .limit(1)
-      .executeTakeFirst();
-    if (found) return found;
-    const install = { install_id: newId(now), folder_id: null };
-    await trx
-      .insertInto("backup_drive")
-      .values({ ...install, created_at: now.toISOString() })
-      .execute();
-    return install;
-  });
+const installOf = async ({ db, now, slot, userId }: DriveFolder): Promise<DriveRow> => {
+  await db
+    .transaction()
+    .execute((trx) => (userId === null ? ownerRow(trx, now) : otherRow(trx, slot, { userId, now })));
+  return (await driveRowOf(db, slot)) as DriveRow;
+};
 
 const isNotOurs = (error: unknown): boolean =>
   error instanceof DriveError && (error.reason === "folderMissing" || error.reason === "wrongFolder");
@@ -61,13 +87,7 @@ const created = async ({ drive, config, now }: DriveFolder, installId: string): 
 
 // A DriveError when Drive cannot be reached or refuses.
 export const ensureDriveFolder = async (folder: DriveFolder): Promise<void> => {
-  const install = await installOf(folder.db, folder.now);
-  const saved = install.folder_id;
+  const { installId, folderId: saved } = await installOf(folder);
   if (saved !== null && (await isOurs(folder.drive, saved, folder.config))) return;
-  const folderId = await created(folder, install.install_id);
-  await folder.db
-    .updateTable("backup_drive")
-    .set({ folder_id: folderId })
-    .where("install_id", "=", install.install_id)
-    .execute();
+  await changeDrive(folder.db, folder.slot, { folder_id: await created(folder, installId) });
 };

@@ -2,6 +2,7 @@
 // ADR-0048 §11.10), in plain words for anyone. Each reason keeps its parameters (plain text and numbers, never an
 // email nor a datum of the business) with reportBackupProblem in backup_run; the screen builds the text from them.
 import * as v from "valibot";
+import { driveName, driveSlots } from "./driveSlots";
 
 interface BackupReasonDeclaration<S extends v.GenericSchema> {
   params: S;
@@ -18,6 +19,8 @@ const none = v.object({});
 const fixed = (text: string): BackupReasonDeclaration<typeof none> => reason(none, () => text);
 
 const count = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000));
+// RF-CF-31: which Drive; none, the first one (before there could be several).
+const drive = v.optional(v.picklist(driveSlots));
 // Which copy a restore test speaks of, as a person reads it: «La copia anual de 2027».
 const copy = v.object({ copy: v.pipe(v.string(), v.maxLength(100)) });
 
@@ -32,6 +35,8 @@ export const backupReasons = {
   wrongFolder: fixed("La carpeta de Drive no es la de este sistema."),
   noSpace: fixed("No hay lugar en el servidor para armar la copia."),
   badDatabase: fixed("La base no pasó la revisión."),
+  // RF-CF-31: whose account it is may no longer connect one.
+  accountOut: fixed("Su cuenta ya no es de un SuperAdministrador: no se le mandan copias."),
   uploadChanged: fixed("La copia no llegó igual a Google Drive."),
   // Anything else that stopped a copy halfway (the server logs the detail).
   copyFailed: fixed("La copia no se pudo terminar."),
@@ -59,8 +64,13 @@ export const backupReasons = {
       `La copia nueva es un ${percent} % más ${isSmaller ? "chica" : "grande"} que la anterior.`,
   ),
   copyMissing: reason(
-    v.object({ name: v.pipe(v.string(), v.maxLength(200)) }),
-    ({ name }) => `Falta en Google Drive la copia ${name}, y el sistema no la sacó.`,
+    v.object({ name: v.pipe(v.string(), v.maxLength(200)), drive }),
+    ({ name, drive = 1 }) => `Falta en ${driveName(drive)} la copia ${name}, y el sistema no la sacó.`,
+  ),
+  // RF-CF-31: a good copy that did not get to one of the Drives; why, in its row.
+  driveMissed: reason(
+    v.object({ drive }),
+    ({ drive = 1 }) => `Las copias no están llegando a ${driveName(drive)}.`,
   ),
 };
 

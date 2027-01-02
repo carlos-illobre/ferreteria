@@ -18,6 +18,10 @@ const samples: { [T in Kind]: [data: AnomalyData<T>, text: string] } = {
   backupSizeJump: [{ startedAt: at, beforeBytes: 48, bytes: 11, percent: 77 }, "De 48 a 11 bytes"],
   backupCopyMissing: [{ copyKind: "diaria", copyAt: at, seenAt: at }, `Copia diaria del ${at}`],
   backupDriveCut: [{}, "Las copias no se hacen hasta volver a conectarlo"],
+  backupDriveMissed: [
+    { startedAt: at, reason: "driveFull", lastGoodAt: null, drive: 2 },
+    "Google Drive 2 · motivo: driveFull",
+  ],
   backupTestFailed: [{ ...stopped, isCopyBad: false }, "Motivo: driveFull"],
   backupTestSlow: [{ startedAt: at, minutes: 45, alertMinutes: 30 }, "45 minutos (avisa a los 30)"],
 };
@@ -38,6 +42,11 @@ describe("the anomalies of the copies", () => {
     expect(kind.text(v.parse(kind.data, data) as never)).toBe(text);
   });
 
+  it("RF-CF-31: one that misses the copies, without saying which, is the first", () => {
+    const data = { ...samples.backupDriveMissed[0], drive: undefined };
+    expect(backupAnomalyKinds.backupDriveMissed.text(data)).toBe("Google Drive · motivo: driveFull");
+  });
+
   it("RF-CF-13: a reason is one of the list, never the text of an error", () => {
     const failed = { ...samples.backupCopyFailed[0], reason: "token refresco-de-prueba" };
     expect(v.safeParse(backupAnomalyKinds.backupCopyFailed.data, failed).success).toBe(false);
@@ -46,7 +55,7 @@ describe("the anomalies of the copies", () => {
   it("ADR-0048 §11.10: every reason of the copies has its kind", () => {
     const { backupCopyFailed, backupTestFailed } = backupAnomalyKinds;
     const [bad] = backupTestFailed.data.options;
-    const alerts = ["testSlow", "uncopiedChanges", "sizeJump", "copyMissing", "accessCut"];
+    const alerts = ["testSlow", "uncopiedChanges", "sizeJump", "copyMissing", "driveMissed", "accessCut"];
     const covered = [
       ...backupCopyFailed.data.entries.reason.options,
       ...bad.entries.reason.options,

@@ -3,7 +3,7 @@
 // server's env, and lives only in memory, in the client it returns. Without the client or the token, Drive is not
 // connected.
 import * as v from "valibot";
-import { readSecret } from "@backend/app/secretFiles";
+import { readSecret, type SecretName } from "@backend/app/secretFiles";
 import { DriveError } from "./driveError";
 import { jsonOf, parsedFromDrive } from "./driveSender";
 import { driveFetch, type DriveDeps } from "./driveFetch";
@@ -16,6 +16,8 @@ const tokenSchema = v.object({ access_token: v.pipe(v.string(), v.minLength(1)) 
 export interface OpenDrive extends DriveDeps {
   env: Record<string, string | undefined>;
   secretsDir: string;
+  // Which Drive, by the file of its token (ADR-0048 §16); none, the first.
+  token?: SecretName;
 }
 
 const accessTokenOf = async (deps: DriveDeps, body: URLSearchParams): Promise<string> => {
@@ -23,10 +25,15 @@ const accessTokenOf = async (deps: DriveDeps, body: URLSearchParams): Promise<st
   return parsedFromDrive(tokenSchema, await jsonOf(response)).access_token;
 };
 
-export const openDrive = async ({ env, secretsDir, ...deps }: OpenDrive): Promise<DriveClient> => {
+export const openDrive = async ({
+  env,
+  secretsDir,
+  token = "drive-token",
+  ...deps
+}: OpenDrive): Promise<DriveClient> => {
   const clientId = env["GOOGLE_CLIENT_ID"];
   const clientSecret = env["GOOGLE_CLIENT_SECRET"];
-  const refreshToken = await readSecret(secretsDir, "drive-token", env);
+  const refreshToken = await readSecret(secretsDir, token, env);
   if (!clientId || !clientSecret || !refreshToken) throw new DriveError("notConnected");
   const body = new URLSearchParams({
     client_id: clientId,

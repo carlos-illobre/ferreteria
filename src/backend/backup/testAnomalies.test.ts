@@ -44,7 +44,7 @@ it("RF-CF-18: a test that Drive stopped opens one, and one cut by Google the sam
   await runRestoreTest(bench.context);
   expect((await openedAnomalies(bench.db)).slice(-2)).toEqual([
     { type: "backupTestFailed", data: { isCopyBad: false, startedAt, reason: "unreachable", room: null } },
-    { type: "backupDriveCut", data: {} },
+    { type: "backupDriveCut", data: { drive: 1 } },
   ]);
 });
 

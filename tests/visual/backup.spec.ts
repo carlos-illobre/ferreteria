@@ -22,6 +22,7 @@ const states = [
   // RF-CF-23: preproduction makes no copies: no button, its notices and why there are none.
   ["?ambiente=preproduccion&backup=noCopies", "backup-no-copies"],
   ["?backup=disconnected", "backup-disconnected"],
+  ["?backup=several", "backup-several"],
   ["?backup=running", "backup-running"],
   // RF-CF-12: each reason in plain words.
   ["?backup=failed", "backup-failed"],

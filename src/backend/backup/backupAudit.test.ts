@@ -43,8 +43,8 @@ describe("what a person does with the copies", () => {
   it("RF-AU-05: connecting Drive is one entry, where it ends, and disconnecting another; no secret in them", async () => {
     const { test, google } = await connectTestApp();
     await connectThroughGoogle(test, google);
-    await test.request("/api/backup/drive/disconnect", post);
-    await test.request("/api/backup/drive/disconnect", post);
+    await test.request("/api/backup/drive/disconnect", postJson({}));
+    await test.request("/api/backup/drive/disconnect", postJson({}));
     expect(await summary(test)).toEqual([
       ["backup.driveConnected", "done", null],
       ["backup.driveDisconnected", "done", null],

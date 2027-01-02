@@ -15,7 +15,10 @@ describe("Drive's copies against backup_run", () => {
     expect(await alerts(bench)).toEqual([
       {
         reason: "copyMissing",
-        reason_params: JSON.stringify({ name: "ferrebress-pruebas-2026-12-21T2315Z-semanal.db.gz" }),
+        reason_params: JSON.stringify({
+          name: "ferrebress-pruebas-2026-12-21T2315Z-semanal.db.gz",
+          drive: 1,
+        }),
       },
     ]);
     expect((await copyRuns(bench))[0]?.missing_at).toBe("2026-12-22T23:15:00.000Z");

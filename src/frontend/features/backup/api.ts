@@ -20,9 +20,9 @@ export const getDriveConnect = async (): Promise<never> => {
   return new Promise(() => undefined);
 };
 
-// ADR-0048 §3: no more copies; those in Drive stay. It answers the screen as it is now.
-export const deleteDrive = async (key: string): Promise<BackupData> => {
-  await http.post("/api/backup/drive/disconnect", {}, key);
+// ADR-0048 §3, §16: no more copies to that Drive; those in it stay. It answers the screen as it is now.
+export const deleteDrive = async (slot: number, key: string): Promise<BackupData> => {
+  await http.post("/api/backup/drive/disconnect", { drive: slot }, key);
   return getBackupData();
 };
 

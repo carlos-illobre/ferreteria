@@ -3,12 +3,14 @@
 // .db.gz with its SHA-256 in appProperties, checked against what Drive kept (C7's upload trashes it and fails if not),
 // then its .json. A .json that does not go up takes its .db.gz to the trash: a copy is both. appProperties also carry
 // what backup_run needs to be made again from Drive after a restore (§9.4): the snapshot's SHA-256 and the retention.
+import type { BackupCopyKind } from "@shared/backup/types";
 import { copyBaseName } from "./copyTarget";
 import type { CopyRun } from "./copyRun";
 import type { DriveClient } from "./drive/driveClient";
 import { DriveError } from "./drive/driveError";
 import { driveMark } from "./drive/driveMark";
-import type { PreparedCopy } from "./prepareCopy";
+import type { DriveRow } from "./drives";
+import type { PackedCopy } from "./prepareCopy";
 import type { Keep } from "./retention";
 
 export interface CopyFolder {
@@ -16,37 +18,45 @@ export interface CopyFolder {
   installId: string;
 }
 
-export const checkedFolder = async (run: CopyRun, drive: DriveClient): Promise<CopyFolder> => {
-  const connection = await run.db
-    .selectFrom("backup_drive")
-    .select(["install_id", "folder_id"])
-    .executeTakeFirst();
-  if (!connection?.folder_id) throw new DriveError("notConnected");
-  const mark = await driveMark.check(drive, { folderId: connection.folder_id, ...run.target });
-  if (mark.installId !== connection.install_id)
+// row: what this server knows of that Drive (ADR-0048 §16).
+export const checkedFolder = async (
+  run: CopyRun,
+  { drive, row }: { drive: DriveClient; row: DriveRow | undefined },
+): Promise<CopyFolder> => {
+  if (!row?.folderId) throw new DriveError("notConnected");
+  const { folderId, installId } = row;
+  const mark = await driveMark.check(drive, { folderId, ...run.target });
+  if (mark.installId !== installId)
     await run.db
       .updateTable("backup_run")
       .set({ mark_install_id: mark.installId })
       .where("id", "=", run.runId)
       .execute();
-  return { folderId: connection.folder_id, installId: connection.install_id };
+  return { folderId, installId };
 };
 
+// The copy it goes as: this run's, or the last good one, when it only goes where it was not (ADR-0048 §16).
+export interface CopyIdentity {
+  kind: BackupCopyKind;
+  startedAt: Date;
+}
+
 interface Sending {
+  as: CopyIdentity;
   drive: DriveClient;
   folder: CopyFolder;
-  copy: Extract<PreparedCopy, { isUnchanged: false }>;
+  copy: PackedCopy;
   keep: Keep;
 }
 
-const manifestOf = (run: CopyRun, { folder, copy }: Sending): Buffer =>
+const manifestOf = (run: CopyRun, { as, folder, copy }: Sending): Buffer =>
   Buffer.from(
     JSON.stringify({
       format: 1,
       app: run.target.app,
       environment: run.target.environment,
       installId: folder.installId,
-      createdAt: run.startedAt.toISOString(),
+      createdAt: as.startedAt.toISOString(),
       migration: copy.facts.migration,
       sha256: copy.sha256,
       sizeBytes: copy.bytes.length,
@@ -59,8 +69,8 @@ const manifestOf = (run: CopyRun, { folder, copy }: Sending): Buffer =>
 
 // The .db.gz's name and its id in Drive.
 export const sendCopy = async (run: CopyRun, sending: Sending): Promise<{ name: string; id: string }> => {
-  const { drive, folder, copy } = sending;
-  const name = copyBaseName(run.target, { kind: run.kind, at: run.startedAt });
+  const { as, drive, folder, copy } = sending;
+  const name = copyBaseName(run.target, { kind: as.kind, at: as.startedAt });
   const { folderId } = folder;
   const { keepCount, keepUntil } = sending.keep;
   const appProperties = {

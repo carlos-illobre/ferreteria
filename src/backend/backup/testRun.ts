@@ -16,5 +16,7 @@ export interface TestRun extends CopyContext {
 
 export interface FailedCopy {
   copy: TestedCopy;
+  // The Drive it was downloaded from.
+  slot: number;
   reason: Exclude<CopyCheckFailure, "otherTarget">;
 }

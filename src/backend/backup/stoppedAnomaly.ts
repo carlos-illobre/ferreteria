@@ -16,6 +16,8 @@ export interface StoppedRun {
   reason: StopReason;
   // What the disk lacked, when that was the reason.
   room?: RoomLack | null;
+  // The Drive it stopped at, when there are several (RF-CF-31).
+  slot?: number | undefined;
 }
 
 const copyStopped = async (
@@ -31,9 +33,9 @@ const copyStopped = async (
 
 export const stoppedAnomaly = async (
   db: Kysely<Database>,
-  { operation, startedAt, reason, room = null }: StoppedRun,
+  { operation, startedAt, reason, room = null, slot = 1 }: StoppedRun,
 ): Promise<BackupAnomaly> => {
-  if (reason === "accessCut") return { type: "backupDriveCut", data: {} };
+  if (reason === "accessCut") return { type: "backupDriveCut", data: { drive: slot } };
   if (operation === "copy") return copyStopped(db, { startedAt, reason, room });
   return { type: "backupTestFailed", data: { isCopyBad: false, startedAt, reason, room } };
 };

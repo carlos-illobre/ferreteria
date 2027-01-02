@@ -5,17 +5,19 @@
 // offers neither); where the copies are closed, disconnecting only forgets a token left there (S7 SRV-3).
 import type { Context } from "hono";
 import type { BackupConnection, DriveConnectResult } from "@shared/backup/types";
+import { driveSlots } from "@shared/backup/driveSlots";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { siteOrigin } from "@modules/signin/server/siteOrigin";
 import type { AppEnv } from "@backend/app/appEnv";
 import { auditSummary } from "@backend/app/audit";
 import { signin } from "@backend/app/signin";
-import { secretsDirOf } from "@backend/app/secretFiles";
 import { backupConfigOf, configuredBackups, isClosedToCopies, type BackupConfig } from "./backupConfig";
 import { disconnectDrive } from "./disconnectDrive";
+import { connectedSlots } from "./drives";
 import { driveConnectStates } from "./driveConnectStates";
 import { driveGoogle } from "./driveGoogle";
 import { finishDriveConnect } from "./finishDriveConnect";
-import { forgetDriveToken } from "./forgetStrayDrive";
+import { forgetDriveTokens } from "./forgetStrayDrive";
 import { readBackupSettings } from "./readBackupSettings";
 import type { DriveDeps } from "./drive/driveFetch";
 
@@ -36,6 +38,9 @@ const depsOf = async (c: Context<AppEnv>, config: BackupConfig): Promise<DriveDe
 });
 
 const start = async (c: Context<AppEnv>): Promise<{ url: string }> => {
+  // RF-CF-31: the screen does not offer one more than fit.
+  if ((await connectedSlots(c.var.filesDir)).length >= driveSlots.length)
+    throw new ApiError(409, "drives_full", "Every place for a Google Drive is taken.");
   const { url, checks } = await driveGoogle.consentUrl(configured().client, callbackOf(c));
   driveConnectStates.keep(checks, { tokenHash: tokenHashOf(c), now: c.var.clock() });
   return { url };
@@ -51,7 +56,7 @@ const connect = async (c: Context<AppEnv>): Promise<DriveConnectResult | "notSta
     db: c.var.db,
     config,
     deps: await depsOf(c, config),
-    secretsDir: secretsDirOf(c.var.filesDir),
+    filesDir: c.var.filesDir,
     now,
     userId: c.var.session.userId,
     currentUrl: new URL(`${callbackOf(c)}?${new URL(c.req.url).searchParams}`),
@@ -63,6 +68,8 @@ const connect = async (c: Context<AppEnv>): Promise<DriveConnectResult | "notSta
 // Without a start of this session it is no action of theirs, only a link somebody opened: nothing is written (S4 SRV-13).
 const refusals = {
   otherAccount: "other_account",
+  sameAccount: "same_account",
+  noPlace: "no_place",
   notConnected: "not_connected",
   notStarted: "drive_not_started",
 } as const;
@@ -73,19 +80,20 @@ const finish = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
   return result === "notStarted" ? "notConnected" : result;
 };
 
-const disconnect = async (c: Context<AppEnv>): Promise<{ connection: BackupConnection }> => {
+const disconnect = async (c: Context<AppEnv>, slot: number): Promise<{ connection: BackupConnection }> => {
   const { db, filesDir, session } = c.var;
   if (isClosedToCopies(process.env)) {
-    await forgetDriveToken(filesDir);
+    await forgetDriveTokens(filesDir);
     return { connection: "disconnected" };
   }
   const deps = await depsOf(c, configured());
   return disconnectDrive({
     db,
     deps,
-    secretsDir: secretsDirOf(filesDir),
+    filesDir,
     now: c.var.clock(),
     userId: session.userId,
+    slot,
   });
 };
 

@@ -5,7 +5,7 @@
 // only a step of connecting, audited where it ends.
 import { Hono } from "hono";
 import { validBody } from "@modules/request-guard/server/validBody";
-import { saveBackupSettingsSchema } from "@shared/backup/schemas";
+import { disconnectDriveSchema, saveBackupSettingsSchema } from "@shared/backup/schemas";
 import type { AppEnv } from "@backend/app/appEnv";
 import { allow } from "@backend/app/access";
 import { audit } from "@backend/app/audit";
@@ -28,5 +28,5 @@ export const routes = new Hono<AppEnv>()
     c.redirect(`/backups?drive=${await driveConnect.finish(c)}`),
   )
   .post("/drive/disconnect", allow("backups.drives"), audit("backup.driveDisconnected"), async (c) =>
-    c.json(await driveConnect.disconnect(c)),
+    c.json(await driveConnect.disconnect(c, (await validBody(c, disconnectDriveSchema)).drive)),
   );

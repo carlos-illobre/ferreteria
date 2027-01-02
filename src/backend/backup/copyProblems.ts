@@ -1,12 +1,13 @@
 // The problems of a copy, through reportBackupProblem (RF-CF-13, ADR-0048 §9 and §11.10): the copy that failed, with
 // its reason; changes left uncopied longer than the setting (known when the failed copy's snapshot was not the last
 // good one), once until a copy goes well; and a copy whose size jumps from the last good one, above all if it shrinks.
-// Drive cut by Google also disconnects it (forgetCutDrive, ADR-0048 §3).
+// Drive cut by Google also disconnects it (tellMissed, ADR-0048 §3); each other one cut is told too (RF-CF-31).
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { CopyFailure } from "./copyFailure";
 import type { CopyRun } from "./copyRun";
 import { DriveError } from "./drive/driveError";
-import { forgetCutDrive } from "./forgetCutDrive";
+import { DrivesFailed, type MissedDrive } from "./openDrives";
+import { keepMissed, tellCut } from "./tellMissed";
 import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { readBackupSettings } from "./readBackupSettings";
 import { reportBackupProblem } from "./reportBackupProblem";
@@ -37,8 +38,10 @@ const alertUncopied = async (run: CopyRun): Promise<void> => {
 };
 
 export const copyFailed = async (run: CopyRun, error: unknown): Promise<void> => {
-  const reason = reasonOf(error);
-  await forgetCutDrive(run.filesDir, reason);
+  const missed: readonly MissedDrive[] = error instanceof DrivesFailed ? error.missed : [];
+  const [first, ...others] = missed;
+  const reason = first?.reason ?? reasonOf(error);
+  await keepMissed(run, missed);
   const room = error instanceof CopyFailure ? error.room : null;
   const startedAt = run.startedAt.toISOString();
   await reportBackupProblem(run.db, {
@@ -46,8 +49,9 @@ export const copyFailed = async (run: CopyRun, error: unknown): Promise<void> =>
     reason,
     params: {},
     now: run.clock(),
-    anomaly: () => stoppedAnomaly(run.db, { operation: "copy", startedAt, reason, room }),
+    anomaly: () => stoppedAnomaly(run.db, { operation: "copy", startedAt, reason, room, slot: first?.slot }),
   });
+  await tellCut(run, others);
   await alertUncopied(run);
 };
 

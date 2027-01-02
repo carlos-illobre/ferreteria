@@ -7,14 +7,17 @@ import type { BackupCopyKind } from "@shared/backup/types";
 import { shopTime } from "@shared/shopHours/shopTime";
 import { openNotice } from "@backend/app/openNotice";
 import type { CopyRun } from "./copyRun";
+import { connectedSlots } from "./drives";
+import { eachCopy, keptCopies } from "./keptCopies";
 import { annualUntil } from "./retention";
-import { keptCopies } from "./trimCopies";
 
 const dayMs = 86_400_000;
 
 export const noticeAnnualSoon = async (run: CopyRun, settings: BackupSettingValues): Promise<void> => {
   const now = run.clock();
-  const annuals = (await keptCopies(run.db)).filter(
+  const connected = await connectedSlots(run.filesDir);
+  const kept = (await keptCopies(run.db)).filter(({ slot }) => connected.includes(slot));
+  const annuals = eachCopy(kept).filter(
     ({ kind, deletionNoticeAt }) => kind === "anual" && deletionNoticeAt === null,
   );
   for (const copy of annuals) {

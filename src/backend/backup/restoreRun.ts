@@ -1,15 +1,14 @@
 // What the restore command needs (ADR-0048 §12): the live database (only read: the settings, the folder, the copies'
 // SHA-256 and who was removed), the server's env, Google and its disk, today's migrations and where it tells the
 // terminal; and what it restores: this app's copies of the environment its installation restores (RF-CF-24). And the
-// copies of this server's folder in Drive, opened as the copies open it.
+// copies of every Google Drive of this server that answers (ADR-0048 §16).
 import type { Migration } from "kysely/migration";
-import { secretsDirOf } from "@backend/app/secretFiles";
+import { backupReasons } from "@shared/backup/backupReasons";
+import { driveName } from "@shared/backup/driveSlots";
 import type { CopyContext } from "./copyRun";
 import type { RestoreTarget } from "./copyTarget";
-import type { DriveClient } from "./drive/driveClient";
-import { DriveError } from "./drive/driveError";
+import { driveFolders, type DriveFolders } from "./driveFolders";
 import { hasRoom } from "./hasRoom";
-import { openDrive } from "./drive/openDrive";
 import { readBackupSettings } from "./readBackupSettings";
 import { restoreCopies, type RestoreCopy } from "./restoreCopies";
 
@@ -26,13 +25,13 @@ export interface RestoreRun extends RestoreContext {
 
 export const driveCopiesOf = async (
   run: RestoreRun,
-): Promise<{ drive: DriveClient; copies: RestoreCopy[] }> => {
-  const connection = await run.db.selectFrom("backup_drive").select("folder_id").executeTakeFirst();
-  if (!connection?.folder_id) throw new DriveError("notConnected");
+): Promise<{ folders: DriveFolders; copies: RestoreCopy[] }> => {
   const settings = await readBackupSettings(run.db, run.target.environment);
-  const secretsDir = secretsDirOf(run.filesDir);
-  const drive = await openDrive({ ...run.google, settings, env: run.env, secretsDir });
-  return { drive, copies: restoreCopies(run.target, await drive.list(connection.folder_id)) };
+  const folders = await driveFolders(run, settings);
+  const { opened, failed } = await folders.all();
+  for (const { slot, error } of failed)
+    run.print(`No se pudo mirar ${driveName(slot)}: ${backupReasons[error.reason].text({})}`);
+  return { folders, copies: restoreCopies(run.target, opened) };
 };
 
 // Tells the terminal why not, and answers that it did not go.

@@ -66,7 +66,7 @@ describe("the anomalies of a copy", () => {
     await at(bench, "2026-12-16T17:00:00.000Z");
     await at(bench, "2026-12-16T19:00:00.000Z");
     expect(await openedAnomalies(bench.db)).toEqual([
-      { type: "backupDriveCut", data: {} },
+      { type: "backupDriveCut", data: { drive: 1 } },
       {
         type: "backupCopyFailed",
         data: {
@@ -116,7 +116,7 @@ describe("the anomalies of a copy", () => {
     const copyAt = "2026-12-21T23:15:00.000Z";
     const seenAt = "2026-12-22T23:15:00.000Z";
     expect(await openedAnomalies(bench.db)).toEqual([
-      { type: "backupCopyMissing", data: { copyKind: "semanal", copyAt, seenAt } },
+      { type: "backupCopyMissing", data: { copyKind: "semanal", copyAt, seenAt, drive: 1 } },
     ]);
   });
 

@@ -13,8 +13,8 @@ export interface Backup {
   isDisconnecting: Signal<boolean>;
   // The settings, at the side (computer) or as a page (phone).
   isOpen: Signal<boolean>;
-  // «Desconectar» asks first.
-  isAsking: Signal<boolean>;
+  // «Desconectar» asks first: the Drive it is about (its number); null: nothing asked.
+  asking: Signal<number | null>;
   // ADR-0048 §3: what Google's consent ended in, once, back on the screen.
   driveReturn: DriveConnectResult | null;
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
@@ -51,7 +51,7 @@ export const createBackup = (data: BackupData, driveReturn: DriveConnectResult |
     isStarting: signal(false),
     isDisconnecting: signal(false),
     isOpen: signal(false),
-    isAsking: signal(false),
+    asking: signal(null),
     driveReturn,
     changed: computed(() => settings().filter((one) => isChanged(one, typed.value[one.id]))),
     invalid: computed(() => settings().filter((one) => typedValue(one, typed.value[one.id]) === null)),

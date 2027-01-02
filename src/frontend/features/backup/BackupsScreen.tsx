@@ -103,7 +103,7 @@ export const BackupsScreen = (): JSX.Element | null => {
     <BackupContext.Provider value={store}>
       <Body />
       {store.isOpen.value && <SettingsDrawer />}
-      {store.isAsking.value && <DisconnectDialog />}
+      {store.asking.value !== null && <DisconnectDialog />}
     </BackupContext.Provider>
   );
 };

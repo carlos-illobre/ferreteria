@@ -44,7 +44,7 @@ describe("backupNoticeKinds", () => {
     ],
     [
       backupNoticeKinds.backupDriveDisconnected.text({ who: "Usuario de prueba" }),
-      "Usuario de prueba desconectó Google Drive: se dejan de hacer copias. Las que están en Drive quedan.",
+      "Usuario de prueba desconectó Google Drive: ahí no se guardan más copias. Las que están quedan.",
     ],
     [
       backupNoticeKinds.backupRestored.text({ name: "ferrebress-pruebas-2026-12-20T0600Z-diaria.db.gz" }),

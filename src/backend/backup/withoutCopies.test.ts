@@ -46,7 +46,8 @@ describe("an environment without copies", () => {
     const data = await screenData(test);
     expect({ ...data, notices: data.notices.map(({ text }) => text) }).toEqual({
       connection: "noCopies",
-      folderToMove: null,
+      drives: [],
+      hasDrivePlace: false,
       lastCopy: null,
       lastTest: null,
       kept: [],
@@ -90,7 +91,7 @@ describe("a Drive token left where no copies are made", () => {
       const { test, google, secretsDir } = await connectedByMistake();
       const told = await backupNotices(test.db);
       vi.stubEnv("BACKUP_ENVIRONMENT", environment);
-      const response = await test.request("/api/backup/drive/disconnect", { method: "POST" });
+      const response = await test.request("/api/backup/drive/disconnect", postJson({}));
       expect([response.status, await response.json()]).toEqual([200, { connection: "disconnected" }]);
       expect(await savedToken(secretsDir)).toBeUndefined();
       expect(google.revoked).toEqual([]);

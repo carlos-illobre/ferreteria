@@ -3,7 +3,7 @@
 // would end the owner's whole grant). Cancelling, unticking Drive or a Drive that refuses: nothing is saved nor any
 // notice left, and a connection already kept stays; the screen never learns which account is the owner's.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { backupNotices, connectTestApp, savedToken, type ConnectTest } from "./connectTestApp";
+import { backupNotices, connectTestApp, forgetToken, savedToken, type ConnectTest } from "./connectTestApp";
 import {
   backFromGoogle,
   connectThroughGoogle,
@@ -93,15 +93,16 @@ describe("connecting Google Drive, refused", () => {
     expect(await backupNotices(connect.test.db)).toEqual([]);
   });
 
-  it("ADR-0048 §3.5: reconnecting while Drive refuses to show the saved folder leaves the connection as it was", async () => {
+  it("ADR-0048 §3.5: reconnecting while Drive refuses to show the saved folder keeps nothing new", async () => {
     const connect = await connectTestApp();
     await connectThroughGoogle(connect.test, connect.google);
     const before = await connect.test.db.selectFrom("backup_drive").selectAll().execute();
+    await forgetToken(connect.secretsDir);
     connect.google.drive.fail(403, { on: "/drive/v3/files/" });
     const { callback } = await connectThroughGoogle(connect.test, connect.google);
     expect(callback.headers.get("Location")).toBe("/backups?drive=notConnected");
     expect(connect.google.revoked).toEqual([]);
-    expect(await savedToken(connect.secretsDir)).toBe(fakeRefreshToken);
+    expect(await savedToken(connect.secretsDir)).toBeUndefined();
     expect(await connect.test.db.selectFrom("backup_drive").selectAll().execute()).toEqual(before);
   });
 });

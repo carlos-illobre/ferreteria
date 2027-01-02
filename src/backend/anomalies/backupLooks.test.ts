@@ -119,7 +119,11 @@ const cases: LookCase[] = [
   },
   {
     ...{ id: "ADR-0048 §3, Drive cut by Google", type: "backupDriveCut", subject: "x", data: {} },
-    look: { title: "Google desconectó Drive", what: "Las copias no se hacían", detail: null },
+    look: {
+      title: "Google desconectó Drive",
+      what: "Ahí no se guardan copias hasta conectarlo de nuevo",
+      detail: null,
+    },
   },
 ];
 

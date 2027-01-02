@@ -27,6 +27,29 @@
   .icon {
     color: var(--brand);
   }
+  /* A Drive that does not get the copies. */
+  .isBad {
+    border-color: var(--error);
+  }
+  .isBad .icon,
+  .why {
+    color: var(--error-text);
+  }
+  .why {
+    font-weight: 600;
+  }
+  .driveName {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .driveActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--s2);
+  }
   .text {
     display: grid;
     gap: 2px;
@@ -89,6 +112,13 @@
     }
     .start {
       justify-self: stretch;
+    }
+    .driveActions {
+      grid-column: 1 / -1;
+      justify-content: stretch;
+    }
+    .driveActions > * {
+      flex: 1;
     }
   }
   @container tight (max-width: 66em) {

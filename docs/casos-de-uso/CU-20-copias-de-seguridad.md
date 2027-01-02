@@ -6,7 +6,7 @@ responsable, probadas solas, que se configuran y se miran desde Administración.
 **Actores:** quien tiene los permisos de las copias (`backups.*`, de fábrica solo el SuperAdministrador); el
 sistema, en el horario del local y al cierre; el responsable, por SSH, para restaurar.
 **Requisitos:** RF-CF-05, RF-CF-06, RF-CF-07, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-11, RF-CF-12, RF-CF-13, RF-CF-14,
-RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30; los ajustes en RF-CF-04; diseño en
+RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31; los ajustes en RF-CF-04; diseño en
 [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
 **Dependencias:** CU-19 (dura: permiso exclusivo y confirmación, RF-US-29); CU-02 (blanda: parámetros).
 
@@ -29,8 +29,10 @@ De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora»
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
    hasta que la primera copia sale bien.
-- **Otra cuenta de Google:** «Esa cuenta de Google no es la de las copias. Entrá con la del
-  SuperAdministrador que se eligió al instalar Ferrebress.» No se conecta nada y no se dice cuál es la cuenta correcta (RF-CF-08).
+- **Otra cuenta de Google:** «Esa cuenta de Google no puede guardar las copias: tiene que ser la de un SuperAdministrador de Ferrebress.» No se
+  conecta nada y no se dice cuáles sirven (RF-CF-08). Una que ya está conectada: «Esa cuenta de Google ya está conectada…».
+- **Para tenerlas en más de un lugar** (RF-CF-31): «Conectar otro» hace lo mismo con la cuenta de otro SuperAdministrador, hasta tres. Cada uno
+  tiene su renglón, con «Anda bien» o con lo que le pasa.
 - **Cancela en Google o no acepta:** «No se conectó Google Drive.» Todo queda como estaba.
 - **El servidor no tiene configuradas las copias** (falta el ambiente o el ancla): «Las copias no están
   configuradas en el servidor. Hay que hacerlo por la terminal.», sin el botón.
@@ -72,11 +74,12 @@ De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora»
    ([CU-21](CU-21-auditoria.md)).
 
 ## Flujo — desconectar
-1. Toca «Desconectar», confirma la pregunta («Se dejan de hacer copias en Drive. Las que están
-   quedan.») y confirma que es él.
+1. Toca «Desconectar» en el Drive que quiere sacar, confirma la pregunta (dice si es el único o si los otros siguen igual; las copias
+   que están quedan) y confirma que es él.
 2. «Google Drive desconectado.» Todos los que tienen el permiso ven el aviso.
 - Si el responsable saca el acceso de Ferrebress desde su cuenta de Google, el sistema se da cuenta en la copia
-  siguiente, queda desconectado y abre una anomalía «Google desconectó Drive».
+  siguiente, lo desconecta y abre una anomalía «Google desconectó Drive». Ese renglón
+  ofrece «Volver a conectar».
 
 ## Flujo — la copia programada (el sistema)
 1. Dentro del horario del local, cada N horas desde la apertura, y todos los días un rato después del cierre (la

@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
-- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, CU-20,
+- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
   ADR-0050 (auditoría)
@@ -140,14 +140,13 @@
 3. **Conectar Google Drive** (pestaña Copias de seguridad, permiso `backups.drives`, con
    confirmación, ADR-0047 §8):
    1. «Conectar Google Drive» lleva al consentimiento de Google con el cliente del ingreso, `openid`, `email` y
-      `drive.file`, `access_type=offline` y `prompt=consent`. El estado de la ida queda atado a la sesión, sirve una
+      `drive.file`, `access_type=offline` y `prompt=select_account consent`. El estado de la ida queda atado a la sesión, sirve una
       vez y vence en pocos minutos. Google vuelve a `/api/backup/drive/callback`, otra dirección de vuelta del mismo
-      cliente, y la vuelta termina en `/backups` con `?drive=connected`, `otherAccount` o `notConnected`.
+      cliente, y la vuelta termina en `/backups` con `?drive=connected`, `otherAccount`, `sameAccount`, `noPlace` o `notConnected`.
    2. El **servidor** canjea el código directo con Google: nadie ve ni escribe el token de refresco. Solo acepta si
-      el correo verificado del token de identidad es `OWNER_EMAIL`; si no, revoca lo recibido, no guarda nada y
-      muestra «Esa cuenta de Google no es la de las copias. Entrá con la del SuperAdministrador
-      que se eligió al instalar Ferrebress.», sin decir cuál es. Una sesión robada no puede mandar las copias a otro Drive.
-   3. El token se guarda en `data/secrets/drive-token` (600, fuera de la base, ADR-0049): nunca entra en una copia.
+      el correo verificado del token de identidad es `OWNER_EMAIL` o el de otro SuperAdministrador (§16); si no, revoca lo recibido, no guarda nada y
+      muestra «Esa cuenta de Google no puede guardar las copias: tiene que ser la de un SuperAdministrador de Ferrebress.», sin decir cuál. Una sesión robada no puede mandar las copias a otro Drive.
+   3. El token se guarda en `data/secrets/drive-token` (600, fuera de la base, ADR-0049; los de otros Drives, §16): nunca entra en una copia.
    4. Sin carpeta, la crea en la raíz de Mi unidad como `<ambiente>`, con la descripción «Copias de `<app>`
       `<ambiente>`: moverla a copias-de-seguridad/`<app>`/», escribe la marca y guarda el id. La pestaña pide
       «Mové la carpeta `<ambiente>` a copias-de-seguridad/`<app>`/ en tu Drive», con un enlace, hasta la primera
@@ -496,7 +495,25 @@
     conecta un Drive decide quién recibe todos los datos del negocio, y un Administrador puede darse cualquier permiso que no lo sea (ADR-0064 §3).
     El permiso de antes (`backups.manage`) era exclusivo, sin filas en la base: partirlo no necesita migración, y volver a la versión anterior,
     tampoco (ignora los que no conoce).
-16. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
+16. **Varios Google Drive** (RF-CF-31). Cada copia va a todos los conectados, hasta `securityLimits.backupDrives` (3).
+    - **De quién:** el primero, solo de `OWNER_EMAIL`, como siempre; los otros, de quien tiene `backups.drives` (exclusivo: un
+      SuperAdministrador), que ya puede ver todo lo que hay en una copia. Así una sesión robada sigue sin poder mandarlas a cualquier Drive, y no
+      hace falta la terminal para sumar uno. Antes de cada copia se vuelve a mirar: quien dejó de serlo no recibe más. Descartado: cualquier
+      cuenta (todos los datos, a quien sea) y una lista en `env` (un paso por SSH por cada uno).
+    - **Dónde se guarda cada cosa:** el primero, donde estaba (`backup_drive`, `data/secrets/drive-token`, las columnas de `backup_run`), así sigue andando sin
+      reconectar y la versión anterior lo lee igual; los otros, en `backup_drive_more`, `drive-token-2` y `drive-token-3`, con su carpeta, su marca y
+      su `installId`. En qué Drive está cada copia, o por qué no llegó, en `backup_drive_copy` (técnica: se rearma de cada Drive). La migración solo agrega.
+      Al volver a la versión anterior se copia solo al primero. Lo que ve una cuenta (carpeta, marca, `.json`) no nombra a las otras.
+    - **Una copia:** se abre cada Drive con su marca; los que fallan se anotan y se sigue. La misma toma se sube a los demás. Es buena si llegó a uno.
+      Si ninguno la toma, falla con el motivo del primero. Sin cambios desde la última buena, se sube esa misma, con su nombre, a los Drives
+      que no la tienen; si el `.db.gz` no sale igual (otra versión de Node), se hace una nueva para todos.
+    - **Anomalías:** la de una copia que falta y la de Drive cortado dicen en cuál; una nueva, «Las copias no llegan a un Google Drive», una sola
+      hasta que le llegue una.
+    - **Retención, lo que falta y el orden de la carpeta**, por Drive, y solo en los que recibieron la copia. Uno recién conectado empieza con las
+      copias de ahí en adelante: no se le pasan las viejas.
+    - **Restaurar, probar y bajar:** de cualquiera que conteste; una que bajó distinta se busca en otro antes de rechazarla. La prueba de
+      restauración empieza cada vez por otro Drive, así con el tiempo se prueban todos.
+17. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
     un dato suprimido puede quedar en ellas hasta que venzan (texto aprobado en CU-20). Cambiarlo es una tarea de construcción.
 
 ## Justificación

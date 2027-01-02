@@ -1,26 +1,25 @@
 // What «Copias de seguridad» shows of Drive while it is connected (CU-20 «ver el estado», RF-CF-10, RF-CF-12, ADR-0048
 // §3.4, §7 and §11.6): how many copies of each kind are kept and how much they take; the next annual copy deleted and
-// when; the last monthly or annual copy to copy by hand to resguardo-<ambiente>/; and, until the first good copy,
-// the new folder to move, each with the link that opens it in Drive. Never the account nor its email (RF-CF-08).
+// when; the last monthly or annual copy to copy by hand to resguardo-<ambiente>/, with the link that opens it; and each
+// Drive (drivesShown). Never the account nor its email (RF-CF-08).
 import type { Kysely } from "kysely";
-import type { BackupEnvironment } from "@shared/backup/backupEnvironment";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { BackupCopyKind, BackupData } from "@shared/backup/types";
 import { sumBy } from "@shared/arrays/sumBy";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
-import { lastGoodCopy } from "./lastGoodCopy";
+import { drivesShown, type DrivesAsked } from "./drivesShown";
 import { annualUntil } from "./retention";
-import { keptCopies, type KeptFile } from "./trimCopies";
+import { eachCopy, keptCopies, type KeptFile } from "./keptCopies";
 
-export type DriveShown = Pick<BackupData, "kept" | "nextAnnualDeleted" | "toSafekeep" | "folderToMove">;
+export type DriveShown = Pick<BackupData, "kept" | "nextAnnualDeleted" | "toSafekeep" | "drives">;
 
 export const driveNotShown: DriveShown = {
   kept: [],
   nextAnnualDeleted: null,
   toSafekeep: null,
-  folderToMove: null,
+  drives: [],
 };
 
 const kinds: BackupCopyKind[] = ["frecuente", "diaria", "semanal", "mensual", "anual", "manual"];
@@ -52,24 +51,16 @@ const toSafekeepOf = (copies: KeptFile[]): DriveShown["toSafekeep"] => {
     : null;
 };
 
-const folderToMoveOf = async (
-  db: Kysely<Database>,
-  { environment, now }: { environment: BackupEnvironment; now: Date },
-): Promise<DriveShown["folderToMove"]> => {
-  const drive = await db.selectFrom("backup_drive").select("folder_id").executeTakeFirst();
-  if (!drive?.folder_id || (await lastGoodCopy(db, now))) return null;
-  return { name: environment, url: `https://drive.google.com/drive/folders/${drive.folder_id}` };
-};
-
 export const driveShown = async (
   db: Kysely<Database>,
-  { settings, ...asked }: { settings: BackupSettingValues; environment: BackupEnvironment; now: Date },
+  { settings, ...asked }: { settings: BackupSettingValues; slots: readonly number[] } & DrivesAsked,
 ): Promise<DriveShown> => {
-  const copies = await keptCopies(db);
+  const files = (await keptCopies(db)).filter(({ slot }) => asked.slots.includes(slot));
+  const copies = eachCopy(files);
   return {
     kept: keptOf(copies),
     nextAnnualDeleted: nextAnnualOf(copies, settings),
     toSafekeep: toSafekeepOf(copies),
-    folderToMove: await folderToMoveOf(db, asked),
+    drives: await drivesShown(db, { ...asked, files }),
   };
 };

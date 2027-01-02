@@ -204,6 +204,9 @@ export const securityLimits = {
   restoreDatabaseBytes: 4096 * mib,
   // ADR-0048 §3.1: minutes the state of «Conectar Google Drive» lasts; one alive longer is easier to reuse.
   driveConnectStateMinutes: 10,
+  // RF-CF-31 ADR-0048 §16: Google Drives the copies go to at most; each one more is another account with every datum of
+  // the business. One more needs its secret file too (backend/app/secretFiles.ts).
+  backupDrives: 3,
   // ADR-0062 §2: the same for «Conectar el Gmail del negocio».
   mailConnectStateMinutes: 10,
   // RF-CR-11: mails a day, under Gmail's own limit (500): it stops a mistake or a stolen session.
