@@ -1,7 +1,8 @@
 # PR — Precio de venta
 
 - **RF-PR-01** `[SI]` Fórmula del precio por unidad, **sin redondear**:
-  `precio = base × (1 + % ganancia) × (1 + IVA si la base no lo incluye)`.
+  `precio = base × (1 + % ganancia) × (1 + IVA si la base no lo incluye)`. Si el producto se vende por metro, kilo o litro, la base es
+  la de la lista dividida por lo que trae (RF-VE-18), y la fórmula lo dice: «÷ 25 kg».
   Se muestra en ese orden: precio de lista, menos descuentos, más ganancia y, al final, más IVA.
   El IVA es el de cada producto (RF-PR-16); si la lista ya lo incluye, no se suma y se dice (RF-PR-15).
   El redondeo es siempre el **último paso**, sobre el total de la venta (RF-PR-06).

@@ -293,6 +293,8 @@
   texto y en negrita; el costo, más fino y en `--cost-text`, un color solo para eso: azul, o violeta en las paletas cuya marca es
   azul (Acero, Arcilla), para que tampoco se confunda con un precio a mano, que va en el de la marca. Los títulos de la tabla son
   «Precio por unidad» y «Precio total»; donde no hay títulos (celular, letra grande con zoom), cada importe lo dice.
+- **[SI]** La unidad en que se vende se dice y se elige con un botón igual, «Kilos ▾», debajo de la cantidad (RF-VE-18). Quien no puede cambiarla la lee sin
+  botón.
 - **[SI]** En la computadora, un renglón con ganancia la dice en un botón chico, «Ganancia 100 %», que abre las cinco
   opciones, con la de ahora marcada, y «Otro» con su caja de % (RF-PR-02). Enter o «Usar» aplica y cierra; Esc cierra.
   `[OK]` Con el ojo puesto, la caja no muestra el % guardado (RF-PR-12).

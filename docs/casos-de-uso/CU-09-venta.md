@@ -2,7 +2,7 @@
 
 **Objetivo:** registrar una venta más rápido que en el cuaderno.
 **Actores:** vendedor.
-**Requisitos:** RF-VE-02, RF-VE-03, RF-VE-04 (salvo cuenta corriente), RF-VE-06, RF-VE-07, RF-VE-15, RF-PR-05, RF-PR-06, RF-PR-10, RF-PR-13.
+**Requisitos:** RF-VE-02, RF-VE-03, RF-VE-04 (salvo cuenta corriente), RF-VE-06, RF-VE-07, RF-VE-15, RF-VE-18, RF-PR-05, RF-PR-06, RF-PR-10, RF-PR-13.
 **Dependencias:** CU-06, CU-07, CU-08 (duras); CU-03 (dura).
 
 ## Flujo principal
@@ -19,6 +19,9 @@
 ## Flujos alternativos
 - **Precio manual:** el vendedor escribe el precio; se guarda como referencia para próximas ventas,
   con el usuario que lo cargó.
+- **Elegir la unidad** (RF-VE-18): en el renglón, «Unidades ▾» → Metros, Kilos o Litros; dice cuánto trae y acepta. El renglón queda con el
+  número que tenía, en el paso de la unidad nueva.
+- **La unidad cambia desde otra pantalla** con la venta empezada: el renglón se convierte (1 un. → 25 kg), por la misma plata, y se avisa.
 - **Producto sin stock o no inventariado:** se vende igual.
 - **Precio cambiado al cobrar:** si el servidor tiene otro precio, la venta no se cobra; los renglones
   que cambiaron muestran el precio anterior tachado y el nuevo, con el total nuevo, y el vendedor vuelve

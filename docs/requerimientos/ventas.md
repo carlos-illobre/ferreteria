@@ -69,6 +69,23 @@
   (ej. 100 g, 0,5 m); el paso por defecto de cada unidad se configura en Administración.
   En la computadora la cantidad también se escribe; si no es un múltiplo del paso, no cambia.
   Vale con Enter o al salir de la caja, no con cada número.
+  La unidad de cada producto: RF-VE-18.
+- **RF-VE-18** **En qué unidad se vende cada producto:**
+  - `[SI]` Si la lista no lo dice, se elige con un desplegable chico, como el de la ganancia: **Unidades, Metros, Kilos o Litros**. Está
+    en Vender, en la ficha del producto y en su ventana.
+  - `[SI]` Al elegir metro, kilo o litro se pregunta **una vez** «¿Cuánto trae lo que dice la lista?», con 1 puesto y la cuenta a la vista:
+    «$ 50.000 ÷ 25 kg = $ 2.000 por kilo». Queda recordado en ese producto para siempre, también con una lista nueva. Volver a
+    Unidades no pregunta nada, salvo que cambie un stock contado.
+  - `[OK]` Desde ahí, **todo lo de la venta es por esa unidad:** precio, costo, precio sugerido por el proveedor, precio a mano, paso de la
+    cantidad, stock y mínimo. El precio por unidad no se redondea: una bolsa entera vale lo mismo de una manera que de la otra.
+  - `[OK]` El stock contado se convierte por lo que trae, y se muestra antes de aceptar: «4 un. → 100 kg».
+  - `[OK]` **Comprar sigue siendo por lo que vende el proveedor** (la bolsa): pedido, precio, descuentos y factura. Al recibir, cada una suma lo
+    que trae. El sugerido por mínimo va en bolsas enteras, para arriba.
+  - `[OK]` **Lo que ya se vendió queda en su unidad:** así se ve, se devuelve y se debe (RF-CC-04). Una venta empezada, sin internet o en otra
+    pantalla con la unidad de antes es la misma mercadería por la misma plata: 1 bolsa sale como 25 kg del stock.
+  - `[OK]` Cambiar cuánto trae, en la misma unidad, no toca el stock: los kilos que hay son los que hay.
+  - `[OK]` Con «Deshacer». Se guarda antes de mostrarse: sin internet no se cambia. Permiso: «Cambiar productos»; sin él, o si la unidad la da la
+    lista, se ve sin botón. Hoy ninguna lista la da.
 - **RF-VE-08** `[SI]` Anular una venta o registrar una devolución, con motivo; el producto vuelve
   al stock; queda en la auditoría.
   `[OK]` Lo devuelto de una venta en cuenta corriente deja de deberse, a lo que vale ese día (RF-CC-04); lo ya pagado

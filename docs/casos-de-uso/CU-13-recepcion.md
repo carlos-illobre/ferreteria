@@ -10,7 +10,7 @@
 2. El sistema lee proveedor, número, fecha y renglones, y los vincula con los productos del catálogo
    y con el pedido abierto del proveedor. Cada renglón se ve apenas está leído (RF-CO-02).
 3. El vendedor verifica la lectura, corrige lo que no coincida con el remito y confirma.
-4. Se suma el stock (CU-08) y el pedido pasa a recibido o recibido parcial.
+4. Se suma el stock (CU-08), cada unidad por lo que trae («2 × 25 kg = 50 kg al stock», RF-VE-18), y el pedido pasa a recibido o recibido parcial.
 
 ## Flujos alternativos
 - **Lectura cortada:** lo leído queda, pero no se confirma sin reintentar o elegir «Dejar lo leído» (RF-CO-02).
