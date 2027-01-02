@@ -1,6 +1,7 @@
 // What the seller does with the lines of the sale (CU-09, RF-VE-07, RF-PR-02..RF-PR-10).
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
+import { lineInUnit } from "@shared/sell/lineInUnit";
 import { stepQuantity } from "@shared/sell/stepQuantity";
 import { typedQuantity } from "@shared/sell/typedQuantity";
 import type { Product, SaleLine } from "@shared/sell/types";
@@ -47,7 +48,9 @@ const addProduct = (store: Sell, product: Product): void => {
     store.lines.value = [added, ...store.lines.value];
     return;
   }
-  patchLine(store, product.id, { quantity: line.quantity + 1 });
+  // RF-VE-18: one of what it is sold by now, over what the line has, which may still say its unit of before.
+  const now = lineInUnit(line, product);
+  patchLine(store, product.id, { ...now, quantity: now.quantity + 1 });
   showToast({ text: `Se sumó uno más de «${product.name}»`, isOk: true });
 };
 
