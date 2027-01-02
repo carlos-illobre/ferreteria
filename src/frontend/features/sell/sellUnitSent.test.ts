@@ -47,3 +47,12 @@ it("RF-PR-05: the last price by hand is said per unit of now", async () => {
   await choose(store, bag25);
   expect(store.productOf(lineOf(store, id)).lastManualPrice).toMatchObject({ price: 1000 });
 });
+
+it("RF-VE-18: added again from its page once its unit changed: one more of the new unit, over the same goods", async () => {
+  const before = await loadedSell();
+  const one = { ...lineOf(before, id), quantity: 1, manualPrice: 50_000 };
+  const kept = { lines: [one], payment: null, customerId: null, invoiceType: null };
+  const store = await loadedSell(kept as never);
+  store.addProduct({ ...productOf(store, id), unit: "kg", content: 25 });
+  expect(lineOf(store, id)).toMatchObject({ ...bag25, quantity: 26, manualPrice: 2000 });
+});
