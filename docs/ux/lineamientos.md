@@ -655,6 +655,17 @@
 - **[OK]** Con la primera planilla, la pantalla deja de estar vacía: aparece la lista y el costado dice «Primera
   importación» (productos nuevos, renglones no leídos), sin comparación porque no hay lista anterior.
 
+- **[SI]** Lo que una planilla pregunta va de a una pregunta por vez, en su pantalla: cada opción es una tarjeta con su valor en grande y de qué columna sale, y un toque
+  contesta. Debajo, «Ninguno de estos» y «No sé», comunes; y el pedazo de la planilla, con la fila marcada. Nadie escribe un precio: si está en otra celda, se
+  la toca y se confirma. Sin confirmación al final.
+- **[OK]** «Sin terminar» va arriba de las listas vigentes, con un botón por planilla que dice lo que hace («Contestar», «Cargar la clave», «Ver por qué»).
+
+## La fila del proveedor en la ficha
+- **[OK]** «En la planilla de ERPA» va plegada después de «Cómo sale el precio» y dice la fila al abrirla; abierta de entrada si el precio está en duda. La celda del precio,
+  en el fondo suave de la marca con «El precio que usamos». Con el ojo cerrado no muestra nada y dice por qué.
+- **[OK]** «Está mal» es el botón rojo suave; abre ahí mismo una línea opcional. «Precio en duda» es una pastilla en el tono de aviso, al lado del producto, en los buscadores,
+  la venta y la ficha; nunca apaga un botón.
+
 ## La planilla de un proveedor
 - **[SI]** Se abre desde Planillas tocando su **nombre**, sin botón «Ver»: el proveedor y el archivo son un solo enlace, el archivo
   con el color de los enlaces; con el mouse encima se subrayan, como los nombres en Vender, y el globo dice «Ver la planilla».

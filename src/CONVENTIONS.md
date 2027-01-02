@@ -123,6 +123,8 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - A window with a form is the kit's `FormDialog` (`problems`: what is missing or wrong, by its box's id), or `FormCheck` with `FormButton`: never
   a main button that is off (RF-GE-14). Any other button that can do nothing now takes `offWhy`, the reason, which it shows; `isDisabled` is
   only for while something is on its way. A question that one tap answers is an `AnswerRow` (RF-GE-17), never a window.
+- What is almost never seen, or comes after the first screen, is fetched with `useApart(load, isAsked)` (`@lib/apart/useApart`, ADR-0006): null until it
+  arrives. A window goes with `windowsApart`, which also says when it could not come.
 - State: local `useSignal`/`useComputed`; lift to the screen only when two children need it.
 - Desktop and phone share the component (ADR-0009). Layout differences: CSS media query at the
   token breakpoint. Interaction differences (dialog vs sheet, sidebar vs bottom bar): `useViewport()`.
@@ -524,7 +526,9 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Lector (de planillas), el de antes / La segunda lectura de una lista | parser / `SecondList` (`readerList`, o la segunda receta) |
 | Camino de una planilla / Causa de una duda / Lo que contestó una persona | path (`lists/path/`, `sheet_path`) / `Cause` / `Ruling` |
 | Planilla como la ve una persona / Rehecha con lo guardado | `SeenBook` / `rebuild` (`lists/seen/`) |
-| Precio sin actualizar / Precio en duda | `is_price_kept` / `is_price_doubted` (`price_doubt`) |
+| Precio sin actualizar / Precio en duda / La fila del proveedor en la ficha | `is_price_kept` / `is_price_doubted` (`price_doubt`; `DoubtPill`) / `SupplierRow` (`domain/ProductRow`) |
+| «Sin terminar» / La pantalla de una planilla sin terminar / Señalar la celda | `UnfinishedSheets` / `SheetPathScreen` (`usePath`) / `pointed` (`PathPiece`) |
+| Cuántas planillas esperan una respuesta (en el menú) | `unansweredSheets` (`domain/Lists`) |
 | Con IVA / Sin IVA | isWithVat |
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |

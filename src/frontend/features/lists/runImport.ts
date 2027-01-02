@@ -10,6 +10,7 @@ import type { SheetPath } from "@shared/lists/sheetPathTypes";
 import type { ImportAnswer, ListsData } from "@shared/lists/types";
 import { importSheet } from "./api";
 import { sideOf, type Lists } from "./createLists";
+import { pathAddress } from "./sheetAddress";
 
 type Imported = Extract<ImportAnswer, { kind: "imported" }>;
 
@@ -58,8 +59,6 @@ const tick = (lists: Lists, answer: Imported): void => {
   if (done < STEPS) setTimeout(() => tick(lists, answer), STEP_MS);
   else setTimeout(() => finish(lists, answer), DONE_MS);
 };
-
-const pathAddress = (sheetId: string): string => `/lists/path/${encodeURIComponent(sheetId)}`;
 
 // RF-LP-02 RF-LP-20 RF-LP-21: what a sheet on its way needs: its window if it is older than the one in force; its question; nothing while it is
 // processed, which the side card says.

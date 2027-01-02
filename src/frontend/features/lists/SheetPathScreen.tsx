@@ -17,6 +17,7 @@ import { PathStopped } from "./components/PathStopped";
 import { PathWorking } from "./components/PathWorking";
 import { SheetMissing } from "./components/SheetMissing";
 import { pathTitle } from "./pathTexts";
+import { sheetAddress } from "./sheetAddress";
 import styles from "./components/Path.module.css";
 
 const steps: Record<Exclude<SheetPath["step"]["kind"], "older">, () => JSX.Element | null> = {
@@ -42,7 +43,7 @@ const useFollow = (store: PathStore): void =>
 const Actions = ({ store }: { store: PathStore }): JSX.Element => {
   const navigate = useNavigate();
   const { sheetId, step } = store.path.value;
-  const see = (): void => navigate(`/lists/sheet/${encodeURIComponent(sheetId)}`);
+  const see = (): void => navigate(sheetAddress(sheetId));
   const leaving: HeadAction = {
     ...{ label: "Quitar", icon: "trash-2" as const, isDanger: true, onClick: store.discard },
     help: "La planilla no se importa y sale de «Sin terminar». Los precios quedan como están.",
