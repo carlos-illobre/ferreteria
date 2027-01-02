@@ -40,6 +40,33 @@ export interface ListsTables {
     parser_request_state: ParserRequest["state"] | null;
     // The issue that asked for it (ADR-0025 §3), commented on when the parser delivered does not read it.
     parser_issue_number: number | null;
+    // ADR-0067 §3: the version of the recipe that read it (list_recipe.id); null: an old reader did.
+    recipe_id: string | null;
+    // ADR-0067 §5: on a pending sheet, why it is not imported yet (SheetWait), and the same once a person said to import it
+    // anyway: another doubt asks again.
+    wait: string | null;
+    sure: string | null;
+    // ADR-0067 §6: the same sheet read by the old reader, compared (SheetControl); null: none knows it.
+    control: string | null;
+  };
+  // ADR-0067 §3: how each format is read. Every version is kept; only one is in use.
+  list_recipe: {
+    id: string;
+    // The same id as parser_id in supplier_sheet and parser_vat.
+    format_id: string;
+    // 1, 2… in each format.
+    version: number;
+    state: "current" | "previous";
+    // Recipe, checked every time it is read (checkRecipe).
+    recipe: string;
+    // The titles of the columns known in this format (string[]): another one stops the import.
+    columns: string;
+    // What people said about this format (RecipeAnswer[]).
+    answers: string;
+    // How it did on the sheet it was made with, and the AI that made it; null: it came with the application.
+    test_result: string | null;
+    model: string | null;
+    created_at: string;
   };
   list_import: {
     id: string;
@@ -57,6 +84,9 @@ export interface ListsTables {
     average_change_e2: number | null;
     // RF-LP-06: whether its prices include VAT; null: a supplier with nothing in its list when this was added.
     is_with_vat: 0 | 1 | null;
+    // ADR-0067 §5: the file, and the day its name says (YYYY-MM-DD), to know an old list; null: before this, or it says none.
+    file_hash: string | null;
+    list_day: string | null;
   };
   // Only what changed: the history of a product is its changes (RF-LP-07).
   list_price_change: {

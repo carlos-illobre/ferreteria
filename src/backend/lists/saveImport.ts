@@ -8,10 +8,12 @@ import { businessDay } from "@backend/app/businessDay";
 import { newId } from "@backend/app/newId";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { AppliedList } from "./applyList";
+import { dayInName } from "./dayInName";
 
 export interface ImportRecord {
   supplier: { id: string; name: string };
   fileName: string;
+  fileHash: string;
   productCount: number;
   unreadRows: number;
   isWithVat: boolean;
@@ -106,6 +108,8 @@ export const saveImport = async (trx: Transaction<Database>, record: ImportRecor
       unread_count: record.unreadRows,
       average_change_e2: averageE2,
       is_with_vat: record.isWithVat ? 1 : 0,
+      file_hash: record.fileHash,
+      list_day: dayInName(record.fileName),
     })
     .execute();
   await saveChanges(trx, id, record.applied);

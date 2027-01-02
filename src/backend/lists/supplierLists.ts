@@ -5,7 +5,7 @@ import type { Database } from "@backend/db/schema";
 import type { VatSource } from "@backend/db/tables/lists";
 import { businessDay } from "@backend/app/businessDay";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
-import type { SupplierList } from "@shared/lists/types";
+import type { SheetControl, SheetWait, SupplierList } from "@shared/lists/types";
 import { importedWhen } from "@backend/app/importedWhen";
 
 type Row = Selectable<Database["supplier_sheet"]> & { supplier: string | null };
@@ -24,6 +24,22 @@ const stateOf = (row: Row, isNewest: boolean, now: Date): SupplierList["state"] 
     ? "new"
     : row.state;
 
+const requestOf = (row: Row): Pick<SupplierList, "parserRequest"> =>
+  row.parser_requested_at && row.parser_request_state
+    ? {
+        parserRequest: {
+          on: dayMonth(businessDay(new Date(row.parser_requested_at))),
+          state: row.parser_request_state,
+        },
+      }
+    : {};
+
+// ADR-0067 §5 §6: what its recipe left to settle, and how it compares with the old reader.
+const readingOf = ({ wait, control }: Row): Pick<SupplierList, "wait" | "control"> => ({
+  ...(wait === null ? {} : { wait: JSON.parse(wait) as SheetWait }),
+  ...(control === null ? {} : { control: JSON.parse(control) as SheetControl }),
+});
+
 const listOf = (row: Row, isNewest: boolean, now: Date): SupplierList => ({
   supplier: row.supplier,
   file: row.file_name,
@@ -32,14 +48,8 @@ const listOf = (row: Row, isNewest: boolean, now: Date): SupplierList => ({
   offerCount: row.offer_count,
   vat: vatOf(row),
   state: stateOf(row, isNewest, now),
-  ...(row.parser_requested_at && row.parser_request_state
-    ? {
-        parserRequest: {
-          on: dayMonth(businessDay(new Date(row.parser_requested_at))),
-          state: row.parser_request_state,
-        },
-      }
-    : {}),
+  ...requestOf(row),
+  ...readingOf(row),
   // RF-CF-07: a list in force whose file was missing at start has nothing to see nor download.
   ...(row.file_hash === null
     ? {}

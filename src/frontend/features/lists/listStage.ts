@@ -1,18 +1,25 @@
 // CU-04 RF-LP-02 RF-LP-04: where a list stands, as Planillas says it.
-import type { SupplierList } from "@shared/lists/types";
+import { countText } from "@modules/es-ar/shared/countText";
+import type { SheetControl, SupplierList } from "@shared/lists/types";
 
 // Where a list stands; a file waiting for a parser, by how its request goes (RF-LP-02, RF-LP-04).
-export type ListStage = "new" | "current" | "rejected" | "unasked" | "waiting" | "notRecognized";
+export type ListStage = "new" | "current" | "rejected" | "unsure" | "unasked" | "waiting" | "notRecognized";
 
-export const listStageOf = ({ state, parserRequest }: SupplierList): ListStage => {
+export const listStageOf = ({ state, parserRequest, wait }: SupplierList): ListStage => {
   if (state !== "pending") return state;
-  const request = parserRequest?.state;
-  return request === "waiting" || request === "notRecognized" ? request : "unasked";
+  if (wait) return "unsure";
+  return !parserRequest || parserRequest.state === "imported" ? "unasked" : parserRequest.state;
 };
 
-// The line under the state: the day the parser was asked, why it is still waiting, or that the new
+const thousands = { hasThousands: true };
+// ADR-0067 §6: «2.167 productos, 0 diferencias».
+export const controlText = ({ productCount, differenceCount }: SheetControl): string =>
+  `${countText(productCount, "producto", thousands)}, ${countText(differenceCount, "diferencia", thousands)}`;
+
+// The line under the state: how it compares with the old reader, the day the parser was asked, why it is still waiting, or that the new
 // parser imported it.
-export const listStageNote = ({ parserRequest }: SupplierList): string | null => {
+export const listStageNote = ({ parserRequest, control }: SupplierList): string | null => {
+  if (control) return `Comparado con el lector: ${controlText(control)}`;
   if (!parserRequest) return null;
   const notes = {
     waiting: `el ${parserRequest.on}`,

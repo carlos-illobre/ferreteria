@@ -2,7 +2,7 @@
 // («1 u. o más: $ 1.049,92 c/u») and its last day («1/9/2026»). One that asks for more («24 a 9999999 u.: …») is not the price of
 // one: it is a quantity discount, said as written (RF-LP-13).
 import type { SheetBook } from "@backend/app/readBook";
-import { cellText } from "./cellText";
+import { cellText } from "../cellText";
 
 export type IxnovaOffer = { offerPrice: number; offerUntilDay: string } | { note: string };
 

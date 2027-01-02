@@ -5,6 +5,7 @@ import type { Transaction } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { SheetWithFile, VatSource } from "@backend/db/tables/lists";
 import { newId } from "@backend/app/newId";
+import type { SheetControl } from "@shared/lists/types";
 
 export interface ImportedSheet {
   // A pending sheet imported at start (RF-LP-04).
@@ -21,6 +22,8 @@ export interface SheetFacts {
   productCount: number;
   offerCount: number;
   vat: { isWithVat: boolean; source: VatSource };
+  recipeId: string;
+  control: SheetControl | null;
   now: Date;
 }
 
@@ -49,6 +52,9 @@ const keepNew = async (
     offer_count: facts.offerCount,
     is_with_vat: facts.vat.isWithVat ? (1 as const) : (0 as const),
     vat_source: facts.vat.source,
+    recipe_id: facts.recipeId,
+    control: facts.control && JSON.stringify(facts.control),
+    wait: null,
   };
   if (sheet.pendingId) {
     await trx.updateTable("supplier_sheet").set(values).where("id", "=", sheet.pendingId).execute();

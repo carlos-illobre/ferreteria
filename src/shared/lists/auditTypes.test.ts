@@ -21,3 +21,15 @@ describe("the phrase of an import", () => {
     expect(imported?.text(entry(counts))).toBe(phrase);
   });
 });
+
+it("RF-AU-05, RF-LP-20: a list with doubts: waiting, imported all the same, or not imported", () => {
+  const phrase = (id: string): string | undefined =>
+    auditTypes.find((type) => type.id === id)?.text(entry({ prices: 2, newProducts: 0 }));
+  expect(phrase("lists.leftWaiting")).toBe(
+    "Empezó a importar una lista; falta confirmarla porque tiene avisos",
+  );
+  expect(phrase("lists.importedSure")).toBe(
+    "Importó igual una lista con avisos: 2 precios cambiados y 0 productos nuevos",
+  );
+  expect(phrase("lists.notImported")).toBe("No importó una lista que tenía avisos");
+});

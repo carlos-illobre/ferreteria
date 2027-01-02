@@ -1,11 +1,14 @@
-// RF-LP-01 RF-LP-03 CU-05: the registered parsers through the import, with the invented samples read by SheetJS: each
-// sample is recognised by exactly its own parser and imported, and so is a list as long as a real one; a CSV keeps its accents.
+// RF-LP-01 RF-LP-03 CU-05, ADR-0067 §3 §6: the recipes that come with the application through the import, with the invented samples
+// read by SheetJS: each is imported and compared with its old reader, and so is a list as long as a real one; 3GE's waits for
+// its recipe. Each sample is known by exactly one old reader; a CSV keeps its accents.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { utils, write } from "xlsx";
 import { testApp } from "@backend/app/testApp";
 import type { ImportAnswer } from "@shared/lists/types";
 import { parsers } from "./parsers";
+import { rememberShipped } from "./recipeStore";
+import { shippedRecipes } from "./shippedRecipes";
 import { readBook } from "@backend/app/readBook";
 
 const samples = "docs/analisis/muestras";
@@ -15,7 +18,8 @@ const importList = async (
   fileName: string,
   isWithVat: boolean | null,
 ): Promise<ImportAnswer> => {
-  const { request } = await testApp();
+  const { request, db } = await testApp();
+  await rememberShipped(db, shippedRecipes, new Date("2026-12-16T12:00:00.000Z"));
   const sent = await request("/api/lists/sheet", {
     method: "POST",
     body: bytes,
@@ -34,14 +38,24 @@ const importSample = (fileName: string, isWithVat: boolean | null): Promise<Impo
   importList(readFileSync(`${samples}/${fileName}`), fileName, isWithVat);
 
 // One imports thousands of products, and each reading is a process of its own: slower than the default 5 s under a loaded machine.
-describe("the registered parsers (CU-05)", { timeout: 20_000 }, () => {
+describe("the lists of the samples (CU-05)", { timeout: 20_000 }, () => {
   it.each([
-    ["Lista 3GE 26-08-26.xlsx", "3GE", 41],
+    ["lista_precios_ixnova_14-8-2026.xlsx", "IXNOVA", 38],
     ["Lista ERPA.xlsx", "ERPA", 98],
-  ])("RF-LP-03: %s is imported as %s's list", async (fileName, supplier, productCount) => {
-    expect(await importSample(fileName, false)).toMatchObject({
-      kind: "imported",
-      list: { supplier, productCount },
+  ])(
+    "RF-LP-03: %s is imported as %s's list, the same as its old reader",
+    async (fileName, supplier, productCount) => {
+      expect(await importSample(fileName, false)).toMatchObject({
+        kind: "imported",
+        list: { supplier, productCount, control: { productCount, differenceCount: 0, differences: [] } },
+      });
+    },
+  );
+
+  it("ADR-0067 §3: 3GE's waits for its recipe: its old reader no longer imports it", async () => {
+    expect(await importSample("Lista 3GE 26-08-26.xlsx", false)).toMatchObject({
+      kind: "unread",
+      list: { supplier: null, state: "pending" },
     });
   });
 
@@ -68,7 +82,7 @@ describe("the registered parsers (CU-05)", { timeout: 20_000 }, () => {
     });
   });
 
-  it("RF-LP-02: one sample, one parser", async () => {
+  it("RF-LP-02: one sample, one old reader", async () => {
     const book = await readBook(readFileSync(`${samples}/Lista ERPA.xlsx`), "xlsx");
     expect(parsers.filter((parser) => parser.recognize(book, "Lista ERPA.xlsx")).map(({ id }) => id)).toEqual(
       ["erpa"],

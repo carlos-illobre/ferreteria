@@ -18,8 +18,11 @@ const upload = async (page: Page, file: string | Upload): Promise<void> => {
 // The one list these tests import: the server is the same for every spec, and another one would fill their catalogue.
 const openErpa = async (page: Page): Promise<void> => {
   await signedIn(page, "/lists");
+  const imported = page.waitForResponse((response) => response.url().endsWith("/api/lists/import"));
   await upload(page, "docs/analisis/muestras/Lista ERPA.xlsx");
-  await page.getByRole("button", { name: "Confirmar e importar" }).click();
+  // Already in force by another test, it is not imported again (RF-LP-20).
+  const { kind } = (await (await imported).json()) as { kind: string };
+  if (kind === "vat") await page.getByRole("button", { name: "Confirmar e importar" }).click();
   await page.getByRole("button", { name: "ERPA Lista ERPA.xlsx", exact: true }).click();
 };
 
@@ -81,7 +84,7 @@ test("RF-VP-16: buscar en la planilla solo con el teclado", async ({ page }) => 
 
   await page.keyboard.press("Control+f");
   await page.keyboard.type("adhesivo suprabond");
-  const count = page.getByRole("status").filter({ hasText: / de / });
+  const count = page.getByRole("status").filter({ hasText: /\d de / });
   await expect(count).toHaveText(/^1 de \d+$/);
   await expect(sheet.locator("mark").first()).toBeInViewport();
   await page.keyboard.press("Enter");

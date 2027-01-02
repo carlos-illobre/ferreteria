@@ -3,5 +3,6 @@ type Cell = string | number | null | undefined;
 
 export const cellText = (cell: Cell): string =>
   String(cell ?? "")
+    .normalize("NFC")
     .replace(/\s+/g, " ")
     .trim();

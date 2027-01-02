@@ -1,15 +1,47 @@
-// CU-04 step 2 and alternative flows, RF-LP-02, RF-LP-03: every registered parser is tried; the file is read only
-// when exactly one recognises it.
+// CU-04 step 2 and alternative flows, RF-LP-02, RF-LP-03, ADR-0067 §4: whose list a sheet is: the recipe whose tables it has. Two
+// suppliers may write the same titles: then it is the one whose products in force it has.
+import type { Kysely } from "kysely";
 import type { SheetBook } from "@backend/app/readBook";
-import type { ParserContract } from "./parserContract";
-import { parsers } from "./parsers";
+import type { Database } from "@backend/db/schema";
+import { importRules } from "./importRules";
+import { keptCodes, listInForce } from "./listInForce";
+import { readWithRecipe } from "./readWithRecipe";
+import { isOfFormat } from "./recipe/tableColumns";
+import type { StoredRecipe } from "./recipeStore";
 
 export type Recognized =
-  { kind: "one"; parser: ParserContract } | { kind: "none" } | { kind: "two"; parserIds: string[] };
+  { kind: "one"; recipe: StoredRecipe } | { kind: "none" } | { kind: "two"; formatIds: string[] };
 
-export const recognizeSheet = (book: SheetBook, fileName: string): Recognized => {
-  const found = parsers.filter((parser) => parser.recognize(book, fileName));
-  const [only] = found;
-  if (found.length > 1) return { kind: "two", parserIds: found.map(({ id }) => id) };
-  return only ? { kind: "one", parser: only } : { kind: "none" };
+const hasItsProducts = async (
+  db: Kysely<Database>,
+  { recipe }: StoredRecipe,
+  { book, fileName }: { book: SheetBook; fileName: string },
+): Promise<boolean> => {
+  const list = readWithRecipe(recipe, book, fileName);
+  const inForce = await listInForce(db, recipe.supplier);
+  if (!list || !inForce?.prices.size) return false;
+  return keptCodes(inForce, list) >= inForce.prices.size * importRules.keptShare;
+};
+
+const byProducts = async (
+  db: Kysely<Database>,
+  found: StoredRecipe[],
+  sheet: { book: SheetBook; fileName: string },
+): Promise<Recognized> => {
+  const theirs: StoredRecipe[] = [];
+  for (const recipe of found) if (await hasItsProducts(db, recipe, sheet)) theirs.push(recipe);
+  const [recipe, another] = theirs;
+  if (recipe && !another) return { kind: "one", recipe };
+  return { kind: "two", formatIds: found.map(({ formatId }) => formatId) };
+};
+
+export const recognizeSheet = async (
+  db: Kysely<Database>,
+  recipes: StoredRecipe[],
+  sheet: { book: SheetBook; fileName: string },
+): Promise<Recognized> => {
+  const found = recipes.filter(({ recipe }) => isOfFormat(recipe, sheet.book));
+  const [first, second] = found;
+  if (!first) return { kind: "none" };
+  return second ? byProducts(db, found, sheet) : { kind: "one", recipe: first };
 };

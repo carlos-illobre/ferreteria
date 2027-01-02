@@ -47,6 +47,7 @@ export const requestActions: Record<string, string> = {
   "invoices/add": "cargar una factura",
   "invoices/markPaid": "marcar pagada una factura",
   "lists/sheet": "subir una planilla",
+  "lists/discard": "no importar una planilla",
   "lists/import": "importar una planilla",
   "orders/new": "armar un pedido",
   "orders/add": "sumar un producto a un pedido",

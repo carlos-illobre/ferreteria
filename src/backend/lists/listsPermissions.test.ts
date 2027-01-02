@@ -2,7 +2,7 @@
 // already had «Listas de precios» loses nothing.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
-import type { ParserContract } from "./parserContract";
+import type { ShippedRecipe } from "./shippedRecipes";
 import {
   csvOf,
   firstRows,
@@ -11,17 +11,17 @@ import {
   postJson,
   secondRows,
   sheetOf,
-  testParser,
+  testRecipe,
   type ListsApp,
 } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => void shippedRecipes.splice(0));
 
 const withTwoImports = async (): Promise<ListsApp> => {
-  parsers.push(testParser("erpa", "ERPA"));
+  shippedRecipes.push(testRecipe("erpa", "ERPA"));
   const app = await listsApp();
   await app.importSheet(sheetOf("erpa", firstRows));
   await app.importSheet(sheetOf("erpa", secondRows));

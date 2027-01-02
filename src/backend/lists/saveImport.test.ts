@@ -3,22 +3,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ImportAnswer } from "@shared/lists/types";
 import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { realTime } from "@backend/app/sureClockFixtures";
-import type { ParserContract } from "./parserContract";
+import type { ShippedRecipe } from "./shippedRecipes";
 import {
   firstRows as first,
   listed,
   listsApp,
   sheetOf,
-  testParser,
+  testRecipe,
   type ListsApp,
   type TestRow,
 } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
 afterEach(() => {
-  parsers.splice(0);
+  shippedRecipes.splice(0);
   vi.restoreAllMocks();
 });
 
@@ -37,7 +37,7 @@ const reading = { timeout: 20_000 };
 
 describe("anomalies of an import (CU-04, RF-AN-03)", reading, () => {
   it("CU-04: a supplier whose prices rose on average more than the threshold (15 %)", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", first));
     await app.importSheet(sheetOf("erpa", [["L1", "Llave", 114], ...first.slice(1)]));
@@ -50,7 +50,7 @@ describe("anomalies of an import (CU-04, RF-AN-03)", reading, () => {
 
   it("RF-AN-03: more unread rows than the threshold (5 %)", async () => {
     const time = realTime();
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     const many: TestRow[] = Array.from({ length: 19 }, (_, index) => [`C${index}`, "Clavo", 10]);
     await app.importSheet([...sheetOf("erpa", many), ["título", "", ""]]);
@@ -65,11 +65,12 @@ describe("anomalies of an import (CU-04, RF-AN-03)", reading, () => {
 });
 
 describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
-  const ask = (app: ListsApp, isWithVat: boolean | null): Promise<ImportAnswer> =>
-    app.importSheet(sheetOf("ixnova", first), { fileName: "IXNOVA 49.csv", isWithVat });
+  // other: another file with the same rows.
+  const ask = (app: ListsApp, isWithVat: boolean | null, other: string[][] = []): Promise<ImportAnswer> =>
+    app.importSheet([...sheetOf("ixnova", first), ...other], { fileName: "IXNOVA 49.csv", isWithVat });
 
   it("RF-LP-06: a parser that does not know it asks first, with a few rows; nothing is imported yet", async () => {
-    parsers.push(testParser("ixnova", "IXNOVA", null));
+    shippedRecipes.push(testRecipe("ixnova", "IXNOVA", null));
     const app = await listsApp();
     const answer = await ask(app, null);
     expect(answer).toMatchObject({
@@ -91,7 +92,7 @@ describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
   });
 
   it("RF-LP-06 CU-16: its rows' prices rounded to the peso, as every screen writes money", async () => {
-    parsers.push(testParser("ixnova", "IXNOVA", null));
+    shippedRecipes.push(testRecipe("ixnova", "IXNOVA", null));
     const app = await listsApp();
     const rows: TestRow[] = [
       ["L1", "Cemento de contacto", 2840.1],
@@ -109,7 +110,7 @@ describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
 
   it("RF-LP-06: answered, it imports; the next list comes marked with that answer", async () => {
     const time = realTime();
-    parsers.push(testParser("ixnova", "IXNOVA", null));
+    shippedRecipes.push(testRecipe("ixnova", "IXNOVA", null));
     const app = await listsApp();
     const answer = await ask(app, true);
     expect(answer.kind === "imported" && answer.list.vat).toEqual({
@@ -121,7 +122,7 @@ describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
     });
     time.pass(4 * 24);
     app.setNow("2026-12-20T15:00:00.000Z");
-    expect(await ask(app, null)).toMatchObject({
+    expect(await ask(app, null, [[""]])).toMatchObject({
       question: { previousHasVat: true, previousNote: "Marcado: lo que respondiste el 16/12." },
     });
     await ask(app, true);
@@ -129,7 +130,7 @@ describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
   });
 
   it("RF-LP-06: a different answer from the previous one opens an anomaly", async () => {
-    parsers.push(testParser("ixnova", "IXNOVA", null));
+    shippedRecipes.push(testRecipe("ixnova", "IXNOVA", null));
     const app = await listsApp();
     await ask(app, false);
     await ask(app, true);

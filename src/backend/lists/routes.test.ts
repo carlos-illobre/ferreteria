@@ -1,12 +1,12 @@
 // The requests of Planillas (ADR-0028, ADR-0043 §5): the empty screen, uploads, bad bodies and idempotency.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ParserContract } from "./parserContract";
-import { csvOf, firstRows as first, listed, listsApp, postJson, sheetOf, testParser } from "./testLists";
+import type { ShippedRecipe } from "./shippedRecipes";
+import { csvOf, firstRows as first, listed, listsApp, postJson, sheetOf, testRecipe } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => void shippedRecipes.splice(0));
 
 describe("the requests (ADR-0028, ADR-0043 §5)", () => {
   it("CU-04: nothing imported yet", async () => {
@@ -30,7 +30,7 @@ describe("the requests (ADR-0028, ADR-0043 §5)", () => {
   });
 
   it("ADR-0028 §6: the same import sent twice with the same Idempotency-Key is done once", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     const { file } = (await (await app.upload(csvOf(sheetOf("erpa", first)))).json()) as { file: string };
     const init = { ...postJson({ file, fileName: "x.csv", isWithVat: null }) };

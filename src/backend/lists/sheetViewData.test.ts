@@ -7,20 +7,20 @@ import * as reader from "@backend/app/sheetView";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
 import { securityLimits } from "@shared/security/securityLimits";
-import type { ParserContract } from "./parserContract";
-import { firstRows, listed, listsApp, secondRows, sheetOf, testParser, type ListsApp } from "./testLists";
+import type { ShippedRecipe } from "./shippedRecipes";
+import { firstRows, listed, listsApp, secondRows, sheetOf, testRecipe, type ListsApp } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 vi.mock("@backend/app/sheetView", { spy: true });
 
 afterEach(() => {
-  parsers.splice(0);
+  shippedRecipes.splice(0);
   vi.clearAllMocks();
 });
 
 const imported = async (rows = firstRows): Promise<ListsApp> => {
-  parsers.push(testParser("erpa", "ERPA"));
+  shippedRecipes.push(testRecipe("erpa", "ERPA"));
   const app = await listsApp();
   await app.importSheet(sheetOf("erpa", rows), { fileName: "Lista ERPA.csv" });
   return app;

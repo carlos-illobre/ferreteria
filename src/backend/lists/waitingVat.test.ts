@@ -4,14 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ImportAnswer, VatQuestion } from "@shared/lists/types";
 import { realTime } from "@backend/app/sureClockFixtures";
 import { onStart } from "./onStart";
-import type { ParserContract } from "./parserContract";
-import { listed, listsApp, postJson, sheetOf, testParser, type ListsApp } from "./testLists";
+import type { ShippedRecipe } from "./shippedRecipes";
+import { listed, listsApp, postJson, sheetOf, testRecipe, type ListsApp } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
 afterEach(() => {
-  parsers.splice(0);
+  shippedRecipes.splice(0);
   vi.restoreAllMocks();
 });
 
@@ -20,7 +20,7 @@ const waitingApp = async (): Promise<ListsApp> => {
   const time = realTime();
   const app = await listsApp();
   await app.importSheet(sheetOf("bulonera", [["B1", "Bulón 1/4", 10]]), { fileName: "Precios Bulonera.csv" });
-  parsers.push(testParser("bulonera", "Bulonera", null));
+  shippedRecipes.push(testRecipe("bulonera", "Bulonera", null));
   const next = "2026-12-17T15:00:00.000Z";
   time.pass(24);
   app.setNow(next);
@@ -70,9 +70,9 @@ describe("a pending sheet whose VAT nobody answered (RF-LP-04, RF-LP-06)", { tim
     ]);
   });
 
-  it("RF-LP-04: if its parser is taken out again, nothing is asked", async () => {
+  it("RF-LP-04: if its recipe is taken out again, nothing is asked", async () => {
     const app = await waitingApp();
-    parsers.splice(0);
+    await app.db.deleteFrom("list_recipe").execute();
     expect((await listed(app)).vatQuestion).toBeNull();
   });
 });

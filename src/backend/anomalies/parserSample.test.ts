@@ -54,7 +54,7 @@ describe("the sample without the automatic request (RNF-31)", { timeout: 20_000 
     const response = await sample(app, anomalyId);
     expect(response.status).toBe(200);
     const text = await textOf(response);
-    expect(text).toContain("src/backend/lists/parserContract.ts");
+    expect(text).toContain("src/backend/lists/recipe/recipeTypes.ts");
     expect(text).toContain('["Código","Descripción","Precio"]');
     expect(text).toContain('"Bulón 1/4 x 2"');
     for (const real of realData) expect(text).not.toContain(real);

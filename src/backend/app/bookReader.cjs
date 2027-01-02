@@ -5,6 +5,12 @@
 // («1.234,50», 1.2345), so it does not, and they are read here (ownNumbers).
 const isEmpty = (cell) => !cell || cell.v === undefined || cell.v === null || cell.t === "e";
 
+// A code the sheet shows with zeros in front («00101») and keeps as a number (101) is the text it shows.
+const keepZeros = (cell) => {
+  if (!cell || cell.t !== "n" || !/^0\d+$/.test(cell.w) || Number(cell.w) !== cell.v) return;
+  Object.assign(cell, { t: "s", v: cell.w });
+};
+
 const rowReader =
   ({ utils }, add) =>
   (sheet, from, r) => {
@@ -13,6 +19,7 @@ const rowReader =
     while (end > from && isEmpty(cells[end - 1])) end -= 1;
     if (end <= from) return [];
     add("cells", end - from);
+    for (let c = from; c < end; c += 1) keepZeros(cells[c]);
     const range = { s: { r, c: from }, e: { r, c: end - 1 } };
     const [row] = utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null, range });
     for (const cell of row) if (typeof cell === "string") add("letters", cell.length);

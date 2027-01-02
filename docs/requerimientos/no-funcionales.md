@@ -143,7 +143,7 @@ depende de él.
   | Función con IA | Camino manual |
   |---|---|
   | Lectura de remitos, facturas, hojas del cuaderno y comprobantes | Cargar a mano con la foto a la vista (RF-GE-08 a RF-GE-11) |
-  | Parser nuevo de una planilla | Bajar la muestra anonimizada y pasársela a quien escriba el parser; la planilla queda pendiente y rigen los precios anteriores (RF-LP-02) |
+  | Receta nueva de una planilla | Bajar la muestra anonimizada y pasársela a quien escriba la receta; la planilla queda pendiente y rigen los precios anteriores (RF-LP-02) |
 - **RNF-24** `[OK]` Infraestructura del MVP: solo el servidor de Oracle Cloud y el subdominio gratuito
   de DuckDNS del responsable; `[SI]` las copias de seguridad, en su Google Drive (RF-CF-05). **En el MVP no se mandan alertas**: observabilidad y alertas (por correo
   al responsable) quedan para después del MVP. Si una decisión necesita un

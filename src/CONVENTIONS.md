@@ -518,7 +518,9 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Identificador de la base (del catálogo en el dispositivo) | `databaseId` (tabla `database_id`, `renewDatabaseId`) |
 | Importación (de una planilla) | import (`list_import`) |
 | Historial de precios / Cambio de precio | priceHistory (`price-history`) / priceChange (`list_price_change`) |
-| Lector (de planillas) | parser |
+| Receta (de una planilla) / Su motor / Las que vienen con la aplicación / Una versión guardada | `Recipe` (`src/backend/lists/recipe/`) / `runRecipe`, `checkRecipe` / `shippedRecipes` / `StoredRecipe` (`list_recipe`, `recipeStore`) |
+| Duda de una planilla leída / Lo que espera / «Importar igual», «No importar» / «Ya está importada» | `importDoubts` (`importRules`) / `SheetWait` (`wait`) / `isSure` (`sure`), `discardWaiting` / `isSame` |
+| Lector (de planillas), el de antes / Su comparación con la receta | parser / `controlReading` (`SheetControl`) |
 | Con IVA / Sin IVA | isWithVat |
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |

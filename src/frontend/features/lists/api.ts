@@ -29,6 +29,18 @@ export const saveVatAnswer = (
 ): Promise<ImportAnswer> =>
   http.post("/api/lists/import", { file: question.upload, fileName: question.file, isWithVat }, key);
 
+const storedOf = ({ fileUrl = "" }: SupplierList): string => fileUrl.replace("/api/files/", "");
+
+// RF-LP-20: a sheet that waits for someone to be sure: «Importar igual», over the doubts it shows, or «No importar».
+export const importWaiting = (list: SupplierList, key: string): Promise<ImportAnswer> =>
+  http.post(
+    "/api/lists/import",
+    { file: storedOf(list), fileName: list.file, isWithVat: null, isSure: true },
+    key,
+  );
+export const discardWaiting = (list: SupplierList, key: string): Promise<ListsData> =>
+  http.post("/api/lists/discard", { sheetId: list.sheetId }, key);
+
 // CU-27, ADR-0059: a supplier's sheet to be seen.
 export const getSheetView = (id: string): Promise<SheetViewData> =>
   http.get(`/api/lists/sheetView/${encodeURIComponent(id)}`);

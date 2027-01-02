@@ -93,7 +93,7 @@ test("RNF-31 RF-LP-02: sin el pedido automático, bajar la muestra de la planill
   const download = page.waitForEvent("download");
   await side.getByRole("button", { name: "Bajar la muestra" }).click();
   const text = await readFile(await (await download).path(), "utf8");
-  expect(text).toContain("src/backend/lists/parserContract.ts");
+  expect(text).toContain("src/backend/lists/recipe/recipeTypes.ts");
   expect(text).toContain('"Bulón 1/4 x 2"');
   for (const real of ["Los Tilos", "Juana", "4567-8910", "buloneralostilos", "1.234,50"])
     expect(text).not.toContain(real);

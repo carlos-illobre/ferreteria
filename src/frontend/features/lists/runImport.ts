@@ -6,7 +6,7 @@ import { sameKey } from "@modules/ui-kit/client/ui/Toast/sameKey";
 import { countText } from "@modules/es-ar/shared/countText";
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
-import type { ImportAnswer, ListsData } from "@shared/lists/types";
+import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types";
 import { importSheet } from "./api";
 import { sideOf, type Lists } from "./createLists";
 import { tellState } from "./tellState";
@@ -60,6 +60,11 @@ const tick = (lists: Lists, answer: Imported): void => {
   else setTimeout(() => finish(lists, answer), DONE_MS);
 };
 
+// RF-LP-20: the sheet in force again: nothing was done.
+const tellSame = ({ supplier }: SupplierList): void => {
+  showToast({ text: `La planilla de ${supplier} ya está importada`, icon: "info" });
+};
+
 // What the import ended in: the steps light up and the lists change; or the VAT question; or the file is kept
 // waiting and the toast says why.
 const reveal = (lists: Lists, answer: ImportAnswer, openAnomalies: () => void): void => {
@@ -69,14 +74,20 @@ const reveal = (lists: Lists, answer: ImportAnswer, openAnomalies: () => void): 
     return void setTimeout(() => tick(lists, answer), 120);
   }
   close(lists);
-  if (answer.kind === "unread")
-    return (applyListsData(lists, answer.data), tellState(answer.list, openAnomalies));
+  if (answer.kind === "unread") {
+    applyListsData(lists, answer.data);
+    return answer.isSame ? tellSame(answer.list) : tellState(answer.list, openAnomalies);
+  }
   batch(() => {
     lists.vatQuestion.value = answer.question;
     lists.hasVat.value = answer.question.previousHasVat ?? false;
     lists.side.value = "vat";
   });
 };
+
+// The same for a sheet that was waiting: without the steps, which it already went through.
+export const showAnswer = (lists: Lists, answer: ImportAnswer, openAnomalies: () => void): void =>
+  answer.kind === "imported" ? finish(lists, answer) : reveal(lists, answer, openAnomalies);
 
 export interface SheetImport {
   file: File;

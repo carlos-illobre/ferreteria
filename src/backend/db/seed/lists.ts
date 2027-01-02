@@ -1,7 +1,7 @@
 // The invented imports of Planillas e Historial de precios (CU-04) for `pnpm dev:full` and the end-to-end tests: a
 // sheet in force for each common supplier (no file: the seed stores none), ERPA's two lists with the prices that
 // changed, 3GE's and IXNOVA's first ones, and ERPA's VAT answer. The prices end as the common products have them.
-import type { Kysely } from "kysely";
+import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import { toE4 } from "@shared/units/toE4";
 import type { Database } from "../schema";
@@ -34,7 +34,7 @@ const changes = [
   [id(404), products.superglue, 6980, 7250.4],
 ] as const;
 
-const importRows = (clock: Date): Database["list_import"][] =>
+const importRows = (clock: Date): Insertable<Database["list_import"]>[] =>
   imports.map(([importId, supplierId, file, days, productCount, newCount, upCount, average]) => {
     const at = daysBefore(clock, days);
     return {
@@ -61,7 +61,7 @@ const parserOf: Record<string, string> = {
 };
 
 // The last import of each supplier is its sheet in force.
-const sheetRows = (rows: Database["list_import"][]): Database["supplier_sheet"][] =>
+const sheetRows = (rows: Insertable<Database["list_import"]>[]): Insertable<Database["supplier_sheet"]>[] =>
   rows.slice(1).map((row, index) => ({
     id: id(411 + index),
     supplier_id: row.supplier_id,
@@ -101,7 +101,7 @@ export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => 
     .values({
       parser_id: "erpa",
       is_with_vat: 0,
-      answered_at: (rows[3] as Database["list_import"]).imported_at,
+      answered_at: (rows[3] as Insertable<Database["list_import"]>).imported_at,
     })
     .execute();
 };

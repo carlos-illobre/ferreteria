@@ -8,7 +8,7 @@ cambian cómo se comporta la aplicación, leídos en el código. El responsable 
 - **Qué queda afuera:** tamaños de pantalla y CSS; duraciones de animaciones y avisos que solo se ven; códigos HTTP,
   formatos de UUID, QR, CUIT, gzip o zip y parámetros criptográficos de un estándar; unidades de guardado (centavos,
   milésimas, diez milésimas, ADR-0023); textos de fechas («Hace N días»); los números de un formato de proveedor
-  dentro de su parser; sumar «uno más» a un pedido; datos de prueba, semillas y pruebas.
+  dentro de su receta o su parser; sumar «uno más» a un pedido; datos de prueba, semillas y pruebas.
 - **Valor inicial:** en los del negocio, el de hoy. Es una recomendación que el administrador cambia; no es una
   decisión del responsable.
 - **Clases:**
@@ -79,6 +79,8 @@ grupo. «Ya está» = campo en Administración hoy.
 | Espera antes del único reintento automático de una lectura saturada, y hasta cuándo se hace (ADR-0034 §5) | `src/backend/reading/readDocument.ts` | 2 s; en los primeros 15 s | técnico: dentro de la espera de la primera señal | — | No |
 | Lo máximo que se aparta del tope por una lectura en curso (ADR-0034 §6) | `src/backend/reading/readerInUse.ts` (`mostTokens`) y `aiAdapter.ts` (`maxOutputTokens`) | 8000 tokens de entrada y 8192 de salida | técnico: con menos, el tope se puede pasar | — | No |
 | Lo máximo que se conserva de lo leído (ADR-0034 §3, RNF-30) | `src/shared/reading/readingLimits.ts` | 200 renglones; 60 a 500 letras | técnico: formato | — | No |
+| Desde cuándo una lista leída deja dudas (RF-LP-20): productos mínimos, los que siguen, los que bajan, cambio normal | `src/backend/lists/importRules.ts` | 10; 80 %; 50 %; 50 % en 1 de cada 10 | técnico: van juntos y equivocarse solo pregunta de más | — | No |
+| Tiempo máximo de leer una planilla con su receta y letras de una celda en las que busca un patrón (RNF-30) | `src/backend/lists/recipe/reading.ts`, `matchPattern.ts` | 10 s, 500 letras | técnico: que una planilla hostil no frene el servidor | — | No |
 | Puntajes y umbrales del parecido de lo anotado en el cuaderno (RF-VE-16) | `src/shared/likeness/likenessRules.ts` | cada uno con su motivo | técnico: van juntos y los cuida una tabla de pruebas | — | No |
 | Días sin usarse que se recuerda un texto del cuaderno (RF-VE-17) | `src/backend/daily/prunePaperTexts.ts` | 730 días | técnico: solo ahorra un toque | — | No |
 | Días que se guarda cada intento de lectura (RF-CF-29) | `src/backend/daily/pruneAiAttempts.ts` | 365 días | negocio | 90 – 730 días | Nuevo |

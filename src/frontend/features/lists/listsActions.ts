@@ -6,6 +6,7 @@ import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { ImportAnswer, SupplierList, VatQuestion } from "@shared/lists/types";
 import { getSheetFile, saveVatAnswer } from "./api";
+import { importAnyway, leaveWaiting } from "./settleWaiting";
 import type { Lists } from "./createLists";
 import { applyListsData, runImport, sheetImport } from "./runImport";
 import { tellState } from "./tellState";
@@ -13,6 +14,9 @@ import { tellState } from "./tellState";
 export interface ListsActions {
   startImport: (file: File) => void;
   confirmVat: () => Promise<void>;
+  // RF-LP-20: what to do with the sheet that waits for someone to be sure.
+  importWaiting: () => void;
+  discardWaiting: () => void;
   tellState: (list: SupplierList) => void;
   // RF-LP-18: the file as it was uploaded.
   download: (list: SupplierList) => void;
@@ -68,6 +72,8 @@ export const listsActions = (lists: Lists, openAnomalies: () => void): ListsActi
     if (await answerVat(lists)) return;
     showFailure({ ...failed, retriedText: "Se importó la planilla", onRetry: () => answerVat(lists) });
   },
+  importWaiting: () => importAnyway(lists, openAnomalies),
+  discardWaiting: () => leaveWaiting(lists),
   tellState: (list) => tellState(list, openAnomalies),
   download: (list) => {
     void getSheetFile(list);

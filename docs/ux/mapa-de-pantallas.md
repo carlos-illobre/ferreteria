@@ -169,10 +169,10 @@
 - **Acciones:** **cobrar** (total o parcial) · bloquear/desbloquear · editar.
 
 ### P-12 Planillas
-- **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos); planillas pendientes de parser.
+- **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos); planillas pendientes; cómo se compara cada una con el lector de antes.
 - **Acciones:** **importar archivo** · ver una planilla tocando su nombre (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
-  discontinuados, filas no leídas) · responder el selector de IVA cuando aparece.
-- **Estados:** importando · importada · pendiente (sin parser) · rechazada (dos parsers la reconocen) · solo para ver (con
+  discontinuados, filas no leídas) · responder el selector de IVA cuando aparece · con dudas, «Importar igual» o «No importar» (RF-LP-20).
+- **Estados:** importando · importada · pendiente (sin lector) · falta confirmar (se leyó, con dudas) · rechazada (dos la leen) · solo para ver (con
   «Ver las planillas» y nada más: las listas, que se abren).
 
 ### P-26 Planilla de un proveedor

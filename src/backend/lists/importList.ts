@@ -10,8 +10,10 @@ import { deleteFile } from "@backend/app/deleteFile";
 import { events } from "@backend/app/events";
 import { newId } from "@backend/app/newId";
 import { readParams } from "@backend/app/readParams";
+import type { SheetControl } from "@shared/lists/types";
 import { applyList } from "./applyList";
 import type { ParsedList } from "./parsedList";
+import { knowColumns } from "./recipeStore";
 import { replaceSheet, type ImportedSheet, type SheetFacts } from "./replaceSheet";
 import { saveImport } from "./saveImport";
 import { saveVatAnswer } from "./saveVatAnswer";
@@ -22,7 +24,12 @@ export interface Importing {
   userId: string | null;
   now: Date;
   sheet: ImportedSheet;
+  // The format's, as in parser_vat, and the version of its recipe that read it (ADR-0067 §3).
   parserId: string;
+  recipeId: string;
+  // The columns nobody knew: a person said to go on without them.
+  newColumns: string[];
+  control: SheetControl | null;
   list: ParsedList;
   vat: SheetFacts["vat"];
 }
@@ -50,18 +57,16 @@ const write = async (
   trx: Transaction<Database>,
   importing: Importing,
 ): Promise<{ unused: string[]; version: number | null; supplierId: string }> => {
-  const { list, now, userId } = importing;
+  const { list, now, userId, recipeId } = importing;
   const supplierId = await supplierOf(trx, list.supplier, now);
   const params = await readParams(trx);
-  const terms = {
-    isWithVat: importing.vat.isWithVat,
-    generalVatE2: params.vat / 100,
-    symbolicE4: params.symbolic,
-  };
+  const { isWithVat } = importing.vat;
+  const terms = { isWithVat, generalVatE2: params.vat / 100, symbolicE4: params.symbolic };
   const applied = await applyList(trx, { supplierId, list, terms, now });
   const productCount = new Set(list.products.map(({ code }) => code)).size;
   const supplier = { id: supplierId, name: list.supplier };
-  const record = { supplier, fileName: importing.sheet.fileName, productCount, applied, params, userId, now };
+  const { fileName, fileHash } = importing.sheet;
+  const record = { supplier, fileName, fileHash, productCount, applied, params, userId, now };
   await saveImport(trx, { ...record, unreadRows: list.unreadRows, isWithVat: terms.isWithVat });
   if (importing.vat.source === "answered")
     await saveVatAnswer(trx, {
@@ -71,6 +76,7 @@ const write = async (
       userId,
       now,
     });
+  await knowColumns(trx, recipeId, { columns: importing.newColumns, userId, now });
   if (importing.sheet.pendingId) await settlePending(trx, importing.sheet.pendingId, now);
   const offerCount = list.products.filter(({ offerPriceE4 }) => offerPriceE4 !== null).length;
   const facts = {
@@ -79,6 +85,8 @@ const write = async (
     productCount,
     offerCount,
     vat: importing.vat,
+    recipeId,
+    control: importing.control,
     now,
   };
   return { unused: await replaceSheet(trx, importing.sheet, facts), version: applied.version, supplierId };

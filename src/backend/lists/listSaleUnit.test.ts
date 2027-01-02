@@ -3,17 +3,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { rowOfProduct, sellBy } from "@backend/app/saleUnitFixtures";
 import { listFields, type ListedProduct } from "./listProductRow";
-import type { ParserContract } from "./parserContract";
-import { listsApp, sheetOf, testParser } from "./testLists";
+import type { ShippedRecipe } from "./shippedRecipes";
+import { listsApp, sheetOf, testRecipe } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => void shippedRecipes.splice(0));
 
 describe("a new list of a product sold by the kilo", { timeout: 20_000 }, () => {
   it("RF-VE-18: brings the new price of the bag, and the product stays by the kilo; out of a list and back, too", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", [["B1", "Cal en bolsa", 50_000]]));
     const { id } = await app.db.selectFrom("product").select("id").executeTakeFirstOrThrow();

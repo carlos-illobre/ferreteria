@@ -5,7 +5,7 @@ import type { SheetBook } from "@backend/app/readBook";
 import type { ParserContract } from "../parserContract";
 import { ixnovaOffers, type IxnovaOffer } from "./ixnovaOffers";
 import { ixnovaRow } from "./ixnovaRow";
-import { cellText } from "./cellText";
+import { cellText } from "../cellText";
 
 type Sheet = SheetBook[number];
 type ParsedProduct = ParsedList["products"][number];

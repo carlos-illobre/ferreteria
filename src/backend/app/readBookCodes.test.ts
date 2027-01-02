@@ -1,5 +1,6 @@
 // RF-LP-11, ADR-0025 §1 and §2: the codes of a .csv stay as they are written, in the column its header says.
 import { describe, expect, it } from "vitest";
+import { utils, write } from "xlsx";
 import { readBook, type SheetCell } from "./readBook";
 import { sheetLimits } from "./sheetLimits";
 
@@ -8,6 +9,17 @@ const rowsOf = async (text: string): Promise<SheetCell[][]> =>
 
 // Each file is read in a process of its own (sheetApart): slower than the default 5 s under a loaded machine.
 describe("the codes of a .csv", { timeout: 20_000 }, () => {
+  it("RF-LP-11: a code an .xlsx shows with zeros in front is the one it shows; a price stays a number", async () => {
+    const sheet = utils.aoa_to_sheet([
+      ["Código", "Precio"],
+      [101, 250],
+    ]);
+    Object.assign(sheet["A2"] as object, { z: "00000" });
+    Object.assign(sheet["B2"] as object, { z: "0.00" });
+    const bytes = write({ SheetNames: ["Lista"], Sheets: { Lista: sheet } }, { type: "buffer" }) as Buffer;
+    expect((await readBook(bytes, "xlsx"))[0]?.rows[1]).toEqual(["00101", 250]);
+  });
+
   it("RF-LP-11: a column of codes keeps them as written: «1.10» and «1.1» are two products", async () => {
     for (const title of ["Código", "Cod Articulo", "Producto_id", "CodigoBarra", "SKU", "Art."])
       expect(await rowsOf(`${title};Precio\n1.10;1,5\n1.1;2,5\n0012;3,5\n1234;4,5`)).toEqual([

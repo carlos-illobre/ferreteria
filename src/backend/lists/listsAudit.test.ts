@@ -3,20 +3,20 @@
 // as their own types; the supplier's name only as changed.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { shownEntries } from "@backend/app/shownEntryFixtures";
-import type { ParserContract } from "./parserContract";
-import { firstRows, listsApp, postJson, secondRows, sheetOf, testParser } from "./testLists";
+import type { ShippedRecipe } from "./shippedRecipes";
+import { firstRows, listsApp, postJson, secondRows, sheetOf, testRecipe } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => void shippedRecipes.splice(0));
 
 const supplierIdOf = async (app: Awaited<ReturnType<typeof listsApp>>): Promise<string> =>
   (await app.db.selectFrom("supplier").select("id").where("name", "=", "ERPA").executeTakeFirstOrThrow()).id;
 
 describe("Planillas in the audit", () => {
   it("RF-AU-03, RF-AU-05, RF-AU-14: the first list: one entry, none for its file, with its counts and the new supplier without its name", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", firstRows));
     const supplierId = await supplierIdOf(app);
@@ -36,7 +36,7 @@ describe("Planillas in the audit", () => {
   });
 
   it("RF-AU-05: the next list is one entry for all its prices, and its supplier is named though it did not change", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", firstRows));
     app.setNow("2026-12-17T15:00:00.000Z");
@@ -51,7 +51,7 @@ describe("Planillas in the audit", () => {
   });
 
   it("RF-AU-05, RF-LP-06: the VAT question is its own type; the answer is kept with its before and after", async () => {
-    parsers.push(testParser("erpa", "ERPA", null));
+    shippedRecipes.push(testRecipe("erpa", "ERPA", null));
     const app = await listsApp();
     expect((await app.importSheet(sheetOf("erpa", firstRows))).kind).toBe("vat");
     await app.importSheet(sheetOf("erpa", firstRows), { isWithVat: true });

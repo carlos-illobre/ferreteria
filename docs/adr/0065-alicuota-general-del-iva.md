@@ -17,7 +17,7 @@ y las cuentas corrientes. Las migraciones en horario de servicio solo agregan, y
 
 ## Decisión
 1. `product.vat_rate_e2` es siempre la alícuota en uso. `product.is_vat_general` = 1: su lista no la dice y sigue al parámetro. Un
-   parser que no la conoce devuelve `null` (ADR-0025); la importación pone la del parámetro y la marca.
+   receta que no la conoce devuelve `null` (ADR-0067); la importación pone la del parámetro y la marca.
 2. **Guardar el parámetro** (`changeGeneralVat`), en la misma transacción: anota la anterior en `general_vat_change`, escribe la nueva
    en los productos marcados y les sube la versión del catálogo; después avisa a los dispositivos (ADR-0029 §3).
 3. **Cuál era en un momento** la dice un solo lugar, `src/backend/app/vatRateAt.ts`, hacia atrás: la primera lista posterior que la

@@ -10,13 +10,36 @@ const group = "Planillas";
 const many = (count: number, one: string, more: string): string =>
   `${formatThousands(count)} ${count === 1 ? one : more}`;
 
+const importedText = (counts: Record<string, number>): string =>
+  `${many(counts["prices"] ?? 0, "precio cambiado", "precios cambiados")} y ${many(counts["newProducts"] ?? 0, "producto nuevo", "productos nuevos")}`;
+
 export const auditTypes: AuditTypeDeclaration[] = [
   {
     id: "lists.imported",
-    text: ({ counts }) =>
-      `Importó la lista de un proveedor: ${many(counts["prices"] ?? 0, "precio cambiado", "precios cambiados")} y ${many(counts["newProducts"] ?? 0, "producto nuevo", "productos nuevos")}`,
+    text: ({ counts }) => `Importó la lista de un proveedor: ${importedText(counts)}`,
     group,
     icon: "file-check",
+    tone: "plain",
+  },
+  {
+    id: "lists.importedSure",
+    text: ({ counts }) => `Importó igual una lista con avisos: ${importedText(counts)}`,
+    group,
+    icon: "file-spreadsheet",
+    tone: "plain",
+  },
+  {
+    id: "lists.leftWaiting",
+    text: () => "Empezó a importar una lista; falta confirmarla porque tiene avisos",
+    group,
+    icon: "clock-alert",
+    tone: "plain",
+  },
+  {
+    id: "lists.notImported",
+    text: () => "No importó una lista que tenía avisos",
+    group,
+    icon: "search-x",
     tone: "plain",
   },
   {

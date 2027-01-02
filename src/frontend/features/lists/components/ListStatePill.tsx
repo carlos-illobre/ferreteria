@@ -12,6 +12,7 @@ const looks: Record<ListStage, Look> = {
   new: ["success", "circle-check", "Nueva"],
   current: ["outline", "check", "Vigente"],
   rejected: ["error", "circle-x", "Rechazada"],
+  unsure: ["urgent", undefined, "Falta confirmar"],
   unasked: ["urgent", undefined, "Sin lector"],
   waiting: ["urgent", "hourglass", "Pedido"],
   notRecognized: ["error", undefined, "Sin lector"],

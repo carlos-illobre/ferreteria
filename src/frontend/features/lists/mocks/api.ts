@@ -47,6 +47,15 @@ export const saveVatAnswer: (
   changedCount: 0,
 });
 
+// RF-LP-20: the mocks have no sheet waiting for someone to be sure: the tests give it.
+export const importWaiting: (list: SupplierList, key: string) => Promise<ImportAnswer> = async (list) => ({
+  kind: "imported",
+  data: data(),
+  list: { ...firstList, file: list.file },
+  changedCount: 1,
+});
+export const discardWaiting: (list: SupplierList, key: string) => Promise<ListsData> = async () => data();
+
 // CU-27: without that sheet, as the server answers.
 export const getSheetView = async (id: string): Promise<SheetViewData> => {
   const view = sheetViews[id];

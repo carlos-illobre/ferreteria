@@ -4,7 +4,7 @@ import type { ParsedList } from "../parsedList";
 import type { SheetBook } from "@backend/app/readBook";
 import type { ParserContract } from "../parserContract";
 import { toE4 } from "@shared/units/toE4";
-import { cellText } from "./cellText";
+import { cellText } from "../cellText";
 
 type Cell = string | number | null;
 type Product = ParsedList["products"][number];

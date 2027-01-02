@@ -28,6 +28,38 @@ export interface SupplierList {
   // RF-LP-18: where the file is downloaded from, as it was uploaded; absent when the file was missing at start
   // (RF-CF-07).
   fileUrl?: string;
+  // ADR-0067 §5: why a pending sheet is not imported until someone says so.
+  wait?: SheetWait;
+  // ADR-0067 §6: how the list read compares with the old reader's; absent when none knows it.
+  control?: SheetControl;
+}
+
+// A sheet that could be read but leaves doubts: the prices in force are not touched until a person is sure.
+export interface SheetWait {
+  // Whose list it looks like.
+  supplier: string;
+  // Each doubt, in words.
+  doubts: string[];
+  // ADR-0067 §6: what differs from the old reader, when that is one of them.
+  control?: SheetControl;
+}
+
+// The same sheet read by the recipe and by the old reader, while they are being tried.
+export interface SheetControl {
+  productCount: number;
+  differenceCount: number;
+  // The first ones.
+  differences: ControlDifference[];
+}
+
+// A datum that the recipe and the old reader read in two ways, as a person reads it.
+export interface ControlDifference {
+  // The product's name; or «Toda la lista».
+  product: string;
+  // «Precio», «Oferta»…
+  what: string;
+  recipe: string;
+  reader: string;
 }
 
 // A new reader asked for an unknown format: waiting for it, it arrived and does not recognise the
@@ -105,8 +137,9 @@ export interface ListsData {
 }
 
 // What an import ends in (CU-04): imported, waiting for the VAT answer (step 3), or not read (no parser or two,
-// alternative flows); list is the file as Planillas now shows it.
+// alternative flows) or waiting for someone to be sure (list.wait); list is the file as Planillas now shows it.
 export type ImportAnswer =
   | { kind: "imported"; data: ListsData; list: SupplierList; changedCount: number }
   | { kind: "vat"; question: VatQuestion }
-  | { kind: "unread"; data: ListsData; list: SupplierList };
+  // isSame: it is the sheet already in force, and nothing was done.
+  | { kind: "unread"; data: ListsData; list: SupplierList; isSame?: true };

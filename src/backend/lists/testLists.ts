@@ -1,12 +1,10 @@
-// The harness of the Planillas tests (ADR-0046): made-up parsers over a CSV whose first cell names the format,
-// and the real server to upload a sheet and import it. The tests register the parsers they want (vi.mock of
-// ./parsers), so no real supplier's list is needed.
+// The harness of the Planillas tests (ADR-0046): made-up recipes over a CSV whose first cell names the format, and the real
+// server to upload a sheet and import it. The tests ship the recipes they want (vi.mock of ./shippedRecipes), so no real
+// supplier's list is needed.
 import type { ImportAnswer, ImportSheet, ListsData } from "@shared/lists/types";
-import { toE4 } from "@shared/units/toE4";
 import { testApp, type TestApp } from "@backend/app/testApp";
-import type { ParsedList } from "./parsedList";
-import type { SheetBook } from "@backend/app/readBook";
-import type { ParserContract } from "./parserContract";
+import { rememberShipped } from "./recipeStore";
+import { shippedRecipes, type ShippedRecipe } from "./shippedRecipes";
 
 type Cell = string | number;
 // code, name, price in pesos; then optional: barcode, quantity note, offer price, offer's last day.
@@ -30,45 +28,32 @@ export const sheetOf = (format: string, rows: TestRow[]): Cell[][] => [
   ...(rows as Cell[][]),
 ];
 
-const productOf = ([
-  code,
-  name,
-  price,
-  barcode,
-  note,
-  offer,
-  until,
-]: Cell[]): ParsedList["products"][number] => ({
-  code: String(code),
-  name: String(name),
-  brand: null,
-  presentation: null,
-  barcodes: barcode ? [String(barcode)] : [],
-  unitsPerPack: null,
-  listPriceE4: toE4(Number(price)),
-  supplierPriceE4: null,
-  vatRateE2: 2100,
-  quantityNote: note ? String(note) : null,
-  offerPriceE4: offer ? toE4(Number(offer)) : null,
-  offerUntilDay: until ? String(until) : null,
-  unit: null,
-  sheet: "Hoja1",
-});
-
 // Recognises the sheets whose first cell is its id; a row without a numeric price is not read.
-export const testParser = (
+export const testRecipe = (
   id: string,
   supplier: string,
   isWithVat: boolean | null = false,
-): ParserContract => ({
-  id,
-  codeTitle: "Interno",
-  recognize: (book) => book[0]?.rows[0]?.[0] === id,
-  parse: (book) => {
-    const [sheet] = book as [SheetBook[number]];
-    const rows = sheet.rows.slice(1) as Cell[][];
-    const read = rows.filter((row) => typeof row[2] === "number");
-    return { supplier, isWithVat, products: read.map(productOf), unreadRows: rows.length - read.length };
+): ShippedRecipe => ({
+  formatId: id,
+  columns: [id, "Código"],
+  recipe: {
+    version: 1,
+    supplier,
+    isWithVat,
+    blocks: [
+      {
+        header: { titles: [id] },
+        fields: {
+          code: { column: { place: 1 } },
+          name: { column: { place: 2 } },
+          price: { from: { column: { place: 3 } } },
+          barcodes: [{ column: { place: 4 } }],
+          quantityNote: { column: { place: 5 } },
+          offer: { price: { from: { column: { place: 6 } } }, until: { column: { place: 7 } } },
+          vatRate: { from: { constant: 21 } },
+        },
+      },
+    ],
   },
 });
 
@@ -80,6 +65,7 @@ export const postJson = (body: unknown): RequestInit => ({
 
 export const listsApp = async (): Promise<ListsApp> => {
   const app = await testApp();
+  await rememberShipped(app.db, shippedRecipes, new Date("2026-12-16T15:00:00.000Z"));
   const upload = (bytes: Uint8Array): Promise<Response> =>
     app.request("/api/lists/sheet", { method: "POST", body: bytes, headers: { "Content-Type": "text/csv" } });
   return {

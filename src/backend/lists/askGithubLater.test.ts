@@ -4,10 +4,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { saveIssuesRepo } from "@backend/app/issuesRepoFixtures";
 import { onStart } from "./onStart";
-import type { ParserContract } from "./parserContract";
 import { listsApp, sheetOf, type ListsApp } from "./testLists";
 
-vi.mock("./parsers", () => ({ parsers: [] as ParserContract[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes: [] }));
 // RF-CF-27: the task of the day asks GitHub about the key too: not what is counted here.
 vi.mock("@backend/app/checkSecretExpiry", () => ({ checkSecretExpiry: async () => undefined }));
 

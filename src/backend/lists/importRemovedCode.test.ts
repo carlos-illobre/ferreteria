@@ -1,17 +1,17 @@
 // RF-VE-10: a code taken off a product by hand does not come back with the supplier's next list, which brings it again.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ParserContract } from "./parserContract";
-import { firstRows as first, listsApp, postJson, sheetOf, testParser } from "./testLists";
+import type { ShippedRecipe } from "./shippedRecipes";
+import { firstRows as first, listsApp, postJson, sheetOf, testRecipe } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => void shippedRecipes.splice(0));
 
 // Each sheet is read in a process of its own: slower than the default 5 s under a loaded machine.
 describe("a code taken off and the next list", { timeout: 20_000 }, () => {
   it("RF-VE-10: a code taken off by hand does not come back with the next list, which brings it again", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", first));
     await app.db.updateTable("product_barcode").set({ is_removed: 1 }).execute();
@@ -23,7 +23,7 @@ describe("a code taken off and the next list", { timeout: 20_000 }, () => {
   });
 
   it("RF-VE-10: a code associated by hand that the list also brings, taken off, does not come back once another is associated", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", [["L1", "Llave acética 13 mm", 100]]));
     const { id: productId } = await app.db.selectFrom("product").select("id").executeTakeFirstOrThrow();

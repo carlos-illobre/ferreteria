@@ -46,6 +46,7 @@ export const tables: Record<keyof Database, true> = {
   kpi_sales_hour: true,
   list_import: true,
   list_price_change: true,
+  list_recipe: true,
   mail: true,
   manual_price: true,
   metric_hour: true,
