@@ -40,6 +40,8 @@ export interface PathWork {
   // What its file has, and the formats it may be of when there are two.
   sizes: SheetSizes;
   twoFormats: string[];
+  // The second program could not open it: the next start tries again, it may have it by then.
+  isUnopened: boolean;
   // Who said «No sé» to the question it has.
   unknownBy: string | null;
 }
@@ -49,6 +51,7 @@ export const newWork = (): PathWork => ({
   ...{
     isOlderSure: false,
     isByReader: false,
+    isUnopened: false,
     calls: 0,
     fault: null,
     unknownBy: null,

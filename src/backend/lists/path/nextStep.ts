@@ -7,6 +7,7 @@ import { importRead } from "./importRead";
 import { olderSheet } from "./olderSheet";
 import { doubtQuestion, supplierQuestion, vatQuestionStep } from "./pathQuestions";
 import type { PathRun, ShownStep } from "./pathTypes";
+import { uncheckedStep } from "./uncheckedSteps";
 import { readSheet, type SheetRead } from "./readSheet";
 
 const failed = (why: string, advice: string): ShownStep => ({ kind: "failed", why, advice });
@@ -74,6 +75,8 @@ const states: {
 
 const settled = async (run: PathRun, sheet: ReadSheet, read: SheetRead): Promise<ShownStep> => {
   run.work.readAs = sheet.supplier;
+  const unchecked = uncheckedStep(sheet.readers);
+  if (unchecked) return unchecked;
   const older = run.work.isOlderSure
     ? null
     : await olderSheet(run.db, run.sheet, {
@@ -117,6 +120,8 @@ export const nextStep = async (run: PathRun): Promise<ShownStep> => {
   const { work } = run;
   const read = await readSheet(run);
   const { answer } = read;
-  Object.assign(work, { sizes: answer.sizes, twoFormats: [] });
-  return answers[answer.kind](run, answer as never, read);
+  // Before anything is asked to anybody: whatever it says, it could not be imported.
+  const unchecked = read.unopened && uncheckedStep(read.unopened);
+  Object.assign(work, { sizes: answer.sizes, twoFormats: [], isUnopened: unchecked !== null });
+  return unchecked ?? answers[answer.kind](run, answer as never, read);
 };

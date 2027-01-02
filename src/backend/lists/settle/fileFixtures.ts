@@ -8,6 +8,9 @@ import type { SheetBook } from "@backend/app/readBook";
 import { sheetLimits } from "@backend/app/sheetLimits";
 import type { SheetViewTab } from "@backend/app/sheetView";
 import viewCode from "@backend/app/viewReader.cjs?raw";
+import type { SheetJob } from "../apart/chooseRecipe";
+import rawCode from "../otherReader/rawCells.cjs?raw";
+import type { RawTab } from "../otherReader/rawTypes";
 import { readerList } from "../readerList";
 import type { Recipe } from "../recipe/recipeTypes";
 import { runRecipe } from "../recipe/runRecipe";
@@ -55,10 +58,19 @@ const readerOf = (code: string): Reader =>
     const read = globalThis.readSheet; globalThis.readSheet = before; return read; })()`) as Reader;
 const [book, view] = [readerOf(bookCode), readerOf(viewCode)];
 
-export const readBoth = (bytes: Uint8Array): { book: SheetBook; tabs: SheetViewTab[] } => {
+runInThisContext(`{ ${rawCode} }`);
+const kept = globalThis as unknown as { rawTabs: RawTab[] };
+
+export interface BothReadings extends Pick<SheetJob, "book" | "raw" | "other"> {
+  tabs: SheetViewTab[];
+}
+
+// The second program is another process: its tests ask it (otherReader/), and these are trials.
+export const readBoth = (bytes: Uint8Array): BothReadings => {
   const read = (reader: Reader): unknown =>
     reader(xlsx, { data: Buffer.from(bytes), type: "buffer" }, sheetLimits, () => undefined);
-  return { book: read(book) as SheetBook, tabs: read(view) as SheetViewTab[] };
+  const cells = read(book) as SheetBook;
+  return { book: cells, raw: kept.rawTabs, tabs: read(view) as SheetViewTab[], other: null };
 };
 
 export const sampleBytes = ({ file }: Sample): Uint8Array => readFileSync(`docs/analisis/muestras/${file}`);

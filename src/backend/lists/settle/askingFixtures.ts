@@ -61,7 +61,13 @@ const inputOf = (asking: Asking): SheetJobInput => {
   const { inForce = inForceOfProducts([]), isNew, more } = asking;
   return {
     ...{ fileName: "ejemplo.xlsx", recipes: [recipeOf(asking)], rulings: [] },
-    ...{ inForce: isNew ? {} : { Ejemplo: inForce }, isByReader: false, isDraft: false, ...more },
+    ...{
+      inForce: isNew ? {} : { Ejemplo: inForce },
+      isByReader: false,
+      isDraft: false,
+      other: null,
+      ...more,
+    },
   };
 };
 

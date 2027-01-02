@@ -3,6 +3,7 @@
 import type { SheetBook } from "@backend/app/readBook";
 import type { SheetViewTab } from "@backend/app/sheetView";
 import { importRules } from "../importRules";
+import type { RawTab } from "../otherReader/rawTypes";
 import { readerList } from "../readerList";
 import type { Recipe } from "../recipe/recipeTypes";
 import { RecipeError } from "../recipe/recipeError";
@@ -15,6 +16,8 @@ export interface SheetJob extends SheetJobInput {
   book: SheetBook;
   // null: it can not be shown.
   tabs: SheetViewTab[] | null;
+  // As SheetJS has them, before any rule of ours.
+  raw: RawTab[];
 }
 
 export interface Read {

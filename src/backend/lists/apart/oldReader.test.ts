@@ -12,7 +12,7 @@ import { sheetJob } from "./sheetJob";
 afterEach(() => void vi.restoreAllMocks());
 
 const [erpa, , threeGe] = samples as [Sample, Sample, Sample];
-const base = { inForce: {}, rulings: [], recipes: [], isByReader: false, isDraft: false };
+const base = { inForce: {}, rulings: [], recipes: [], isByReader: false, isDraft: false, other: null };
 
 const changed = (sample: Sample, change: (sheet: xlsx.WorkSheet) => void): Uint8Array => {
   const book = xlsx.read(sampleBytes(sample), { cellNF: true, cellStyles: true });

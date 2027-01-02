@@ -84,7 +84,15 @@ const tryOut = async (
   recipe: Recipe,
 ): Promise<{ isReading: boolean; fault: string | null }> => {
   const draft = { id: null, formatId: "draft", recipe, second: recipe, rulings: [] };
-  const input = { fileName, recipes: [draft], inForce: {}, rulings: [], isByReader: false, isDraft: true };
+  const input = {
+    fileName,
+    recipes: [draft],
+    inForce: {},
+    rulings: [],
+    isByReader: false,
+    isDraft: true,
+    other: null,
+  };
   const answer = await readApart(bytes, kind, input);
   if (answer.kind !== "read") return { isReading: false, fault: whyNot(answer) };
   return { isReading: true, fault: faultsOf(answer.sheet) };

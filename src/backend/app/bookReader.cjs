@@ -163,6 +163,8 @@ globalThis.readSheet = (library, { data, type, separator }, limits, add) => {
     FS: separator,
     sheetRows: limits.rows + 1,
   });
+  // ADR-0067 §5: the cells as they are in the file, before anything of them is understood.
+  if (globalThis.takeRaw) globalThis.takeRaw(book);
   if (book.bookType === "rtf") throw new Error("A text document, not a list.");
   // The other formats that are text (an Excel 2003 XML) say which cells are numbers.
   const isGuessed = isText && [undefined, "html"].includes(book.bookType);

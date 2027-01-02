@@ -43,10 +43,13 @@ const atRest = new Set<ShownStep["kind"]>(["queued", "processing", "failed"]);
 const startOf = (path: StoredPath | null): Pick<PathRun, "work" | "userId"> =>
   path ? { work: path.work, userId: path.userId } : { work: newWork(), userId: null };
 
+// One the second program could not open is tried again: it may have it by now (ADR-0067 §5).
+const isAtRest = ({ shown, work }: StoredPath): boolean => atRest.has(shown.kind) && !work.isUnopened;
+
 const goOn = async (start: StartContext, sheet: SheetRow): Promise<AwaitingParser[]> => {
   const path = await findPath(start.db, sheet.id);
   const awaiting = isAwaitingParser(sheet) ? [{ id: sheet.id, issue: sheet.parser_issue_number }] : [];
-  if (path && atRest.has(path.shown.kind)) return awaiting;
+  if (path && isAtRest(path)) return awaiting;
   const { kind } = await movePath({ ...start, ...startOf(path), sheet });
   return kind === "imported" ? [] : awaiting;
 };

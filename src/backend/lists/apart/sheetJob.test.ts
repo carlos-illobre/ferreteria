@@ -17,7 +17,7 @@ const recipe = (formatId: string, supplier: string, titles = ["Código", "Detall
   const own = { ...recipeWith({ header: { titles } }, { isWithVat: false }), supplier };
   return { id: formatId, formatId, recipe: own, second: own, rulings: [] };
 };
-const input = { inForce: {}, rulings: [], isByReader: false, isDraft: false };
+const input = { inForce: {}, rulings: [], isByReader: false, isDraft: false, other: null };
 
 const job = (given: Partial<SheetJobInput>, bytes = workbook({ Lista: rows })): SheetJobAnswer =>
   sheetJob({ ...input, ...readBoth(bytes), fileName: "lista.xlsx", recipes: [], ...given });
@@ -61,9 +61,9 @@ describe("whose list it is (RF-LP-03)", () => {
   });
 
   it("RF-LP-21: rows the file itself lost: nobody is asked about what can not be seen", () => {
-    const { book, tabs } = readBoth(workbook({ Lista: rows }));
+    const { book, ...rest } = readBoth(workbook({ Lista: rows }));
     const lost = book.map((sheet) => ({ ...sheet, lostRows: 2 }));
-    const given = { ...input, book: lost, tabs, fileName: "l.csv", recipes: [recipe("uno", "Uno")] };
+    const given = { ...input, ...rest, book: lost, fileName: "l.csv", recipes: [recipe("uno", "Uno")] };
     expect(sheetJob(given)).toMatchObject({
       sheet: { state: "notUnderstood", causeKinds: expect.arrayContaining(["lost"]) },
     });

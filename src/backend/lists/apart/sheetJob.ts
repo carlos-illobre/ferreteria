@@ -2,12 +2,13 @@
 // readings, and every doubt against what a person sees in it and what is in force. Plain data in, plain data out (jobTypes.ts).
 import type { SheetViewTab } from "@backend/app/sheetView";
 import type { CellPlace, ParsedList, ProductDatum, ProductPlace } from "../parsedList";
+import { checkReaders } from "../otherReader/checkReaders";
 import { readerList } from "../readerList";
 import type { Recipe } from "../recipe/recipeTypes";
 import type { RecipeReading } from "../recipe/runRecipe";
 import { seenBook, type SeenBook } from "../seen/seenBook";
 import type { SecondList } from "../settle/differenceCauses";
-import type { Product } from "../settle/causeTypes";
+import type { Product, Ruling } from "../settle/causeTypes";
 import { settleSheet, type SettledSheet } from "../settle/settleSheet";
 import { chooseRecipe, tryRun, type Read, type SheetJob } from "./chooseRecipe";
 import { byReader } from "./byReader";
@@ -62,13 +63,17 @@ interface Settled {
   second: SecondList | null;
   reading: RecipeReading;
   seen: SeenBook;
+  rulings: Ruling[];
 }
 
-const answerOf = ({ settled, recipe, supplier, second, reading, seen }: Settled): SheetOutcome => {
+const answerOf = (job: SheetJob, settling: Settled): SheetOutcome => {
+  const { settled, recipe, supplier, second, reading, seen, rulings } = settling;
   const { causes, ...rest } = settled;
+  const { left, leftColumns } = reading;
   const sheet: ReadSheet = {
     ...rest,
     ...{ formatId: recipe.formatId, recipeId: recipe.id, supplier, secondBy: second?.by ?? null },
+    readers: checkReaders({ raw: job.raw, other: job.other, seen: seen.tabs, left, leftColumns, rulings }),
     causeKinds: causes.map(({ kind }) => kind),
     shown: settled.state === "sure" ? shownCells(seen, settled.products) : [],
     left: reading.left.slice(0, mostLeft),
@@ -82,12 +87,12 @@ const settleRead = (job: SheetJob, tabs: SheetViewTab[], { recipe, reading }: Re
   const seen = seenBook(tabs);
   const second = secondOf(job, seen, recipe);
   const inForce = job.inForce[supplier] ?? null;
+  const rulings = [...recipe.rulings, ...job.rulings];
   const settled = settleSheet({
-    ...{ book: job.book, reading, seen, second, inForce },
-    rulings: [...recipe.rulings, ...job.rulings],
+    ...{ book: job.book, reading, seen, second, inForce, rulings },
     isNewFormat: job.isDraft || !inForce,
   });
-  return answerOf({ settled, recipe, supplier, second, reading, seen });
+  return answerOf(job, { settled, recipe, supplier, second, reading, seen, rulings });
 };
 
 const settleByReader = (job: SheetJob, tabs: SheetViewTab[]): SheetOutcome | null => {
@@ -102,7 +107,8 @@ const settleByReader = (job: SheetJob, tabs: SheetViewTab[]): SheetOutcome | nul
     ...{ book: job.book, reading, seen, second, inForce, rulings: job.rulings },
     isNewFormat: !inForce,
   });
-  return answerOf({
+  return answerOf(job, {
+    rulings: job.rulings,
     settled,
     recipe: { id: null, formatId },
     supplier: list.supplier,

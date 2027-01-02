@@ -48,7 +48,15 @@ const compared = async (
   if (!recipe || !second) return null;
   const draft = { id: null, formatId: "trial", recipe, second, rulings: [] };
   const answer = await readApart(bytes, kind, {
-    ...{ fileName, recipes: [draft], inForce: {}, rulings: [], isByReader: false, isDraft: true },
+    ...{
+      fileName,
+      recipes: [draft],
+      inForce: {},
+      rulings: [],
+      isByReader: false,
+      isDraft: true,
+      other: null,
+    },
   });
   return answer.kind === "read" ? answer.sheet : null;
 };
