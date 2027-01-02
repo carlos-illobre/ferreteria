@@ -40,6 +40,14 @@ export const settledStep = async (page: Page, sheetId: string): Promise<SheetPat
   return (path as SheetPath).step;
 };
 
+const optionFor = (
+  { ask, options }: Question,
+  answers: Record<string, string>,
+): Question["options"][number] | undefined => {
+  const known = Object.entries(answers).find(([words]) => ask.includes(words));
+  return known && options.find(({ text, note }) => `${text} ${note}`.includes(known[1]));
+};
+
 // Each question, by its words, with the words of the option to choose; returns the ones asked.
 export const answerSheet = async (
   page: Page,
@@ -50,9 +58,8 @@ export const answerSheet = async (
   for (let step = await settledStep(page, sheetId); step.kind === "question";) {
     const { id, ask, options } = step.question;
     asked.push(ask);
-    const [, wanted = ""] = Object.entries(answers).find(([words]) => ask.includes(words)) ?? [];
-    const option = options.find(({ text, note }) => `${text} ${note ?? ""}`.includes(wanted));
-    expect(option && wanted, `${ask} ${JSON.stringify(options)}`).toBeTruthy();
+    const option = optionFor(step.question, answers);
+    expect(option, `${ask} ${JSON.stringify(options)}`).toBeDefined();
     const response = await page.request.post("/api/lists/answer", {
       data: { sheetId, questionId: id, answer: { kind: "option", id: option?.id } },
       headers: {
