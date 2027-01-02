@@ -143,6 +143,14 @@ E2
   fi
 }
 
+# A step that a cut (Ctrl+C, TERM, the SSH session that ends) would leave with no path to the app: it goes to its end, also the
+# commands it runs, and only then can the install be cut again.
+uncut() {
+  trap '' INT TERM HUP
+  "$@"
+  trap - INT TERM HUP
+}
+
 # The last steps of the install, where Caddy's site goes otherwise. The path of before goes only once the new one answers;
 # if anything fails on the way, the new one goes instead (undo_web_path).
 finish_without_caddy() {
@@ -150,6 +158,10 @@ finish_without_caddy() {
   trap undo_web_path EXIT
   if by_port; then install_web_port; else let_in "$WITHOUT_CADDY" "tu servidor web"; fi
   verify_app
+  uncut change_to_web_path
+}
+
+change_to_web_path() {
   remove_caddy_site
   trap - EXIT
   printf '%s %s\n' "$WITHOUT_CADDY" "$DOMAIN" >"$DEPLOY_HOME/web-server"
@@ -163,6 +175,7 @@ finish_without_caddy() {
 }
 
 undo_web_path() {
+  trap '' INT TERM HUP
   [[ -z $LET_IN ]] || gpasswd -d "$LET_IN" "$APP_WEB_GROUP" >/dev/null || true
   by_port || return 0
   if [[ -n $PORT_BEFORE ]]; then WITHOUT_CADDY=$PORT_BEFORE install_web_port; else remove_web_port; fi

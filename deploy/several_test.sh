@@ -471,4 +471,22 @@ test_what_sin_caddy_refuses() {
     "$(FAKE_HEADERS=x-other installer "$TEST" "${own[@]}" --sin-caddy www-data) $(said 'Poné una más nueva') $([[ -e $FAKE/lib/$APP_NAME-deploy/web-server ]] && echo noted)" "1 1 "
 }
 
+# A cut (Ctrl+C, the SSH session that ends) right when a site goes or comes: caddy's own check sends it to the installer.
+test_a_cut_while_the_site_changes_leaves_a_path() {
+  local name=$APP_NAME-produccion same=(--domain produccion.test --ambiente produccion) signal
+  for signal in INT TERM HUP; do
+    both
+    echo 33 >"$FAKE/users/www-data"
+    fake caddy quiet <<<"[[ \$1 != validate ]] || kill -$signal \$PPID"
+    check "ADR-0068 §7: $signal while Caddy's site goes: the step ends, and the new path stays" \
+      "$(installer "$PROD" "${same[@]}" --sin-caddy 8082) $(grep -c "$name.caddy" "$FAKE/etc/caddy/Caddyfile" || true) $(find "$FAKE/etc/systemd/system" -name '*-web.*' | wc -l) $(cut -d' ' -f1 "$FAKE/lib/$name-deploy/web-server")" "0 0 2 8082"
+    check "  and while it comes back, Caddy's" \
+      "$(installer "$PROD" "${same[@]}" --sin-caddy no) $(grep -c "$name.caddy" "$FAKE/etc/caddy/Caddyfile") $(find "$FAKE/etc/systemd/system" -name '*-web.*' | wc -l)" "0 1 0"
+    fake caddy quiet <<<'exit 0'
+    fake systemctl <<<"[[ \$* != *'show -p MainPID'* ]] || echo 4242; [[ \$* != *'disable --quiet --now $name-web.socket' ]] || kill -$signal \$PPID"
+    check "  and while a new path that failed is undone, nothing of it stays" \
+      "$(FAKE_HEADERS=x-other installer "$PROD" "${same[@]}" --sin-caddy 8082) $(find "$FAKE/etc/systemd/system" -name '*-web.*' | wc -l) $(grep -c "$name.caddy" "$FAKE/etc/caddy/Caddyfile")" "1 0 1"
+  done
+}
+
 run_tests several_test.sh

@@ -529,10 +529,10 @@ main() {
     say_web_server
     return 0
   fi
-  install_caddy_site
+  uncut install_caddy_site
   remember_old_address
   verify_site
-  forget_other_web_server
+  uncut forget_other_web_server
   report_host
   echo "Listo: https://$DOMAIN"
 }
