@@ -40,6 +40,8 @@ export interface TestSale {
   customerId?: string;
   isVoided?: boolean;
   isManual?: boolean;
+  // RF-RE-06: the user who charged it.
+  soldBy?: string;
   // [productId, quantity, unit price, unit cost]
   lines: [string, number, number, number][];
 }
@@ -62,7 +64,7 @@ const saleRow = (sale: TestSale): Row<"sale"> => {
   return {
     ...{ id: sale.id, day: sale.day, ...timesOf(sale), ...voidOf(sale) },
     ...{ payment_method: method, invoice_type: invoice, customer_id: customerId },
-    ...{ surcharge_e2: 0, total_cents: Math.round(sale.total * 100) },
+    ...{ surcharge_e2: 0, total_cents: Math.round(sale.total * 100), charged_by: sale.soldBy ?? null },
   };
 };
 

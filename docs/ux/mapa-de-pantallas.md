@@ -130,8 +130,8 @@
   dispositivo, con la lista de ventas que esperan (CU-25).
 
 ### P-05 Ventas del día y caja [OK: ventas y caja en una sola pantalla]
-- **Muestra:** ventas del día (hora, total, medio, comprobante, marca de diferida/anulada); totales por medio de pago.
-- **Acciones:** anular · devolver productos (motivo) · **cargar venta diferida** (fecha real sin hora, cantidad y precio del papel) · **cerrar caja** (lo esperado por medio vs. lo contado).
+- **Muestra:** ventas del día (hora, total, medio, comprobante, marca de diferida/anulada; quién vendió, si fue más de uno, RF-VE-20); totales por medio de pago.
+- **Acciones:** ver las de un vendedor · anular · devolver productos (motivo) · **cargar venta diferida** (fecha real sin hora, cantidad y precio del papel) · **cerrar caja** (lo esperado por medio vs. lo contado).
 - **Estados:** sin ventas · caja que se abrió sola (se corrige su cambio) · caja cerrada · cerrada sola, sin contar («Contar y cerrar la caja») · diferencia en el cierre (aviso de anomalía).
 
 ### P-06 Inventario
@@ -493,6 +493,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-VE-09 | P-05, P-15 | «Cerrar la caja»; «Cerrada sola…, sin contar» con «Contar y cerrar la caja»; «Ir a contarla», desde la anomalía |
 | RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en «Productos» |
 | RF-VE-12, RF-VE-13 | P-05 | Filtros; botón del día («Ver otro día») y «Volver a hoy»; «Abrir la caja» con hora y cambio; «Se abrió sola con la primera venta» con «Corregir el cambio» |
+| RF-VE-19, RF-VE-20 | P-05 | «Vendió Ana Pérez» o «Cargó Ana Pérez» en la venta; «Todos los vendedores ▾» si vendió más de uno |
 | RF-IN-01 a RF-IN-03 | P-03, P-06 · sin pantalla | Stock, inventariado, valor contado |
 | RF-IN-04, RF-IN-05 | P-06 | Inventario; caso «Diferencia» |
 | RF-IN-06, RF-IN-07 | P-03, P-06, P-09 | «Ubicación y mínimo»; sugeridos por stock en el pedido |
@@ -511,6 +512,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-CC-04 | P-11 | Cuenta de cada renglón: precio de hoy, o precio a mano más lo que subió el costo |
 | RF-CC-06 | P-11 | «Bloquear» / «Desbloquear» |
 | RF-CC-07 | P-10 | Filtros «Deben» y «Bloqueados» |
+| RF-RE-06 | P-14 | «Por quién vendió», en «El negocio» |
 | RF-RE-01, RF-RE-05 | P-14, P-05, P-10 | Gráfico de ventas; ventas por hora; cobrado por mes |
 | RF-RE-02 | P-14 | Vista «El negocio» |
 | RF-RE-03 | P-13, P-16 | «Anotar un costo fijo»; recurrentes; categorías en el grupo Costos fijos |

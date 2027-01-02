@@ -13,6 +13,7 @@ import {
 import { canDo } from "@domain/Access/canDo";
 import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
+import { whoText } from "../whoText";
 import { MethodPill } from "./MethodPill";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
@@ -50,7 +51,7 @@ const Foot = ({ sale }: { sale: DaySale }): JSX.Element => {
   );
 };
 
-// When, how much, what and how it was paid; a void says when and why.
+// When, how much, what, how it was paid and who sold (RF-VE-19); a void says when and why.
 const SaleSummary = ({ sale }: { sale: DaySale }): JSX.Element => (
   <Stack>
     <Hero label={`${sale.time ?? "En papel"} · ${sale.invoiceType}`}>
@@ -61,6 +62,7 @@ const SaleSummary = ({ sale }: { sale: DaySale }): JSX.Element => (
       <MethodPill method={sale.paymentMethod} />
       {sale.customer && <span class={text.quiet}>{sale.customer}</span>}
     </div>
+    {whoText(sale) && <div class={text.quiet}>{whoText(sale)}</div>}
     {sale.voidNote && (
       <Notice tone="error" icon="ban" iconSize="m" isInline>
         {sale.voidNote}

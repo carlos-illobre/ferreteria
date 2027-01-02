@@ -18,6 +18,8 @@ const expected: ColumnKinds<SellTables> = {
     void_reason: "text null",
     created_at: "text",
     is_void_money_back: "integer null",
+    charged_by: "text null",
+    loaded_by: "text null",
   },
   sale_line: {
     id: "text",

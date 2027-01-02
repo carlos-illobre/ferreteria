@@ -53,6 +53,7 @@ export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => 
         ...{ id: id(sale.n), sold_at: soldAt, day, is_paper: 0, payment_method: sale.paymentMethod },
         ...{ invoice_type: "B", customer_id: null, surcharge_e2: 0, total_cents: sale.total * 100 },
         ...{ voided_at: null, void_reason: null, created_at: soldAt },
+        ...{ charged_by: commonIds.users[0], loaded_by: null },
       })
       .execute();
     await db

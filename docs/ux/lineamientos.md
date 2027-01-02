@@ -357,6 +357,8 @@
 - **[OK]** (revisar) La caja que se abrió sola lo dice en gris, debajo de «Caja abierta», con «Corregir el cambio» como enlace. La que se cerró sola
   va en un aviso neutro con un reloj: ni verde ni rojo, porque nadie contó la plata.
 - **[OK]** (revisar) Los filtros van solos en su renglón, con su «?», pegados a la lista.
+- **[OK]** (revisar) Quién vendió va en gris debajo de lo que llevó, sin columna propia, para no apretar la tabla; en el celular, al lado del medio de
+  pago. Con un vendedor elegido, el primer número dice «Vendió Ana Pérez».
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
@@ -461,7 +463,7 @@
   de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de costos fijos (se
   sacan con la ✕ y se agregan escribiendo). «Actualizar las categorías», en Costos fijos, abre Parámetros en esa sección.
 - **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
-  por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
+  por medio de pago, por factura y por quién vendió (si fue más de uno), compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
   los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
   Cada recuadro que tiene pantalla propia lleva a ella.
 - **[OK]** En el celular, Vender hace lo mismo que la computadora (RNF-06): tocar un renglón abre una hoja con

@@ -40,7 +40,8 @@
   como **no vendibles** y no aparecen en la búsqueda de venta.
 - **RF-LP-15** `[OK]` Desde la búsqueda en el catálogo se agrega el producto al pedido en borrador de su proveedor.
 - **RF-LP-16** `[SI]` Las **ofertas** con vencimiento que traiga una lista se muestran al armar
-  pedidos, no en la pantalla de venta.
+  pedidos, no en la pantalla de venta. `[OK]` Una oferta que pide una cantidad mínima («24 a 9999999 u.») no es el precio de una
+  unidad: no se aplica al pedido y se muestra con los descuentos por cantidad (RF-LP-13).
 - **RF-LP-17** `[SI]` Los precios del catálogo son los de las **listas de los proveedores**: sirven para
   armar los pedidos y para que el vendedor compruebe a mano que el precio de venta está bien calculado.
   Son información **interna**: los clientes no deben verlos (RF-PR-12).

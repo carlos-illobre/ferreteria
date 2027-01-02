@@ -7,15 +7,18 @@ import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 
-// «18:42 · Efectivo», «Efectivo · Anulada», «Efectivo · En papel».
-const detailOf = (sale: DaySale): string =>
-  [sale.time, paymentLook[sale.paymentMethod].name, sale.voidNote && "Anulada", !sale.time && "En papel"]
+// «18:42 · Efectivo», «Efectivo · Anulada», «Efectivo · En papel»; RF-VE-20: with who sold, when more than one did.
+const detailOf = (sale: DaySale, hasSellers: boolean): string =>
+  [
+    ...[sale.time, paymentLook[sale.paymentMethod].name, hasSellers && sale.seller?.name],
+    ...[sale.voidNote && "Anulada", !sale.time && "En papel"],
+  ]
     .filter(Boolean)
     .join(" · ");
 
 // The day's sales as a list; a tap opens the sale.
 export const PhoneSaleList = (): JSX.Element => {
-  const { shown, listKey, layer } = useSales();
+  const { shown, listKey, layer, sellers } = useSales();
   return (
     <List key={listKey.value}>
       {shown.value.map((sale) => (
@@ -30,7 +33,7 @@ export const PhoneSaleList = (): JSX.Element => {
           onClick={() => (layer.value = { kind: "sale", saleId: sale.id })}
         >
           <span class={text.row}>{sale.summary}</span>
-          <span class={text.quieter}>{detailOf(sale)}</span>
+          <span class={text.quieter}>{detailOf(sale, sellers.value.length > 0)}</span>
         </ListItem>
       ))}
     </List>

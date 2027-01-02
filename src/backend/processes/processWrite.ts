@@ -12,7 +12,7 @@ import type { BpmnWrite } from "@modules/bpmn/server/bpmnWrite";
 import type { BpmnTables } from "@modules/bpmn/server/tables";
 import { processLimits, versionsKeptParam } from "@shared/processes/processLimits";
 import { fromE4 } from "@shared/units/fromE4";
-import { peopleNames } from "./peopleNames";
+import { peopleNames } from "@backend/app/peopleNames";
 
 // The name each file written records as its exporter.
 const exporter = "Ferrebress";

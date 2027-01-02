@@ -2,6 +2,9 @@
 // with the invented data, a fixed clock and a signed-in session. Chromium only (RNF-04), on the computer.
 import { defineConfig } from "@playwright/test";
 import {
+  e2eAnaPhoneToken,
+  e2eAnaToken,
+  e2eBetoToken,
   e2eBarePhoneToken,
   e2eConfirmedPhoneToken,
   e2eLeavingEmail,
@@ -67,6 +70,9 @@ const server = {
     E2E_ISSUER_TOKEN: e2eIssuerToken,
     E2E_CAREFUL_TOKEN: e2eCarefulToken,
     E2E_CAREFUL_PHONE_TOKEN: e2eCarefulPhoneToken,
+    E2E_ANA_TOKEN: e2eAnaToken,
+    E2E_ANA_PHONE_TOKEN: e2eAnaPhoneToken,
+    E2E_BETO_TOKEN: e2eBetoToken,
     E2E_MANAGER_TOKEN: e2eManagerToken,
     E2E_MANAGER_PHONE_TOKEN: e2eManagerPhoneToken,
     E2E_RECEIPT_TOKEN: e2eReceiptToken,
