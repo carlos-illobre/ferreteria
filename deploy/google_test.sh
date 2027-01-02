@@ -8,7 +8,7 @@
 set -euo pipefail
 source "$(dirname "$0")/test-kit.sh"
 ID=123-abc.apps.googleusercontent.com
-SECRET=GOCSPX-secreto_de_prueba
+SECRET=secreto-de-prueba_1
 
 setup() {
   FAKE=$(mktemp -d)
@@ -136,7 +136,7 @@ test_the_keys_reach_env_and_nothing_else() {
   printf '%s\n%s\n' "$ID" "$SECRET" >"$FAKE/client"
   printf 'https://shop.test/api/%s/callback\n' login/google backup/drive >"$FAKE/uris"
   check "another secret: Google refuses it and nothing changes" \
-    "$(keys "$ID\nGOCSPX-otro-secreto\na@b.com\na@b.com\n") $(said 'Google no reconoce') $(cmp -s "$FAKE/before" "$FAKE_HOME/env" && echo same)" "1 1 same"
+    "$(keys "$ID\notro-secreto-de-prueba\na@b.com\na@b.com\n") $(said 'Google no reconoce') $(cmp -s "$FAKE/before" "$FAKE_HOME/env" && echo same)" "1 1 same"
   touch "$FAKE/silent"
   check "Google does not answer: nothing changes" "$(keys "$ID\n$SECRET\na@b.com\na@b.com\n") $(cmp -s "$FAKE/before" "$FAKE_HOME/env" && echo same)" "1 same"
   rm "$FAKE/silent"
