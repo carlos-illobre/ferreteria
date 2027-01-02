@@ -24,6 +24,7 @@ const eventPermissions: { [K in keyof ServerEvents]: Needed<ServerEvents[K]> } =
   saleRecorded: ["sales.view"],
   userAccessChanged: ["users.access"],
   backupChanged: ["backups.manage"],
+  listSheetChanged: ["lists.import"],
   employeePhone: ["payroll.issue"],
   processesChanged: ["processes.view"],
 };

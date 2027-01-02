@@ -89,6 +89,15 @@ describe("a sheet that leaves doubts (RF-LP-20)", () => {
     expect(openAnomalies).not.toHaveBeenCalled();
   });
 
+  it("ADR-0067 §7: a format nobody knows: it is received, and goes on by itself", async () => {
+    const path = await api.getSheetPath("new");
+    vi.mocked(api.importSheet).mockResolvedValueOnce({ kind: "received", data: await data(), path });
+    const store = await loaded();
+    store.startImport(file);
+    await vi.waitFor(() => expect(lastToast()?.text).toBe("Recibida, la estamos procesando"));
+    expect(store.isImportShown.value).toBe(false);
+  });
+
   it("ADR-0067 §6: an imported list says how it compares with the old reader", async () => {
     const [list] = (await data()).lists as [SupplierList];
     const control = { productCount: 2167, differenceCount: 0, differences: [] };

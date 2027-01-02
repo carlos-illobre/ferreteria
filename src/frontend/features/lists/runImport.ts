@@ -74,6 +74,10 @@ const reveal = (lists: Lists, answer: ImportAnswer, openAnomalies: () => void): 
     return void setTimeout(() => tick(lists, answer), 120);
   }
   close(lists);
+  if (answer.kind === "received") {
+    applyListsData(lists, answer.data);
+    return void showToast({ text: "Recibida, la estamos procesando", icon: "hourglass" });
+  }
   if (answer.kind === "unread") {
     applyListsData(lists, answer.data);
     return answer.isSame ? tellSame(answer.list) : tellState(answer.list, openAnomalies);

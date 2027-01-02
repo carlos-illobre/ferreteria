@@ -52,6 +52,12 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
    (`controlReading.ts`): el resultado se guarda y se muestra. **Mientras difieran, no se importa nada** hasta que una persona mire las diferencias y
    decida. El responsable dice cuándo borrarlos: se van `parsers/`, `parsers.ts`, `parserContract.ts`, `controlReading.ts`, la columna
    `control` y su renglón en Planillas.
+7. **El camino de una planilla que nadie sabe leer** (aprobado con sus pantallas; en construcción): procesando → preguntas → cinco
+   productos para confirmar → importada. Lo que se mandan el servidor y las pantallas está en `src/shared/lists/sheetPathTypes.ts`.
+   - «No sé» deja la pregunta para cualquiera que importe listas, con el nombre de quien lo dijo y un número en el menú.
+   - Se corrige señalando: el dato equivocado y la celda correcta. Cada lectura lleva su número (`round`): confirmar una que ya no es la última
+     se rechaza.
+   - En estas pantallas los precios se ven aunque el ojo esté cerrado: sin ellos no se puede contestar.
 
 ## Justificación
 - **Seguridad:** lo que diga una celda, o lo que la IA escriba por ella, solo puede ser una receta: a lo sumo lee mal, y las dudas lo frenan.

@@ -1,6 +1,14 @@
 // CU-04 RF-LP-01 RF-LP-06 RF-LP-10 RF-LP-18: Planillas against the backend (ADR-0028); mocks/api.ts has the same
 // exports.
 import { http } from "@lib/http/http";
+import type {
+  AnswerSheet,
+  CorrectSheet,
+  DecideSheet,
+  SampleRound,
+  SheetPath,
+  Unanswered,
+} from "@shared/lists/sheetPathTypes";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
 import type { ImportAnswer, ListsData, SupplierList, VatQuestion } from "@shared/lists/types";
 
@@ -52,3 +60,31 @@ export const getSheetFile = async (list: Pick<SupplierList, "file" | "fileUrl">)
   link.download = list.file;
   link.click();
 };
+
+// RF-LP-02 RF-LP-20, ADR-0067 §7: a sheet on its way. What each answers, and its refusals: @shared/lists/sheetPathTypes.
+// product: «Ver otro producto», from 0.
+export const getSheetPath = (sheetId: string, product = 0): Promise<SheetPath> =>
+  http.get(`/api/lists/path/${encodeURIComponent(sheetId)}?product=${product}`);
+
+export const answerSheet = (answer: AnswerSheet, key: string): Promise<SheetPath> =>
+  http.post("/api/lists/answer", answer, key);
+
+export const correctSheet = (correction: CorrectSheet, key: string): Promise<SheetPath> =>
+  http.post("/api/lists/correct", correction, key);
+
+export const undoCorrection = (round: SampleRound, key: string): Promise<SheetPath> =>
+  http.post("/api/lists/undoCorrection", round, key);
+
+export const confirmSample = (round: SampleRound, key: string): Promise<SheetPath> =>
+  http.post("/api/lists/confirmSample", round, key);
+
+export const decideSheet = (decision: DecideSheet, key: string): Promise<SheetPath> =>
+  http.post("/api/lists/decide", decision, key);
+
+// «Rehacer la receta» of a sheet in force: the prices and the recipe of now go on meanwhile.
+export const redoRecipe = (sheetId: string, key: string): Promise<SheetPath> =>
+  http.post("/api/lists/redoRecipe", { sheetId }, key);
+
+// The number of the menu.
+export const getUnanswered = async (): Promise<number> =>
+  (await http.get<Unanswered>("/api/lists/unanswered")).count;

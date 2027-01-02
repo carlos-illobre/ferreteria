@@ -9,6 +9,17 @@ import { pastImports } from "./pastImports";
 import { sheetViews } from "./sheetViews";
 import { firstList, supplierLists } from "./supplierLists";
 
+export {
+  answerSheet,
+  confirmSample,
+  correctSheet,
+  decideSheet,
+  getSheetPath,
+  getUnanswered,
+  redoRecipe,
+  undoCorrection,
+} from "./sheetPathApi";
+
 const all = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, vatQuestion: null });
 
 // RF-VP-31: what the server sends whoever only sees the sheets.

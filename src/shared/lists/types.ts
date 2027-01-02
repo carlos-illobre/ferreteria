@@ -1,6 +1,7 @@
 // What Planillas and Historial de precios exchange with the backend (CU-04, CU-05, RF-LP-07).
 import type { InferOutput } from "valibot";
 import type { importSheetSchema } from "./schemas";
+import type { SheetPath, UnfinishedSheet } from "./sheetPathTypes";
 
 // RF-LP-06: a sheet already uploaded, to import; isWithVat is the answer to the VAT question, null while
 // not asked.
@@ -134,6 +135,8 @@ export interface ListsData {
   lastImport: ImportSummary | null;
   // RF-LP-04, RF-LP-06: a waiting sheet a new parser reads, but whose VAT nobody answered for its format yet.
   vatQuestion: VatQuestion | null;
+  // «Sin terminar» (ADR-0067 §7): the sheets on their way; absent while the server has none of that path.
+  unfinished?: UnfinishedSheet[];
 }
 
 // What an import ends in (CU-04): imported, waiting for the VAT answer (step 3), or not read (no parser or two,
@@ -142,4 +145,13 @@ export type ImportAnswer =
   | { kind: "imported"; data: ListsData; list: SupplierList; changedCount: number }
   | { kind: "vat"; question: VatQuestion }
   // isSame: it is the sheet already in force, and nothing was done.
-  | { kind: "unread"; data: ListsData; list: SupplierList; isSame?: true };
+  // inForce: who uploaded it and when, «02/12».
+  | {
+      kind: "unread";
+      data: ListsData;
+      list: SupplierList;
+      isSame?: true;
+      inForce?: { by: string | null; on: string };
+    }
+  // A format nobody knows: «Recibida, la estamos procesando». The rest comes by listSheetChanged.
+  | { kind: "received"; data: ListsData; path: SheetPath };
