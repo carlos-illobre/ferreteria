@@ -18,6 +18,16 @@ export interface CashDays {
   open: () => Promise<string[]>;
 }
 
+// The daily tasks go on by themselves after the answer: one of Monday's ending on Wednesday would take the days that the test
+// skips for a clock that jumped (RNF-33), and then the cash registers do nothing by themselves. Before the first request.
+export const withoutDailyTasks = async ({ db }: Pick<TestApp, "db">): Promise<void> => {
+  const days = [seededAt.slice(0, 10), monday, tuesday, wednesday];
+  await db
+    .insertInto("daily_run")
+    .values(days.map((day) => ({ day, started_at: seededAt })))
+    .execute();
+};
+
 export const cashInstant = (day: string, time: string): string =>
   new Date(`${day}T${time}:00-03:00`).toISOString();
 
