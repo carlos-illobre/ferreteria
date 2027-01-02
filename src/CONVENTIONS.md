@@ -2,7 +2,7 @@
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
-format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers), secrets, `pnpm audit --prod`, tests with
+format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers, no supplier's sheet), secrets, `pnpm audit --prod`, tests with
 coverage, build and first-load size. The full suites (all unit tests with coverage, end-to-end, visual) run on
 GitHub, on the PR; locally run lint, types, format, `pnpm checks`, `pnpm secrets` before every push, and only the
 tests of what changed. A PR is ready when every check is green. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
