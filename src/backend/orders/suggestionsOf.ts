@@ -13,6 +13,7 @@ const candidates = (db: Kysely<Database>) =>
       "product.id",
       "product.name",
       "product.unit",
+      "product.unit_content_milli",
       "product.list_price_e4",
       "product.is_list_with_vat",
       "product.vat_rate_e2",
@@ -38,11 +39,19 @@ const candidates = (db: Kysely<Database>) =>
 
 type Candidate = Awaited<ReturnType<typeof candidates>>[number];
 
+// RF-VE-18: in what the supplier sells: under a minimum of 30 kg, with 4, 2 bags of 25.
+const missingOf = (product: Candidate): Pick<SuggestedProduct, "missing" | "unit"> => {
+  const { unit, unit_content_milli: content } = product;
+  const missing = product.min_stock_milli - product.stock_milli;
+  return content === null
+    ? { missing: missing / 1000, unit }
+    : { missing: Math.ceil(missing / content), unit: null };
+};
+
 const suggestedOf = (product: Candidate): SuggestedProduct => ({
   productId: product.id,
   name: product.name,
-  missing: (product.min_stock_milli - product.stock_milli) / 1000,
-  unit: product.unit,
+  ...missingOf(product),
   listPrice: (product.list_price_e4 ?? 0) / 10_000,
   listIncludesVat: product.is_list_with_vat === 1,
   vatRate: product.vat_rate_e2 / 100,

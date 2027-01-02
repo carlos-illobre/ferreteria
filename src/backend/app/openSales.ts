@@ -6,6 +6,8 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { groupBy } from "@shared/arrays/groupBy";
 import { sumBy } from "@shared/arrays/sumBy";
+import type { SoldBy } from "@shared/sell/types";
+import { chosenUnit } from "./chosenUnit";
 
 type Db = Kysely<Database>;
 
@@ -21,6 +23,8 @@ export interface OpenSaleLine {
   isDiscountAccepted: boolean;
   markupE2: number | null;
   isManualPrice: boolean;
+  // The unit of its quantity and its prices (RF-VE-18); empty: as the list says.
+  soldBy: SoldBy;
 }
 
 export interface OpenSale {
@@ -69,7 +73,7 @@ const linesOf = (db: Db, saleIds: string[]) =>
         .as("returned_milli"),
     )
     .select(["id", "sale_id", "product_id", "quantity_milli", "unit_price_e4", "unit_cost_e4", "markup_e2"])
-    .select(["is_manual_price", "supplier_discount_e2", "cost_discount_e2"])
+    .select(["is_manual_price", "supplier_discount_e2", "cost_discount_e2", "unit", "unit_content_milli"])
     .where("sale_id", "in", saleIds)
     .orderBy("sale_id")
     .orderBy("position")
@@ -107,6 +111,7 @@ export const openSales = async (db: Db, customerId: string | null): Promise<Open
         isDiscountAccepted: line.supplier_discount_e2 !== null,
         markupE2: line.markup_e2,
         isManualPrice: line.is_manual_price === 1,
+        soldBy: chosenUnit(line),
       }))
       .filter(({ quantityMilli }) => quantityMilli > 0),
   }));

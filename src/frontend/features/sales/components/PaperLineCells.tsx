@@ -4,6 +4,7 @@ import { Input } from "@modules/ui-kit/client/ui/index";
 import type { Paper, PaperLine } from "../createPaper";
 import { offeredProducts } from "../offeredProducts";
 import { pickProduct, setLine, typeProduct } from "../paperActions";
+import { soldUnitNow } from "../soldUnitNow";
 import { PaperProduct } from "./PaperProduct";
 import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./PaperDialog.module.css";
@@ -36,11 +37,12 @@ const LineProduct = ({ paper, ids, line }: LineProductProps): JSX.Element => (
   />
 );
 
-// The product (picked from the list), the quantity and the price noted on paper, by the unit. A product
+// The product (picked from the list), the quantity and the price noted on paper, by the unit it is sold by (RF-VE-18). A product
 // without its price is marked.
 export const PaperLineCells = ({ paper, saleId, line, buttons, noted }: PaperLineCellsProps): JSX.Element => {
   const ids: [number, number] = [saleId, line.id];
   const set = (patch: Partial<PaperLine>): void => setLine(paper, ids, patch);
+  const unit = soldUnitNow(line.productId);
   const isMissing = line.product.trim() !== "" && !line.price;
   return (
     <>
@@ -56,6 +58,7 @@ export const PaperLineCells = ({ paper, saleId, line, buttons, noted }: PaperLin
         placeholder="Cant."
         isNumeric
         inputMode="decimal"
+        suffix={unit ?? undefined}
         onInput={(quantity) => set({ quantity })}
       />
       <Input

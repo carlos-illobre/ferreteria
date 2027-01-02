@@ -1,6 +1,8 @@
 // The mock backend (ADR-0046): what productEditsApi.ts exports, answered in memory for pnpm dev, the previews, the
 // visual tests and the stores' tests.
 import type { BarcodeSaved, CatalogSaved, StockPlace, WriteOff } from "@shared/catalog/types";
+import type { SaleUnit } from "@shared/sell/types";
+import type { ChosenUnit } from "@shared/sell/unitPatch";
 
 // RF-VE-10: the backend keeps the product's new barcode.
 export const saveBarcode: (
@@ -34,7 +36,16 @@ export const saveMarkup: (productId: string, markup: number) => Promise<CatalogS
 });
 
 // RF-IN-06, RF-IN-07: the backend keeps where it is and its minimum.
-export const saveStockPlace = async (_productId: string, place: StockPlace): Promise<StockPlace> => place;
+export const saveStockPlace: (
+  productId: string,
+  place: StockPlace,
+  unit: SaleUnit | null,
+) => Promise<StockPlace> = async (_productId, place) => place;
+
+// RF-VE-18: the backend keeps what it is sold by.
+export const saveSaleUnit: (productId: string, chosen: ChosenUnit) => Promise<CatalogSaved> = async () => ({
+  version: 1,
+});
 
 // RF-IN-08: the backend takes the units out of the stock.
 export const saveWriteOff: (writeOff: WriteOff, key: string) => Promise<CatalogSaved> = async () => ({

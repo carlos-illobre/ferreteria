@@ -79,7 +79,7 @@ const giveBack = async (
       .values({ return_id: returnId, sale_line_id: line.id, quantity_milli: quantityMilli })
       .execute();
     await moveStock(trx, {
-      ...{ kind: "return", productId: line.productId, quantityMilli },
+      ...{ kind: "return", productId: line.productId, quantityMilli, soldBy: line.soldBy },
       ...{ originId: returnId, userId, now },
     });
   }

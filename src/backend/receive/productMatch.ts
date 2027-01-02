@@ -2,6 +2,7 @@
 // barcode or by its whole name. If not, a guess to be checked: of the ones with all that was read, the one that was ordered; the one its
 // likeness is clear about (@shared/likeness); or the only one with most of its words, for a delivery note says more than the
 // product. None: the ones like it to pick from, if any, or a provisional product (RF-CO-08).
+import type { SoldBy } from "@shared/sell/types";
 import { foldSearchText } from "@shared/catalog/foldSearchText";
 import { type Alike, alikeProducts } from "@shared/likeness/alikeProducts";
 import { chooseAlike } from "@shared/likeness/chooseAlike";
@@ -15,6 +16,8 @@ export interface SupplierProduct extends LikenessProduct {
   code: string | null;
   searchText: string;
   unitsPerPack: number | null;
+  // RF-VE-18: empty, as the list says.
+  soldBy: SoldBy;
   barcodes: string[];
 }
 

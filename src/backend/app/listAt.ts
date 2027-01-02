@@ -5,13 +5,18 @@
 import type { Kysely } from "kysely";
 import { fromE2 } from "@shared/units/fromE2";
 import type { Database } from "@backend/db/schema";
+import { listedPriceOf } from "@shared/sell/listedPriceOf";
+import { listPrices } from "@shared/sell/listPrices";
 import { toE4 } from "@shared/units/toE4";
 import { discountAt } from "./discountAt";
 import type { SellProduct } from "./sellProducts";
 import { vatRateAt } from "./vatRateAt";
 
 type Db = Kysely<Database>;
-type ListFacts = Pick<SellProduct, "listPrice" | "listIncludesVat" | "vatRate" | "lastOrderDiscount">;
+type ListFacts = Pick<
+  SellProduct,
+  "listPrice" | "listedPrice" | "listIncludesVat" | "vatRate" | "lastOrderDiscount"
+>;
 
 const priceBefore = async (db: Db, productId: string, at: string): Promise<number | null> => {
   const next = await db
@@ -67,9 +72,10 @@ export const listAt = async (db: Db, product: SellProduct, when: Date): Promise<
   const at = when.toISOString();
   const { id } = product;
   const before = await priceBefore(db, id, at);
-  const listE4 = before ?? toE4(product.listPrice);
+  const listE4 = before ?? toE4(listedPriceOf(product));
   return {
-    listPrice: listE4 / 10_000,
+    // Per unit of sale, by what it brings in the product given (RF-VE-18).
+    ...listPrices(listE4 / 10_000, product.content ?? null),
     listIncludesVat: await includedVat(db, product, { before, at }),
     vatRate: await rateOf(db, id, at),
     lastOrderDiscount: fromE2(await discountAt(db, { id, listE4, at: when })),

@@ -4,7 +4,7 @@ import type { Generated } from "kysely";
 import type { ProductStatus } from "@shared/catalog/types";
 import type { SaleUnit } from "@shared/sell/types";
 
-export type StockMovementKind = "sale" | "return" | "receiving" | "count" | "writeOff" | "link";
+export type StockMovementKind = "sale" | "return" | "receiving" | "count" | "writeOff" | "link" | "unit";
 export type WriteOffReason = "breakage" | "expired" | "ownUse" | "other";
 
 export interface CommonTables {
@@ -40,6 +40,8 @@ export interface CommonTables {
     offer_price_e4: number | null;
     offer_until_day: string | null;
     unit: SaleUnit | null;
+    // RF-VE-18: how much of it what the list says brings, chosen by a person; null: the unit, if any, is the list's.
+    unit_content_milli: number | null;
     // Its own sale step; null takes the unit's from Administración (RF-VE-07).
     sale_step_milli: number | null;
     status: ProductStatus;
@@ -77,6 +79,9 @@ export interface CommonTables {
     // Signed: what the movement added or took away.
     quantity_milli: number;
     stock_after_milli: number;
+    // RF-VE-18: the unit of both, as the product's; null: as the list says. Of kind «unit», the one the product has from here on.
+    unit: SaleUnit | null;
+    unit_content_milli: number | null;
     // The sale, return or receiving it comes from.
     origin_id: string | null;
     write_off_reason: WriteOffReason | null;

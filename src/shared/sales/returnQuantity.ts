@@ -15,5 +15,5 @@ export const returnQuantity = (
   steps: Record<SaleUnit, number>,
 ): number => {
   const step = unit ? steps[unit] : 1;
-  return Math.min(sold, Math.max(0, Math.round((quantity + step * direction) * 10) / 10));
+  return Math.min(sold, Math.max(0, Math.round((quantity + step * direction) * 1000) / 1000));
 };

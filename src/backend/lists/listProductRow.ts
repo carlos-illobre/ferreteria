@@ -23,9 +23,12 @@ export type ListFields = Pick<
   | "offer_price_e4"
   | "offer_until_day"
   | "unit"
+  | "unit_content_milli"
   | "status"
   | "list_sheet"
 > & { is_vat_general: 0 | 1 };
+
+type HadUnit = Pick<ListFields, "unit" | "unit_content_milli">;
 
 // How the import reads the list: whether its prices include VAT, the rate of the products it says none of (param vat)
 // and the symbolic price (param symbolic).
@@ -44,8 +47,17 @@ const vatOf = (
     ? { vat_rate_e2: terms.generalVatE2, is_vat_general: 1 }
     : { vat_rate_e2: rateE2, is_vat_general: 0 };
 
-// A unit the list does not say keeps the one the product had.
-export const listFields = (product: ListedProduct, terms: ListTerms, unit: Product["unit"]): ListFields => ({
+// A unit the list does not say keeps the one the product had, with what it brings (RF-VE-18); the one it says is the list's, as its price.
+const unitOf = (listed: ListedProduct["unit"], had: HadUnit | undefined): HadUnit =>
+  listed === null && had
+    ? { unit: had.unit, unit_content_milli: had.unit_content_milli }
+    : { unit: listed, unit_content_milli: null };
+
+export const listFields = (
+  product: ListedProduct,
+  terms: ListTerms,
+  had: HadUnit | undefined,
+): ListFields => ({
   name: product.name,
   brand: product.brand,
   presentation: product.presentation,
@@ -58,7 +70,7 @@ export const listFields = (product: ListedProduct, terms: ListTerms, unit: Produ
   quantity_note: product.quantityNote,
   offer_price_e4: product.offerPriceE4,
   offer_until_day: product.offerUntilDay,
-  unit: product.unit ?? unit,
+  ...unitOf(product.unit, had),
   status: product.listPriceE4 <= terms.symbolicE4 ? "notForSale" : "listed",
   list_sheet: product.sheet,
 });

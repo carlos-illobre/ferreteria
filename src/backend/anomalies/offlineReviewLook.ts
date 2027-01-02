@@ -19,6 +19,7 @@ const reasonTexts: Record<string, string> = {
   unknownKind: "Esta versión de la aplicación no sabe registrarla.",
   product_not_found: "Hay productos que ya no existen: cargala en papel.",
   customer_not_found: "El cliente ya no existe: cargala en papel.",
+  unit_changed: "Hay productos que nunca se vendieron en esa unidad: cargala en papel.",
   line_without_price: "Hay productos sin precio: cargala en papel.",
   malformed: "Lo que llegó no se puede leer como una venta.",
   repeated: "Ya hay otra venta con ese mismo número.",
@@ -26,7 +27,7 @@ const reasonTexts: Record<string, string> = {
 const unknownReason = "No se pudo registrar sola.";
 
 // Whoever decides, they would stop it again.
-const impossible = ["product_not_found", "customer_not_found", "line_without_price"];
+const impossible = ["product_not_found", "customer_not_found", "line_without_price", "unit_changed"];
 
 const canRecord = (reasons: string[]): boolean =>
   isRecordable(reasons) && !reasons.some((reason) => impossible.includes(reason));

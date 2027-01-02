@@ -4,6 +4,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Field, MoneyInput, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
+import { saleUnitNames } from "@shared/sell/saleUnitNames";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -42,7 +43,7 @@ const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
   return (
     <Overlay title="Precio a mano" icon="pen-line" subtitle={product.name} foot={foot} onClose={onClose}>
       <Stack>
-        <Field label="Precio por unidad" for="manual-price">
+        <Field label={`Precio por ${saleUnitNames(product.unit).one}`} for="manual-price">
           <MoneyInput id="manual-price" value={value} onChange={setValue} onEnter={use} isReplaced />
         </Field>
         <p class={`${text.quiet} ${styles.note}`}>

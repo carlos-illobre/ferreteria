@@ -33,6 +33,7 @@ const productFacts = (product: SupplierProduct, { awaited }: LinkFacts) => ({
   productId: product.id,
   ...lineName(product.name, product.brand),
   unitsPerPack: product.unitsPerPack ?? 1,
+  ...product.soldBy,
   ...orderFacts(awaited, product.id),
 });
 
@@ -65,6 +66,7 @@ const missing = (awaited: AwaitedLine): ReceivedLine => ({
   ...lineName(awaited.name, awaited.brand),
   quantity: 0,
   unitsPerPack: awaited.unitsPerPack ?? 1,
+  ...awaited.soldBy,
   price: awaited.price,
   orderedQuantity: awaited.awaited,
   orderPrice: awaited.price,

@@ -6,9 +6,8 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { isPriceOff } from "@shared/receive/lineCheck";
-import { unitsToStock } from "@shared/receive/unitsToStock";
 import { useReceive } from "../useReceive";
-import { doneText } from "../receiveTexts";
+import { addedText, doneText } from "../receiveTexts";
 import styles from "./DoneView.module.css";
 
 // RF-CO-04: the invoice that came with the goods is already in Facturas, to be paid; a link with «Facturas de
@@ -49,11 +48,12 @@ const DiscountLine = (): JSX.Element | null => {
 export const DoneView = (): JSX.Element => {
   const receive = useReceive();
   const isPhone = useViewport().isPhone.value;
-  const units = unitsToStock(receive.lines.value);
+  const units = addedText(receive.lines.value, "unidades");
+  const isOnlyUnits = units.endsWith("unidades");
   return (
     <Empty
       icon="package-check"
-      title={isPhone ? `${units} unidades sumadas` : `Se sumaron ${units} unidades al stock`}
+      title={isPhone ? `${units} ${isOnlyUnits ? "sumadas" : "al stock"}` : `Se sumaron ${units} al stock`}
       badgeMotion="pop"
       class={styles.done}
     >

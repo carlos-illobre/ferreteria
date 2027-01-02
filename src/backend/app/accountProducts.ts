@@ -20,7 +20,12 @@ export const accountProducts = async (db: Kysely<Database>, ids: string[]): Prom
         "product.thumb_hash",
         "supplier.name as supplier",
       ])
-      .select(["product.list_price_e4", "product.is_list_with_vat", "product.vat_rate_e2"])
+      .select([
+        "product.list_price_e4",
+        "product.is_list_with_vat",
+        "product.vat_rate_e2",
+        "product.unit_content_milli",
+      ])
       .where("product.id", "in", ids)
       .orderBy("product.id")
       .execute(),

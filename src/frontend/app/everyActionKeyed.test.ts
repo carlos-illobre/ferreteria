@@ -24,6 +24,8 @@ const repeatable = [
   ...["/api/feedback/state", "/api/feedback/seen"],
   ...["/api/orders/draft", "/api/orders/discounts"],
   ...["/api/catalog/barcode", "/api/catalog/savePhoto", "/api/product/markup", "/api/product/place"],
+  // The unit chosen, whatever it was.
+  "/api/product/unit",
   // It says whether the code is taken off or not.
   "/api/catalog/removeBarcode",
   // A file, kept by its content: twice, it is the same one (ADR-0026).

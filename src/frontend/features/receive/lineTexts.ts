@@ -1,5 +1,6 @@
 // CU-13 RF-CO-07 RF-CO-08 RF-CO-09 RF-IN-09
 import { countText } from "@modules/es-ar/shared/countText";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import type { IconName } from "@modules/ui-kit/client/ui/index";
 import { isPriceOff, isQuantityOff, type LineCheck } from "@shared/receive/lineCheck";
@@ -15,8 +16,18 @@ export const CHECK_LOOK: Record<
   new: { tone: "brand", icon: "package-plus", label: "Nuevo" },
 };
 
-const packNote = ({ quantity, unitsPerPack }: ReceivedLine): string =>
-  unitsPerPack > 1 ? `${countText(quantity, "caja")} = ${quantity * unitsPerPack} un. al stock` : "";
+// RF-VE-18: «2 × 25 kg = 50 kg al stock».
+const contentNote = ({ quantity, unitsPerPack, unit }: ReceivedLine, each: number): string => {
+  const packs = unitsPerPack > 1 ? `${unitsPerPack} × ` : "";
+  const added = formatDecimal(quantity * unitsPerPack * each);
+  return `${quantity} × ${packs}${formatDecimal(each)} ${unit} = ${added} ${unit} al stock`;
+};
+
+const packNote = (line: ReceivedLine): string => {
+  const { quantity, unitsPerPack } = line;
+  if (typeof line.content === "number") return contentNote(line, line.content);
+  return unitsPerPack > 1 ? `${countText(quantity, "caja")} = ${quantity * unitsPerPack} un. al stock` : "";
+};
 
 // The line under the state: why it is not «Coincide», or how many units a box adds.
 export const lineNote = (line: ReceivedLine, order: OpenOrder | null): string => {

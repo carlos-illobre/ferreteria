@@ -1,6 +1,6 @@
 // CU-13 step 4, RF-CO-04, RF-IN-09, CU-08: what a confirmed delivery note writes: the receiving and its lines, the
 // invoice that came with it (Facturas shows it with its delivery note, CU-15) and the stock of each line, quantity
-// × units per pack, through the ledger.
+// × units per pack × what each one brings (RF-VE-18), through the ledger.
 import type { Transaction } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import { moveStock } from "@backend/app/moveStock";
@@ -72,10 +72,10 @@ export const enterStock = async (
     now,
   }: { receivingId: string; userId: string; lines: EnteringLine[]; now: Date },
 ): Promise<void> => {
-  for (const { productId, quantity, unitsPerPack } of lines)
+  for (const { productId, quantity, unitsPerPack, content } of lines)
     if (quantity > 0)
       await moveStock(trx, {
         ...{ kind: "receiving", productId, originId: receivingId, userId, now },
-        quantityMilli: Math.round(quantity * unitsPerPack * 1000),
+        quantityMilli: Math.round(quantity * unitsPerPack * content * 1000),
       });
 };

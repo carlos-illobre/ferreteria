@@ -28,7 +28,7 @@ export const sendCount = (store: Count, { before, quantity, toast, undo }: SendC
     toast,
     send: async (key) => {
       try {
-        await saveCount({ productId: id, quantity }, key);
+        await saveCount({ productId: id, quantity, unit: before.product.unit }, key);
       } catch (error) {
         if (!isReplaced) throw error;
       }

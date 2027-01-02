@@ -9,6 +9,7 @@ import { accountPaymentMethods } from "../customers/schemas";
 import { readingLimits } from "../reading/readingLimits";
 import { readingUsedSchema } from "../reading/readingUsedSchema";
 import { paymentMethodIds } from "../sell/schemas";
+import { unitSeenSchema } from "../sell/unitSeenSchema";
 
 const nonEmptyId = v.pipe(idSchema, v.nonEmpty());
 const reasonSchema = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(500));
@@ -73,6 +74,7 @@ const paperLineSchema = v.object({
   quantity: quantitySchema,
   // RF-VE-05: the unit price noted on paper is kept.
   price: v.pipe(amountSchema, v.gtValue(0)),
+  unit: unitSeenSchema,
   // RF-VE-17: how the product was written on the page, and whether a person picked or confirmed the one it goes with. Without it (typed by
   // hand, or it holds the customer's name), nothing is remembered.
   noted: v.optional(v.nullable(v.object({ text: boundedText(readingLimits.name), isPicked: v.boolean() }))),

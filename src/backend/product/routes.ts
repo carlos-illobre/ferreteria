@@ -6,9 +6,10 @@ import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
-import { markupSchema, stockPlaceSchema, writeOffSchema } from "@shared/product/schemas";
+import { markupSchema, saleUnitSchema, stockPlaceSchema, writeOffSchema } from "@shared/product/schemas";
 import { productFileData } from "./productFileData";
 import { saveMarkup } from "./saveMarkup";
+import { saveSaleUnit } from "./saveSaleUnit";
 import { saveStockPlace } from "./saveStockPlace";
 import { writeOffUnits } from "./writeOffUnits";
 
@@ -24,4 +25,8 @@ export const routes = new Hono<AppEnv>()
   )
   .post("/markup", allow("products.edit"), audit("product.markupSaved", { edits: ["product"] }), async (c) =>
     c.json(await saveMarkup(c, await validBody(c, markupSchema))),
+  )
+  // RF-VE-18: what it is sold by.
+  .post("/unit", allow("products.edit"), audit("product.unitSaved", { edits: ["product"] }), async (c) =>
+    c.json(await saveSaleUnit(c, await validBody(c, saleUnitSchema))),
   );

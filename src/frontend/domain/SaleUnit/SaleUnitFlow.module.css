@@ -1,0 +1,36 @@
+/* The list of units, as the options of the markup, and the sums of its question. */
+@layer components {
+  .list {
+    display: grid;
+    gap: 2px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--h36);
+    padding: 0 var(--s3);
+    border-radius: var(--radius-sm);
+    font: 500 var(--t15)/1 var(--font-display);
+    color: var(--ink);
+  }
+  .option:hover {
+    background: var(--sunken);
+  }
+  .option[aria-checked="true"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .sum {
+    margin: 0;
+    font: 600 var(--t18)/var(--l24) var(--font-display);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .note {
+    margin: 0;
+    font-size: var(--t13);
+    line-height: var(--l18);
+    color: var(--text-2);
+  }
+}

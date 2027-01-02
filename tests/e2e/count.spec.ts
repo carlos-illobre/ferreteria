@@ -139,7 +139,7 @@ test("RF-IN-04, RF-GE-14: un conteo guardado se corrige ahí mismo, y no se guar
   await save(page).click();
   await expect(page.getByText(/^Guardado: 9 un\./).last()).toBeVisible();
   await isSent;
-  expect(bodies).toEqual([{ productId: expect.any(String), quantity: 9 }]);
+  expect(bodies).toEqual([{ productId: expect.any(String), quantity: 9, unit: null }]);
   await page.reload();
   await page.getByText("Contados hoy").waitFor();
   // «Contados hoy»: once, with the last one.

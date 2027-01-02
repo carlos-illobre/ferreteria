@@ -4,6 +4,7 @@ import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { Card, CardBody, Help } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
+import { SaleUnitField } from "@domain/SaleUnit/SaleUnitField";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import type { Product } from "@shared/sell/types";
 import { useProductRecord } from "../useProductRecord";
@@ -67,6 +68,7 @@ export const PriceCard = (): JSX.Element => {
       <CardBody isScroll>
         <PriceHero />
         <RecordMarkup />
+        <SaleUnitField product={product} onChoose={record.chooseUnit} />
         <ProductPricing
           product={product}
           markup={record.markup.value}

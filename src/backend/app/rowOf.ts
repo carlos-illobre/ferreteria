@@ -6,9 +6,11 @@ import type { Database } from "@backend/db/schema";
 import type { CatalogRow } from "@shared/catalog/types";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { fromE2 } from "@shared/units/fromE2";
-import { fromE4 } from "@shared/units/fromE4";
+import { listPrices } from "@shared/sell/listPrices";
+import { perSaleUnit } from "@shared/sell/perSaleUnit";
 import { fileUrl } from "./fileUrl";
 import type { LastDiscount } from "./lastOrderDiscounts";
+import { unitOfRow } from "./unitOfRow";
 
 export interface RowFacts {
   product: Selectable<Database["product"]>;
@@ -36,6 +38,19 @@ const discountOf = (last: LastDiscount | null): Pick<CatalogRow, "lastOrderDisco
   ...(last && last.chain.length > 1 ? { lastOrderChain: last.chain } : {}),
 });
 
+// RF-VE-18: per unit of sale, the same sum as where the server prices (priceFactsOf). RF-PR-08: a provisional product read
+// without a price has none yet.
+const pricesOf = (
+  row: RowFacts["product"],
+): Pick<CatalogRow, "listPrice" | "listedPrice" | "content" | "supplierSuggestedPrice"> => {
+  const { content } = unitOfRow(row);
+  const suggested = row.supplier_price_e4;
+  return {
+    ...listPrices((row.list_price_e4 ?? 0) / 10_000, content),
+    supplierSuggestedPrice: suggested === null ? null : perSaleUnit(suggested / 10_000, content),
+  };
+};
+
 export const rowOf = ({ product, supplier, listedAt, barcodes, lastDiscount }: RowFacts): CatalogRow => ({
   id: product.id,
   name: product.name,
@@ -43,8 +58,7 @@ export const rowOf = ({ product, supplier, listedAt, barcodes, lastDiscount }: R
   supplier,
   barcode: barcodes[0] ?? null,
   barcodes,
-  // A provisional product read without a price has none yet (RF-PR-08).
-  listPrice: fromE4(product.list_price_e4) ?? 0,
+  ...pricesOf(product),
   listIncludesVat: product.is_list_with_vat === 1,
   listDate: `del ${dayMonth(businessDay(new Date(listedAt)))}`,
   quantityNote: product.quantity_note,
@@ -57,7 +71,6 @@ export const rowOf = ({ product, supplier, listedAt, barcodes, lastDiscount }: R
   isCounted: product.is_counted === 1,
   isDiscontinued: product.status === "discontinued",
   status: product.status,
-  supplierSuggestedPrice: fromE4(product.supplier_price_e4),
   // Vender brings the last manual price with its sales (CU-09).
   lastManualPrice: null,
   photoUrl: fileUrl(product.photo_hash),

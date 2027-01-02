@@ -5,7 +5,7 @@ import { productMatch, type SupplierProduct } from "./productMatch";
 
 const product = (id: string, name: string, more: Partial<SupplierProduct> = {}): SupplierProduct => ({
   ...{ id, code: null, name, brand: null, presentation: null, isDiscontinued: false },
-  ...{ searchText: name.toLowerCase(), unitsPerPack: null, barcodes: [] },
+  ...{ searchText: name.toLowerCase(), unitsPerPack: null, soldBy: {}, barcodes: [] },
   ...more,
 });
 

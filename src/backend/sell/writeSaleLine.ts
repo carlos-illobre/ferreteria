@@ -3,6 +3,7 @@
 // (RF-PR-02), the stock taken out, also without stock (RF-VE-02, CU-08), and its anomalies.
 import type { Transaction } from "kysely";
 import { moveStock } from "@backend/app/moveStock";
+import { unitColumns } from "@backend/app/unitColumns";
 import type { Database } from "@backend/db/schema";
 import { toE4 } from "@shared/units/toE4";
 import { discountCheck } from "./discountCheck";
@@ -25,6 +26,7 @@ const lineRow = ({ lineId, priced, check }: SaleLineFacts, saleId: string, posit
     is_manual_price: isManual ? (1 as const) : (0 as const),
     supplier_discount_e2: toE2(line.supplierDiscount),
     cost_discount_e2: toE2(check.stored.discount),
+    ...unitColumns(priced.soldBy),
   };
 };
 
@@ -73,6 +75,7 @@ export const writeSaleLine = async (
     kind: "sale",
     productId: facts.priced.line.productId,
     quantityMilli: Math.round(facts.priced.line.quantity * 1000),
+    soldBy: facts.priced.soldBy,
     originId: origin.saleId,
     userId: origin.userId,
     now: origin.now,

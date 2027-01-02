@@ -26,6 +26,7 @@ export const pricedOptions = async (
     .innerJoin("supplier", "supplier.id", "product.supplier_id")
     .select(["product.id", "product.name", "brand", "status", "supplier.name as supplier"])
     .select(["list_price_e4", "is_list_with_vat", "vat_rate_e2", "last_markup_e2"])
+    .select(["unit", "unit_content_milli"])
     .where("product.id", "in", asked)
     .execute();
   const discounts = await lastOrderDiscounts(db, asked);

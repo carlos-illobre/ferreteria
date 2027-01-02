@@ -21,6 +21,14 @@ describe("orderAfterReceiving", () => {
 
 describe("unitsToStock", () => {
   it("RF-IN-09: a box of 10 adds 10 units", () => {
-    expect(unitsToStock([line(2, null, 10), line(3, null)])).toBe(23);
+    expect(unitsToStock([line(2, null, 10), line(3, null)])).toEqual([{ unit: null, quantity: 23 }]);
+  });
+
+  it("RF-VE-18: 2 bags of 25 kg add 50 kg, apart from the units", () => {
+    const bags = { ...line(2, null), unit: "kg" as const, content: 25 };
+    expect(unitsToStock([bags])).toEqual([
+      { unit: null, quantity: 0 },
+      { unit: "kg", quantity: 50 },
+    ]);
   });
 });

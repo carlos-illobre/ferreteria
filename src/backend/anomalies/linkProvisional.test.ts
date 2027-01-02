@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
+import { sellBy } from "@backend/app/saleUnitFixtures";
 import { addAnomaly, addProvisional, ids } from "./anomaliesFixtures";
 
 const resolve = (app: TestApp, body: unknown): Promise<Response> =>
@@ -26,6 +27,32 @@ describe("linking a provisional product (RF-CO-08)", () => {
       .select(["stock_milli", "linked_product_id", "catalog_version"])
       .where("id", "=", id)
       .executeTakeFirstOrThrow();
+
+  const unitsOf = async ({ db }: TestApp, id: string) =>
+    db
+      .selectFrom("product")
+      .select(["stock_milli", "unit", "unit_content_milli"])
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
+
+  it("RF-VE-18: 3 that came join one sold by the kilo as what they bring", async () => {
+    const { app, id } = await withProvisional();
+    await sellBy(app, ["kg", 2.5], ids.screw);
+    await resolve(app, { id, way: "main", comment: "" });
+    expect(await unitsOf(app, ids.screw)).toEqual({
+      ...{ stock_milli: 7500, unit: "kg", unit_content_milli: 2500 },
+    });
+  });
+
+  it("RF-VE-18: what the provisional one was sold by goes with it, and the stock there was is converted", async () => {
+    const { app, id, productId } = await withProvisional();
+    await app.db.updateTable("product").set({ stock_milli: 2000 }).where("id", "=", ids.screw).execute();
+    await sellBy(app, ["kg", 2.5], productId);
+    await resolve(app, { id, way: "main", comment: "" });
+    expect(await unitsOf(app, ids.screw)).toEqual({
+      ...{ stock_milli: 12_500, unit: "kg", unit_content_milli: 2500 },
+    });
+  });
 
   it("RF-AN-02: «Vincular con el sugerido» moves its stock to the listed one and the devices drop it", async () => {
     const { app, id, productId } = await withProvisional();

@@ -45,7 +45,7 @@ describe("correcting a count just saved (CU-11)", () => {
     type(store, ["4"]);
     expect(toastList.value).toEqual([]);
     await vi.advanceTimersByTimeAsync(5000);
-    expect(sentCounts()).toEqual([{ productId: "p2", quantity: 9 }]);
+    expect(sentCounts()).toEqual([{ productId: "p2", quantity: 9, unit: null }]);
     type(store, [ERASE]);
   });
 
@@ -63,7 +63,7 @@ describe("correcting a count just saved (CU-11)", () => {
     expect(store.saved.value).toEqual({ quantity: stock, isDifferent: false });
     expect(store.today.value).toHaveLength(today.length);
     await vi.advanceTimersByTimeAsync(5000);
-    expect(sentCounts()).toEqual([{ productId: "p1", quantity: stock }]);
+    expect(sentCounts()).toEqual([{ productId: "p1", quantity: stock, unit: null }]);
     expect(store.compared.value).toBe(store.product.value);
   });
 
@@ -95,8 +95,8 @@ describe("correcting a count just saved (CU-11)", () => {
     store.save();
     await vi.advanceTimersByTimeAsync(5000);
     expect(sentCounts()).toEqual([
-      { productId: "p2", quantity: 9 },
-      { productId: "p2", quantity: 4 },
+      { productId: "p2", quantity: 9, unit: null },
+      { productId: "p2", quantity: 4, unit: null },
     ]);
   });
 

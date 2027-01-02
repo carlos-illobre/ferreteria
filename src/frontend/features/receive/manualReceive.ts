@@ -1,5 +1,6 @@
 // CU-13 CU-18 RF-GE-08 RF-GE-09
 import type { DeliveryNote } from "@shared/receive/types";
+import { listedPriceOf } from "@shared/sell/listedPriceOf";
 import type { Product } from "@shared/sell/types";
 import type { NoteRow, Receive } from "./createReceive";
 import { noteRow } from "./noteRow";
@@ -33,7 +34,8 @@ const lineOf = (product: Product): NoteRow =>
     isFeminine: false,
     quantity: 1,
     unitsPerPack: 1,
-    price: product.listPrice,
+    ...(product.content === undefined ? {} : { unit: product.unit, content: product.content }),
+    price: listedPriceOf(product),
     orderedQuantity: null,
     orderPrice: null,
     ...{ match: null, options: [] },
