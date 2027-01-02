@@ -1,28 +1,31 @@
-// RF-VE-19 ADR-0066 §3: from the tap on the microphone to the search, with the finder's own way of searching.
+// RF-VE-21 ADR-0066 §3: from the tap on the microphone to the search, with the finder's own way of searching.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { products } from "../mocks/products";
 import { matches } from "../ProductFinder/searchProducts";
 import { wordsOf } from "../ProductFinder/typedWord";
-import { createVoiceSearch, type VoiceSearch, type VoiceSearchOf } from "./createVoiceSearch";
+import { createVoiceSearch, type VoiceSearch, type VoiceSearchHost } from "./createVoiceSearch";
 import { type FakeRecognition, fakeRecognitions } from "./fakeRecognitionFixtures";
 
 let made: FakeRecognition[];
 let voice: VoiceSearch;
 const finder = {
   finds: (query: string): boolean => products.some((product) => matches(product, wordsOf(query))),
-  onWords: vi.fn<VoiceSearchOf["onWords"]>(),
-  onSearch: vi.fn<VoiceSearchOf["onSearch"]>(),
+  onWords: vi.fn<VoiceSearchHost["onWords"]>(),
+  onSearch: vi.fn<VoiceSearchHost["onSearch"]>(),
+  onOver: vi.fn<VoiceSearchHost["onOver"]>(),
 };
 const last = (): FakeRecognition => made.at(-1) as FakeRecognition;
 // said: the ways the dictation understood it.
-const say = (...said: string[]): void => {
+const say = async (...said: string[]): Promise<void> => {
   voice.toggle();
   last().onstart?.();
   last().hears(said);
   last().onend?.();
+  await isOver();
 };
+const isOver = (): Promise<void> => vi.waitFor(() => expect(voice.state.value).toBe("off"));
 
 beforeEach(() => {
   vi.stubGlobal("navigator", { onLine: true });
@@ -34,7 +37,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("createVoiceSearch", () => {
-  it("RF-VE-19: never by itself; a tap listens, the box shows the words, and at the end it searches", () => {
+  it("RF-VE-21: never by itself; a tap listens, the box shows the words, and at the end it searches", async () => {
     expect([made.length, voice.state.value]).toEqual([0, "off"]);
     voice.toggle();
     expect(voice.state.value).toBe("asking");
@@ -44,6 +47,12 @@ describe("createVoiceSearch", () => {
     expect(finder.onSearch).not.toHaveBeenCalled();
     last().hears(["silicona doscientos ochenta mililitros"]);
     last().onend?.();
+    // What was said stays in the box while it is looked for.
+    expect([voice.state.value, finder.onWords.mock.lastCall?.[0]]).toEqual([
+      "searching",
+      "silicona doscientos ochenta mililitros",
+    ]);
+    await isOver();
     expect(finder.onWords.mock.calls.map(([words]) => words)).toEqual([
       "",
       "silicona",
@@ -64,12 +73,12 @@ describe("createVoiceSearch", () => {
     [["filicona acética", "silicona acética"], "silicona acética"],
     // Nothing has it: what was understood first stays to be corrected.
     [["martillo bolita", "martillo bolitas"], "martillo bolita"],
-  ])("RF-VE-19: %j searches «%s»", (said, query) => {
-    say(...said);
+  ])("RF-VE-21: %j searches «%s»", async (said, query) => {
+    await say(...said);
     expect(finder.onSearch).toHaveBeenCalledExactlyOnceWith(query);
   });
 
-  it("RF-VE-19: another tap ends it with what was said; dropped, it searches nothing", () => {
+  it("RF-VE-21: another tap ends it with what was said; dropped, it searches nothing", () => {
     voice.toggle();
     last().onstart?.();
     voice.toggle();
@@ -81,10 +90,40 @@ describe("createVoiceSearch", () => {
     expect(made).toHaveLength(1);
   });
 
+  it("RF-VE-21 RF-TE-13: ending it never starts it: an Enter that comes as the dictation ends", async () => {
+    voice.finish();
+    expect(made).toHaveLength(0);
+    voice.toggle();
+    last().onstart?.();
+    voice.finish();
+    expect(last().stop).toHaveBeenCalledOnce();
+    last().hears(["silicona"]);
+    last().onend?.();
+    // Searching: neither Enter nor a late tap listens again.
+    voice.finish();
+    voice.toggle();
+    await isOver();
+    voice.finish();
+    expect([made.length, finder.onSearch.mock.calls]).toEqual([1, [["silicona"]]]);
+    // Whoever watches the box knows it ended by itself.
+    expect(finder.onOver).toHaveBeenCalledOnce();
+  });
+
+  it("RF-VE-21: dropped while it searches, nothing is searched and the box goes back", async () => {
+    voice.toggle();
+    last().onstart?.();
+    last().hears(["silicona"]);
+    last().onend?.();
+    voice.drop();
+    expect([voice.state.value, finder.onWords.mock.lastCall]).toEqual(["off", [null]]);
+    await new Promise((done) => setTimeout(done, 20));
+    expect([finder.onSearch.mock.calls, finder.onOver.mock.calls]).toEqual([[], []]);
+  });
+
   it.each([
     ["no-speech", "No te escuché. Tocá el micrófono y probá de nuevo."],
     ["network", "No se pudo escuchar. Probá de nuevo o escribí lo que buscás."],
-  ])("RF-VE-19: «%s» is told, and what was typed stays", (error, text) => {
+  ])("RF-VE-21: «%s» is told, and what was typed stays", (error, text) => {
     voice.toggle();
     last().fails(error);
     expect(lastToast()?.text).toBe(text);
@@ -92,12 +131,12 @@ describe("createVoiceSearch", () => {
     expect([finder.onSearch.mock.calls, voice.barred.value]).toEqual([[], null]);
   });
 
-  it("RF-VE-19: the network gone is told; «buscá», and nothing else, is silence", () => {
+  it("RF-VE-21: the network gone is told; «buscá», and nothing else, is silence", async () => {
     vi.stubGlobal("navigator", { onLine: false });
     voice.toggle();
     last().fails("network");
     expect(lastToast()?.text).toBe("Sin internet no se puede buscar por voz. Escribí lo que buscás.");
-    say("buscá");
+    await say("buscá");
     expect(lastToast()?.text).toBe("No te escuché. Tocá el micrófono y probá de nuevo.");
     expect(finder.onSearch).not.toHaveBeenCalled();
   });
@@ -106,7 +145,7 @@ describe("createVoiceSearch", () => {
     ["not-allowed", "blocked"],
     ["audio-capture", "missing"],
   ])(
-    "RF-VE-19 RF-GE-06: «%s» opens its window; trying again closes it, and so does closing it",
+    "RF-VE-21 RF-GE-06: «%s» opens its window; trying again closes it, and so does closing it",
     (error, why) => {
       voice.toggle();
       last().fails(error);

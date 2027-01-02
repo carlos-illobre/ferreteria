@@ -1,4 +1,4 @@
-/* RF-VE-19: the microphone of a product finder: quiet until it listens; then it takes the brand's colour and beats. */
+/* RF-VE-21: the microphone of a product finder: quiet until it listens; then it takes the brand's colour and beats. */
 @layer components {
   .voice {
     display: grid;

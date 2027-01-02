@@ -186,6 +186,49 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
       alcanza con actualizar el clon, sin volver a correr el instalador.
     - **Preproducción no construye:** solo toma versiones publicadas y firmadas (RF-CF-25, ADR-0057 §4).
 
+12. **Varias instalaciones en una máquina** (decisión del responsable: por ahora producción va en el servidor de pruebas, hasta
+    tener uno propio). Es lo que ADR-0057 §2 decidió para preproducción, ahora también para producción:
+    - **El ambiente da el nombre.** `--ambiente produccion` o `preproduccion` deja `deploy/ambiente` en su clon, y todo se llama
+      `<APP_NAME>-<ambiente>`: usuario, carpeta, contenedor, socket y su grupo, sitio de Caddy y carpeta de root. Pruebas
+      sigue con `APP_NAME` solo, así que la que ya está no cambia nada. Una producción instalada antes con el nombre solo, lo
+      conserva. En un servidor propio se llama igual: los comandos y la mudanza no cambian. `BACKUP_APP` sigue siendo `APP_NAME`.
+    - **Un clon por instalación, una dirección por instalación, y nada compartido** salvo la máquina y Caddy. La única vez que una
+      toca a la otra es el reinicio de Caddy al sumar su grupo (§6): unos segundos.
+    - **Solo pruebas sigue `main` sola.** Producción cambia cuando el responsable aprueba una versión (ADR-0041 §6): tiene su
+      propio tema de ntfy, pero no despliega al arrancar, y volver a correr el instalador deja la que corre. Preproducción no
+      escucha nada.
+    - **Lugar, antes de instalar.** Memoria disponible: el tope de cada instalación de la máquina (768 MB) más 512 MB para el
+      sistema; con dos, 2.048 MB. Disco: 15 GB para producción (5 para otra) y que después quede libre el 10 %, nunca menos
+      de 5 GB. Si no alcanza, frena con los números.
+    - **Producción primero** (`deploy/install-room.sh`), sin tocar a las otras:
+      | | Qué tiene | Si se acaba |
+      |---|---|---|
+      | Procesador | Su usuario pesa 1000; los demás, 100. El tope de cada contenedor sigue en uno | Le toca hasta diez veces más que a otro usuario |
+      | Memoria | El tope de cada contenedor | Un contenedor que pasa el suyo se reinicia solo. Si falta en toda la máquina, el sistema corta primero a las otras (`OOMScoreAdjust`) |
+      | Disco | **Uno propio de 15 GB:** un archivo reservado entero (`/var/lib/<nombre>-disk.img`), montado como su carpeta | Pruebas puede llenar la máquina y producción sigue guardando; al revés, tampoco |
+
+      El disco propio es solo con otra instalación al lado: en una máquina suya, usa todo el disco. No se usan cuotas por
+      usuario: piden cambiar cómo se monta el disco de toda la máquina, también para las otras aplicaciones.
+      **Límite:** con el disco de la máquina lleno, Caddy no puede renovar certificados ni el sistema guardar registros.
+    - **Sacar una** (`deploy/uninstall.sh --instalacion <nombre> --borrar-datos`): solo lo suyo, y Caddy se recarga.
+    - **Caddy lo instala el instalador** si no hay, de su repositorio oficial, comprobando la huella de su clave. Con otro
+      programa en 80 o 443, frena.
+    - Las pruebas (`deploy/several_test.sh`) comparan archivo por archivo una instalación antes y después de instalar,
+      cambiar de versión, volver atrás, cambiar la dirección y sacar la otra.
+
+13. **Cambiar la dirección** (`deploy/install-address.sh`). Es seguro que va a pasar: producción empieza con un nombre de DuckDNS y
+    pasa a un dominio comprado. El instalador con `--domain <nueva> --domain-viejo <vieja>` hace que **las dos abran la
+    aplicación**: la aplicación no tiene escrita su dirección en ningún lado (la huella, las vueltas de Google y el control de
+    origen salen del pedido). Después, con `--viejo redirige`, la vieja solo dice cuál es la nueva; un enlace de recibo sigue
+    a la misma página en la nueva. El instalador recuerda la vieja; `--domain-viejo ninguno` la saca.
+    - **Por qué las dos un tiempo:** lo vendido sin internet está en el navegador, atado a la dirección vieja, y solo sale de
+      ahí (ADR-0060). Con un simple cambio quedaría encerrado.
+    - **Por qué no alcanza con redirigir:** el *service worker* de la aplicación instalada abre lo que guardó cuando la página no
+      contesta bien, y una redirección a otro sitio cuenta como eso: seguiría abriendo la vieja, «sin conexión». Por eso la
+      dirección vieja entrega otro *service worker*, que suelta lo guardado y muestra el aviso. No toca lo que falte mandar.
+    - **Las huellas se registran otra vez.** Son de la dirección (ADR-0031). Los navegadores dejan compartirlas entre dos
+      sitios (*Related Origin Requests*), pero obligaría a conservar para siempre el nombre de DuckDNS.
+
 ## Justificación
 - **Seguridad:** un solo usuario por SSH (preferencia OK del responsable, no regla fija); el servidor no
   recibe nada desde internet para desplegar y el aviso no elige qué se despliega; una versión que no arranca
@@ -222,6 +265,10 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 - Mientras se construye, la otra aplicación y Ferrebress comparten la máquina con una compilación de unos minutos.
 - Hasta que haya respaldos, perder la máquina es perder los datos (RNF-01).
 
+- **Producción en la máquina de pruebas** (temporal): si se pierde o se cuelga la máquina, se van las dos; un error del sistema o
+  un reinicio las corta juntas.
+- 15 GB del disco quedan tomados aunque producción no los use.
+
 ## Se revisa si
-`downtime.restore` supera la referencia de 2 h, `uptime.window` cae por fallas de la máquina, la memoria
+Producción pasa a una máquina propia (§12 queda para preproducción), `downtime.restore` supera la referencia de 2 h, `uptime.window` cae por fallas de la máquina, la memoria
 de la máquina pasa el 70 % o `storage.used` pasa el 70 %.

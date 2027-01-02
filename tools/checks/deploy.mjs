@@ -1,5 +1,5 @@
 // ADR-0032 §4–6, ADR-0041 §6, src/CONVENTIONS.md «deploy/»: the deploy and CI scripts pass `shellcheck -x`, and
-// the install's templates, checks and file steps, ntfy-listen.sh, install-caddy.sh, switch.sh and build-here.sh (with a real
+// the install's templates, checks and file steps, several installations on one machine (several_test.sh), ntfy-listen.sh, install-caddy.sh, switch.sh and build-here.sh (with a real
 // database, through the host's python3), signature.sh, backup-restore.sh (ADR-0048 §12) and data-copy.sh (ADR-0049 §1), each for this app and
 // another one (deploy/test-kit.sh), tools/ci/changes.mjs (with real git repositories), tools/ci/url-dependencies.mjs and tools/ci/image-sha.mjs pass
 // their tests, and so does the Drive probe (tools/drive-probe/, ADR-0048 §13), its Node files at 100 % coverage
@@ -29,6 +29,17 @@ const steps = [
     run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/image-sha.test.mjs"],
   },
   {
+    name: "pruebas de publicar.yml y su resumen",
+    tools: ["git", "bash", "jq"],
+    run: [
+      process.execPath,
+      "--test",
+      "--test-reporter=dot",
+      "tools/ci/approval-summary.test.mjs",
+      "tools/ci/publicar.test.mjs",
+    ],
+  },
+  {
     name: "pruebas de tools/ci/url-dependencies.mjs",
     tools: [],
     run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/url-dependencies.test.mjs"],
@@ -55,6 +66,11 @@ const steps = [
     run: ["bash", "tools/drive-probe/run_test.sh"],
   },
   { name: "pruebas de la instalación", tools: ["bash"], run: ["bash", "deploy/install_test.sh"] },
+  {
+    name: "pruebas de varias instalaciones en una máquina",
+    tools: ["bash", "flock", "python3", "fallocate"],
+    run: ["bash", "deploy/several_test.sh"],
+  },
   { name: "pruebas de ntfy-listen.sh", tools: ["bash"], run: ["bash", "deploy/ntfy-listen_test.sh"] },
   { name: "pruebas de install-caddy.sh", tools: ["bash"], run: ["bash", "deploy/install-caddy_test.sh"] },
   { name: "pruebas de switch.sh", tools: ["bash", "python3"], run: ["bash", "deploy/switch_test.sh"] },
@@ -68,6 +84,7 @@ const steps = [
     tools: ["bash", "git", "python3", "flock"],
     run: ["bash", "deploy/build-here-safe_test.sh"],
   },
+  { name: "pruebas de google.sh y google-keys.sh", tools: ["bash"], run: ["bash", "deploy/google_test.sh"] },
   { name: "pruebas de signature.sh", tools: ["bash"], run: ["bash", "deploy/signature_test.sh"] },
   { name: "pruebas de data-copy.sh", tools: ["bash", "python3"], run: ["bash", "deploy/data-copy_test.sh"] },
   {

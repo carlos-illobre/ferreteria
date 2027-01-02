@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The commit of the image ghcr.io/<repo>:main, the one the server runs (ADR-0032 §5, ADR-0041 §6): its label
+# The commit of the image ghcr.io/<repo>:main, the one the test server runs (ADR-0032 §5, ADR-0041 §6): its label
 # org.opencontainers.image.revision, read anonymously (the package is public), and only if deploy.yml on main
 # signed that image for that commit (deploy/signature.sh, with cosign on the PATH): any workflow of any branch
 # can move the tag and write the label. Prints nothing when the tag does not exist yet, GHCR cannot be reached or

@@ -1,4 +1,4 @@
-// CU-06 RF-VE-19: searching a product by voice on the computer, in Vender, with a made-up dictation (fakeDictation.ts).
+// CU-06 RF-VE-21: searching a product by voice on the computer, in Vender, with a made-up dictation (fakeDictation.ts).
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { dictation } from "./fakeDictation";
 import { signedIn } from "./signedIn";
@@ -18,7 +18,7 @@ const speak = async (page: Page, ...ways: string[]): Promise<void> => {
 
 test.beforeEach(({ page }) => dictation.install(page));
 
-test("RF-VE-19: en Vender, lo dicho aparece en la caja y al callarse busca como si se escribiera, sin sumar nada", async ({
+test("RF-VE-21: en Vender, lo dicho aparece en la caja y al callarse busca como si se escribiera, sin sumar nada", async ({
   page,
 }) => {
   await signedIn(page, "/sell");
@@ -44,7 +44,7 @@ test("RF-VE-19: en Vender, lo dicho aparece en la caja y al callarse busca como 
   expect(await dictation.asked(page)).toBe(1);
 });
 
-test("RF-VE-19: si lo primero que entendió no encuentra nada, usa otra forma de entenderlo; otro toque termina", async ({
+test("RF-VE-21: si lo primero que entendió no encuentra nada, usa otra forma de entenderlo; otro toque termina", async ({
   page,
 }) => {
   await signedIn(page, "/sell");
@@ -57,7 +57,7 @@ test("RF-VE-19: si lo primero que entendió no encuentra nada, usa otra forma de
   await expect(page.getByRole("option").first()).toContainText("Cable unipolar");
 });
 
-test("RF-VE-19: callado, lo dice y la caja queda como estaba; escribir mientras escucha la apaga", async ({
+test("RF-VE-21: callado, lo dice y la caja queda como estaba; escribir mientras escucha la apaga", async ({
   page,
 }) => {
   await signedIn(page, "/sell");
@@ -76,7 +76,7 @@ test("RF-VE-19: callado, lo dice y la caja queda como estaba; escribir mientras 
   expect(await dictation.isOpen(page)).toBe(false);
 });
 
-test("RF-VE-19 RF-GE-06: con el micrófono bloqueado dice cómo habilitarlo, y «Reintentar» escucha", async ({
+test("RF-VE-21 RF-GE-06: con el micrófono bloqueado dice cómo habilitarlo, y «Reintentar» escucha", async ({
   page,
 }) => {
   await signedIn(page, "/sell");
@@ -95,7 +95,7 @@ test("RF-VE-19 RF-GE-06: con el micrófono bloqueado dice cómo habilitarlo, y �
   await expect(page.getByRole("option").first()).toBeVisible();
 });
 
-test("RF-VE-19: sin internet está apagado y dice por qué; se sigue escribiendo, y al volver anda", async ({
+test("RF-VE-21: sin internet está apagado y dice por qué; se sigue escribiendo, y al volver anda", async ({
   page,
   context,
 }) => {
@@ -104,10 +104,14 @@ test("RF-VE-19: sin internet está apagado y dice por qué; se sigue escribiendo
   await context.setOffline(true);
   await expect(mic(page)).toHaveAttribute("aria-disabled", "true");
   // It takes the tap, which says why.
-  await mic(page).click({ force: true });
-  await expect(page.getByRole("tooltip")).toHaveText(
-    "Sin internet no se puede buscar por voz. Escribí lo que buscás.",
-  );
+  // The band of the cut, which comes in meanwhile, moves the page and takes a tip away: the next tap says it.
+  await expect(async () => {
+    await mic(page).click({ force: true });
+    await expect(page.getByRole("tooltip")).toHaveText(
+      "Sin internet no se puede buscar por voz. Escribí lo que buscás.",
+      { timeout: 500 },
+    );
+  }).toPass();
   expect(await dictation.asked(page)).toBe(0);
   await box(page).fill("silicona");
   await expect(page.getByRole("option").first()).toBeVisible();
@@ -115,7 +119,7 @@ test("RF-VE-19: sin internet está apagado y dice por qué; se sigue escribiendo
   await expect(mic(page)).not.toHaveAttribute("aria-disabled");
 });
 
-test("RF-VE-19: escanear, irse a otra pantalla o esconder la página apagan el micrófono en el momento", async ({
+test("RF-VE-21: escanear, irse a otra pantalla o esconder la página apagan el micrófono en el momento", async ({
   page,
 }) => {
   await signedIn(page, "/sell");

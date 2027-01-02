@@ -56,13 +56,15 @@
   colores y animaciones, y sus atajos». De lo que queda en el navegador (RNF-29) dice, también con el texto aprobado:
   «Cuando salís, en este navegador quedan tus preferencias, si el celular tiene tu huella registrada y unas marcas
   internas, para reconocer si después entra otra persona. No muestran tu nombre ni tu correo, y no alcanzan para
-  entrar.» Dice también que, al buscar por voz, Chrome le manda el audio a Google (RF-VE-19). Se llega desde un enlace discreto «Privacidad» en el ingreso (compu y
+  entrar.» Dice también que, al buscar por voz, Chrome le manda el audio a Google (RF-VE-21). Se llega desde un enlace discreto «Privacidad» en el ingreso (compu y
   celular). El correo de contacto no está en el código: es un ajuste público de Administración, «Correo de Privacidad»
   en «Datos públicos» (RF-CF-16; al instalar, sale de `CONTACT_EMAIL`), que no da ningún rol (el ancla del
   SuperAdministrador es otro correo, RF-US-30); sin él, la página dice que se consulte en persona en el local. Google
   la pide para publicar el ingreso con Google (RF-US-01). De las fotos de documentos dice lo que pasa en ese momento en la
   instalación: no se mandan a una IA, o a qué proveedor se mandan, qué pueden llevar y qué hace
   con ellas, con una cuenta gratis y con una paga (ADR-0034 §7); si el servidor no contesta, todos los casos.
+  `[SI]` Sus frases se cambian con el trabajo que las necesita, sin pedir aprobación antes: se avisa cuáles cambiaron y el responsable las
+  lee después. Mandar datos a alguien nuevo sí se pregunta antes.
 - **RF-US-14** `[OK]` **Demo pública:** la versión de GitHub Pages (ADR-0015) es una demo con los datos inventados,
   sin servidor ni Google, para que cualquiera vea cómo se usa. En su ingreso se entra de un toque, con «Continuar
   con Google» (o la huella en el celular), sin pedir ninguna cuenta y directo a Vender. Cada pantalla de la demo

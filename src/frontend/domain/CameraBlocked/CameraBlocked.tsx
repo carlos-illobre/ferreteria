@@ -1,4 +1,4 @@
-// RF-GE-06 RF-VE-19 ADR-0035: why the camera, or the microphone, does not open, and what to do.
+// RF-GE-06 RF-VE-21 ADR-0035: why the camera, or the microphone, does not open, and what to do.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Icon, useViewport, type CameraProblem } from "@modules/ui-kit/client/ui/index";

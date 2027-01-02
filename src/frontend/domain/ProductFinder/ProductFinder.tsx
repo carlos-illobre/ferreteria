@@ -1,4 +1,4 @@
-// CU-06 RF-VE-01 RF-VE-19 ADR-0029: the product finder: by name, code or barcode, typed or spoken, over the device's catalog.
+// CU-06 RF-VE-01 RF-VE-21 ADR-0029: the product finder: by name, code or barcode, typed or spoken, over the device's catalog.
 import type { ComponentChildren, JSX } from "preact";
 import type { Product } from "@shared/sell/types";
 import { useDeviceCatalog } from "../DeviceCatalog/useDeviceCatalog";

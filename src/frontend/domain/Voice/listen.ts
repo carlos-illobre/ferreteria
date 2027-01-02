@@ -1,4 +1,4 @@
-// RF-VE-19 ADR-0066 §2: listens once to what somebody says, until they are silent. It only says what was understood: what to do with it
+// RF-VE-21 ADR-0066 §2: listens once to what somebody says, until they are silent. It only says what was understood: what to do with it
 // is of whoever asks (searching, today). One at a time in the page, and it always ends: the microphone is never left open.
 import { newRecognition, type Recognition, type RecognitionResult } from "./recognition";
 
@@ -33,14 +33,23 @@ const problems: Readonly<Record<string, VoiceProblem>> = {
 const problemOf = (error: string): VoiceProblem =>
   problems[error] ?? (navigator.onLine ? "failed" : "offline");
 
+const firstOf = (result: RecognitionResult | undefined): string =>
+  (result?.[0]?.transcript ?? "").trim().toLowerCase();
+
+// On Android a part may come twice, or again with more words.
+const isSaidAgain = (result: RecognitionResult, next: RecognitionResult | undefined): boolean =>
+  `${firstOf(next)} `.startsWith(`${firstOf(result)} `);
+
 // The first way of every part, then the second one…
-const waysOf = (results: readonly RecognitionResult[]): string[] =>
-  Array.from({ length: Math.max(...results.map(({ length }) => length)) }, (_, way) =>
+const waysOf = (all: readonly RecognitionResult[]): string[] => {
+  const results = all.filter((one, at) => !isSaidAgain(one, all[at + 1]));
+  return Array.from({ length: Math.max(...results.map(({ length }) => length)) }, (_, way) =>
     results
       .map((result) => (result[way] ?? result[0])?.transcript.trim())
       .filter(Boolean)
       .join(" "),
   ).filter(Boolean);
+};
 
 type End = Parameters<Hearing["onEnd"]>[0];
 

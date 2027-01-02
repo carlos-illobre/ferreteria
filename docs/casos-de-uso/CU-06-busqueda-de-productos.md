@@ -2,12 +2,12 @@
 
 **Objetivo:** encontrar cualquier producto en segundos, por texto o escaneando.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-LP-08 (búsqueda en catálogo), RF-VE-01, RF-VE-14, RF-VE-19, RF-VE-10, RF-US-04, RF-US-06, RF-US-07, RF-IN-11, RF-IN-14, RF-LP-19.
+**Requisitos:** RF-LP-08 (búsqueda en catálogo), RF-VE-01, RF-VE-14, RF-VE-21, RF-VE-10, RF-US-04, RF-US-06, RF-US-07, RF-IN-11, RF-IN-14, RF-LP-19.
 **Dependencias:** CU-04 (dura: catálogo); CU-01 (blanda: sesión compartida celular–laptop).
 **Entrega para otros CU:** un **buscador reutilizable** con dos contextos: venta/conteo y compra (CU-09, CU-11, CU-12).
 
 ## Flujo principal
-1. El usuario escribe texto (nombre, marca, código, presentación), lo dice (RF-VE-19) o escanea con la cámara del celular o de la laptop.
+1. El usuario escribe texto (nombre, marca, código, presentación), lo dice (RF-VE-21) o escanea con la cámara del celular o de la laptop.
 2. El sistema muestra coincidencias con proveedor, presentación, precio de lista y stock (0, cantidad o desconocido).
    Primero las que mejor coinciden, después lo que hay y lo más vendido (RF-VE-14).
 
@@ -15,7 +15,7 @@
 - **Código de barras desconocido:** el usuario busca el producto por texto y lo elige; el sistema
   asocia el código a ese producto para siempre.
 - **Por voz:** toca el micrófono de la caja y dice el producto; al callarse, el texto queda en la caja y se busca. Si no se lo oyó, el
-  micrófono está bloqueado o no hay internet, el sistema lo dice y se sigue escribiendo (RF-VE-19).
+  micrófono está bloqueado o no hay internet, el sistema lo dice y se sigue escribiendo (RF-VE-21).
 - **Contexto venta:** no muestra productos no vendibles; muestra discontinuados con stock.
 - **Contexto compra:** muestra las ofertas vigentes; no muestra discontinuados. El stock no cambia el orden (RF-VE-14).
 - **Catálogo filtrado:** por **sin contar** y **sin stock**.

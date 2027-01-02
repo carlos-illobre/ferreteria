@@ -1,4 +1,4 @@
-// RF-VE-19: what to search for what was said, as the lists write it: «tornillo de ocho por cincuenta» is «tornillo 8 x 50» and «seis
+// RF-VE-21: what to search for what was said, as the lists write it: «tornillo de ocho por cincuenta» is «tornillo 8 x 50» and «seis
 // pulgadas», 6". Every list writes in its own way, so there are several, the likeliest first: the finder uses the first one that finds
 // something (or the very first one). Each word is searched apart (RF-VE-14): «8 x 50» finds «8x50» too, and «280 ml», «280ml».
 import type { Amount } from "./readAmount";
@@ -63,9 +63,12 @@ const joining = new Set(["con", "para", "por", "en", "y", "a", "x"]);
 const wordText = (text: string, { isBare }: Writing): string =>
   isBare && joining.has(text.toLowerCase()) ? "" : text;
 
+const signs: Record<Writing["unit"], string> = { short: "Nº", cut: "N°", long: "número", none: "" };
+
 const partText = (part: SpokenPart, writing: Writing): string => {
   if (part.kind === "amount") return numberText(part.amount, writing) + unitText(part.amount, writing.unit);
   if (part.kind === "code") return codeText(part.code, writing);
+  if (part.kind === "sign") return signs[writing.unit];
   return wordText(part.kind === "times" ? "x" : part.text, writing);
 };
 
@@ -96,10 +99,20 @@ const asSaid = ({ said }: Spoken): string[] => [
   said.join(" "),
 ];
 
-// said: the ways the dictation understood it, the likeliest first.
+// said: the ways the dictation understood it, the likeliest first. Not all may be tried (firstFound): what was understood first, in
+// every writing; the others as they would be written most; and then the rest.
 export const spokenSearches = (said: readonly string[]): string[] => {
   const all = said.map(readSpoken);
-  const close = all.flatMap((one) => [...writings.map((writing) => write(one, writing)), ...asSaid(one)]);
-  const loose = all.flatMap((one) => bare.map((writing) => write(one, writing)));
-  return [...new Set([...close, ...loose])].filter(Boolean);
+  const inWritings = (one: Spoken, some: readonly Writing[]): string[] =>
+    some.map((writing) => write(one, writing));
+  const close = all.map((one) => [...inWritings(one, writings), ...asSaid(one)]);
+  const loose = all.map((one) => inWritings(one, bare));
+  const ordered = [
+    ...close.slice(0, 1).flat(),
+    ...close.slice(1).flatMap((ways) => ways.slice(0, 1)),
+    ...loose.slice(0, 1).flat(),
+    ...close.slice(1).flat(),
+    ...loose.slice(1).flat(),
+  ];
+  return [...new Set(ordered)].filter(Boolean);
 };

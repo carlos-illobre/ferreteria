@@ -43,7 +43,8 @@ El correo termina en «De prueba: no se mandó», y «Ver cómo salía» muestra
 «Google cortó el permiso para mandar correos», una sola abierta por vez.
 
 ## Paso a paso en Google
-Una vez por instalación, **con la cuenta del Gmail del negocio**, en [console.cloud.google.com](https://console.cloud.google.com):
+Con guía y los valores para copiar: `deploy/google.sh --parte correo`
+([cómo](../../deploy/oracle/README.md#5-ingreso-con-google-a6)). A mano, una vez por instalación, **con la cuenta del Gmail del negocio**, en [console.cloud.google.com](https://console.cloud.google.com):
 1. *New project*. Menú ☰ → *APIs & Services* → *Library* → «Gmail API» → *Enable*.
 2. Menú ☰ → *Google Auth Platform* → *Get started*. En *Audience*, el **uso personal** («Personal use») si aparece. Si no, *External*
    y después *Audience* → *Publish app*. **Nunca queda en «Testing»:** el permiso vence a los 7 días.

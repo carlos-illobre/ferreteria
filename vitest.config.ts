@@ -42,7 +42,7 @@ export default defineConfig({
         "src/frontend/domain/RoleGiving/**/*.ts",
         // RF-VE-14: what the finder shows first.
         "src/frontend/domain/ProductFinder/{searchProducts,typedProducts,matchQuality,typedWord,searchTextOf,markedParts}.ts",
-        // RF-VE-19: listening to whoever speaks, and the search it ends in.
+        // RF-VE-21: listening to whoever speaks, and the search it ends in.
         "src/frontend/domain/Voice/**/*.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",

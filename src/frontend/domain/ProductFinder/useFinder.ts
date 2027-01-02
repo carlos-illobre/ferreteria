@@ -14,7 +14,7 @@ export interface Finder {
   onInput: (query: string) => void;
   onFocus: () => void;
   onKey: (event: KeyboardEvent) => void;
-  // RF-VE-19: whether it has something for what was said.
+  // RF-VE-21: whether it has something for what was said.
   finds: (query: string) => boolean;
 }
 

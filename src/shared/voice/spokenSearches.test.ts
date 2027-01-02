@@ -1,4 +1,4 @@
-// RF-VE-19: what was said, as the lists write it.
+// RF-VE-21: what was said, as the lists write it.
 import { describe, expect, it } from "vitest";
 import { spokenSearches } from "./spokenSearches";
 
@@ -43,7 +43,13 @@ describe("spokenSearches: what the box shows", () => {
     ["dos punto cero cinco", "2,05"],
     ["2.5", "2,5"],
     ["0,750", "0,750"],
-    ["1.500", "1.500"],
+    ["1.500", "1500"],
+    ["1.500 watts", "1500 w"],
+    ["1.000 cc", "1000 cc"],
+    ["12.000.000", "12000000"],
+    ["1.234,5 gramos", "1234,5 g"],
+    ["0.750 litros", "0,750 l"],
+    ["1500w", "1500 w"],
     ["dos coma roja", "2 coma roja"],
     // Measures.
     ["ocho por cincuenta", "8 x 50"],
@@ -85,6 +91,18 @@ describe("spokenSearches: what the box shows", () => {
     ["caño de pe ve ce ciento diez", "caño PVC 110"],
     ["a be ce uno dos tres", "ABC 123"],
     ["A B C 25", "ABC 25"],
+    ["tarugo número ocho", "tarugo Nº 8"],
+    ["tarugo nro 8", "tarugo Nº 8"],
+    ["tarugo Nº 8", "tarugo Nº 8"],
+    ["número de serie", "número serie"],
+    ["doble ve de cuarenta", "WD 40"],
+    ["aceite doble v de 40", "aceite WD 40"],
+    ["aceite WD-40", "aceite WD 40"],
+    ["WD40", "WD 40"],
+    ["perfil doble te", "perfil doble te"],
+    ["doble ve", "doble ve"],
+    ["bulón M8", "bulón M8"],
+    ["cable 2 mm2", "cable 2 mm2"],
     ["ce de erre ocho", "CDR 8"],
     ["ese ge de madera", "ese ge madera"],
     ["pe ce de lata", "PC lata"],
@@ -110,6 +128,10 @@ describe("spokenSearches: the other ways to write it", () => {
     ["media pulgada", ["1/2", "0,5", "0.5", "1/2 pulg", "1/2 pulgadas"]],
     ["eme ocho", ["M8", "M 8"]],
     ["pe ve ce ciento diez", ["PVC 110", "PVC110"]],
+    [
+      "tarugo número ocho",
+      ["tarugo Nº 8", "tarugo N° 8", "tarugo número 8", "tarugo número ocho", "tarugo 8"],
+    ],
     // In its name there is no measure.
     ["lima media caña", ["lima 1/2 caña", "lima media caña"]],
     ["llave de paso", ["llave paso", "llave de paso"]],
@@ -120,10 +142,18 @@ describe("spokenSearches: the other ways to write it", () => {
     expect(spokenSearches([said]).filter((one) => some.includes(one))).toEqual(some);
   });
 
-  it("every way the dictation understood goes before the loose ones, the likeliest first and each once", () => {
+  it("the likeliest first: every writing of what was understood first, the others as they would be written, and then the rest", () => {
     const all = spokenSearches(["casa de ocho milímetros", "taza de ocho milímetros", "taza de 8 mm"]);
-    expect(all.indexOf("taza 8 mm")).toBeGreaterThan(all.indexOf("casa 8 mm"));
-    expect(all.indexOf("casa 8")).toBeGreaterThan(all.indexOf("taza 8 mm"));
+    const places = [
+      "casa 8 mm",
+      "casa 8 milímetros",
+      "taza 8 mm",
+      "casa 8",
+      "taza 8 milímetros",
+      "taza 8",
+    ].map((one) => all.indexOf(one));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((one, other) => one - other));
     expect(new Set(all).size).toBe(all.length);
   });
 

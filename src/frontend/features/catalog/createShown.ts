@@ -24,7 +24,7 @@ export interface Shown {
   shown: ReadonlySignal<Product[]>;
   total: ReadonlySignal<number>;
   showMore: () => void;
-  // RF-VE-19: whether the list, with its filters, would have something.
+  // RF-VE-21: whether the list, with its filters, would have something.
   finds: (query: string) => boolean;
 }
 

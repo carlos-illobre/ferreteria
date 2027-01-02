@@ -116,7 +116,8 @@ decisiones al usuario.
 
 ## Artículo 8 — Flujo de trabajo
 
-8.1. `main` es el único ambiente (pruebas) y la rama por defecto.
+8.1. `main` es la rama por defecto y va al ambiente de pruebas. Producción es otro ambiente, y
+cambia de versión **solo cuando el responsable lo aprueba**.
 8.2. Cada **tarea** tiene su **branch** con nombre descriptivo (`docs/...`, `feat/...`,
 `fix/...`). Mientras se trabaja se hacen **commits chicos** en ese branch; el branch
 puede crecer si sus commits están bien divididos.

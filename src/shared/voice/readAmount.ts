@@ -1,4 +1,4 @@
-// RF-VE-19: a number as it is said, with its fraction, its decimals and its unit: «dos y medio», «tres cuartos de pulgada», «dos coma
+// RF-VE-21: a number as it is said, with its fraction, its decimals and its unit: «dos y medio», «tres cuartos de pulgada», «dos coma
 // cinco milímetros», «una pulgada y media», «metro y medio». The words come folded.
 import { oneOf, type Read, readCardinal, readWhole, wordAt } from "./numberWords";
 
@@ -78,7 +78,11 @@ const readAdded = (words: readonly string[], at: number): Read<string> | null =>
 type Numbers = Omit<Amount, "unit">;
 const noNumbers: Numbers = { whole: null, fraction: null, decimals: null };
 
-// «2,5», written by the dictation; «1.500» is a thousand and a half, as it is.
+// «1.500» is a thousand and a half, as the lists write it: «1500».
+const withoutDots = (word: string): string =>
+  /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d\d?)?$/.test(word) ? word.replaceAll(".", "") : word;
+
+// «2,5», written by the dictation.
 const written = /^(?:0[.,]\d{1,3}|\d+[.,]\d\d?)$/;
 
 const withDecimals = (words: readonly string[], whole: Read<string>): Read<Numbers> | null => {
@@ -98,17 +102,24 @@ const withFraction = (words: readonly string[], whole: Read<string>): Read<Numbe
   return { value, next: added ? added.next : whole.next };
 };
 
-const readNumbers = (words: readonly string[], at: number): Read<Numbers> | null => {
-  const word = wordAt(words, at);
-  if (written.test(word)) {
-    const [whole, decimals] = word.split(/[.,]/) as [string, string];
-    return { value: { ...noNumbers, whole, decimals }, next: at + 1 };
-  }
+// As the dictation wrote it: «2,5», «1.500».
+const readWritten = (words: readonly string[], at: number): Read<Numbers> | null => {
+  const said = wordAt(words, at);
+  const word = withoutDots(said);
+  if (!written.test(word) && word === said) return null;
+  const [whole, decimals = null] = word.split(/[.,]/) as [string, string?];
+  return { value: { ...noNumbers, whole, decimals }, next: at + 1 };
+};
+
+const readSaid = (words: readonly string[], at: number): Read<Numbers> | null => {
   const fraction = readFraction(words, at);
   if (fraction) return { value: { ...noNumbers, fraction: fraction.value }, next: fraction.next };
   const whole = readWhole(words, at);
   return whole && (withDecimals(words, whole) ?? withFraction(words, whole));
 };
+
+const readNumbers = (words: readonly string[], at: number): Read<Numbers> | null =>
+  readWritten(words, at) ?? readSaid(words, at);
 
 // «Pulgada y media», «metro y medio»: one of them.
 const readBareUnit = (words: readonly string[], at: number): Read<Amount> | null => {
