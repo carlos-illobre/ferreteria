@@ -51,6 +51,8 @@ export const requestActions: Record<string, string> = {
   "lists/decide": "decidir qué hacer con una planilla",
   "lists/redoRecipe": "aprender de nuevo a leer una lista",
   "lists/vat": "corregir el IVA de una lista",
+  "lists/priceDoubt": "avisar que un precio está mal",
+  "lists/settleDoubt": "resolver un precio en duda",
   "lists/discard": "sacar una planilla sin importarla",
   "lists/import": "importar una planilla",
   "orders/new": "armar un pedido",

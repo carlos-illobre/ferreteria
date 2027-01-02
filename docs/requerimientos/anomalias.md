@@ -33,6 +33,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Cambio en la respuesta del selector de IVA de un formato | RF-LP-06 | Guardar la respuesta |
   | Aumento de costo de un proveedor mayor al umbral (aumento fuera de lo previsto o lista mal leída) | RF-AN-03 | Importar la planilla |
   | Lista con muchas filas que no se pudieron leer | RF-AN-03 | Importar la planilla |
+  | Precio en duda: alguien avisó que no es el de la planilla (se cierra sola al resolverse) | RF-LP-24 | El aviso |
   | Precio manual que difiere del sugerido más que el umbral | RF-PR-10 | El cobro |
   | Venta por debajo del costo (con el descuento habitual del proveedor), y siempre que el total sea $ 0 | RF-AN-03 | El cobro |
   | Descuento del proveedor lejos del habitual | RF-PR-14 | El cobro |

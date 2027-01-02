@@ -44,6 +44,7 @@ const expected: ColumnKinds<CommonTables> = {
     list_row: "integer null",
     list_cells: "text null",
     is_price_kept: "integer",
+    is_price_doubted: "integer",
     linked_product_id: "text null",
     catalog_version: "integer",
     created_at: "text",

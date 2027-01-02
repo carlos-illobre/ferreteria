@@ -29,18 +29,7 @@ const questionOf = async (
   };
 };
 
-export const supplierOf = async (
-  db: Kysely<Database>,
-  { work, sheet }: StoredPath,
-): Promise<string | null> => {
-  if (work.supplier !== null) return work.supplier;
-  const format = await db
-    .selectFrom("supplier")
-    .select("name")
-    .where("id", "=", sheet.supplier_id)
-    .executeTakeFirst();
-  return format?.name ?? null;
-};
+export const supplierOf = ({ work }: StoredPath): string | null => work.supplier ?? work.readAs;
 
 export const shownPath = async (db: Kysely<Database>, path: StoredPath, product = 0): Promise<SheetPath> => {
   const { shown, sheet } = path;
@@ -48,5 +37,5 @@ export const shownPath = async (db: Kysely<Database>, path: StoredPath, product 
     shown.kind === "question"
       ? { kind: "question", question: await questionOf(db, path, [shown, product]) }
       : shown;
-  return { sheetId: sheet.id, file: sheet.file_name, supplier: await supplierOf(db, path), step };
+  return { sheetId: sheet.id, file: sheet.file_name, supplier: supplierOf(path), step };
 };

@@ -63,6 +63,7 @@ const question = (by: "doubt" | "supplier" | "cause", asked: NonNullable<ReadShe
 });
 
 const settled = async (run: PathRun, sheet: ReadSheet, read: SheetRead): Promise<ShownStep> => {
+  run.work.readAs = sheet.supplier;
   const older = run.work.isOlderSure
     ? null
     : await olderSheet(run.db, run.sheet, {

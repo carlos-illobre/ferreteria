@@ -81,6 +81,19 @@ export interface ListsTables {
     user_id: string | null;
     updated_at: string;
   };
+  // RF-LP-24: «Está mal»: who said so, over which price and row, and how it was settled; one open at most for each product.
+  price_doubt: {
+    id: string;
+    product_id: string;
+    user_id: string;
+    note: string | null;
+    price_e4: number | null;
+    list_row: number | null;
+    created_at: string;
+    settled_at: string | null;
+    settled_by: string | null;
+    result: "right" | "corrected" | null;
+  };
   list_import: {
     id: string;
     supplier_id: string;

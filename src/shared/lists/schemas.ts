@@ -52,3 +52,15 @@ export const sheetToRedoSchema = v.object({ sheetId });
 
 // RF-LP-06: «¿Incluye IVA?» of the list in force was answered wrong.
 export const changeListVatSchema = v.object({ sheetId, isWithVat: v.boolean() });
+
+// RF-LP-24: «Está mal», with a short line if they want.
+export const reportPriceSchema = v.object({
+  productId: idSchema,
+  note: v.exactOptional(boundedText(otherAnswerLetters)),
+});
+
+// right: «Está bien»; corrected: it was wrong, and is not any more.
+export const settlePriceSchema = v.object({
+  productId: idSchema,
+  result: v.picklist(["right", "corrected"]),
+});

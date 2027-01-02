@@ -28,6 +28,8 @@ export interface PathWork {
   redoOf: string | null;
   // Whose list a person said it is.
   supplier: string | null;
+  // Whose its recipe says it is.
+  readAs: string | null;
   // What the AI could not know, still to ask.
   doubts: WriterDoubt[];
   isOlderSure: boolean;
@@ -43,7 +45,7 @@ export interface PathWork {
 }
 
 export const newWork = (): PathWork => ({
-  ...{ rulings: [], told: [], draft: null, redoOf: null, supplier: null, doubts: [] },
+  ...{ rulings: [], told: [], draft: null, redoOf: null, supplier: null, readAs: null, doubts: [] },
   ...{
     isOlderSure: false,
     isByReader: false,

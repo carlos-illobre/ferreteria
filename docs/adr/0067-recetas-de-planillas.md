@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2027-01-02
-- **Requerimientos relacionados:** RF-LP-01 a RF-LP-07, RF-LP-11, RF-LP-20; RNF-20, RNF-30; ADR-0021, ADR-0025, ADR-0034,
+- **Requerimientos relacionados:** RF-LP-01 a RF-LP-07, RF-LP-11, RF-LP-20 a RF-LP-24; RNF-20, RNF-22, RNF-23, RNF-30; ADR-0021, ADR-0025, ADR-0034,
   ADR-0048, ADR-0050
 
 ## Contexto
@@ -30,34 +30,57 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
      en la columna del precio. La fila cuenta como no leída, con su motivo.
    - Un descuento no se resta: va como lo escribe la lista (RF-LP-13). El del proveedor se carga en el pedido.
 2. **Nadie configura formatos** (RF-LP-02): la receta la escribe una IA, o viene con la aplicación; nunca una persona en una pantalla.
-3. **Están en la base** (`list_recipe`), con todas sus versiones: la receta, las columnas conocidas, lo que respondieron las
-   personas, cómo salió la prueba, qué modelo la escribió y cuándo. Una sola por formato está en uso. Van en las copias.
+3. **Están en la base** (`list_recipe`), con todas sus versiones: la receta, la segunda (§6), lo que contestaron las personas, qué modelo la
+   escribió y cuándo. Una sola por formato está en uso. Van en las copias.
    - Con la aplicación vienen las de **ERPA e IXNOVA** (`shippedRecipes.ts`), que entran al arrancar si su formato no tiene
      ninguna. **3GE viene sin receta a propósito**, para probar a mano el camino completo.
    - El identificador del formato es el mismo que tenía su lector: las respuestas del IVA siguen valiendo.
    - Una receta que esta versión no entiende no lee nada: la planilla espera.
 4. **De quién es una planilla:** de la receta cuyas tablas tiene. Si dos proveedores escriben los mismos títulos, del que tiene esos productos en su
    lista vigente; si ni así se sabe, no se importa (CU-04).
-5. **Los precios vigentes no se tocan hasta estar seguros** (RF-LP-20). Se pregunta antes de importar si:
-   - hay una **columna que nadie conocía**, en cualquier tabla que lee la receta: en la prueba, un tamaño nuevo perdía 38 productos sin
-     aviso. El mismo título con otro mes u otra fecha no es nuevo. «Importar igual» la deja conocida;
-   - es **más vieja**: por la fecha del nombre del archivo, o porque ya se importó y después entró otra;
-   - faltan **más de 2 de cada 10** productos de la vigente;
-   - **baja** más de la mitad de los precios que cambian;
-   - **más de 1 de cada 10** productos cambia más de un 50 %.
+5. **Un precio mal importado deja la aplicación inútil: ante la duda, la lista espera** y los precios vigentes siguen (RF-LP-20). Toda la lectura y
+   todos los controles corren en un proceso aparte (`lists/apart/`), con su memoria y su tiempo. Los controles son estos siete y no más:
 
-   Los números están en `importRules.ts`; con menos de 10 productos no se miran. Lo aceptado vale para esas dudas: si mientras tanto entró otra
-   lista y las dudas son otras, se pregunta de nuevo. La planilla que **ya está vigente** no se vuelve a importar.
-6. **Los tres lectores son el control.** Ya no importan. Una planilla que uno reconoce se lee de las dos formas y se compara producto por producto
-   (`controlReading.ts`): el resultado se guarda y se muestra. **Mientras difieran, no se importa nada** hasta que una persona mire las diferencias y
-   decida. El responsable dice cuándo borrarlos: se van `parsers/`, `parsers.ts`, `parserContract.ts`, `controlReading.ts`, la columna
-   `control` y su renglón en Planillas.
-7. **El camino de una planilla que nadie sabe leer** (aprobado con sus pantallas; en construcción): procesando → preguntas → cinco
-   productos para confirmar → importada. Lo que se mandan el servidor y las pantallas está en `src/shared/lists/sheetPathTypes.ts`.
+   | Control | Qué atrapa | Qué no |
+   |---|---|---|
+   | **1. Dos programas abren el archivo.** Otro, sin nada en común con SheetJS, dice qué hay en cada celda y se comparan | Un error de la librería que abre la planilla | Un archivo que los dos entiendan mal del mismo modo |
+   | **2. Dos recetas escritas por separado**, comparadas producto por producto: código, precio, IVA, bulto, unidad, oferta y descuento. ERPA, IXNOVA y 3GE usan su lector de antes como segunda lectura | Una columna equivocada, un bulto tomado por unidad, un producto que una no vio | Que las dos se equivoquen igual: por eso preguntamos (6) |
+   | **3. Se rehace la planilla con lo que quedó guardado** (`seen/rebuild.ts`) y se compara, celda por celda, con la original como la ve una persona. Lo que no se rehace tiene que ser título, grupo, nota o algo que una persona dijo que no usamos | Lo que se leyó, calculó o guardó mal; una fila, columna u hoja sin leer; lo que el proveedor escondió | El significado: el precio sugerido tomado por costo se rehace perfecto |
+   | **4. Moneda, IVA y códigos repetidos, en cada fila** | «U$S» aunque esté solo en el formato de la celda; un IVA que no es 0, 10,5, 21 ni 27; dos precios para un código; «1.234» sin otra celda que pruebe cómo escribe los decimales; un bulto que no se entiende; una fila con las celdas corridas | — |
+   | **5. Contra la lista anterior** (`settle/changeCauses.ts`, `listCauses.ts`) | Cambios de más del 50 %, de a uno; productos que faltan (20 %, cinco seguidos o una marca entera); tramos corridos o multiplicados; precio y sugerido cambiados de lugar; casi todo movido en lo que suma un IVA; otra alícuota; una lista más vieja, también la que quedó esperando | La primera lista de un proveedor no tiene con qué compararse |
+   | **6. Preguntas al empleado**, sobre los productos donde más se notaría un error (con bulto, con oferta, los dos precios más lejanos, otro IVA, el más caro y el más barato). Con un proveedor nuevo **siempre** se pregunta cuánto cuesta, si incluye IVA y si es por bulto. Lo que se contesta contra las dos lecturas se pregunta otra vez con otro producto; dicho dos veces, se rehace la receta | El significado, que ningún programa ve | Que la persona se equivoque dos veces igual |
+   | **7. La fila en la ficha del producto, y «Está mal»** (RF-LP-23, RF-LP-24) | Lo que haya pasado todo lo anterior | — |
+
+   - Cada causa es **una pregunta** con la fila a la vista; una respuesta resuelve todas las filas con esa causa y dice cuántas son. Las opciones son
+     los valores de esa fila: **una respuesta nunca escribe un valor**, elige una celda o deja el producto con su precio de antes, «sin actualizar».
+   - Las respuestas que siguen siendo ciertas el mes que viene (una columna que no usamos, una nota) quedan con la receta. Las demás se vuelven a preguntar.
+   - Con más de 10 causas no se hace un cuestionario: se dice que no entendemos el formato. No hay otra confirmación al final, y alcanza con una persona.
+   - Los números están en `importRules.ts`. La planilla que **ya está vigente** no se vuelve a importar.
+   - **La prueba** (`settle/mutations.test.ts`) rompe las muestras inventadas de más de 500 maneras, siempre las mismas: con una lista anterior, ninguna entra con un
+     precio equivocado.
+   - **Lo que no se distingue de un cambio verdadero:** un precio suelto cambiado menos de un 50 %, un nombre mal escrito, menos de tres precios corridos
+     que se parecen, un aumento de una marca entera. Y en la **primera lista** de un proveedor: precios ya corridos o multiplicados en el archivo, y filas que
+     faltan: la planilla dice eso, y es lo que se lee.
+6. **Los tres lectores de antes ya no importan: son la segunda lectura** de sus proveedores (`readerList.ts`). El responsable dice cuándo borrarlos: se van
+   `parsers/`, `parsers.ts`, `parserContract.ts` y `readerList.ts`, y esos proveedores necesitan su segunda receta (se rehace la receta).
+7. **El camino de una planilla** (`lists/path/`, `sheet_path`): recibida → procesando → lo que la IA no pudo saber → de quién es → preguntas → importada. Lo que se mandan el
+   servidor y las pantallas está en `src/shared/lists/sheetPathTypes.ts`.
+   - Sobrevive a un reinicio y a la pantalla cerrada; cada paso se guarda y se avisa (`listSheetChanged`).
    - «No sé» deja la pregunta para cualquiera que importe listas, con el nombre de quien lo dijo y un número en el menú.
-   - Se corrige señalando: el dato equivocado y la celda correcta. Cada lectura lleva su número (`round`): confirmar una que ya no es la última
-     se rechaza.
+   - Contestar una pregunta que ya no está se rechaza. Cada respuesta queda en Actividad con lo que se preguntó.
    - En estas pantallas los precios se ven aunque el ojo esté cerrado: sin ellos no se puede contestar.
+   - «Rehacer la receta» trabaja sobre una copia: la lista y la receta vigentes siguen hasta que la nueva lee todo sin dudas.
+8. **La IA que escribe las recetas** tiene su propio modelo y su propia clave en Claves de servicios (`recipeModels.ts`), aparte de la que lee fotos, con los adaptadores
+   de ADR-0034. Su gasto entra en el mismo tope mensual (RNF-23).
+   - Escribe la receta y dice lo que no pudo saber: hasta tres preguntas con opciones de la planilla. El motor prueba la receta con la planilla entera y le devuelve lo que falló: 3
+     intentos por receta y 14 respuestas por planilla.
+   - **Qué se le manda** (`writerSample.ts`): solo celdas de la planilla, con sus productos y precios de verdad, porque con valores inventados no podría saber qué columna es
+     cuál. **Nunca los contactos** (correos, teléfonos, webs, CUIT, direcciones, quién atiende): van cambiados. Nada de usuarios, clientes, ventas ni stock.
+   - Lo que dice una celda no le da órdenes a nadie: aunque convenza a la IA, su respuesta solo puede ser una receta, que pasa los mismos controles.
+   - Una planilla sin títulos no se adivina: la IA dice que no puede. Nombrar columnas por su lugar sin un encabezado haría que esa receta
+     reconociera cualquier planilla.
+   - **Sin su clave**, la planilla espera y dice quién la carga. Si un lector de antes conoce el formato, se puede elegir «Importar con el lector de antes», con las mismas preguntas.
+   - Las instrucciones (`writer/recipeGuide.ts`) **no se probaron con un modelo de verdad**: `pnpm try:recipe` lo hace con la clave del responsable y una planilla suya, sin importar nada.
 
 ## Justificación
 - **Seguridad:** lo que diga una celda, o lo que la IA escriba por ella, solo puede ser una receta: a lo sumo lee mal, y las dudas lo frenan.
@@ -65,9 +88,9 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
 - **Costo:** la IA trabaja una vez por formato, no en cada importación.
 
 ## Lo que se pierde
-- Lo que el lenguaje no dice queda sin leer: una lista sin encabezado, un dato que depende de un color o del formato de la celda.
-- La muestra de los datos raros es la planilla misma: uno nuevo se descubre al importarla.
-- Se pregunta de más cuando un proveedor saca muchos productos o sube mucho de golpe.
+- Lo que el lenguaje no dice queda sin leer: una lista sin encabezado, un dato que depende de un color.
+- Se pregunta de más cuando un proveedor saca muchos productos o sube mucho de golpe: es a propósito.
+- Importar tarda más: cada respuesta vuelve a leer la planilla entera (un segundo y medio con 4.000 productos).
 
 ## Se revisa si
-Más de una de cada cinco planillas nuevas no se puede leer con una receta, o las preguntas de §5 se contestan casi siempre «importar igual».
+Más de una de cada cinco planillas nuevas no se puede leer con una receta, o las preguntas de §5 se contestan casi siempre de la misma manera.

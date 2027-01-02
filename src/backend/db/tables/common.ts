@@ -61,6 +61,8 @@ export interface CommonTables {
     list_cells: string | null;
     // RF-LP-21: its supplier's last list has it, but nobody could say its price for sure: it has the one of before.
     is_price_kept: Generated<0 | 1>;
+    // RF-LP-24: somebody said it is wrong, and nobody settled it yet (price_doubt).
+    is_price_doubted: Generated<0 | 1>;
     // A provisional product once linked: the device drops it from its catalog (ADR-0029 §2).
     linked_product_id: string | null;
     // The catalog counter when the row last changed (ADR-0029 §2).

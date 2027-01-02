@@ -12,6 +12,7 @@
     "build": "vite build && vite build -c vite.backend.config.ts && node tools/build/compress.mjs",
     "build:mocks": "vite build --mode mocks",
     "dev:full": "node tools/dev/full.mjs",
+    "try:recipe": "node tools/tryRecipe.mjs",
     "start": "node dist/backend/main.js",
     "preview": "vite preview",
     "lint": "eslint src tests",

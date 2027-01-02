@@ -3,8 +3,9 @@
 import { listAnomalyKinds as kinds } from "@shared/anomalies/kinds/listAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
+import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { count, percent } from "./anomalyFigures";
-import { compare, parsed, reviewOnly, type Look, type LookFacts } from "./anomalyLook";
+import { compare, parsed, productPath, reviewOnly, type Look, type LookFacts } from "./anomalyLook";
 
 export const DISCARD = "Descartar la planilla";
 
@@ -55,6 +56,23 @@ const sheetTwoParsers: Look = ({ subject, data }) =>
     },
   );
 
+// RF-LP-24: it is settled from the product, over its supplier's row.
+const priceDoubted: Look = ({ subject, data }) => {
+  const look = { kind: "price", title: "Avisaron que un precio está mal", what: subject } as const;
+  const facts = parsed(kinds.priceDoubted.data, data);
+  if (!facts) return reviewOnly({ ...look, alt: "Ver el producto", origin: "/catalog" });
+  const { supplier, priceE4, sheet, row, note, productId } = facts;
+  const shown: [string, string][] = [
+    ["Proveedor", supplier],
+    ["Precio de lista", priceE4 === null ? "Sin precio" : formatMoney(priceE4 / 10_000)],
+    ...(row === null ? [] : [["Fila", `${row} de «${sheet ?? ""}»`] as [string, string]]),
+  ];
+  return reviewOnly(
+    { ...look, alt: "Ver el producto", origin: productPath(productId) },
+    { type: "facts", note: note ?? "No dijo por qué.", facts: shown },
+  );
+};
+
 const vatAnswerChanged: Look = ({ subject, data }) => {
   const facts = parsed(kinds.vatAnswerChanged.data, data);
   return reviewOnly(
@@ -84,6 +102,7 @@ const costRise: Look = ({ subject, data }) => {
 export const listLooks = {
   sheetWithoutParser,
   sheetTwoParsers,
+  priceDoubted,
   vatAnswerChanged,
   unreadRows,
   costRise,

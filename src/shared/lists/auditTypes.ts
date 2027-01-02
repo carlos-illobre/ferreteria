@@ -72,6 +72,20 @@ export const auditTypes: AuditTypeDeclaration[] = [
     tone: "plain",
   },
   {
+    id: "lists.priceDoubted",
+    text: (entry) => `Avisó que el precio de ${targetName(entry, "product", "un producto")} está mal`,
+    group,
+    icon: "hash",
+    tone: "plain",
+  },
+  {
+    id: "lists.priceSettled",
+    text: (entry) => `Resolvió el precio en duda de ${targetName(entry, "product", "un producto")}`,
+    group,
+    icon: "tags",
+    tone: "plain",
+  },
+  {
     id: "lists.notImported",
     text: () => "Sacó una planilla sin importarla",
     group,

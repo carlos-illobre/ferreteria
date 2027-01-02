@@ -2,28 +2,31 @@
 
 **Objetivo:** cargar las listas de los proveedores sin configurar nada a mano y mantener el catálogo al día.
 **Actores:** cualquier usuario; administrador (recetas nuevas).
-**Requisitos:** RF-LP-01, RF-LP-02, RF-LP-03, RF-LP-04, RF-LP-05, RF-LP-06, RF-LP-07, RF-LP-09, RF-LP-10, RF-LP-12, RF-LP-14, RF-LP-18, RF-LP-20.
+**Requisitos:** RF-LP-01, RF-LP-02, RF-LP-03, RF-LP-04, RF-LP-05, RF-LP-06, RF-LP-07, RF-LP-09, RF-LP-10, RF-LP-12, RF-LP-14, RF-LP-18, RF-LP-20, RF-LP-21, RF-LP-22.
 **Dependencias:** CU-03 (dura: anomalías).
 **Entrega para otros CU:** el **motor de recetas** (lo necesita CU-05) y el catálogo (lo usan CU-06 a CU-13).
 
 ## Flujo principal
 1. El usuario sube un archivo .xlsx, .xls o .csv (desde la laptop o compartido desde el celular).
 2. El sistema busca la receta cuyas tablas tiene la planilla; ella declara el proveedor.
-3. Si la receta no sabe si los precios incluyen IVA, el sistema muestra el selector precargado con la
-   respuesta anterior de ese formato.
+3. La lee dos veces y la comprueba (ADR-0067 §5). Si algo no está claro, lo pregunta con la fila a la vista; con la primera lista de un proveedor pregunta
+   siempre cuánto cuestan algunos productos y si los precios incluyen IVA.
 4. El sistema reemplaza la lista vigente del proveedor, guarda el historial de precios, marca
    discontinuados los productos que ya no están y como no vendibles los de precio simbólico.
 5. Muestra un resumen: productos nuevos, con cambio de precio, discontinuados y filas no leídas.
 
 ## Flujos alternativos
-- **Ninguna receta lee el archivo:** queda pendiente + anomalía. Desde la anomalía, «Pedir el lector
-  nuevo» abre el pedido (ADR-0025) y la anomalía muestra «Pedido» con la fecha. Cuando se despliega una
-  receta que lo lee, se importa solo, la anomalía se cierra y Planillas lo muestra importado; si
-  no lo reconoce, la anomalía sigue abierta con «El parser nuevo no la reconoce».
+- **Ninguna receta lee el archivo:** «Recibida, la estamos procesando». La IA escribe la receta; el sistema pregunta lo que ella no pudo saber, de qué
+  proveedor es y lo que decide los precios, y la importa. Se puede cerrar la pantalla: avisa cuando necesita algo y cuando termina.
+- **Falta la clave de la IA:** la planilla espera y dice quién puede cargarla. Si un lector de antes conoce el formato, se puede elegir «Importar con el lector de antes».
+- **No se puede leer:** dice por qué, con «Probar otra vez», y abre una anomalía. Desde ella, «Pedir el lector nuevo» abre el pedido (ADR-0025).
 - **Dos recetas lo leen:** es del proveedor que tiene esos productos; si ni así se sabe, no se importa + anomalía (se marca
   revisada con comentario).
-- **Deja dudas** (RF-LP-20): espera con sus motivos y los precios vigentes siguen. «Importar igual» la importa, y su columna
-  nueva deja de ser una duda; «No importar» borra el archivo. Si entretanto cambió la lista vigente y las dudas son otras, se pregunta de nuevo.
+- **Nadie sabe la respuesta:** «No sé» deja la pregunta para cualquiera que importe listas; Planillas y el menú dicen que hay una sin contestar.
+- **Ninguno de los valores es el correcto:** el producto queda con su precio de antes, «sin actualizar».
+- **Es más vieja que la vigente:** lo dice y pregunta; no se importa sola.
+- **Alguien contesta que falta una parte de la lista, o que no es la nueva:** no se importa.
+- **El IVA se contestó mal:** se corrige en Planillas, sobre la lista vigente.
 - **Es la planilla vigente:** no se hace nada; dice que ya está importada.
 
 ## Flujo — descargar una planilla

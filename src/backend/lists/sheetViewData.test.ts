@@ -126,12 +126,12 @@ describe("a sheet to be seen", { timeout: 20_000 }, () => {
     expect((await view(app, id)).status).toBe(200);
   });
 
-  it("ADR-0059 §3: two requests at once share the reading; a later one reads again", async () => {
+  it("ADR-0059 §3: two requests at once share the reading; so does a later one, for a while", async () => {
     const app = await imported();
     const id = await sheetIdOf(app);
     await Promise.all([seen(app, id), seen(app, id)]);
     expect(reader.sheetView).toHaveBeenCalledTimes(1);
     await seen(app, id);
-    expect(reader.sheetView).toHaveBeenCalledTimes(2);
+    expect(reader.sheetView).toHaveBeenCalledTimes(1);
   });
 });

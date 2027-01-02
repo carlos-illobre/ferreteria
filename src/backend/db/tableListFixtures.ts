@@ -65,6 +65,7 @@ export const tables: Record<keyof Database, true> = {
   payslip_scale: true,
   payslip_setting: true,
   permission_notice: true,
+  price_doubt: true,
   product: true,
   product_barcode: true,
   public_setting: true,

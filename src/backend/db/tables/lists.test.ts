@@ -45,6 +45,18 @@ const expected: ColumnKinds<ListsTables> = {
     user_id: "text null",
     updated_at: "text",
   },
+  price_doubt: {
+    id: "text",
+    product_id: "text",
+    user_id: "text",
+    note: "text null",
+    price_e4: "integer null",
+    list_row: "integer null",
+    created_at: "text",
+    settled_at: "text null",
+    settled_by: "text null",
+    result: "text null",
+  },
   list_import: {
     id: "text",
     supplier_id: "text",

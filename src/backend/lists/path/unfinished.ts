@@ -52,7 +52,7 @@ export const unfinishedSheets = async (db: Kysely<Database>, now: Date): Promise
     if (!path) continue;
     const { sheet, shown } = path;
     const [text, next] = await textOf(db, path);
-    const name = (await supplierOf(db, path)) ?? sheet.file_name;
+    const name = supplierOf(path) ?? sheet.file_name;
     const uploadedAt = importedWhen(sheet.uploaded_at, now);
     sheets.push({ sheetId: sheet.id, name, file: sheet.file_name, uploadedAt, step: shown.kind, text, next });
   }

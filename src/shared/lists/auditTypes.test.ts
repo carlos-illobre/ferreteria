@@ -22,14 +22,19 @@ describe("the phrase of an import", () => {
   });
 });
 
-it("RF-AU-05, RF-LP-20: a list with doubts: waiting, imported all the same, or not imported", () => {
-  const phrase = (id: string): string | undefined =>
-    auditTypes.find((type) => type.id === id)?.text(entry({ prices: 2, newProducts: 0 }));
-  expect(phrase("lists.leftWaiting")).toBe(
-    "Empezó a importar una lista; falta confirmarla porque tiene avisos",
+it("RF-AU-05, RF-LP-21: an answer says what was asked and said, and a decision, which one", () => {
+  const phrase = (id: string, targets: AuditEntrySummary["targets"] = []): string | undefined =>
+    auditTypes.find((type) => type.id === id)?.text({ ...entry({}), targets });
+  const asked = [{ kind: "listQuestion", id: "s", name: "¿Incluyen IVA? No, sin IVA" }];
+  expect(phrase("lists.leftWaiting")).toBe("Subió una planilla que tiene algo para contestar");
+  expect(phrase("lists.answered", asked)).toBe(
+    "Contestó una pregunta de una planilla: ¿Incluyen IVA? No, sin IVA",
   );
-  expect(phrase("lists.importedSure")).toBe(
-    "Importó igual una lista con avisos: 2 precios cambiados y 0 productos nuevos",
-  );
-  expect(phrase("lists.notImported")).toBe("No importó una lista que tenía avisos");
+  expect(phrase("lists.notKnown")).toBe("Dijo «No sé» a una pregunta de una planilla");
+  expect(phrase("lists.decided")).toBe("Decidió qué hacer con una planilla: seguir");
+  expect(phrase("lists.recipeRedone")).toBe("Pidió aprender de nuevo a leer la lista de un proveedor");
+  expect(phrase("lists.vatChanged")).toBe("Corrigió si los precios de una lista incluyen IVA");
+  expect(phrase("lists.notImported")).toBe("Sacó una planilla sin importarla");
+  expect(phrase("lists.priceDoubted")).toBe("Avisó que el precio de un producto está mal");
+  expect(phrase("lists.priceSettled")).toBe("Resolvió el precio en duda de un producto");
 });

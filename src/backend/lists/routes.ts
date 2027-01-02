@@ -3,6 +3,7 @@
 // with one that can not go on; and the VAT of the list in force, answered wrong (RF-LP-06).
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
+import { accountCap } from "@backend/app/accountCap";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { saveFile } from "@backend/app/saveFile";
@@ -14,11 +15,17 @@ import {
   decideSheetSchema,
   discardWaitingSchema,
   importSheetSchema,
+  reportPriceSchema,
+  settlePriceSchema,
   sheetToRedoSchema,
 } from "@shared/lists/schemas";
+import { securityLimits } from "@shared/security/securityLimits";
 import { changeListVat } from "./changeListVat";
 import { discardWaiting } from "./discardWaiting";
 import { importSheet } from "./importSheet";
+import { priceReaders } from "./productRow/priceReaders";
+import { reportPrice, settlePrice } from "./productRow/priceDoubts";
+import { productRowData } from "./productRow/productRowData";
 import { listsData } from "./listsData";
 import { answerSheet, decideSheet, pathOfSheet, redoRecipe } from "./path/pathRoutes";
 import { unanswered } from "./path/unfinished";
@@ -39,6 +46,22 @@ export const routes = new Hono<AppEnv>()
     c.json(await pathOfSheet(c, c.req.param("sheetId"))),
   )
   .get("/unanswered", allow("lists.import"), async (c) => c.json(await unanswered(c.var.db)))
+  // RF-LP-23 RF-LP-24: a product's row in its supplier's sheet, and «Está mal».
+  .get("/productRow/:productId", allow.anyOf(...priceReaders), async (c) =>
+    c.json(await productRowData(c, c.req.param("productId"))),
+  )
+  .post(
+    "/priceDoubt",
+    allow.anyOf(...priceReaders),
+    audit("lists.priceDoubted", { edits: [] }),
+    accountCap({ perHour: securityLimits.priceDoubtsPerAccountHour }),
+    async (c) => c.json(await reportPrice(c, await validBody(c, reportPriceSchema))),
+  )
+  .post("/settleDoubt", allow("lists.import"), audit("lists.priceSettled", { edits: [] }), async (c) => {
+    const settled = await validBody(c, settlePriceSchema);
+    await settlePrice(c, settled);
+    return c.json(await productRowData(c, settled.productId));
+  })
   .post("/sheet", allow("lists.import"), async (c) =>
     c.json({ file: await saveFile(c, ["xlsx", "xls", "csv"]) }),
   )

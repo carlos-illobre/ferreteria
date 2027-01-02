@@ -86,6 +86,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   payslip_scale: "business",
   payslip_setting: "business",
   permission_notice: "technical",
+  price_doubt: "business",
   product: "business",
   product_barcode: "business",
   // ADR-0049 §4: the public settings come back with the database.

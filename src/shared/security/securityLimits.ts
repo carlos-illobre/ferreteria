@@ -126,6 +126,8 @@ export const securityLimits = {
   // RNF-30, ADR-0049 §3.5: times an hour one account may have a service's key tested, by each way (loading it, changing the model or the
   // project): a few tries to get it right, never to guess one.
   keyTestsPerAccountHour: 10,
+  // RF-LP-24, RNF-30: prices one account may say are wrong in an hour.
+  priceDoubtsPerAccountHour: 60,
   // RF-AN-07, ADR-0052 §5: reports of screen errors one account may send in an hour; past it they are not kept and the
   // account opens «Demasiados reportes de errores desde una cuenta».
   screenErrorsPerAccountHour: 20,

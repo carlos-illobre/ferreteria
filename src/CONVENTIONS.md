@@ -520,7 +520,10 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Historial de precios / Cambio de precio | priceHistory (`price-history`) / priceChange (`list_price_change`) |
 | Receta (de una planilla) / Su motor / Las que vienen con la aplicación / Una versión guardada | `Recipe` (`src/backend/lists/recipe/`) / `runRecipe`, `checkRecipe` / `shippedRecipes` / `StoredRecipe` (`list_recipe`, `recipeStore`) |
 | Duda de una planilla leída / Lo que espera / «Importar igual», «No importar» / «Ya está importada» | `importDoubts` (`importRules`) / `SheetWait` (`wait`) / `isSure` (`sure`), `discardWaiting` / `isSame` |
-| Lector (de planillas), el de antes / Su comparación con la receta | parser / `controlReading` (`SheetControl`) |
+| Lector (de planillas), el de antes / La segunda lectura de una lista | parser / `SecondList` (`readerList`, o la segunda receta) |
+| Camino de una planilla / Causa de una duda / Lo que contestó una persona | path (`lists/path/`, `sheet_path`) / `Cause` / `Ruling` |
+| Planilla como la ve una persona / Rehecha con lo guardado | `SeenBook` / `rebuild` (`lists/seen/`) |
+| Precio sin actualizar / Precio en duda | `is_price_kept` / `is_price_doubted` (`price_doubt`) |
 | Con IVA / Sin IVA | isWithVat |
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |

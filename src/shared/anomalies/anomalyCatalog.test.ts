@@ -45,6 +45,10 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
   ],
   costRise: [{ averageChangeE2: 1250 }, "Sube 12.5 % en promedio"],
   unreadRows: [{ unreadRows: 40, rows: 100 }, "40 de 100 filas sin leer"],
+  priceDoubted: [
+    { productId: "p1", supplier: "ERPA", priceE4: 200_000, sheet: "Lista", row: 214, note: null },
+    "ERPA, fila 214",
+  ],
   lateOrder: [{ supplier: "ERPA", expectedOn: "2026-12-14" }, "ERPA: llegaba el 2026-12-14"],
   receivingDifference: [
     { orderCode: "P-0045", productId: "p1", ordered: 6, received: 5 },
