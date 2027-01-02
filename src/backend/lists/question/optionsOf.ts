@@ -5,6 +5,7 @@ import { isAmount } from "../recipe/looksPriced";
 import type { Cause, CauseCase, Choice } from "../settle/causeTypes";
 import { amountAt, titleOver } from "../settle/cellChoice";
 import { moneyText } from "../settle/datumText";
+import type { SeenCell } from "../seen/seenBook";
 import type { Settling } from "../settle/settling";
 
 export interface Option {
@@ -22,64 +23,74 @@ const said = (id: string, text: string, choice: Choice): Option => ({
 const isMoneyDatum = ({ datum, kind }: Cause): boolean =>
   kind === "newPrice" || datum === "price" || datum === "offer";
 
+// «Tornillo 8 mm» is no price; «12 u.» may be how many a pack brings.
+const isNumberFor = (text: string, isMoney: boolean): boolean =>
+  isMoney ? isAmount(text) : /^\d/.test(text);
+
+const cellOption = (title: string | null, { column, text }: SeenCell, isMoney: boolean): Option => ({
+  option: {
+    ...{ id: `cell-${column}`, text: isMoney && !text.includes("$") ? `$ ${text}` : text, isMoney },
+    note: title === null ? "Columna sin título" : `Columna «${title}»`,
+  },
+  choice: { kind: "cell", title, column },
+});
+
 // The cells of its row with one number: as they are seen, with their title.
-const cellOptions: OptionsOf = (settling, cause, { tab, row, code }) =>
-  (row === null ? [] : (settling.seen.rowAt(tab, row) ?? [])).flatMap(({ column, text, isNumber }) => {
-    const place = { tab, row: row as number, column };
-    const isMoney = isMoneyDatum(cause);
-    // «Tornillo 8 mm» is no price; «12 u.» may be how many a pack brings.
-    const isOption = isNumber || (isMoney ? isAmount(text) : /^\d/.test(text));
-    if (text === code || !isOption || amountAt(settling, place) === null) return [];
-    const title = titleOver(settling, place);
-    const option = {
-      ...{ id: `cell-${column}`, text: isMoney && !text.includes("$") ? `$ ${text}` : text, isMoney },
-      note: title === null ? "Columna sin título" : `Columna «${title}»`,
-    };
-    return [{ option, choice: { kind: "cell", title, column } }];
-  });
+const cellOptions: OptionsOf = (settling, cause, { tab, row, code }) => {
+  if (row === null) return [];
+  const isMoney = isMoneyDatum(cause);
+  const cells = settling.seen.rowAt(tab, row) ?? [];
+  return cells
+    .filter(({ text, isNumber }) => text !== code && (isNumber || isNumberFor(text, isMoney)))
+    .filter(({ column }) => amountAt(settling, { tab, row, column }) !== null)
+    .map((cell) => cellOption(titleOver(settling, { tab, row, column: cell.column }), cell, isMoney));
+};
 
 const none = said("none", "No tiene", { kind: "none" });
 
-const faultOptions: OptionsOf = (settling, cause, shown) => {
-  if (cause.datum === "price" || cause.datum === "vat" || cause.datum === "pack")
-    return cellOptions(settling, cause, shown);
-  if (cause.datum === "offer") return [...cellOptions(settling, cause, shown), none];
-  if (cause.datum === "unit")
-    return [
-      said("one", "Sí, de una sola", { kind: "first" }),
-      said("several", "No, es de varias", { kind: "leave" }),
-    ];
-  return [none];
+const faultOptionsOf: Partial<Record<NonNullable<Cause["datum"]>, OptionsOf>> = {
+  ...{ price: cellOptions, vat: cellOptions, pack: cellOptions },
+  offer: (...given) => [...cellOptions(...given), none],
+  unit: () => [
+    said("one", "Sí, de una sola", { kind: "first" }),
+    said("several", "No, es de varias", { kind: "leave" }),
+  ],
 };
 
-const readings: OptionsOf = (_, { datum }, { first, second, nowE4 }) => {
-  const isMoney = datum === "price" || datum === "product";
-  const reading = (id: "first" | "second", text: string): Option => ({
-    option: { id, text, note: null, isMoney },
-    choice: { kind: id },
-  });
-  if (datum !== "product") return [reading("first", first ?? ""), reading("second", second ?? "")];
-  const isSecond = second !== undefined;
-  const price = isSecond ? second : moneyText(nowE4 ?? 0);
-  return [reading(isSecond ? "second" : "first", `Es un producto y cuesta ${price}`)];
-};
+const faultOptions: OptionsOf = (settling, cause, shown) =>
+  (cause.datum && faultOptionsOf[cause.datum]?.(settling, cause, shown)) ?? [none];
 
 const notProduct = said("not-product", "No es un producto", { kind: "leave" });
 
-const differenceOptions: OptionsOf = (settling, cause, shown) => {
-  if (cause.datum === "price") return cellOptions(settling, cause, shown);
-  return cause.datum === "product"
-    ? [...readings(settling, cause, shown), notProduct]
-    : readings(settling, cause, shown);
+const reading = (id: "first" | "second", text: string, isMoney: boolean): Option => ({
+  option: { id, text, note: null, isMoney },
+  choice: { kind: id },
+});
+
+const readings: OptionsOf = (_, { datum }, { first = "", second = "" }) => [
+  reading("first", first, datum === "price"),
+  reading("second", second, datum === "price"),
+];
+
+// Only one of the two found it.
+const foundByOne: OptionsOf = (_, __, { second, nowE4 }) => {
+  const price = second ?? moneyText(nowE4 as number);
+  const id = second === undefined ? "first" : "second";
+  return [reading(id, `Es un producto y cuesta ${price}`, true), notProduct];
 };
 
-const repeatedOptions: OptionsOf = (_, __, { first, second }) => [
+const differenceOptions: OptionsOf = (settling, cause, shown) => {
+  if (cause.datum === "price") return cellOptions(settling, cause, shown);
+  return (cause.datum === "product" ? foundByOne : readings)(settling, cause, shown);
+};
+
+const repeatedOptions: OptionsOf = (_, __, { first = "", second = "" }) => [
   {
-    option: { id: "first", text: first ?? "", note: "El de más arriba", isMoney: true },
+    option: { id: "first", text: first, note: "El de más arriba", isMoney: true },
     choice: { kind: "first" },
   },
   {
-    option: { id: "second", text: second ?? "", note: "El de más abajo", isMoney: true },
+    option: { id: "second", text: second, note: "El de más abajo", isMoney: true },
     choice: { kind: "second" },
   },
 ];

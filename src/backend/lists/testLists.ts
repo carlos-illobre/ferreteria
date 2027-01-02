@@ -80,14 +80,17 @@ const jsonOf = async <Body>(answer: Promise<Response>): Promise<Body> =>
 // What a careful person says of a sheet of these tests: its price is in the third column. null: nothing they know.
 const optionFor = (
   { ask, options, isBeforeImporting }: SheetQuestion,
-  { isWithVat = false, priceColumn = 2 }: SheetSent,
+  { isWithVat, priceColumn = 2 }: SheetSent,
 ): string | null => {
-  if (ask.includes("ya no los vende")) return "yes";
-  if (isBeforeImporting) return null;
-  if (ask.includes("incluyen IVA")) return isWithVat ? "yes" : "no";
-  if (ask.includes("de cada unidad")) return "yes";
-  const price = `cell-${priceColumn}`;
-  return ask.includes("Cuánto cuesta") && options.some(({ id }) => id === price) ? price : null;
+  const known = [
+    { words: "ya no los vende", ids: ["yes"] },
+    { words: "incluyen IVA", ids: [isWithVat ? "yes" : "no"] },
+    { words: "de cada unidad", ids: ["yes"] },
+    { words: "Cuánto cuesta", ids: [`cell-${priceColumn}`] },
+  ];
+  const asked = known.filter(({ words }) => ask.includes(words));
+  const ids = asked.filter(({ ids: [id] }) => !isBeforeImporting || id === "yes").flatMap((one) => one.ids);
+  return options.find(({ id }) => ids.includes(id))?.id ?? null;
 };
 
 const importedAnswer = async (app: TestApp, sheetId: string): Promise<ImportAnswer> => {

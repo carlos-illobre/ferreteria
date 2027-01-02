@@ -2,6 +2,7 @@
 // table… The answer is a plain cell, already clean.
 import type { SheetCell } from "@backend/app/readBook";
 import { cellText } from "../cellText";
+import type { CellPlace } from "../parsedList";
 import { takeRow, wholeRow } from "./accounts";
 import { cleanCell, isFilled, pickGaps } from "./cleanCell";
 import { foldCell } from "./foldText";
@@ -25,12 +26,21 @@ type Origin<Name extends keyof Origins> = (
   spec: SourceSpec,
 ) => SheetCell;
 
+// -1: an optional column that is not there.
+const placeOf = (ref: Origins["column"], { side }: RecipeRow, optional?: boolean): number =>
+  side.columnOf(ref, optional) ?? -1;
+
 const column: Origin<"column"> = (ref, row, { fillDown, optional }) => {
   const { side, cells } = row;
-  const at = side.columnOf(ref, optional) ?? -1;
+  const at = placeOf(ref, row, optional);
   row.seen.add(at);
   if (isFilled(cells[at])) row.seenCells.push(placeIn(row.sheet, row.at, at));
   return (fillDown ? side.above.get(at) : cells[at]) ?? null;
+};
+
+const keepFar = ({ seenCells, farCells }: RecipeRow, cells: CellPlace[] = []): void => {
+  seenCells.push(...cells);
+  farCells.push(...cells);
 };
 
 // By the product's code, or by what the recipe says (its group).
@@ -38,11 +48,8 @@ const lookup: Origin<"lookup"> = (name, row, { by, value }) => {
   const key = foldCell(by === undefined ? row.code : readSource(by, row));
   const found = row.reading.lookups.get(name)?.get(key);
   if (!found) return null;
-  const { sheet, at, ...part } = found.place;
-  takeRow(row.reading.accounts, sheet, at, part);
-  const cells = found.cells.get(value as string) ?? [];
-  row.seenCells.push(...cells);
-  row.farCells.push(...cells);
+  takeRow(row.reading.accounts, found.place);
+  keepFar(row, found.cells.get(value as string));
   return found.values.get(value as string) ?? null;
 };
 
@@ -52,14 +59,14 @@ const findNote = (
   { pattern, sheet: where }: Origins["find"],
 ): PatternMatch | null => {
   const sheets = where === undefined ? [sheet] : reading.book.filter(({ name }) => testText(where, name));
-  for (const one of sheets)
-    for (const [at, row] of one.rows.entries()) {
-      checkTime(reading);
-      const found = row.find((cell) => typeof cell === "string" && matchPattern(pattern, cell));
-      if (typeof found !== "string") continue;
-      takeRow(reading.accounts, one, at, wholeRow);
-      return matchPattern(pattern, found);
-    }
+  const rows = sheets.flatMap((one) => [...one.rows.entries()].map(([at, cells]) => ({ one, at, cells })));
+  for (const { one, at, cells } of rows) {
+    checkTime(reading);
+    const found = cells.find((cell) => typeof cell === "string" && matchPattern(pattern, cell));
+    if (typeof found !== "string") continue;
+    takeRow(reading.accounts, { sheet: one, at, ...wholeRow });
+    return matchPattern(pattern, found);
+  }
   return null;
 };
 

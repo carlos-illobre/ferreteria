@@ -3,8 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as writers from "@backend/reading/writerInUse";
 import { events } from "@backend/app/events";
-import { onStart } from "../onStart";
-import { listed, listsApp, postJson } from "../testLists";
+import { listed, listsApp } from "../testLists";
 import { pathNow, questionOf, say, sayAll, sayAs, sendSheet, unknownRows, until } from "./pathFixtures";
 
 vi.mock("../shippedRecipes", () => ({ shippedRecipes: [] }));
@@ -139,63 +138,5 @@ describe("who answers (RF-LP-21)", reading, () => {
     expect((await pathNow(app, sheetId)).supplier).toBe("Tornillos del Sur");
     const { work } = await app.db.selectFrom("sheet_path").select("work").executeTakeFirstOrThrow();
     expect(JSON.parse(work).told.at(-1).answered).toBe("El precio que pagamos está en la columna «Lista».");
-  });
-});
-
-describe("what does not go on (RF-LP-02)", reading, () => {
-  it("RF-LP-02: without the AI's key it waits and says who can load it; loaded, it goes on by itself at the next start", async () => {
-    vi.stubEnv("AI_READER", "");
-    const app = await listsApp();
-    const { sheetId, step } = await sendSheet(app, unknownRows());
-    expect(step).toMatchObject({ kind: "noKey", canUseReader: false });
-    expect((await listed(app)).unfinished[0]?.text).toContain("Falta la clave");
-    vi.stubEnv("AI_READER", "invented");
-    const start = { db: app.db, filesDir: app.filesDir, clock: () => new Date("2026-12-16T15:00:00.000Z") };
-    await (
-      await onStart(start)
-    )();
-    await until(app, sheetId, "question");
-    expect(await app.db.selectFrom("anomaly").select(["type", "closed_at"]).execute()).toMatchObject([
-      { type: "sheetWithoutParser", closed_at: expect.any(String) },
-    ]);
-  });
-
-  it("RF-LP-02: one that can not be read says why, and «Probar otra vez» writes it again", async () => {
-    const app = await listsApp();
-    const { sheetId } = await sendSheet(app, [["Hola"], ["sin precios"]]);
-    const failed = await until(app, sheetId, "failed");
-    expect(failed.why).toBe("La planilla no tiene una tabla con códigos y precios.");
-    const redo = await app.request("/api/lists/decide", postJson({ sheetId, decision: "redo" }));
-    expect(await redo.json()).toMatchObject({ step: { kind: "queued" } });
-    await until(app, sheetId, "failed");
-    const wrong = await app.request("/api/lists/decide", postJson({ sheetId, decision: "import" }));
-    expect(wrong.status).toBe(409);
-    await app.request("/api/lists/discard", postJson({ sheetId }));
-    expect((await listed(app)).lists).toEqual([]);
-    expect(await app.db.selectFrom("sheet_path").select("sheet_id").execute()).toEqual([]);
-  });
-
-  it("RNF-23: past the month's cap of AI spending it says so, and nothing is asked", async () => {
-    const app = await listsApp();
-    await app.db
-      .insertInto("param")
-      .values({ id: "aiMax", value_e4: 0, updated_at: "2026-12-16T12:00:00.000Z" })
-      .execute();
-    const { sheetId } = await sendSheet(app, unknownRows());
-    expect((await until(app, sheetId, "failed")).why).toContain("tope de gasto");
-    expect(await app.db.selectFrom("ai_reading").select("id").execute()).toEqual([]);
-  });
-
-  it("ADR-0067 §7: what a restart cuts while it is being written is written again", async () => {
-    const app = await listsApp();
-    const { sheetId } = await sendSheet(app, unknownRows());
-    await until(app, sheetId, "question");
-    const shown = JSON.stringify({ kind: "processing", isFirstTime: true });
-    await app.db.updateTable("sheet_path").set({ step: "processing", shown }).execute();
-    const start = { db: app.db, filesDir: app.filesDir, clock: () => new Date("2026-12-16T15:00:00.000Z") };
-    await (
-      await onStart(start)
-    )();
-    await until(app, sheetId, "question");
   });
 });

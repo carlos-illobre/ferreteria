@@ -8,7 +8,7 @@ import type { AskedCause } from "../question/askedCause";
 import type { RecipeReading } from "../recipe/runRecipe";
 import type { SeenBook } from "../seen/seenBook";
 import type { Cause, Product, Ruling } from "./causeTypes";
-import { jumpCauses, placeCauses } from "./changeCauses";
+import { jumpCauses, placeCauses, rateCauses } from "./changeCauses";
 import { differenceCauses, type SecondList } from "./differenceCauses";
 import type { InForce, InForceProduct } from "./inForce";
 import { leftCauses } from "./leftCauses";
@@ -75,13 +75,16 @@ const settlingOf = ({ book, reading, seen, inForce, rulings }: SheetToSettle): S
   };
 };
 
-const stateOf = ({ causes, rulings }: Settling, hasSecond: boolean, facts: string[]): SettledState => {
-  const isSaid = (kind: "redo" | "refuse"): boolean => rulings.some(({ choice }) => choice.kind === kind);
-  if (!hasSecond || facts.length || isSaid("redo")) return "redo";
-  if (isSaid("refuse")) return "refused";
+const askingOf = (causes: Cause[]): SettledState => {
   const isLost = causes.some(({ kind }) => kind === "lost");
   if (isLost || causes.length > importRules.mostCauses) return "notUnderstood";
   return causes.length ? "asks" : "sure";
+};
+
+const stateOf = ({ causes, rulings }: Settling, hasSecond: boolean, facts: string[]): SettledState => {
+  const isSaid = (kind: "redo" | "refuse"): boolean => rulings.some(({ choice }) => choice.kind === kind);
+  if ([!hasSecond, facts.length > 0, isSaid("redo")].includes(true)) return "redo";
+  return isSaid("refuse") ? "refused" : askingOf(causes);
 };
 
 const vatSaid = ({ rulings }: Settling): boolean | null => {
@@ -97,25 +100,33 @@ const settleRows = (settling: Settling, second: SecondList | null): [number, num
   const differenceCount = second ? differenceCauses(settling, second) : 0;
   placeCauses(settling);
   jumpCauses(settling);
+  rateCauses(settling);
   return [cellCount, differenceCount];
+};
+
+const secondOf = ({ second, reading: { list } }: SheetToSettle): SecondList | null =>
+  second && { ...second, list: withCodesOf(list, second.list) };
+
+const firstAsked = (settling: Settling): AskedCause | null => {
+  const [first] = settling.causes;
+  return first ? askCause(settling, first) : null;
 };
 
 export const settleSheet = (sheet: SheetToSettle): SettledSheet => {
   const settling = settlingOf(sheet);
   const { list } = sheet.reading;
-  const second = sheet.second && { ...sheet.second, list: withCodesOf(list, sheet.second.list) };
-  const said = [list.isWithVat, second?.list.isWithVat ?? null];
+  const second = secondOf(sheet);
+  const said = [list.isWithVat, ...(second ? [second.list.isWithVat] : [])];
   enterProducts(settling);
   const asked = sheet.isNewFormat ? newFormatCauses(settling, said) : { facts: [], isWithVat: null };
   const [cellCount, differenceCount] = settleRows(settling, second);
   listCauses(settling, sheet.isNewFormat ? [] : said);
-  const [first] = settling.causes;
   return {
-    asked: first ? askCause(settling, first) : null,
+    asked: firstAsked(settling),
     ...{ state: stateOf(settling, second !== null, asked.facts), facts: asked.facts },
     ...{ causes: settling.causes, products: [...settling.products.values()], kept: [...settling.kept] },
     gone: goneProducts(settling),
-    isWithVat: asked.isWithVat ?? vatSaid(settling) ?? list.isWithVat,
+    isWithVat: [asked.isWithVat, vatSaid(settling), list.isWithVat].find((one) => one !== null) ?? null,
     ...{ cellCount, differenceCount },
   };
 };

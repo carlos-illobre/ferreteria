@@ -22,14 +22,15 @@ const ask = (settling: Settling, kind: CauseKind, [products, isAgain]: [Product[
   settling.causes.push(isAgain ? { ...cause, isAgain } : cause);
 };
 
-const isOfPlace = (product: Product, { place }: Ruling): boolean =>
-  product.sheet === place?.tab && product.place?.row === place.row;
+const isOfPlace = ({ sheet, place: own }: Product, { place }: Ruling): boolean =>
+  sheet === place?.tab && own?.row === place.row;
 
 const isPriceCell = ({ products }: Settling, ruling: Ruling): boolean => {
   const { choice } = ruling;
-  const product = [...products.values()].find((one) => isOfPlace(one, ruling));
-  const cells = product?.place?.price?.cells ?? [];
-  return choice.kind === "cell" && cells.some(({ column }) => column === choice.column);
+  if (choice.kind !== "cell") return false;
+  const asked = [...products.values()].filter((one) => isOfPlace(one, ruling));
+  const cells = asked.flatMap(({ place }) => place?.price?.cells ?? []);
+  return cells.some(({ column }) => column === choice.column);
 };
 
 const priceFact = ({ choice }: Ruling): string =>
@@ -37,14 +38,20 @@ const priceFact = ({ choice }: Ruling): string =>
     ? `El precio que pagamos está en la columna «${choice.title ?? choice.column + 1}».`
     : "El precio que pagamos no está en la columna elegida.";
 
+const saidTwice = (wrong: Ruling[]): string[] =>
+  [...groupBy(wrong, priceFact)].filter(([, rulings]) => rulings.length > 1).map(([fact]) => fact);
+
+const isLastOf = (wrong: Ruling[], answers: Ruling[]): boolean =>
+  wrong.length > 0 && wrong.at(-1) === answers.at(-1);
+
 const askPrice = (settling: Settling): string[] => {
   const answers = said(settling, "newPrice");
   const wrong = answers.filter((ruling) => !isPriceCell(settling, ruling));
-  const twice = [...groupBy(wrong, priceFact)].find(([, rulings]) => rulings.length > 1);
-  if (twice) return [twice[0]];
+  const facts = saidTwice(wrong);
+  if (facts.length) return facts.slice(0, 1);
   const left = misleading(settling).filter((one) => !answers.some((ruling) => isOfPlace(one, ruling)));
-  const isAgain = wrong.length > 0 && wrong.at(-1) === answers.at(-1);
-  if (left.length && (answers.length < pricesAsked || isAgain)) ask(settling, "newPrice", [left, isAgain]);
+  const isAgain = isLastOf(wrong, answers);
+  if (left.length && (isAgain || answers.length < pricesAsked)) ask(settling, "newPrice", [left, isAgain]);
   return [];
 };
 
@@ -58,11 +65,19 @@ const packFacts = {
   pack: "El precio de la columna es del bulto: hay que dividirlo por las unidades que trae.",
 };
 
+const isReadByPack = ({ place }: Product): boolean => (place?.price?.scale ?? 1) < 1;
+
+// The ones with a pack, if there is any, and what the recipe makes of their price.
+const packsAsked = (settling: Settling): { asked: Product[]; read: "pack" | "unit" } => {
+  const all = misleading(settling);
+  const packs = all.filter(isByPack);
+  const asked = packs.length ? packs : all;
+  return { asked, read: asked.some(isReadByPack) ? "pack" : "unit" };
+};
+
 const askPack = (settling: Settling): string[] => {
   if (!hasPacks(settling)) return [];
-  const all = misleading(settling);
-  const asked = all.some(isByPack) ? all.filter(isByPack) : all;
-  const read = asked.some(({ place }) => (place?.price?.scale ?? 1) < 1) ? "pack" : "unit";
+  const { asked, read } = packsAsked(settling);
   const answers = said(settling, "newPack");
   const wrong = answers.filter(({ choice }) => choice.kind !== "per" || choice.of !== read);
   if (wrong.length > 1) return [packFacts[read === "pack" ? "unit" : "pack"]];

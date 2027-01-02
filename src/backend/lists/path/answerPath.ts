@@ -19,16 +19,21 @@ export interface Answered {
 }
 
 const movedOn = (): ApiError => new ApiError(409, "sheet_moved_on", "The sheet asks something else now.");
-const invalid = (): ApiError => new ApiError(400, "invalid_request", "That is no answer to this question.");
+const invalid = (): ApiError => new ApiError(400, "invalid_body", "That is no answer to this question.");
 
 // «Ninguno de estos» of a product leaves it with its price of before; of the whole sheet, its recipe is written again with it.
 const ofProducts = new Set<CauseKind>(["fault", "repeated", "odd", "unseen", "difference", "slide", "jump"]);
 
-const cellChoice = ({ place, question }: AskedVariant, cell: Extract<Answer, { kind: "cell" }>): Choice => {
-  const column = question.piece?.columns.find(({ at }) => at === cell.column);
-  const isItsRow = place?.tab === cell.tab && place.row === cell.row;
-  if (!question.canPoint || !isItsRow || !column) throw invalid();
-  return { kind: "cell", title: column.title || null, column: cell.column };
+const isItsRow = ({ place }: AskedVariant, { tab, row }: { tab: string; row: number }): boolean =>
+  place?.tab === tab && place.row === row;
+
+const titleOr = (title: string): string | null => (title === "" ? null : title);
+
+const cellChoice = (variant: AskedVariant, cell: Extract<Answer, { kind: "cell" }>): Choice => {
+  const { canPoint, piece } = variant.question;
+  const column = piece?.columns.find(({ at }) => at === cell.column);
+  if (!canPoint || !column || !isItsRow(variant, cell)) throw invalid();
+  return { kind: "cell", title: titleOr(column.title), column: cell.column };
 };
 
 const textOf = ({ question }: AskedVariant, answer: Answer): string => {
@@ -48,6 +53,12 @@ const choiceOf = ({ asked }: Question, variant: AskedVariant, answer: Answer): C
   }
   return { kind: ofProducts.has(asked.kind) ? "leave" : "redo" };
 };
+
+interface Said {
+  variant: AskedVariant;
+  answer: Answer;
+  answered: string;
+}
 
 const keepRuling = (run: PathRun, shown: Question, [variant, answer]: [AskedVariant, Answer]): void => {
   const { key, kind, rowKeys, titles } = shown.asked;
@@ -75,25 +86,35 @@ const keepTelling = ({ work, userId, clock }: PathRun, { asked, answered }: Answ
   if (!work.doubts.length) work.draft = null;
 };
 
+const keepers: {
+  [By in Question["by"]]: (run: PathRun, shown: Question, said: Said) => Promise<void> | void;
+} = {
+  supplier: (run, _, { variant, answer, answered }) => {
+    const option = variant.question.options.find(({ id }) => answer.kind === "option" && id === answer.id);
+    return keepSupplier(run, option?.text ?? answered);
+  },
+  doubt: (run, _, { variant, answered }) => keepTelling(run, { asked: variant.question.ask, answered }),
+  cause: (run, shown, { variant, answer }) => keepRuling(run, shown, [variant, answer]),
+};
+
+const askedIn = (path: StoredPath, questionId: string): Question => {
+  const { shown } = path;
+  if (shown.kind !== "question" || questionId !== questionIdOf(path)) throw movedOn();
+  return shown;
+};
+
 // Keeps it in the work; the caller moves the path on.
 export const keepAnswer = async (
   run: PathRun,
   path: StoredPath,
-  { questionId, product = 0, answer }: AnswerSheet,
+  { questionId, product, answer }: AnswerSheet,
 ): Promise<Answered> => {
-  const { shown } = path;
-  if (shown.kind !== "question" || questionId !== questionIdOf(path)) throw movedOn();
-  const variant = variantOf(shown, product);
+  const shown = askedIn(path, questionId);
+  const variant = variantOf(shown, product ?? 0);
   const asked = variant.question.ask;
-  if (answer.kind === "unknown") {
-    run.work.unknownBy = run.userId;
-    return { asked, answered: "No sé" };
-  }
-  const option = variant.question.options.find(({ id }) => answer.kind === "option" && id === answer.id);
+  run.work.unknownBy = answer.kind === "unknown" ? run.userId : null;
+  if (answer.kind === "unknown") return { asked, answered: "No sé" };
   const answered = textOf(variant, answer);
-  run.work.unknownBy = null;
-  if (shown.by === "supplier") await keepSupplier(run, option?.text ?? answered);
-  else if (shown.by === "doubt") keepTelling(run, { asked, answered });
-  else keepRuling(run, shown, [variant, answer]);
+  await keepers[shown.by](run, shown, { variant, answer, answered });
   return { asked, answered };
 };

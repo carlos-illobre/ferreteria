@@ -11,11 +11,14 @@ const onItsWay: Partial<Record<NonNullable<SupplierList["step"]>, ListStage>> = 
   ...{ question: "asking", older: "asking", queued: "processing", processing: "processing" },
 };
 
+const requestStage = (request: SupplierList["parserRequest"]): ListStage =>
+  !request || request.state === "imported" ? "unasked" : request.state;
+
 export const listStageOf = ({ state, parserRequest, step }: SupplierList): ListStage => {
   if (state !== "pending") return state;
   const stage = step && onItsWay[step];
   if (stage) return stage;
-  return !parserRequest || parserRequest.state === "imported" ? "unasked" : parserRequest.state;
+  return requestStage(parserRequest);
 };
 
 // The line under the state: how many of its cells were checked (RF-LP-22), the day the parser was asked, why it is still waiting, or that

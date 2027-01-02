@@ -164,6 +164,8 @@ const saveBeside = async (
   await busy(store, () => saveOrRetry(send, { text: failed, retriedText: said }));
 };
 
+const modelTexts = { said: "Modelo guardado.", failed: "No se pudo guardar el modelo" };
+
 export const secretsActions = (store: Secrets): SecretsActions => ({
   ask: askOf(store),
   close: closeOf(store),
@@ -174,15 +176,7 @@ export const secretsActions = (store: Secrets): SecretsActions => ({
       said: "Proyecto de GitHub guardado.",
       failed: "No se pudo guardar el proyecto",
     }),
-  saveModel: (sent) =>
-    saveBeside(store, (key) => saveAiModel(sent, key), {
-      said: "Modelo guardado.",
-      failed: "No se pudo guardar el modelo",
-    }),
-  saveRecipeModel: (sent) =>
-    saveBeside(store, (key) => saveRecipeModel(sent, key), {
-      said: "Modelo guardado.",
-      failed: "No se pudo guardar el modelo",
-    }),
+  saveModel: (sent) => saveBeside(store, (key) => saveAiModel(sent, key), modelTexts),
+  saveRecipeModel: (sent) => saveBeside(store, (key) => saveRecipeModel(sent, key), modelTexts),
   refresh: () => reread(store),
 });

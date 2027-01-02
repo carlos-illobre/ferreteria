@@ -7,13 +7,13 @@ const findTitle = (titles: string[], ...words: RegExp[]): string | undefined =>
 
 // The first row of the sample with a code and a price among its titles.
 const headerIn = (sample: string): { titles: string[]; row: number } | null => {
-  for (const line of sample.split("\n")) {
-    const [, row, cells] = /^(\d+) (\[.*\])$/.exec(line) ?? [];
-    const titles = cells ? (JSON.parse(cells) as unknown[]).filter((cell) => typeof cell === "string") : [];
-    if (row && findTitle(titles, /^c[oó]d/i) && findTitle(titles, /precio|lista|gremio/i))
-      return { titles, row: Number(row) };
-  }
-  return null;
+  const rows = [...sample.matchAll(/^(\d+) (\[.*\])$/gm)].map(([, row, cells]) => ({
+    row: Number(row),
+    titles: (JSON.parse(String(cells)) as unknown[]).filter((cell) => typeof cell === "string"),
+  }));
+  const isHeader = ({ titles }: { titles: string[] }): boolean =>
+    [/^c[oó]d/i, /precio|lista|gremio/i].every((word) => findTitle(titles, word));
+  return rows.find(isHeader) ?? null;
 };
 
 const nothing = {
@@ -49,23 +49,18 @@ export const inventedWriter: Answering = async ({ text }) => {
   if (!header) return { output: nothing, costUsdE6: 1000 };
   const { titles, row } = header;
   const code = findTitle(titles, /^c[oó]d/i) as string;
-  const name = findTitle(titles, /desc|detalle|producto|art[ií]culo/i) ?? code;
-  const packTitle = findTitle(titles, /bulto|caja/i);
-  const vatTitle = findTitle(titles, /^iva$/i);
+  const name = findTitle(titles, /desc|detalle|producto|art[ií]culo/i, /^c[oó]d/i) as string;
+  // A title that is not there is left out of the JSON.
+  const fields = {
+    ...{ code, name, price: priceOf(titles, text) },
+    unitsPerPack: findTitle(titles, /bulto|caja/i),
+    vatRate: findTitle(titles, /^iva$/i),
+  };
   const receta = JSON.stringify({
     ...{ version: 1, supplier: "Proveedor nuevo", isWithVat: null, decimal: "," },
-    blocks: [
-      {
-        header: { titles: [code, name] },
-        fields: {
-          ...{ code, name, price: priceOf(titles, text) },
-          ...(packTitle ? { unitsPerPack: packTitle } : {}),
-          ...(vatTitle ? { vatRate: vatTitle } : {}),
-        },
-      },
-    ],
+    blocks: [{ header: { titles: [code, name] }, fields }],
   });
-  const sheet = /## Hoja «(.+?)» \(/.exec(text)?.[1] ?? "";
+  const [, sheet = ""] = /## Hoja «(.+?)» \(/.exec(text) ?? [];
   const preguntas = text.includes("# Lo que ya contestó") ? [] : doubtOf(titles, [sheet, row]);
   return { output: { receta, preguntas, noSePuede: null }, costUsdE6: 1000 };
 };

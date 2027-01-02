@@ -2,7 +2,6 @@
 // change what a product costs and is not understood is a RowError, never a guess.
 import type { SaleUnit } from "@shared/sell/types";
 import { cellText } from "../cellText";
-import { isFilled } from "./cleanCell";
 import { foldCell } from "./foldText";
 import { amountOrNull } from "./readAmount";
 import type { RecipeRow } from "./reading";
@@ -43,9 +42,10 @@ export const barcodesOf = (sources: Source[] = [], row: RecipeRow): string[] =>
 const severalIn = /\d|^(?:cientos?|cien|mil|millar(?:es)?|docenas?|gruesas?)\b/;
 
 export const unitOf = ({ unit, price }: RecipeFields, row: RecipeRow): SaleUnit | null => {
-  const cell = unit === undefined ? null : readSource(unit, row);
+  if (unit === undefined) return null;
+  const cell = readSource(unit, row);
   const isSaid = typeof price === "object" && price.per !== undefined;
-  if (isFilled(cell) && !isSaid && severalIn.test(foldCell(cell)))
+  if (!isSaid && severalIn.test(foldCell(cell)))
     throw new RowError(`«${cellText(cell)}» no es una unidad: el precio puede ser por varias`);
   return saleUnitIn(cell);
 };

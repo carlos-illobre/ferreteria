@@ -10,6 +10,7 @@ import { aiAdapters } from "@backend/reading/aiAdapters";
 import type { WriterInUse } from "@backend/reading/writerInUse";
 import { aiCostUsdE6, mostRecipeTokens } from "@shared/reading/aiPrice";
 import { recipeModels, type RecipeModelId } from "@shared/reading/recipeModels";
+import type { ReadSheet } from "../apart/jobTypes";
 import { readApart, sampleApart } from "../apart/readApart";
 import { writeRecipe, type WrittenRecipe } from "./writeRecipe";
 
@@ -39,10 +40,13 @@ const writerOf = ({ key, model }: Trial, now: Date): WriterInUse => {
   };
 };
 
-const compared = async ({ bytes, kind, fileName }: Trial, recipes: WrittenRecipe[]) => {
-  const [first, second] = recipes;
-  if (first?.kind !== "written" || second?.kind !== "written") return null;
-  const draft = { id: null, formatId: "trial", recipe: first.recipe, second: second.recipe, rulings: [] };
+const compared = async (
+  { bytes, kind, fileName }: Trial,
+  recipes: WrittenRecipe[],
+): Promise<ReadSheet | null> => {
+  const [recipe, second] = recipes.flatMap((one) => (one.kind === "written" ? [one.recipe] : []));
+  if (!recipe || !second) return null;
+  const draft = { id: null, formatId: "trial", recipe, second, rulings: [] };
   const answer = await readApart(bytes, kind, {
     ...{ fileName, recipes: [draft], inForce: {}, rulings: [], isByReader: false, isDraft: true },
   });
@@ -56,16 +60,16 @@ export const tryRecipe = async (trial: Trial): Promise<TrialResult> => {
   const run = { db, filesDir: "", clock: () => new Date() };
   const sample = await sampleApart(trial.bytes, trial.kind, trial.fileName);
   const writer = writerOf(trial, run.clock());
-  const recipes: WrittenRecipe[] = [];
-  for (const _ of ["first", "second"])
-    recipes.push(await writeRecipe(run, writer, { ...trial, sample, told: [], fault: null }));
+  const write = (): Promise<WrittenRecipe> =>
+    writeRecipe(run, writer, { ...trial, sample, told: [], fault: null });
+  const recipes = [await write(), await write()];
   const read = await compared(trial, recipes);
   const spent = await db.selectFrom("ai_reading").select("cost_usd_e6").execute();
   await db.destroy();
   return {
     recipes,
-    productCount: read?.products.length ?? null,
-    differenceCount: read?.differenceCount ?? null,
+    productCount: read && read.products.length,
+    differenceCount: read && read.differenceCount,
     costUsd: spent.reduce((sum, { cost_usd_e6 }) => sum + cost_usd_e6, 0) / 1_000_000,
   };
 };

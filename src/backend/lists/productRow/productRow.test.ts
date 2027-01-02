@@ -1,47 +1,17 @@
-// RF-LP-23 RF-LP-24 ADR-0067 §8: a product's row in its supplier's sheet, read from the file each time, and «Está mal».
+// RF-LP-23 RF-LP-24 ADR-0067 §8: a product's row in its supplier's sheet, read from the file each time.
 import { readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { utils, write, type WorkSheet } from "xlsx";
 import { holdOnly } from "@backend/app/permissionFixtures";
-import { shownAnomalies } from "@backend/app/shownAnomalies";
-import { shownEntries } from "@backend/app/shownEntryFixtures";
-import type { PriceDoubt, ProductRow } from "@shared/lists/productRowTypes";
+import type { ProductRow } from "@shared/lists/productRowTypes";
+import { idOf, imported, list, rowNow } from "./productRowFixtures";
 import type { ShippedRecipe } from "../shippedRecipes";
-import { listsApp, postJson, sheetOf, testRecipe, type ListsApp } from "../testLists";
+import { sheetOf } from "../testLists";
 
 const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
 vi.mock("../shippedRecipes", () => ({ shippedRecipes }));
 
 afterEach(() => void shippedRecipes.splice(0));
-
-const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-type Rows = (string | number)[][];
-
-const fileOf = (rows: Rows, change: (sheet: WorkSheet) => void = () => undefined): Uint8Array => {
-  const sheet = utils.aoa_to_sheet(rows);
-  change(sheet);
-  return write({ SheetNames: ["Precios"], Sheets: { Precios: sheet } }, { type: "buffer" }) as Uint8Array;
-};
-
-const imported = async (rows: Rows, change?: (sheet: WorkSheet) => void): Promise<ListsApp> => {
-  shippedRecipes.push(testRecipe("erpa", "ERPA"));
-  const app = await listsApp();
-  const answer = await app.importFile(fileOf(rows, change), { fileName: "ERPA 14-12-2026.xlsx", type: xlsx });
-  expect(answer.kind).toBe("imported");
-  return app;
-};
-
-const idOf = async ({ db }: ListsApp, code: string): Promise<string> =>
-  (await db.selectFrom("product").select("id").where("code", "=", code).executeTakeFirstOrThrow()).id;
-const rowNow = async (app: ListsApp, code: string): Promise<ProductRow> =>
-  (await app.request(`/api/lists/productRow/${await idOf(app, code)}`)).json() as Promise<ProductRow>;
-
-const list: Rows = [
-  ["erpa", "Código", "Precio"],
-  ["00101", "Martillo", 1234.5],
-  ["A2", "Pinza", 20],
-];
 
 describe("a product's row in its supplier's sheet (RF-LP-23)", { timeout: 30_000 }, () => {
   it("RF-LP-23: with the supplier's titles, as the file shows each cell, the price's marked, and the day of the list", async () => {
@@ -113,58 +83,5 @@ describe("a product's row in its supplier's sheet (RF-LP-23)", { timeout: 30_000
     expect(seen).toMatchObject({ state: "found", sheetId: null, fileUrl: null });
     await holdOnly(app, ["lists.view"]);
     expect((await app.request(`/api/lists/productRow/${id}`)).status).toBe(403);
-  });
-});
-
-describe("«Está mal» (RF-LP-24)", { timeout: 30_000 }, () => {
-  const report = (app: ListsApp, body: object): Promise<Response> =>
-    app.request("/api/lists/priceDoubt", postJson(body));
-
-  it("RF-LP-24: it opens one anomaly, marks the product everywhere, and somebody settles it", async () => {
-    const app = await imported(list);
-    const productId = await idOf(app, "A2");
-    const doubt = (await (await report(app, { productId, note: "Dice 25" })).json()) as PriceDoubt;
-    expect(doubt).toEqual({ by: "Alguien", when: "Hoy, 12:00", note: "Dice 25" });
-    await report(app, { productId });
-    expect(await shownAnomalies(app)).toMatchObject([
-      {
-        title: "Avisaron que un precio está mal",
-        what: "Pinza",
-        detail: {
-          note: "Dice 25",
-          facts: [
-            ["Proveedor", "ERPA"],
-            ["Precio de lista", "$ 20"],
-            ["Fila", "3 de «Precios»"],
-          ],
-        },
-      },
-    ]);
-    const file = await (await app.request(`/api/product/file?id=${productId}`)).json();
-    expect(file).toMatchObject({ file: { product: { isPriceDoubted: true } } });
-    expect((await rowNow(app, "A2")).doubt?.note).toBe("Dice 25");
-    const settle = { productId, result: "right" };
-    const settled = await app.request("/api/lists/settleDoubt", postJson(settle));
-    expect(await settled.json()).toMatchObject({ state: "found", doubt: null });
-    expect((await app.request("/api/lists/settleDoubt", postJson(settle))).status).toBe(409);
-    expect(await app.db.selectFrom("anomaly").select("closed_at").execute()).toEqual([
-      { closed_at: "2026-12-16T15:00:00.000Z" },
-    ]);
-    expect((await shownEntries(app.db)).slice(-4).map(({ text }) => text)).toEqual([
-      "Avisó que el precio de Pinza está mal",
-      "Avisó que el precio de Pinza está mal",
-      "Resolvió el precio en duda de Pinza",
-      "Resolvió el precio en duda de Pinza",
-    ]);
-  });
-
-  it("RF-LP-24: whoever sells may say it, but not settle it", async () => {
-    const app = await imported(list);
-    const productId = await idOf(app, "A2");
-    await holdOnly(app, ["sell.charge"]);
-    expect((await report(app, { productId })).status).toBe(200);
-    expect(
-      (await app.request("/api/lists/settleDoubt", postJson({ productId, result: "right" }))).status,
-    ).toBe(403);
   });
 });

@@ -41,17 +41,22 @@ const seen = (sheet: BookSheet, at: number, cells: SheetCell[]): SeenRow => ({
   cells: cells.map(cellText),
 });
 
-const leftIn = (sheet: BookSheet, accounts: Accounts): LeftRow[] =>
-  sheet.rows.flatMap((cells, at) => {
-    if (accounts.headers.get(sheet)?.has(at)) return [];
-    if (accounts.headers.has(sheet) && looksLikeTitles(cells))
+const notTaken = ({ taken }: Accounts, sheet: BookSheet, at: number): SheetCell[] => {
+  const parts = taken.get(sheet)?.get(at);
+  return (sheet.rows[at] as SheetCell[]).filter((cell, c) => isFilled(cell) && !isTaken(parts, c));
+};
+
+const leftIn = (sheet: BookSheet, accounts: Accounts): LeftRow[] => {
+  const { headers } = accounts;
+  const own = headers.get(sheet) ?? new Set<number>();
+  return sheet.rows.flatMap((cells, at) => {
+    if (own.has(at)) return [];
+    if (own.size && looksLikeTitles(cells))
       return [{ ...seen(sheet, at, cells.filter(isFilled)), why: "titles" }];
-    const parts = accounts.taken.get(sheet)?.get(at);
-    const left: SheetCell[] = cells.filter((cell, column) => isFilled(cell) && !isTaken(parts, column));
-    if (!looksPriced(left)) return [];
-    const why = whyOf(accounts, sheet, at);
-    return [{ ...seen(sheet, at, left), why }];
+    const left = notTaken(accounts, sheet, at);
+    return looksPriced(left) ? [{ ...seen(sheet, at, left), why: whyOf(accounts, sheet, at) }] : [];
   });
+};
 
 export const rowsLeft = ({ book, accounts }: Reading): LeftRow[] =>
   book.flatMap((sheet) => leftIn(sheet, accounts));

@@ -1,5 +1,6 @@
 // CU-04: how the anomalies of a supplier's sheet show (RF-LP-02, RF-LP-04, RF-LP-06, RF-AN-03). A sheet no parser
 // reads is resolved in one tap: «Pedir el lector nuevo» or «Descartar la planilla» (RF-AN-02).
+import type { InferOutput } from "valibot";
 import { listAnomalyKinds as kinds } from "@shared/anomalies/kinds/listAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
@@ -56,20 +57,23 @@ const sheetTwoParsers: Look = ({ subject, data }) =>
     },
   );
 
+type Doubted = InferOutput<typeof kinds.priceDoubted.data>;
+
+const doubtFacts = ({ supplier, priceE4, sheet, row }: Doubted): [string, string][] => [
+  ["Proveedor", supplier],
+  ["Precio de lista", priceE4 === null ? "Sin precio" : formatMoney(priceE4 / 10_000)],
+  ...(row === null ? [] : [["Fila", `${row} de «${sheet}»`] as [string, string]]),
+];
+
 // RF-LP-24: it is settled from the product, over its supplier's row.
 const priceDoubted: Look = ({ subject, data }) => {
   const look = { kind: "price", title: "Avisaron que un precio está mal", what: subject } as const;
   const facts = parsed(kinds.priceDoubted.data, data);
   if (!facts) return reviewOnly({ ...look, alt: "Ver el producto", origin: "/catalog" });
-  const { supplier, priceE4, sheet, row, note, productId } = facts;
-  const shown: [string, string][] = [
-    ["Proveedor", supplier],
-    ["Precio de lista", priceE4 === null ? "Sin precio" : formatMoney(priceE4 / 10_000)],
-    ...(row === null ? [] : [["Fila", `${row} de «${sheet ?? ""}»`] as [string, string]]),
-  ];
+  const { note, productId } = facts;
   return reviewOnly(
     { ...look, alt: "Ver el producto", origin: productPath(productId) },
-    { type: "facts", note: note ?? "No dijo por qué.", facts: shown },
+    { type: "facts", note: note ?? "No dijo por qué.", facts: doubtFacts(facts) },
   );
 };
 

@@ -66,6 +66,8 @@ const texts: Readonly<Record<string, string>> = {
   product_required: "Faltaba elegir el producto.",
   provisional_linked: "El producto provisorio ya estaba vinculado.",
   sheet_not_found: "La planilla ya no estaba.",
+  sheet_moved_on: "La planilla ya había seguido: otra persona contestó o decidió antes.",
+  doubt_settled: "Otra persona ya lo había resuelto.",
   sheet_not_pending: "La planilla ya no estaba esperando.",
   sheet_unreadable: "La planilla no se pudo leer.",
   too_many_sheets: "Ya tenía otras planillas esperando que se leyeran.",

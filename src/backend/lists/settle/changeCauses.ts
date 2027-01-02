@@ -15,18 +15,20 @@ interface Pair {
   ratio: number;
 }
 
-const pairsOf = (settling: Settling, datum: ProductDatum): Pair[] =>
-  unsettled(settling, datum).flatMap((product) => {
+const pairsOf = (settling: Settling, datum: ProductDatum): Pair[] => {
+  const least = settling.inForce?.symbolicE4 ?? 0;
+  return unsettled(settling, datum).flatMap((product) => {
     const before = settling.before.get(product.code);
-    const least = settling.inForce?.symbolicE4 ?? 0;
     if (!before || before.priceE4 <= least) return [];
     return [{ product, before, ratio: product.listPriceE4 / before.priceE4 }];
   });
+};
 
 const isNear = (one: number, other: number, by: number): boolean => Math.abs(one / other - 1) <= by;
 
-const placeOrder = ({ product: one }: Pair, { product: other }: Pair): number =>
-  one.sheet.localeCompare(other.sheet) || (one.place?.row ?? 0) - (other.place?.row ?? 0);
+const rowOf = ({ product }: Pair): number => product.place?.row ?? 0;
+const placeOrder = (one: Pair, other: Pair): number =>
+  one.product.sheet.localeCompare(other.product.sheet) || rowOf(one) - rowOf(other);
 
 // As many in a row as it takes not to be by chance.
 const runsOf = <Item>(items: Item[], holds: (at: number) => boolean): Item[] => {
@@ -60,12 +62,16 @@ const slid = (pairs: Pair[]): Product[] => {
   return [...new Set(found)].map(({ product }) => product);
 };
 
+// How many times one price is the other; null: it has not both.
+const shareOf = (price: number, suggested: number | null): number | null =>
+  suggested ? price / suggested : null;
+
 // The price and the suggested one changed places.
 const swapped = (pairs: Pair[]): Product[] => {
   const found = pairs.filter(({ product, before }) => {
-    if (!product.supplierPriceE4 || !before.suggestedE4) return false;
-    const [now, then] = [product.listPriceE4 / product.supplierPriceE4, before.priceE4 / before.suggestedE4];
-    return !isNear(then, 1, 0.03) && isNear(now, 1 / then, 0.02);
+    const now = shareOf(product.listPriceE4, product.supplierPriceE4);
+    const then = shareOf(before.priceE4, before.suggestedE4);
+    return now !== null && then !== null && !isNear(then, 1, 0.03) && isNear(now, 1 / then, 0.02);
   });
   return found.length >= importRules.fewestInRun ? found.map(({ product }) => product) : [];
 };
@@ -82,10 +88,8 @@ export const placeCauses = (settling: Settling): void => {
   });
 };
 
-const columnOf = (settling: Settling, { place, sheet: tab }: Product): string => {
-  const [cell] = place?.price?.cells ?? [];
-  return cell ? (titleOver(settling, { ...cell, tab }) ?? String(cell.column)) : "";
-};
+const columnOf = (settling: Settling, { place }: Product): string =>
+  (place?.price?.cells ?? []).map((cell) => titleOver(settling, cell) ?? cell.column).join(" ");
 
 // Three times the price and a third of it are as far from the usual.
 export const jumpCauses = (settling: Settling): void => {
@@ -100,6 +104,9 @@ export const jumpCauses = (settling: Settling): void => {
       ...{ key, kind: "jump", datum: "price", products: group.map(({ product }) => product) },
       reason: `El precio ${key.endsWith("up") ? "sube" : "baja"} mucho más de lo usual.`,
     });
+};
+
+export const rateCauses = (settling: Settling): void => {
   const otherRate = pairsOf(settling, "vat").filter(
     ({ product, before }) =>
       product.vatRateE2 !== null && before.vatRateE2 !== null && product.vatRateE2 !== before.vatRateE2,

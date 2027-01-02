@@ -45,17 +45,13 @@ const letterOf = (column: number): string =>
   (column >= 26 ? letterOf(Math.floor(column / 26) - 1) : "") + String.fromCharCode(65 + (column % 26));
 
 const cellsOf = (tab: SheetTab, row: SheetViewRow, asked: CodeToFind): RowCell[] => {
-  const titles = tab.head === null ? undefined : tab.rows[tab.head]?.cells;
-  return row.cells.flatMap((text, place) => {
-    const column = tab.columns[place]?.at;
-    if (text === "" || column === undefined) return [];
-    return [
-      {
-        ...{ column, title: titles?.[place] || `Columna ${letterOf(column)}`, text },
-        ...{ isNumber: row.numbers.includes(place), datum: datumOf(asked, column) },
-      },
-    ];
-  });
+  const titles = (tab.head !== null && tab.rows[tab.head]?.cells) || [];
+  return tab.columns
+    .map(({ at: column }, place) => ({
+      ...{ column, title: titles[place] || `Columna ${letterOf(column)}`, text: row.cells[place] ?? "" },
+      ...{ isNumber: row.numbers.includes(place), datum: datumOf(asked, column) },
+    }))
+    .filter(({ text }) => text !== "");
 };
 
 // Its own tab only, when it is known; if its code is not there, every one of them.

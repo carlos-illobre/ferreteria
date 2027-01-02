@@ -27,7 +27,7 @@ const found: ProductRow = {
   ...{ sheetId: "erpa", fileUrl: "/api/files/erpa-diciembre.xlsx", doubt: null },
 };
 
-export const productRows: Record<string, ProductRow> = {
+const productRows: Record<string, ProductRow> = {
   twice: { ...found, rows: [row(214, "9.874,55"), row(388, "10.120,00")] },
   notFound: { ...found, state: "notFound", rows: [], isGone: true },
   noFile: { ...found, state: "noFile", rows: [], sheetId: null, fileUrl: null },

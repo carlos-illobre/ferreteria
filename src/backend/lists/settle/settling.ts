@@ -28,17 +28,19 @@ export interface Settling {
   causes: Cause[];
 }
 
-const rowTexts = (book: SheetBook, tab: string, row: number): string[] => {
-  const sheet = book.find(({ name }) => name === tab);
-  return (sheet?.rows[row - 1 - (sheet.start?.row ?? 0)] ?? []).map(cellText).filter(Boolean);
-};
+const rowTexts = (book: SheetBook, tab: string, row: number): string[] =>
+  book
+    .filter(({ name }) => name === tab)
+    .flatMap(({ rows, start = { row: 0 } }) => rows[row - 1 - start.row] ?? [])
+    .map(cellText)
+    .filter(Boolean);
 
 export const rowKeyOf = (book: SheetBook, tab: string, row: number): string =>
   columnKey([tab, ...rowTexts(book, tab, row)].join(" | "));
 
 export const caseOf = ({ book, before }: Settling, product: Product): CauseCase => {
-  const { code, name, sheet: tab, place, listPriceE4 } = product;
-  const row = place?.row ?? null;
+  const { code, name, sheet: tab, listPriceE4 } = product;
+  const { row } = product.place ?? { row: null };
   return {
     ...{ tab, row, code, name },
     rowKey: row === null ? code : rowKeyOf(book, tab, row),
@@ -49,9 +51,6 @@ export const caseOf = ({ book, before }: Settling, product: Product): CauseCase 
 
 export const rulingOf = ({ rulings }: Settling, key: string): Ruling | undefined =>
   rulings.findLast((ruling) => ruling.key === key);
-
-export const isSettled = ({ settled }: Settling, code: string, datum: ProductDatum | "product"): boolean =>
-  settled.get(code)?.has(datum) ?? false;
 
 export const settle = ({ settled }: Settling, code: string, datum: ProductDatum | "product"): void =>
   void settled.set(code, (settled.get(code) ?? new Set()).add(datum));

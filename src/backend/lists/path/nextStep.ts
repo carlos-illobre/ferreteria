@@ -62,6 +62,16 @@ const question = (by: "doubt" | "supplier" | "cause", asked: NonNullable<ReadShe
   ...{ kind: "question", by, asked, turn: null },
 });
 
+const states: {
+  [State in ReadSheet["state"]]: (run: PathRun, sheet: ReadSheet) => ShownStep | Promise<ShownStep>;
+} = {
+  redo: writeAgain,
+  refused: () => refused,
+  notUnderstood: () => notUnderstood,
+  asks: askedStep,
+  sure: async (run, sheet) => (await importRead(run, sheet)) ?? question("cause", vatQuestionStep()),
+};
+
 const settled = async (run: PathRun, sheet: ReadSheet, read: SheetRead): Promise<ShownStep> => {
   run.work.readAs = sheet.supplier;
   const older = run.work.isOlderSure
@@ -70,11 +80,7 @@ const settled = async (run: PathRun, sheet: ReadSheet, read: SheetRead): Promise
         ...{ inForce: read.inForce[sheet.supplier], supplier: sheet.supplier },
       });
   if (older) return { kind: "older", older };
-  if (sheet.state === "redo") return writeAgain(run, sheet);
-  if (sheet.state === "refused") return refused;
-  if (sheet.state === "notUnderstood") return notUnderstood;
-  if (sheet.state === "asks") return askedStep(run, sheet);
-  return (await importRead(run, sheet)) ?? question("cause", vatQuestionStep());
+  return states[sheet.state](run, sheet);
 };
 
 const answers: {
@@ -96,13 +102,19 @@ const answers: {
   read: (run, { sheet }, read) => settled(run, sheet, read),
 };
 
-export const nextStep = async (run: PathRun): Promise<ShownStep> => {
+const beforeReading = async (run: PathRun): Promise<ShownStep | null> => {
   const { work, db, sheet } = run;
   const [doubt] = work.doubts;
   if (doubt) return question("doubt", doubtQuestion(doubt, work.told.length));
   // «Rehacer la receta»: the one it has is not tried.
-  if (work.redoOf && !work.draft) return toWrite(run, false);
-  if (work.draft && work.supplier === null) return question("supplier", await supplierQuestion(db, sheet));
+  if (!work.draft) return work.redoOf ? toWrite(run, false) : null;
+  return work.supplier === null ? question("supplier", await supplierQuestion(db, sheet)) : null;
+};
+
+export const nextStep = async (run: PathRun): Promise<ShownStep> => {
+  const before = await beforeReading(run);
+  if (before) return before;
+  const { work } = run;
   const read = await readSheet(run);
   const { answer } = read;
   Object.assign(work, { sizes: answer.sizes, twoFormats: [] });

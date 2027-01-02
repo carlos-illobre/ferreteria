@@ -37,12 +37,10 @@ const record = async (
 
 // What a failure cost: nothing if it was refused, the most if nobody knows.
 const costOf = (answer: ReaderAnswer | unknown, mostUsdE6: number): number => {
-  if (answer instanceof ReadingFault) {
-    if (answer.spent === null) return 0;
-    return answer.spent === "unknown" ? mostUsdE6 : answer.spent.costUsdE6;
-  }
-  const { costUsdE6 = "unknown" } = answer as Partial<ReaderAnswer>;
-  return costUsdE6 === "unknown" ? mostUsdE6 : costUsdE6;
+  const spent = answer instanceof ReadingFault ? answer.spent : (answer as Partial<ReaderAnswer>);
+  if (spent === null) return 0;
+  const costUsdE6 = spent === "unknown" ? spent : spent.costUsdE6;
+  return typeof costUsdE6 === "number" ? costUsdE6 : mostUsdE6;
 };
 
 const nothing = (): void => undefined;

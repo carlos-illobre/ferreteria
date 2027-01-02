@@ -99,21 +99,30 @@ const findRows = async (c: Context<AppEnv>, product: Product, sheet: Sheet | und
   return { state: rows.length ? "found" : "notFound", rows, hiddenColumns };
 };
 
+// What of the sheet each permission opens: seeing it whole, and its file.
+const openings = (
+  { var: { permissions } }: Context<AppEnv>,
+  sheet: Sheet | undefined,
+  { state }: Found,
+): Pick<ProductRow, "sheetId" | "fileUrl"> => {
+  if (!sheet || state === "noFile") return { sheetId: null, fileUrl: null };
+  const file = `/api/files/${sheet.file_hash}.${sheet.file_kind}`;
+  return {
+    sheetId: canAny(permissions, ["lists.view"]) ? sheet.id : null,
+    fileUrl: canAny(permissions, ["lists.import"]) ? file : null,
+  };
+};
+
 export const productRowData = async (c: Context<AppEnv>, productId: string): Promise<ProductRow> => {
-  const { db, clock, permissions } = c.var;
+  const { db, clock } = c.var;
   const product = await productOf(db, productId);
   const sheet = await sheetInForce(db, product.supplier_id);
   const found = await findRows(c, product, sheet);
-  const isKept = found.state !== "noFile" && sheet !== undefined;
   return {
     ...{ supplier: product.supplier, list: sheet ? { file: sheet.file_name, day: dayOf(sheet) } : null },
     ...{ ...found, isGone: product.status === "discontinued", keptSince: await keptSince(db, product) },
     waiting: await waitingOf(db, product.supplier, clock()),
-    sheetId: isKept && canAny(permissions, ["lists.view"]) ? sheet.id : null,
-    fileUrl:
-      isKept && canAny(permissions, ["lists.import"])
-        ? `/api/files/${sheet.file_hash}.${sheet.file_kind}`
-        : null,
+    ...openings(c, sheet, found),
     doubt: await doubtOf(db, productId, clock()),
   };
 };

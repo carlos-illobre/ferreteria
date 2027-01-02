@@ -56,19 +56,19 @@ const applyGroup = (walk: Walk, { set, clears = [], allSides }: Group, row: Reci
 
 // A heading has no price: one that does may be a product.
 const hasPrice = (table: RecipeTable, row: RecipeRow): boolean => {
-  const { fields } = table as Partial<RecipeBlock>;
-  if (!fields) return false;
-  const { price } = fields;
+  if (!("fields" in table)) return false;
+  const { price } = (table as RecipeBlock).fields;
   return amountOrNull(readSource(typeof price === "string" ? price : price.from, row), row.decimal) !== null;
 };
 
 const isGroupRow = (walk: Walk, row: RecipeRow): boolean => {
   const groups = (walk.table.groups ?? []).filter(({ when }) => holds(when, row));
+  if (!groups.length) return false;
   for (const group of groups) applyGroup(walk, group, row);
-  if (groups.length) row.side.above.clear();
-  if (groups.length && !hasPrice(walk.table, row))
-    takeRow(walk.reading.accounts, row.sheet, row.at, row.side);
-  return groups.length > 0;
+  row.side.above.clear();
+  if (!hasPrice(walk.table, row))
+    takeRow(walk.reading.accounts, { ...row.side, sheet: row.sheet, at: row.at });
+  return true;
 };
 
 // The blocks of a header keep what the ones before it said: it is the same one again, on another page.
@@ -85,7 +85,7 @@ const sideOf = (
 };
 
 const takeTitles = ({ reading: { accounts }, sheet }: Walk, { at, height, from, to }: HeaderPlace): void => {
-  for (let row = at; row < at + height; row += 1) takeHeader(accounts, sheet, row, { from, to });
+  for (let row = at; row < at + height; row += 1) takeHeader(accounts, { sheet, at: row, from, to });
 };
 
 // The groups over the first header of a table, if the recipe says there are.

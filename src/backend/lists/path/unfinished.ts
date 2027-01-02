@@ -22,20 +22,31 @@ export const unanswered = async (db: Kysely<Database>): Promise<Unanswered> => {
 
 const anyone = "La puede contestar cualquiera que importe listas.";
 
-const textOf = async (db: Kysely<Database>, { shown, work }: StoredPath): Promise<[string, string]> => {
-  if (shown.kind === "question") {
+type Texts = [text: string, next: string];
+
+const working: () => Texts = () => ["La estamos procesando.", "Avisamos cuando termine."];
+
+type Waiting = Exclude<ShownStep["kind"], "imported">;
+
+const texts: {
+  [Kind in Waiting]: (shown: Extract<ShownStep, { kind: Kind }>, who: string | null) => Texts;
+} = {
+  ...{ queued: working, processing: working },
+  question: (shown, who) => {
     const { ask } = variantOf(shown, 0).question;
-    const who = work.unknownBy && (await personName(db, work.unknownBy));
     return [who ? `${ask} ${who} no sabe.` : ask, anyone];
-  }
-  if (shown.kind === "older") return ["Es más vieja que la lista vigente.", anyone];
-  if (shown.kind === "noKey")
-    return [
-      "Falta la clave de la inteligencia artificial para aprender este formato.",
-      `${shown.who} la puede cargar.`,
-    ];
-  if (shown.kind === "failed") return [shown.why, shown.advice];
-  return ["La estamos procesando.", "Avisamos cuando termine."];
+  },
+  older: () => ["Es más vieja que la lista vigente.", anyone],
+  noKey: ({ who }) => [
+    "Falta la clave de la inteligencia artificial para aprender este formato.",
+    `${who} la puede cargar.`,
+  ],
+  failed: ({ why, advice }) => [why, advice],
+};
+
+const textOf = async (db: Kysely<Database>, { shown, work }: StoredPath): Promise<Texts> => {
+  const who = work.unknownBy && (await personName(db, work.unknownBy));
+  return texts[shown.kind as Waiting](shown as never, who);
 };
 
 export const unfinishedSheets = async (db: Kysely<Database>, now: Date): Promise<UnfinishedSheet[]> => {

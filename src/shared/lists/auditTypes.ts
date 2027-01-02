@@ -61,7 +61,7 @@ export const auditTypes: AuditTypeDeclaration[] = [
     id: "lists.recipeRedone",
     text: () => "Pidió aprender de nuevo a leer la lista de un proveedor",
     group,
-    icon: "redo-2",
+    icon: "rows-3",
     tone: "plain",
   },
   {
@@ -75,7 +75,7 @@ export const auditTypes: AuditTypeDeclaration[] = [
     id: "lists.priceDoubted",
     text: (entry) => `Avisó que el precio de ${targetName(entry, "product", "un producto")} está mal`,
     group,
-    icon: "hash",
+    icon: "info",
     tone: "plain",
   },
   {

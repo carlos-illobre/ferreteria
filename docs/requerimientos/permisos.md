@@ -28,7 +28,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | Productos y ficha (P-02, P-03) | `products.view` | Ver productos | Buscar productos y ver su ficha: precio, cómo se forma, stock, ubicación e historial. | — | Encargado, Gerente | CU-06, CU-07, CU-08 |
 | | `products.edit` | Cambiar productos | Asociar códigos de barras, sacar fotos, cambiar ubicación y mínimo, elegir el % de ganancia y la unidad en que se vende, y dar de baja unidades, desde cualquier pantalla. | `products.view` | Encargado | CU-06, CU-08, CU-11 |
 | Planillas e Historial (P-12, P-12b) | `lists.view` | Ver las planillas | Ver la última lista de cada proveedor, con sus precios, y buscar en ella. | — | Encargado, Gerente | CU-27 |
-| | `lists.import` | Listas de precios | Importar y descargar planillas, contestar lo que preguntan, y ver el historial de precios. | `lists.view` | Encargado | CU-04 |
+| | `lists.import` | Listas de precios | Importar y descargar planillas, y ver el historial de precios. | `lists.view` | Encargado | CU-04 |
 | Inventario (P-06) | `count.save` | Contar stock | Ver el avance del inventario y cargar lo contado. | — | Encargado | CU-11 |
 | Recepción (P-07) | `receive.save` | Recibir mercadería | Sacar la foto del remito, revisarlo y sumar la mercadería al stock. | — | Encargado | CU-13 |
 | Pedidos (P-08, P-09) | `orders.manage` | Pedidos | Ver, armar, mandar, cancelar y borrar pedidos a proveedores. | — | Encargado | CU-12 |

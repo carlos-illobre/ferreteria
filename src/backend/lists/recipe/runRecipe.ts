@@ -14,7 +14,8 @@ import {
   type RecipeRow,
 } from "./reading";
 import { oddRows, type OddRow } from "./oddRows";
-import { readProduct, type DatumFault } from "./readProduct";
+import type { DatumFault } from "./placing";
+import { readProduct } from "./readProduct";
 import { readSource } from "./readSource";
 import { holds } from "./holds";
 import { RowError } from "./recipeError";
@@ -85,7 +86,8 @@ const lookupTable = (reading: Reading, lookup: RecipeLookup): LookupTable => {
     if (key === "") continue;
     const [found, known] = [lookupRow(lookup, row), table.get(key)];
     if (!known) table.set(key, found);
-    else if (isSameRow(known, found)) takeRow(reading.accounts, row.sheet, row.at, row.side);
+    else if (isSameRow(known, found))
+      takeRow(reading.accounts, { ...row.side, sheet: row.sheet, at: row.at });
   }
   return table;
 };
@@ -107,7 +109,7 @@ type Read = Pick<RecipeReading, "list" | "unread" | "skipped">;
 
 // A row it can not read goes to the unread ones with its reason.
 const readRow = (block: RecipeBlock, row: RecipeRow, read: Read): void => {
-  takeRow(row.reading.accounts, row.sheet, row.at, row.side);
+  takeRow(row.reading.accounts, { ...row.side, sheet: row.sheet, at: row.at });
   keepFilled(row);
   try {
     const { product, faults } = readProduct(block, row);

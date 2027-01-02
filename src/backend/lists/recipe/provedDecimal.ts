@@ -10,13 +10,9 @@ import type { Decimal } from "./recipeTypes";
 const fewest = 3;
 
 const provedBy = (cells: SheetCell[]): Decimal => {
-  const count = { ",": 0, ".": 0 };
-  for (const cell of cells) {
-    const mark = typeof cell === "string" ? decimalsOf(cell) : null;
-    if (mark) count[mark] += 1;
-  }
-  if (count["."] === 0 && count[","] >= fewest) return ",";
-  return count[","] === 0 && count["."] >= fewest ? "." : "auto";
+  const marks = cells.flatMap((cell) => (typeof cell === "string" ? (decimalsOf(cell) ?? []) : []));
+  const [first] = marks;
+  return first && marks.length >= fewest && marks.every((mark) => mark === first) ? first : "auto";
 };
 
 const columnDecimal = ({ book, decimals }: Reading, { tab, column }: CellPlace): Decimal => {

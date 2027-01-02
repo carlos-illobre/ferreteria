@@ -53,6 +53,14 @@ const unitOf = (listed: ListedProduct["unit"], had: HadUnit | undefined): HadUni
     ? { unit: had.unit, unit_content_milli: had.unit_content_milli }
     : { unit: listed, unit_content_milli: null };
 
+const placeOf = ({
+  sheet: list_sheet,
+  place,
+}: ListedProduct): Pick<ListFields, "list_sheet" | "list_row" | "list_cells"> =>
+  place
+    ? { list_sheet, list_row: place.row, list_cells: JSON.stringify(place.columns) }
+    : { list_sheet, list_row: null, list_cells: null };
+
 export const listFields = (
   product: ListedProduct,
   terms: ListTerms,
@@ -72,9 +80,7 @@ export const listFields = (
   offer_until_day: product.offerUntilDay,
   ...unitOf(product.unit, had),
   status: product.listPriceE4 <= terms.symbolicE4 ? "notForSale" : "listed",
-  list_sheet: product.sheet,
-  list_row: product.place?.row ?? null,
-  list_cells: product.place ? JSON.stringify(product.place.columns) : null,
+  ...placeOf(product),
   is_price_kept: 0,
   // RF-LP-09: with the zeros the list gives it now.
   code: product.code,

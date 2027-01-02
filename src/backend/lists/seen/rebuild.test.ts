@@ -8,7 +8,7 @@ import { recipeWith } from "../recipe/recipeFixtures";
 import type { RecipeFields } from "../recipe/recipeTypes";
 import { runRecipe, type RecipeReading } from "../recipe/runRecipe";
 import { seenBook, type SeenBook } from "./seenBook";
-import { rebuild, unseenTitles } from "./rebuild";
+import { rebuild } from "./rebuild";
 
 interface Read {
   reading: RecipeReading;
@@ -59,7 +59,6 @@ it("RF-LP-22: with hidden columns before the price, merged headings and the shee
   const moved = await readFile(workbook(rows, nothing, "C4"), "xlsx");
   expect(moved.reading.list.products[0]?.place).toMatchObject({ row: 5, columns: { code: [2], price: [5] } });
   expect(wrong(moved)).toEqual([]);
-  expect(unseenTitles(moved.seen, moved.reading.tables)).toEqual([]);
 });
 
 it("RF-LP-22: only the rounding of the cell's own format is allowed; General shows it all", async () => {
@@ -128,17 +127,13 @@ it("RF-LP-22: what was divided, or consulted in another table, is checked where 
   const data = (one: typeof changed): string[] =>
     rebuild(read.seen, [one]).mismatches.map(({ datum }) => datum);
   expect(data(changed)).toEqual(["price", "offer"]);
-  const { place: _, ...without } = changed;
-  expect(data(without as typeof changed)).toEqual(["code", "name", "price", "offer"]);
+  const nowhere = { ...changed };
+  delete nowhere.place;
+  expect(data(nowhere)).toEqual(["code", "name", "price", "offer"]);
 });
 
-it("RF-LP-22: a title over the prices that is not the one seen", async () => {
+it("RF-LP-22: what a person sees of a row; of another sheet or row, nothing", async () => {
   const read = await readFile(workbook([head, ["A1", "Martillo", 10]]), "xlsx");
-  const tables = read.reading.tables.map((table) => ({
-    ...table,
-    titles: new Map([...table.titles, [2, "Precio sugerido"]]),
-  }));
-  expect(unseenTitles(read.seen, tables)).toEqual(["Precio sugerido"]);
   expect(read.seen.marksOf({ tab: "Otra", row: 1, column: 1 }).size).toBe(0);
   expect(read.seen.rowAt("Lista", 2)?.map(({ text }) => text)).toEqual(["A1", "Martillo", "10"]);
   expect(read.seen.rowAt("Lista", 99)).toBeNull();

@@ -2,9 +2,6 @@
 // cell. It starts from the numbers, never from a text kept from the sheet, so it can not repeat a mistake of the reading. What it
 // does not see is the meaning: the suggested price taken as the cost rebuilds just as well.
 import type { CellPlace, ParsedList, ProductDatum } from "../parsedList";
-import type { TableColumns } from "../recipe/accounts";
-import { foldText } from "../recipe/foldText";
-import { placeIn } from "../recipe/reading";
 import type { SeenBook } from "./seenBook";
 import {
   showsAmount,
@@ -59,14 +56,19 @@ const writers: Partial<Record<ProductDatum, Writer>> = {
   offer: ({ offerPriceE4, place }) => amountOf(offerPriceE4, place?.offer),
 };
 
-const ownCells = ({ place, sheet: tab }: UsedProduct, datum: ProductDatum): CellPlace[] =>
-  (place?.columns[datum] ?? []).map((column) => ({ tab, row: place?.row as number, column }));
+// The columns of its row and the cells of other tables.
+const dataCells = ({ place, sheet: tab }: UsedProduct, datum: ProductDatum): CellPlace[] => {
+  if (!place) return [];
+  const { row, columns, far } = place;
+  const own = (columns[datum] ?? []).map((column) => ({ tab, row, column }));
+  return own.concat(far[datum] ?? []);
+};
 
-// Its amounts say exactly which cells; the rest, the columns of its row and the cells of other tables.
+// Its amounts say exactly which cells.
 const cellsOf = (product: UsedProduct, datum: ProductDatum): CellPlace[] => {
   const { place } = product;
-  if (datum === "price" || datum === "offer") return place?.[datum]?.cells ?? [];
-  return [...ownCells(product, datum), ...(place?.far[datum] ?? [])];
+  const amounts = { price: place?.price, offer: place?.offer };
+  return datum in amounts ? (amounts[datum as keyof typeof amounts]?.cells ?? []) : dataCells(product, datum);
 };
 
 // Without them, nobody could check it.
@@ -78,6 +80,13 @@ const shownCells = (seen: SeenBook, places: CellPlace[]): ShownCell[] =>
     return text === null ? [] : [{ text, marks: seen.marksOf(place) }];
   });
 
+const textIn = (cells: ShownCell[]): string | null => cells.map(({ text }) => text).join(" · ") || null;
+
+const isShown = (cells: ShownCell[], shows: (cells: ShownCell[]) => boolean): boolean =>
+  cells.length > 0 && shows(cells);
+
+const nothing: Rebuilt = { cellCount: 0, mismatches: [] };
+
 const rebuildDatum = (
   seen: SeenBook,
   product: UsedProduct,
@@ -86,19 +95,21 @@ const rebuildDatum = (
   const shows = writer(product);
   const places = cellsOf(product, datum);
   // One that comes from a heading or from the recipe itself has no cell.
-  if (!shows || (!places.length && !neededData.has(datum))) return { cellCount: 0, mismatches: [] };
+  const isWritten = places.length > 0 || neededData.has(datum);
+  if (!shows || !isWritten) return nothing;
   const cells = shownCells(seen, places);
-  const cellCount = Math.max(1, places.length);
-  if (cells.length && shows(cells)) return { cellCount, mismatches: [] };
-  const text = cells.map((cell) => cell.text).join(" · ") || null;
-  return { cellCount, mismatches: [{ code: product.code, datum, seen: text }] };
+  const isSame = isShown(cells, shows);
+  return {
+    cellCount: Math.max(1, places.length),
+    mismatches: isSame ? [] : [{ code: product.code, datum, seen: textIn(cells) }],
+  };
 };
 
 const untilMismatch = (seen: SeenBook, product: UsedProduct): Mismatch[] => {
   const { offerUntilDay: day, code } = product;
-  const cells = shownCells(seen, [...ownCells(product, "offer"), ...(product.place?.far.offer ?? [])]);
+  const cells = shownCells(seen, dataCells(product, "offer"));
   if (day === null || showsNumbers(cells, dayText(day).replace("/", " "))) return [];
-  return [{ code, datum: "offer", seen: cells.map(({ text }) => text).join(" · ") || null }];
+  return [{ code, datum: "offer", seen: textIn(cells) }];
 };
 
 export const rebuild = (seen: SeenBook, products: UsedProduct[]): Rebuilt => {
@@ -114,16 +125,3 @@ export const rebuild = (seen: SeenBook, products: UsedProduct[]): Rebuilt => {
   }
   return total;
 };
-
-// The titles of the columns with a datum that the view does not show over its rows.
-export const unseenTitles = (seen: SeenBook, tables: TableColumns[]): string[] =>
-  tables.flatMap(({ sheet, at, height, titles, used }) =>
-    [...used].flatMap((column) => {
-      const title = titles.get(column);
-      if (title === undefined) return [];
-      const shown = Array.from({ length: height }, (_, down) =>
-        seen.textAt(placeIn(sheet, at + down, column)),
-      );
-      return shown.some((text) => text !== null && foldText(text) === foldText(title)) ? [] : [title];
-    }),
-  );

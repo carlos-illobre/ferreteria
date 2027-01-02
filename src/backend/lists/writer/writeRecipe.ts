@@ -4,7 +4,7 @@ import type { StartContext } from "@backend/app/featureModules";
 import type { SheetFileKind } from "@backend/app/sheetApart";
 import { askWriter } from "@backend/reading/askWriter";
 import type { WriterInUse } from "@backend/reading/writerInUse";
-import type { ReadSheet } from "../apart/jobTypes";
+import type { ReadSheet, SheetJobAnswer } from "../apart/jobTypes";
 import { readApart } from "../apart/readApart";
 import type { Recipe } from "../recipe/recipeTypes";
 import type { Telling } from "../recipeStore";
@@ -75,6 +75,9 @@ const faultsOf = ({ unread, left, products }: ReadSheet): string | null => {
   );
 };
 
+const whyNot = (answer: SheetJobAnswer): string =>
+  (answer.kind === "none" && answer.fault) || "No se pudo leer.";
+
 // What the recipe does with the whole sheet; null: nothing to correct.
 const tryOut = async (
   { bytes, kind, fileName }: SheetToWrite,
@@ -83,8 +86,7 @@ const tryOut = async (
   const draft = { id: null, formatId: "draft", recipe, second: recipe, rulings: [] };
   const input = { fileName, recipes: [draft], inForce: {}, rulings: [], isByReader: false, isDraft: true };
   const answer = await readApart(bytes, kind, input);
-  if (answer.kind !== "read")
-    return { isReading: false, fault: answer.kind === "none" ? answer.fault : "No se pudo leer." };
+  if (answer.kind !== "read") return { isReading: false, fault: whyNot(answer) };
   return { isReading: true, fault: faultsOf(answer.sheet) };
 };
 
@@ -95,6 +97,39 @@ interface Trying {
   good: { recipe: Recipe; doubts: WriterDoubt[] } | null;
 }
 
+type WithoutCalls<Kind> = Kind extends unknown ? Omit<Kind, "calls"> : never;
+type Ended = WithoutCalls<WrittenRecipe>;
+
+const goodOr = ({ good }: Trying, other: Ended): Ended => (good ? { kind: "written", ...good } : other);
+
+const tryWritten = async (
+  { recipe, doubts }: NonNullable<Trying["good"]>,
+  [sheet, trying]: [SheetToWrite, Trying],
+): Promise<Ended | null> => {
+  const { isReading, fault } = await tryOut(sheet, recipe);
+  Object.assign(trying, { before: recipe, fault });
+  if (isReading) trying.good = { recipe, doubts };
+  return fault === null ? { kind: "written", recipe, doubts } : null;
+};
+
+// One answer of the AI, tried with the whole sheet; null: it is asked again, with what failed.
+const tryOnce = async (
+  run: StartContext,
+  writer: WriterInUse,
+  [sheet, trying]: [SheetToWrite, Trying],
+): Promise<Ended | null> => {
+  const text = askText(sheet, [trying.before, trying.fault]);
+  const said = await askWriter(run, writer, { rules: recipeGuide, text, schema: writerSchema });
+  if (said.kind !== "answered") return goodOr(trying, { kind: said.kind });
+  const answer = readAnswer(said.output);
+  if (answer.kind === "cannot") return answer;
+  if (answer.kind === "wrong") {
+    trying.fault = answer.fault;
+    return null;
+  }
+  return tryWritten(answer, [sheet, trying]);
+};
+
 export const writeRecipe = async (
   run: StartContext,
   writer: WriterInUse,
@@ -102,24 +137,8 @@ export const writeRecipe = async (
 ): Promise<WrittenRecipe> => {
   const trying: Trying = { before: null, fault: sheet.fault, good: null };
   for (let calls = 1; calls <= writerLimits.tries; calls += 1) {
-    const text = askText(sheet, [trying.before, trying.fault]);
-    const said = await askWriter(run, writer, { rules: recipeGuide, text, schema: writerSchema });
-    if (said.kind !== "answered") {
-      if (trying.good) break;
-      return { kind: said.kind, calls };
-    }
-    const answer = readAnswer(said.output);
-    if (answer.kind === "cannot") return { kind: "cannot", why: answer.why, calls };
-    if (answer.kind === "wrong") {
-      trying.fault = answer.fault;
-      continue;
-    }
-    const { recipe, doubts } = answer;
-    const { isReading, fault } = await tryOut(sheet, recipe);
-    if (isReading) trying.good = { recipe, doubts };
-    if (isReading && !fault) return { kind: "written", recipe, doubts, calls };
-    Object.assign(trying, { before: recipe, fault });
+    const ended = await tryOnce(run, writer, [sheet, trying]);
+    if (ended) return { ...ended, calls };
   }
-  const calls = writerLimits.tries;
-  return trying.good ? { kind: "written", ...trying.good, calls } : { kind: "noGood", calls };
+  return { ...goodOr(trying, { kind: "noGood" }), calls: writerLimits.tries };
 };

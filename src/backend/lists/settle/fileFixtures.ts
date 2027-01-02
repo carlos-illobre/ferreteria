@@ -47,7 +47,7 @@ export const samples: Sample[] = [
   },
 ];
 
-type Reader = (library: typeof xlsx, file: unknown, limits: unknown, add: () => void) => unknown;
+type Reader = (...given: [library: typeof xlsx, file: unknown, limits: unknown, add: () => void]) => unknown;
 
 const readerOf = (code: string): Reader =>
   runInThisContext(`(() => { const before = globalThis.readSheet; ${code};

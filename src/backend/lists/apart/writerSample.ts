@@ -28,14 +28,16 @@ const shapeOf = (row: Row): string => row.map(kindOf).join("");
 const chosenRows = ({ rows }: Tab): number[] => {
   const seen = new Map<string, number>();
   const step = Math.max(1, Math.floor(rows.length / spreadRows));
-  return rows.flatMap((row, at) => {
-    if (!row.some(isFilled)) return [];
+  const isSpread = (at: number): boolean => at < firstRows || at >= rows.length - lastRows || at % step === 0;
+  const isNewShape = (row: Row): boolean => {
     const shape = shapeOf(row);
-    const times = seen.get(shape) ?? 0;
-    seen.set(shape, times + 1);
-    const isEnd = at < firstRows || at >= rows.length - lastRows;
-    return isEnd || times < perShape || at % step === 0 ? [at] : [];
-  });
+    const times = (seen.get(shape) ?? 0) + 1;
+    seen.set(shape, times);
+    return times <= perShape;
+  };
+  return [...rows.entries()]
+    .filter(([at, row]) => row.some(isFilled) && (isNewShape(row) || isSpread(at)))
+    .map(([at]) => at);
 };
 
 const headOf = ({ rows }: Tab): number => {

@@ -21,11 +21,11 @@ const importSample = (fileName: string, priceColumn: number): Promise<ImportAnsw
 // One imports thousands of products, and each reading is a process of its own: slower than the default 5 s under a loaded machine.
 describe("the lists of the samples (CU-05)", { timeout: 60_000 }, () => {
   it.each([
-    ["lista_precios_ixnova_14-8-2026.xlsx", "IXNOVA", 38, 4],
-    ["Lista ERPA.xlsx", "ERPA", 98, 9],
+    { fileName: "lista_precios_ixnova_14-8-2026.xlsx", supplier: "IXNOVA", productCount: 38, priceColumn: 4 },
+    { fileName: "Lista ERPA.xlsx", supplier: "ERPA", productCount: 98, priceColumn: 9 },
   ])(
-    "RF-LP-03 RF-LP-22: %s is imported as %s's list, the same as its old reader and with its cells checked",
-    async (fileName, supplier, productCount, priceColumn) => {
+    "RF-LP-03 RF-LP-22: $fileName is imported as $supplier's list, the same as its old reader and with its cells checked",
+    async ({ fileName, supplier, productCount, priceColumn }) => {
       expect(await importSample(fileName, priceColumn)).toMatchObject({
         kind: "imported",
         list: { supplier, productCount, checkedCells: expect.any(Number) },

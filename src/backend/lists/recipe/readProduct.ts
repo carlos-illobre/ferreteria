@@ -1,7 +1,7 @@
 // RF-LP-11 RF-LP-13 RF-LP-16 RF-LP-22, ADR-0067 §1: the product of a row, as the recipe's fields say, and where each datum was.
 // What can not be read for sure is a fault with its reason: the row counts as unread, and a person is asked for that datum
 // (RF-LP-21). Without a code or a name there is no product: a RowError.
-import type { ParsedList, ProductDatum, ProductPlace } from "../parsedList";
+import type { ParsedList, ProductDatum } from "../parsedList";
 import { cellText } from "../cellText";
 import { isFilled } from "./cleanCell";
 import { holds } from "./holds";
@@ -10,7 +10,8 @@ import { priceOf, type PriceTerms } from "./priceOf";
 import { currencyOf } from "./readAmount";
 import { barcodesOf, unitOf, unitsOf, vatRateOf } from "./readData";
 import { RowError } from "./recipeError";
-import { placeIn, type RecipeRow } from "./reading";
+import { placing, type DatumFault, type Placing } from "./placing";
+import type { RecipeRow } from "./reading";
 import { readSource } from "./readSource";
 import type { PriceSpec, RecipeBlock, RecipeFields, Source } from "./recipeTypes";
 
@@ -68,12 +69,6 @@ const offerOf = (
   return offerPriceE4 === null ? noOffer : { offerPriceE4, offerUntilDay: untilOf(offer.until, row) };
 };
 
-// A datum of a product that could not be read.
-export interface DatumFault {
-  datum: ProductDatum;
-  reason: string;
-}
-
 export interface ReadProduct {
   // What failed is null; its price, 0.
   product: Product;
@@ -91,47 +86,11 @@ const missingIn = ({ product, faults }: ReadProduct, required: RecipeBlock["requ
     .map((name) => ({ datum: needs[name], reason: `${name}: está vacío y la receta lo pide` }))
     .filter(({ datum }) => faults.every((fault) => fault.datum !== datum));
 
-type ReadDatum = <Datum>(datum: ProductDatum, read: () => Datum) => Datum | null;
-
-interface Placing {
-  read: ReadDatum;
-  place: ProductPlace;
-  faults: DatumFault[];
-}
-
-// Reads each datum and keeps the columns it came from, or why it could not.
-const placing = (row: RecipeRow): Placing => {
-  const place: ProductPlace = {
-    row: placeIn(row.sheet, row.at, 0).row,
-    ...{ price: null, offer: null, columns: {}, far: {} },
-  };
-  const faults: DatumFault[] = [];
-  const tried = <Datum>(datum: ProductDatum, from: () => Datum): Datum | null => {
-    try {
-      return from();
-    } catch (error) {
-      if (!(error instanceof RowError) || datum === "code" || datum === "name") throw error;
-      faults.push({ datum, reason: error.message });
-      return null;
-    }
-  };
-  const read: ReadDatum = (datum, from) => {
-    row.seen.clear();
-    row.farCells.length = 0;
-    const value = tried(datum, from);
-    const columns = [...row.seen].filter((column) => isFilled(row.cells[column]));
-    row.seen.forEach((column) => row.side.columns.used.add(column));
-    if (datum === "code") row.seen.forEach((column) => row.side.columns.codes.add(column));
-    if (columns.length) place.columns[datum] = columns.map((column) => placeIn(row.sheet, 0, column).column);
-    if (row.farCells.length) place.far[datum] = [...row.farCells];
-    return value;
-  };
-  return { read, place, faults };
-};
-
 // From the prices, one is no pack.
 const packShown = (source: Source | undefined, units: number | null): number | null =>
   typeof source === "object" && source.packFromPrices && units === 1 ? null : units;
+
+const ratesOf = ({ currency }: RecipeFields): PriceTerms["rates"] => currency?.rates ?? {};
 
 const moneyOf = (
   { fields }: RecipeBlock,
@@ -139,13 +98,16 @@ const moneyOf = (
   { read, place }: Placing,
 ): Pick<Product, "unitsPerPack" | "listPriceE4" | "supplierPriceE4" | "offerPriceE4" | "offerUntilDay"> => {
   const units = read("pack", () => unitsOf(fields.unitsPerPack, row));
-  const terms = { rates: fields.currency?.rates ?? {}, unitsPerPack: units };
+  const found = (name: string, spec: PriceSpec): ReturnType<typeof priceOf> => {
+    const currency = currencyIn(fields.currency, row);
+    return named(name, () => priceOf(spec, row, { rates: ratesOf(fields), unitsPerPack: units, currency }));
+  };
   const price: PriceReader = (name, spec) => {
     if (spec === undefined) return null;
-    const currency = currencyIn(fields.currency, row);
-    const found = named(name ?? "suggestedPrice", () => priceOf(spec, row, { ...terms, currency }));
-    if (found && name) place[name] = found.place;
-    return found && found.e4;
+    const amount = found(name ?? "suggestedPrice", spec);
+    if (!amount) return null;
+    if (name) place[name] = amount.place;
+    return amount.e4;
   };
   const listPrice = (): number => {
     const priceE4 = price("price", fields.price);
@@ -156,7 +118,8 @@ const moneyOf = (
     unitsPerPack: packShown(fields.unitsPerPack, units),
     listPriceE4: read("price", listPrice) ?? 0,
     supplierPriceE4: read("suggested", () => price(null, fields.suggestedPrice)),
-    ...(read("offer", () => offerOf(fields.offer, row, price)) ?? noOffer),
+    ...noOffer,
+    ...read("offer", () => offerOf(fields.offer, row, price)),
   };
 };
 

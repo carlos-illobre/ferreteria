@@ -1,6 +1,6 @@
 // RF-LP-21 ADR-0067 §8: the value of the cell a person pointed at, in each of the rows it is about: as it is seen, never written.
 import type { Settling } from "./settling";
-import type { CellPlace, ProductDatum } from "../parsedList";
+import type { AmountPlace, CellPlace, ProductDatum } from "../parsedList";
 import { columnKey } from "../recipe/tableColumns";
 import { placeIn } from "../recipe/reading";
 import { shownNumbers } from "../seen/shownNumbers";
@@ -24,7 +24,11 @@ export const titleOver = (
 };
 
 // Where the supplier moved it, it is found by its title.
-const columnIn = (settling: Settling, { title, column }: Cell, tab: string, row: number): number | null => {
+const columnIn = (
+  settling: Settling,
+  { title, column }: Cell,
+  { tab, row }: Pick<CellPlace, "tab" | "row">,
+): number | null => {
   if (title === null) return column;
   const cells = settling.seen.rowAt(tab, row) ?? [];
   const found = cells.find((cell) => {
@@ -53,20 +57,28 @@ const writes: Partial<Record<ProductDatum, Write>> = {
   },
 };
 
+// The cell it was read from already: of a pack, or in dollars, it is the same sum.
+const scaleAt = (read: AmountPlace | null, { row, column }: CellPlace): number =>
+  read?.cells.some((cell) => cell.column === column && cell.row === row) ? read.scale : 1;
+
 function withAmount(
   product: Product,
   datum: "price" | "offer",
   { value, cell }: { value: number; cell: CellPlace },
 ): Product | null {
   if (!(value > 0) || !product.place) return null;
-  // The cell it was read from already: of a pack, or in dollars, it is the same sum.
-  const read = product.place[datum];
-  const isSame = read?.cells.some(({ column, row }) => column === cell.column && row === cell.row) ?? false;
-  const scale = isSame ? (read?.scale ?? 1) : 1;
+  const scale = scaleAt(product.place[datum], cell);
   const e4 = Math.round(value * scale * 10_000);
   const place = { ...product.place, [datum]: { cells: [cell], scale } };
-  return { ...product, place, ...(datum === "price" ? { listPriceE4: e4 } : { offerPriceE4: e4 }) };
+  return { ...product, place, [datum === "price" ? "listPriceE4" : "offerPriceE4"]: e4 };
 }
+
+const cellOf = (settling: Settling, { sheet: tab, place }: Product, choice: Cell): CellPlace | null => {
+  if (!place) return null;
+  const { row } = place;
+  const column = columnIn(settling, choice, { tab, row });
+  return column === null ? null : { tab, row, column };
+};
 
 // The product with that cell as its datum; null: in its row it is no such value.
 export const withCell = (
@@ -74,10 +86,8 @@ export const withCell = (
   product: Product,
   { datum, choice }: { datum: ProductDatum; choice: Cell },
 ): Product | null => {
-  const { sheet: tab, place } = product;
-  const column = place ? columnIn(settling, choice, tab, place.row) : null;
-  if (!place || column === null) return null;
-  const cell = { tab, row: place.row, column };
+  const cell = cellOf(settling, product, choice);
+  if (!cell) return null;
   const value = amountAt(settling, cell);
   return value === null ? null : (writes[datum]?.(product, value, cell) ?? null);
 };

@@ -13,7 +13,7 @@ import { ApiError } from "@modules/request-guard/server/apiError";
 import { askGithubLater, type AwaitingParser } from "./askGithubLater";
 import { dropUnreadable } from "./dropUnreadable";
 import { movePath } from "./path/movePath";
-import { findPath } from "./path/pathStore";
+import { findPath, type StoredPath } from "./path/pathStore";
 import { newWork, type PathRun, type SheetRow, type ShownStep } from "./path/pathTypes";
 import { sheetLock } from "./path/sheetLock";
 import { writerQueue } from "./path/writerQueue";
@@ -39,12 +39,15 @@ const isAwaitingParser = (sheet: SheetRow): sheet is SheetRow & { parser_issue_n
 // One whose recipe is being written goes on where it was (writerQueue), and one that failed would only fail again.
 const atRest = new Set<ShownStep["kind"]>(["queued", "processing", "failed"]);
 
+// One of before this path has done nothing yet.
+const startOf = (path: StoredPath | null): Pick<PathRun, "work" | "userId"> =>
+  path ? { work: path.work, userId: path.userId } : { work: newWork(), userId: null };
+
 const goOn = async (start: StartContext, sheet: SheetRow): Promise<AwaitingParser[]> => {
   const path = await findPath(start.db, sheet.id);
   const awaiting = isAwaitingParser(sheet) ? [{ id: sheet.id, issue: sheet.parser_issue_number }] : [];
   if (path && atRest.has(path.shown.kind)) return awaiting;
-  const run: PathRun = { ...start, sheet, work: path?.work ?? newWork(), userId: path?.userId ?? null };
-  const { kind } = await movePath(run);
+  const { kind } = await movePath({ ...start, ...startOf(path), sheet });
   return kind === "imported" ? [] : awaiting;
 };
 

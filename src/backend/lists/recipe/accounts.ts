@@ -51,14 +51,20 @@ const entry = <Key, Value>(map: Map<Key, Value>, key: Key, make: () => Value): V
 
 export const wholeRow: RowPart = { from: 0, to: Infinity };
 
-export const takeRow = ({ taken }: Accounts, sheet: BookSheet, at: number, part: RowPart): void => {
+// Some cells of a row of a sheet, from 0.
+export interface PartOfRow extends RowPart {
+  sheet: BookSheet;
+  at: number;
+}
+
+export const takeRow = ({ taken }: Accounts, { sheet, at, from, to }: PartOfRow): void => {
   const rows = entry(taken, sheet, () => new Map<number, RowPart[]>());
-  entry(rows, at, () => []).push({ from: part.from, to: part.to });
+  entry(rows, at, () => []).push({ from, to });
 };
 
-export const takeHeader = (accounts: Accounts, sheet: BookSheet, at: number, part: RowPart): void => {
-  entry(accounts.headers, sheet, () => new Set<number>()).add(at);
-  takeRow(accounts, sheet, at, part);
+export const takeHeader = (accounts: Accounts, part: PartOfRow): void => {
+  entry(accounts.headers, part.sheet, () => new Set<number>()).add(part.at);
+  takeRow(accounts, part);
 };
 
 export const skipRow = ({ skipped }: Accounts, sheet: BookSheet, at: number): void =>

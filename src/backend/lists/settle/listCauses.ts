@@ -6,21 +6,26 @@ import type { InForceProduct } from "./inForce";
 import { askWhole } from "./leftCauses";
 import { caseOf, groupBy, rulingOf, type Settling } from "./settling";
 
+const rowOf = ({ row }: InForceProduct): number => row ?? 0;
 const orderOf = (one: InForceProduct, other: InForceProduct): number =>
-  (one.sheet ?? "").localeCompare(other.sheet ?? "") || (one.row ?? 0) - (other.row ?? 0);
+  (one.sheet ?? "").localeCompare(other.sheet ?? "") || rowOf(one) - rowOf(other);
 
-// Whether a whole stretch of the list before, or a whole brand, is missing.
-const isStretch = (products: InForceProduct[], isGone: (code: string) => boolean): boolean => {
+type IsGone = (product: InForceProduct) => boolean;
+
+const hasRun = (products: InForceProduct[], isGone: IsGone): boolean => {
   const ordered = products.filter(({ row }) => row !== null).sort(orderOf);
   let run = 0;
-  for (const { code } of ordered) {
-    run = isGone(code) ? run + 1 : 0;
-    if (run >= importRules.fewestGone) return true;
-  }
-  const brands = groupBy(products, ({ brand }) => brand ?? "");
-  return [...brands.values()].some(
-    (one) => one.length >= importRules.fewestInRun && one.every(({ code }) => isGone(code)),
-  );
+  return ordered.some((one) => {
+    run = isGone(one) ? run + 1 : 0;
+    return run >= importRules.fewestGone;
+  });
+};
+
+// Whether a whole stretch of the list before, or a whole brand, is missing.
+const isStretch = (products: InForceProduct[], isGone: IsGone): boolean => {
+  const brands = [...groupBy(products, ({ brand }) => brand ?? "").values()];
+  const isBrand = brands.some((one) => one.length >= importRules.fewestInRun && one.every(isGone));
+  return isBrand || hasRun(products, isGone);
 };
 
 export const goneProducts = ({ before, products, kept, waiting }: Settling): InForceProduct[] =>
@@ -33,7 +38,8 @@ const goneCause = (settling: Settling): void => {
   const codes = new Set(gone.map(({ code }) => code));
   const all = [...settling.before.values()];
   const isMuch = all.length >= importRules.fewest && gone.length > all.length * (1 - importRules.keptShare);
-  if (isAnswered(settling, "gone") || (!isMuch && !isStretch(all, (code) => codes.has(code)))) return;
+  const isAsked = isMuch || isStretch(all, ({ code }) => codes.has(code));
+  if (isAnswered(settling, "gone") || !isAsked) return;
   askWhole(settling, {
     kind: "gone",
     reason: `Faltan ${gone.length} de los ${all.length} productos de la lista vigente.`,
@@ -78,16 +84,20 @@ const isVatStep = (moved: Moved[]): boolean =>
       moved.length * importRules.keptShare,
   );
 
-// isWithVat: as the sheet says it, by each reading; null: it does not.
+// isWithVat as the sheet says it, by each reading (null: it does not): they differ, or it is not the one of the list in force.
+const isOtherVat = ({ inForce }: Settling, said: (boolean | null)[]): boolean => {
+  const known = [...said, ...(inForce ? [inForce.isWithVat] : [])].filter((one) => one !== null);
+  const isOnlySecond = said[0] === null && said.some((one) => one !== null);
+  return isOnlySecond || new Set(known).size > 1;
+};
+
 const vatCause = (settling: Settling, moved: Moved[], said: (boolean | null)[]): void => {
-  const { inForce } = settling;
-  const [first = null, second = null] = said;
-  const differ = second !== null && first !== second;
-  const isOther = inForce !== null && first !== null && first !== inForce.isWithVat;
-  if (isAnswered(settling, "vat") || !(differ || isOther || isVatStep(moved))) return;
+  const isStep = isVatStep(moved);
+  const isDoubted = isStep || isOtherVat(settling, said);
+  if (isAnswered(settling, "vat") || !isDoubted) return;
   askWhole(settling, {
     kind: "vat",
-    reason: isVatStep(moved)
+    reason: isStep
       ? "Casi todos los precios cambian en lo que suma o resta el IVA."
       : "No es seguro si los precios de esta lista incluyen IVA.",
     cases: moved.map(({ one }) => one),

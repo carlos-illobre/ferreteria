@@ -7,7 +7,7 @@ import type { Database } from "@backend/db/schema";
 import { businessDay } from "@backend/app/businessDay";
 import { newId } from "@backend/app/newId";
 import { openAnomaly } from "@backend/app/openAnomaly";
-import type { AppliedList } from "./applyList";
+import type { AppliedList } from "./applyInBulk";
 import { dayInName } from "./dayInName";
 
 export interface ImportRecord {

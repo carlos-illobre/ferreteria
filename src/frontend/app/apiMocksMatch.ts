@@ -1,4 +1,4 @@
-// ADR-0046: each feature's api.ts (and the requests of domain/LinkedPhone, OrderAdd and ProductEdits) exports the
+// ADR-0046: each feature's api.ts (and the requests of domain/LinkedPhone, OrderAdd, ProductEdits and ProductRow) exports the
 // same as its mocks/ twin, which mocks mode puts in its place: stores, previews and visual tests run on the mocks, the
 // app on the backend. tsc fails on the line of a pair that differs. Nothing imports this file.
 import type * as linkedPhoneApi from "@domain/LinkedPhone/linkedPhoneApi";
@@ -7,6 +7,8 @@ import type * as orderAddApi from "@domain/OrderAdd/orderAddApi";
 import type * as orderAddMocks from "@domain/OrderAdd/mocks/orderAddApi";
 import type * as productEditsApi from "@domain/ProductEdits/productEditsApi";
 import type * as productEditsMocks from "@domain/ProductEdits/mocks/productEditsApi";
+import type * as productRowApi from "@domain/ProductRow/productRowApi";
+import type * as productRowMocks from "@domain/ProductRow/mocks/productRowApi";
 import type * as adminApi from "@features/admin/api";
 import type * as adminMocks from "@features/admin/mocks/api";
 import type * as anomaliesApi from "@features/anomalies/api";
@@ -84,4 +86,5 @@ export type ApiMocksMatch = [
   Check<Same<typeof linkedPhoneApi, typeof linkedPhoneMocks>>,
   Check<Same<typeof orderAddApi, typeof orderAddMocks>>,
   Check<Same<typeof productEditsApi, typeof productEditsMocks>>,
+  Check<Same<typeof productRowApi, typeof productRowMocks>>,
 ];

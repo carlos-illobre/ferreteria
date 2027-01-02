@@ -1,7 +1,7 @@
 // RF-LP-21 ADR-0067 §8: the doubts over the rows as they were read: a datum that can not be read, a code twice with two prices, cells
 // out of place, and a value that is not the one seen in the row.
 import type { ProductDatum } from "../parsedList";
-import type { DatumFault } from "../recipe/readProduct";
+import type { DatumFault } from "../recipe/placing";
 import { rebuild } from "../seen/rebuild";
 import type { Product } from "./causeTypes";
 import { datumText } from "./datumText";
@@ -22,13 +22,16 @@ const faultsOf = ({ reading }: Settling): Map<Product, DatumFault[]> =>
 export const enterProducts = (settling: Settling): void => {
   const faults = faultsOf(settling);
   for (const product of faults.keys()) settling.unsure.add(product);
-  const isOther = (one: Product, other: Product): boolean =>
-    faults.has(one) || faults.has(other) || moneyOf(one) !== moneyOf(other);
+  const isSame = (one: Product, other: Product): boolean =>
+    !faults.has(one) && !faults.has(other) && moneyOf(one) === moneyOf(other);
   const other = new Map<string, Product>();
-  for (const product of [...settling.reading.list.products, ...faults.keys()]) {
-    const first = settling.products.get(product.code);
-    if (!first) settling.products.set(product.code, product);
-    else if (!other.has(product.code) && isOther(first, product)) other.set(product.code, product);
+  for (const [code, [first, ...rest]] of groupBy(
+    [...settling.reading.list.products, ...faults.keys()],
+    ({ code }) => code,
+  )) {
+    settling.products.set(code, first as Product);
+    const another = rest.find((one) => !isSame(first as Product, one));
+    if (another) other.set(code, another);
   }
   raise(settling, {
     ...{ key: "repeated", kind: "repeated", datum: "product", other },

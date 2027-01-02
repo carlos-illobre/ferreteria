@@ -42,13 +42,22 @@ const failures: Record<"cannot" | "noGood" | "overCap" | "noAnswer", (why: strin
   noAnswer: () => ({ kind: "queued", isFirstTime: true }),
 };
 
-type Writes = [first: WrittenRecipe, second: WrittenRecipe | null];
+type Written = Extract<WrittenRecipe, { kind: "written" }>;
+type NotWritten = Exclude<WrittenRecipe, Written>;
 
 // Apart: the second one is not told of the first, and the first's doubts are the ones asked.
-const writeBoth = async (run: PathRun, writer: WriterInUse, sheet: SheetToWrite): Promise<Writes> => {
+const writeBoth = async (
+  run: PathRun,
+  writer: WriterInUse,
+  sheet: SheetToWrite,
+): Promise<[Written, Written] | NotWritten> => {
+  const { work } = run;
   const first = await writeRecipe(run, writer, sheet);
-  const second = first.kind === "written" ? await writeRecipe(run, writer, { ...sheet, fault: null }) : null;
-  return [first, second];
+  work.calls += first.calls;
+  if (first.kind !== "written") return first;
+  const second = await writeRecipe(run, writer, { ...sheet, fault: null });
+  work.calls += second.calls;
+  return second.kind === "written" ? [first, second] : second;
 };
 
 // Whether it has to be asked again later.
@@ -57,19 +66,18 @@ const write = async (run: PathRun, writer: WriterInUse): Promise<boolean> => {
   const bytes = await bytesOf(filesDir, sheet);
   const sample = await sampleApart(bytes, sheet.file_kind, sheet.file_name);
   const asked = { bytes, kind: sheet.file_kind, fileName: sheet.file_name, sample };
-  const [first, second] = await writeBoth(run, writer, { ...asked, told: work.told, fault: work.fault });
-  work.calls += first.calls + (second?.calls ?? 0);
-  if (first.kind === "written" && second?.kind === "written") {
-    work.draft = { recipe: first.recipe, second: second.recipe, model: writer.model };
-    // Asked once: with the answers, it is written again.
-    work.doubts = work.told.length ? [] : first.doubts;
-    work.fault = null;
-    await movePath(run);
-    return false;
+  const both = await writeBoth(run, writer, { ...asked, told: work.told, fault: work.fault });
+  if (!Array.isArray(both)) {
+    await endStep(run, failures[both.kind]("why" in both ? both.why : ""));
+    return both.kind === "noAnswer";
   }
-  const last = first.kind === "written" ? (second as Exclude<WrittenRecipe, { kind: "written" }>) : first;
-  await endStep(run, failures[last.kind]("why" in last ? last.why : ""));
-  return last.kind === "noAnswer";
+  const [first, second] = both;
+  // Asked once: with the answers, it is written again.
+  const doubts = work.told.length ? [] : first.doubts;
+  const draft = { recipe: first.recipe, second: second.recipe, model: writer.model };
+  Object.assign(work, { draft, doubts, fault: null });
+  await movePath(run);
+  return false;
 };
 
 const writeNext = async (start: StartContext, sheetId: string): Promise<boolean> =>
