@@ -42,6 +42,7 @@ const texts: {
     `${who} la puede cargar.`,
   ],
   failed: ({ why, advice }) => [why, advice],
+  importing: () => ["Ya está contestada.", "Se importa sola en unos segundos."],
 };
 
 const textOf = async (db: Kysely<Database>, { shown, work }: StoredPath): Promise<Texts> => {

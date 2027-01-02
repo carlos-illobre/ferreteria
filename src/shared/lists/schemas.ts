@@ -48,6 +48,9 @@ export const decideSheetSchema = v.object({
   decision: v.picklist(["import", "redo", "reader"]),
 });
 
+// «Deshacer»: answerId, the one of the path (undo.id).
+export const undoAnswerSchema = v.object({ sheetId, answerId: idSchema });
+
 export const sheetToRedoSchema = v.object({ sheetId });
 
 // RF-LP-06: «¿Incluye IVA?» of the list in force was answered wrong.

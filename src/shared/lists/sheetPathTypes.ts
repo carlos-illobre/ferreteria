@@ -1,5 +1,5 @@
 // CU-04, RF-LP-02, RF-LP-20, RF-LP-21, ADR-0067 §7 §8: the path of a sheet that is not imported yet, as the screens see it: processing,
-// what it asks, and how it ended. Nothing is confirmed apart: once the last question is answered, it is imported. The texts come
+// what it asks, and how it ended. Nothing is confirmed apart: a little after the last answer, which may be taken back meanwhile, it is imported. The texts come
 // written: the screen only places them. The prices of this path show with the eye closed too: without them nobody could answer.
 //
 //   GET  /api/lists/path/:sheetId?product=N   → SheetPath (product: «Ver otro producto», from 0)
@@ -7,6 +7,7 @@
 //   GET  /api/lists/unanswered                → Unanswered (the number of the menu)
 //   POST /api/lists/answer                    AnswerSheet    → SheetPath
 //   POST /api/lists/decide                    DecideSheet    → SheetPath
+//   POST /api/lists/undoAnswer                UndoAnswer     → SheetPath («Deshacer»: what was asked comes again)
 //   POST /api/lists/redoRecipe                SheetToRedo    → SheetPath (a new path, over the sheet in force)
 //   POST /api/lists/discard                   { sheetId }    → ListsData
 //   POST /api/lists/vat                       ChangeListVat  → ListsData (the IVA of the list in force, answered wrong)
@@ -14,11 +15,18 @@
 // All of them with «Listas de precios» (lists.import). 404 sheet_not_found: it is gone. 409 sheet_moved_on: somebody else answered
 // first (another question): ask for the path again. The event listSheetChanged says when to.
 import type { InferOutput } from "valibot";
-import type { answerSheetSchema, changeListVatSchema, decideSheetSchema, sheetToRedoSchema } from "./schemas";
+import type {
+  answerSheetSchema,
+  changeListVatSchema,
+  decideSheetSchema,
+  sheetToRedoSchema,
+  undoAnswerSchema,
+} from "./schemas";
 
 export type AnswerSheet = InferOutput<typeof answerSheetSchema>;
 export type ChangeListVat = InferOutput<typeof changeListVatSchema>;
 export type DecideSheet = InferOutput<typeof decideSheetSchema>;
+export type UndoAnswer = InferOutput<typeof undoAnswerSchema>;
 export type SheetToRedo = InferOutput<typeof sheetToRedoSchema>;
 
 // How many sheets wait for an answer of whoever may import.
@@ -33,12 +41,26 @@ export interface SheetPath {
   // null while nobody knows: «Planilla nueva».
   supplier: string | null;
   step: SheetStep;
+  // «Deshacer» the last answer (or decision), until the list is imported: only for whoever gave it, and null for the others. «No sé» is
+  // none. Too late, or with another answer since, it is 409 sheet_moved_on: ask for the path again.
+  undo: LastAnswer | null;
+}
+
+export interface LastAnswer {
+  // For undoAnswer.
+  id: string;
+  // What was said, as the option says it: «$ 9.337,50 (Columna «Gremio»)».
+  text: string;
 }
 
 export type SheetStep =
   // queued: others go first; the screen says the same of both.
   | { kind: "queued" | "processing"; isFirstTime: boolean }
   | { kind: "question"; question: SheetQuestion }
+  // Nothing is left to ask, and no price changed yet: it is imported by itself in those seconds (as of this answer: count them down
+  // here), with this screen open or not. At 0 the event listSheetChanged says how it ended: imported, or another question if the list in
+  // force changed meanwhile.
+  | { kind: "importing"; seconds: number }
   | { kind: "older"; older: OlderSheet }
   // The AI's key is not loaded, and who can load it: it goes on by itself once it is. canUseReader: an old reader knows this format,
   // so «Importar con el lector de antes» can be offered (decide, «reader»).

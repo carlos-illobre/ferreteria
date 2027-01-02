@@ -10,7 +10,14 @@ import { pastImports } from "./pastImports";
 import { sheetViews } from "./sheetViews";
 import { firstList, supplierLists } from "./supplierLists";
 
-export { answerSheet, decideSheet, getSheetPath, getUnanswered, redoRecipe } from "./sheetPathApi";
+export {
+  answerSheet,
+  decideSheet,
+  getSheetPath,
+  getUnanswered,
+  redoRecipe,
+  undoAnswer,
+} from "./sheetPathApi";
 
 const all = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, unfinished: [] });
 

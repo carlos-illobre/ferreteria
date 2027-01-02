@@ -218,15 +218,28 @@ const result = {
   gone: [{ code: "3GE-0099", name: "Cinta aisladora 20 m" }],
   kept: [{ code: "3GE-0120", name: "Pincel cerda blanca N° 20" }],
 };
-const fresh = { sheetId: "new", file };
+const fresh = { sheetId: "new", file, undo: null };
 const of3ge = { file: "3GE_precios_1211.xlsx", supplier: "3GE" };
 
 // «Planilla nueva», step by step.
 export const newSheetSteps = {
   processing: { ...fresh, supplier: null, step: { kind: "processing", isFirstTime: true } },
   supplier: { ...fresh, supplier: null, step: { kind: "question", question: supplierQuestion } },
-  price: { ...fresh, supplier, step: { kind: "question", question: priceQuestion } },
-  vat: { ...fresh, supplier, step: { kind: "question", question: vatQuestion } },
+  price: {
+    ...fresh,
+    supplier,
+    undo: { id: "supplier", text: supplier },
+    step: { kind: "question", question: priceQuestion },
+  },
+  vat: {
+    ...{ ...fresh, supplier, undo: { id: "price", text: "$ 9.337,50 (Columna «Gremio»)" } },
+    step: { kind: "question", question: vatQuestion },
+  },
+  // A little after the last answer it is imported by itself (sheetPathApi.ts).
+  importing: {
+    ...{ ...fresh, supplier, undo: { id: "vat", text: "No, se suma aparte" } },
+    step: { kind: "importing", seconds: 10 },
+  },
   imported: { ...fresh, supplier, step: { kind: "imported", result } },
 } satisfies Record<string, SheetPath>;
 
@@ -236,7 +249,7 @@ const noKey: SheetStep = {
   canUseReader: true,
 };
 
-export const otherSheets: SheetPath[] = [
+const still: Omit<SheetPath, "undo">[] = [
   {
     ...{ sheetId: "unanswered", file, supplier },
     step: { kind: "question", question: { ...priceQuestion, turn: null, unknownBy: "Ana Pérez" } },
@@ -282,3 +295,6 @@ export const otherSheets: SheetPath[] = [
     },
   },
 ];
+
+// Somebody else answered them, or nobody did.
+export const otherSheets: SheetPath[] = still.map((path) => ({ ...path, undo: null }));
