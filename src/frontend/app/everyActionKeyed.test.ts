@@ -21,7 +21,7 @@ const repeatable = [
     "/api/settings/offline",
     "/api/settings/chargeAsk",
   ],
-  ...["/api/feedback/state"],
+  ...["/api/feedback/state", "/api/feedback/seen"],
   ...["/api/orders/draft", "/api/orders/discounts"],
   ...["/api/catalog/barcode", "/api/catalog/savePhoto", "/api/product/markup", "/api/product/place"],
   // It says whether the code is taken off or not.

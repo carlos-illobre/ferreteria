@@ -39,6 +39,28 @@ test.describe("layers", () => {
     await shot(page, "feedback-page");
   });
 
+  // RF-EM-05, RF-EM-06: edited, with its original, and two comments written here (the mocks have none).
+  test("comments", async ({ page }) => {
+    await openReport(page, "Ver el teléfono del cliente");
+    await page.getByRole("button", { name: "Editar", exact: true }).click();
+    await page.getByLabel("Qué te gustaría").fill("Ver el teléfono del cliente en su cuenta corriente.");
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
+    for (const text of ["¿El fijo o el celular?", "El celular, para mandarle un mensaje."]) {
+      await page.getByLabel("Escribí un comentario").fill(text);
+      await page.getByRole("button", { name: "Comentar", exact: true }).click();
+      await page.getByRole("listitem").filter({ hasText: text }).waitFor();
+    }
+    await page.getByRole("button", { name: "Ver el original" }).click();
+    await shot(page, "feedback-comments");
+  });
+
+  test("edit", async ({ page }) => {
+    await openReport(page, "Que en Inventario");
+    await page.getByRole("button", { name: "Editar", exact: true }).click();
+    await page.getByRole("dialog", { name: "Editar el reporte" }).waitFor();
+    await shot(page, "feedback-edit");
+  });
+
   // RF-EM-03: discarding asks first.
   test("discard", async ({ page }) => {
     if (isPhone()) await openReport(page, "Cobré con Mercado Pago");

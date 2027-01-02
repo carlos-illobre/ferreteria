@@ -120,7 +120,7 @@ export const keyTable: KeyPlace[] = [
     },
   ]),
   keyPlace("feedback", "Sugerencias", [
-    { id: "feedback.done", name: "Marcar hecho", keys: "Alt+P" },
-    { id: "feedback.discard", name: "Descartar", keys: "Alt+X" },
+    { id: "feedback.done", name: "Marcar hecho", keys: "Alt+P", needs: ["feedback.manage"] },
+    { id: "feedback.discard", name: "Descartar", keys: "Alt+X", needs: ["feedback.manage"] },
   ]),
 ];

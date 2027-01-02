@@ -1,13 +1,14 @@
-// CU-17 RF-EM-03
+// CU-17 RF-EM-03 RF-EM-07
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
+import { canDo } from "@domain/Access/canDo";
 import { Button, ConfirmDialog, DecisionButtons } from "@modules/ui-kit/client/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { useFeedback } from "../useFeedback";
 import { StatePill } from "./StatePill";
 import styles from "./FeedbackSide.module.css";
 
-export interface StateButtonsProps {
+interface StateButtonsProps {
   report: Report;
   // The phone's page: the buttons across, and it closes before the change.
   onDone?: (() => void) | undefined;
@@ -56,7 +57,7 @@ const Decide = ({ report, onDone }: StateButtonsProps): JSX.Element => {
 };
 
 // Closed: back to pending.
-export const StateButtons = ({ report, onDone }: StateButtonsProps): JSX.Element => {
+const StateChange = ({ report, onDone }: StateButtonsProps): JSX.Element => {
   const store = useFeedback();
   if (report.state === "open") return <Decide key={report.id} report={report} onDone={onDone} />;
   const reopen = (): void => {
@@ -77,4 +78,10 @@ export const StateButtons = ({ report, onDone }: StateButtonsProps): JSX.Element
       </Button>
     </>
   );
+};
+
+// What goes under a report: its state to change, for who reviews them; for who sent it, how it ended, if it did (null: nothing).
+export const stateFoot = (report: Report, onDone?: () => void): JSX.Element | null => {
+  if (canDo("feedback.manage")) return <StateChange report={report} onDone={onDone} />;
+  return report.state === "open" ? null : <StatePill report={report} class={styles.pill} />;
 };

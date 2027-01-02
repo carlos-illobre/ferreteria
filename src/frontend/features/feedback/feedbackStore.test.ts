@@ -12,17 +12,13 @@ import type { Report } from "@shared/feedback/types";
 import * as api from "./api";
 import { createFeedback } from "./createFeedback";
 import { FeedbackContext, type FeedbackStore } from "./FeedbackContext";
-import { feedbackActions } from "./feedbackActions";
+import { loadedFeedback as loaded } from "./feedbackStoreFixtures";
 import { followSent } from "./followSent";
 import { reportLooks } from "./reportLooks";
 import { useFeedback } from "./useFeedback";
 
 vi.mock("./mocks/api", { spy: true });
 
-const loaded = async (): Promise<FeedbackStore> => {
-  const feedback = createFeedback(await api.listReports());
-  return { ...feedback, ...feedbackActions(feedback) };
-};
 const stateOf = (store: FeedbackStore, id: string): string | undefined =>
   store.items.value.find((report) => report.id === id)?.state;
 const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
@@ -142,6 +138,7 @@ describe("reports sent in this visit (RF-EM-02)", () => {
     who: "usuario1@ejemplo.com",
     when: "Hoy, 12:00",
     shots: [{ name: "Vender", url: "/api/files/a.webp" }],
+    ...{ version: 0, edit: null, comments: [], hasNews: false },
   });
 
   it("RF-EM-02: one sent before opening Sugerencias is on top, once", async () => {

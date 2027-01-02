@@ -1,16 +1,21 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
+import { canDo } from "@domain/Access/canDo";
 import { Empty, List, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useFeedback } from "../useFeedback";
 import { ReportItem } from "./ReportItem";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./FeedbackList.module.css";
 
+// RF-EM-07: for who reviews them, and for who sees only their own.
+const noneText = (): string =>
+  canDo("feedback.manage")
+    ? "Cuando alguien avise un error o pida una mejora, aparece acá."
+    : "Cuando avises un error o pidas una mejora, aparece acá.";
+
 const Nothing = ({ hasAny }: { hasAny: boolean }): JSX.Element => (
   <Empty icon="inbox" title={hasAny ? "Nada por acá" : "Todavía no hay reportes"}>
-    <div class={text.quiet}>
-      {hasAny ? "Probá con otro filtro." : "Cuando alguien avise un error o pida una mejora, aparece acá."}
-    </div>
+    <div class={text.quiet}>{hasAny ? "Probá con otro filtro." : noneText()}</div>
   </Empty>
 );
 

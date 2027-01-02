@@ -121,7 +121,7 @@
   permiso?» ([ADR-0064](../adr/0064-el-permiso-es-la-unidad.md)). Cada acción de cada pantalla la puede hacer cualquiera que
   tenga un rol con el permiso de esa acción. Las reglas de roles son permisos, salvo las de RF-US-20. El sistema lo
   verifica siempre: lo que alguien no tiene permiso de ver no le llega a su dispositivo, aunque no se muestre; tampoco sus
-  archivos (fotos leídas, capturas de Sugerencias, planillas), que piden el permiso de la pantalla que los muestra.
+  archivos (fotos leídas, capturas de Sugerencias, planillas), que piden el permiso de la pantalla que los muestra (las capturas de un reporte las ve también quien lo mandó, RF-EM-07).
 - **RF-US-20** `[SI]` **Siempre queda un SuperAdministrador.** Nadie se quita a sí mismo el rol SuperAdministrador
   (sí los demás roles propios, con su permiso), y nadie quita su propio correo (RF-US-11). Quitarle
   SuperAdministrador a otra persona, o quitar la cuenta de alguien que tiene un rol fijo o que administra personas o roles, pide permisos exclusivos:
@@ -142,7 +142,7 @@
   abrir, y en cada pantalla no aparecen las acciones que no puede hacer. Si llega a una pantalla que no puede abrir
   (por ejemplo, desde una dirección guardada), ve «No tenés permiso para ver esta pantalla.». Lo que puede hacer
   cualquiera que entra, sin permisos: salir, registrar la huella, conectar el celular, sus preferencias
-  (Configuración) y reportar un error o una mejora con el botón de la cabecera.
+  (Configuración), reportar un error o una mejora con el botón de la cabecera y seguir en Sugerencias los reportes que mandó (RF-EM-07).
 - **RF-US-23** `[OK]` **Sin roles.** Una cuenta autorizada sin roles entra igual y ve, en vez de Vender: «Todavía
   no tenés permisos.», con quién se los puede dar (RF-US-28) y el menú reducido a lo que puede cualquiera
   (RF-US-22).

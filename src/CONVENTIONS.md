@@ -395,7 +395,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    action is listed with why; an undeclared type or table, or a repeated icon: the server does not start.
 5. **An event:** its permission in `backend/app/eventPermissions.ts` (a `Record` of every `ServerEvents` name: the type
    check fails without it).
-6. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone). Without it the
+6. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone; `isForAnyone`: anyone too, who sees
+   without them only what is their own, as in Sugerencias). Without it the
    type check fails; an id that is not in the catalogue, or a screen of permisos.md that no entry opens:
    `app/menu.test.ts`. The menu, the first screen and «No tenés permiso para ver esta pantalla.» follow from it; a
    screen opened from a list (`parent`) takes its list's. What is used now and then is a tab of its section, not an
@@ -494,6 +495,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Deshacer | undo |
 | Sugerencias | feedback |
 | Reporte (error o mejora) | report (`feedback_report`) |
+| Comentario (de un reporte) / Editar un reporte, «Editado por», «Ver el original» / «Nuevo» | `ReportComment` (`feedback_comment`) / `editReport`, `ReportEdit` (`feedback_edit`), `original` / `hasNews` (`feedback_seen`, `turn`) |
 | Marcar una captura / Marca (a mano, flecha, texto) / Lo dibujado, con sus pasos | `MarkPicture` (`MarkShot`, in the report) / `PictureMark` (`line`, `arrow`, `text`) / `Drawing` (`drawings`) |
 | Parámetro | param |
 | Usuario autorizado | authorizedUser |

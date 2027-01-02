@@ -1,0 +1,13 @@
+/* The window that edits a report, and what it says now when somebody else got there first. */
+@layer components {
+  .form {
+    display: grid;
+    gap: var(--s3);
+  }
+  .now {
+    display: block;
+    margin: var(--s1) 0;
+    font-weight: 500;
+    white-space: pre-line;
+  }
+}

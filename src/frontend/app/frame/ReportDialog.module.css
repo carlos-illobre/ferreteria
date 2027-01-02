@@ -1,3 +1,4 @@
+/* The form of a report, and where it is sent from. */
 @layer components {
   .form {
     display: grid;
@@ -11,64 +12,5 @@
     line-height: var(--l16);
     font-weight: 600;
     color: var(--text-3);
-  }
-  .shots {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s2);
-  }
-  .shotWrap {
-    position: relative;
-  }
-  .open {
-    display: block;
-    border-radius: var(--radius-sm);
-    cursor: zoom-in;
-  }
-  .hint {
-    margin-top: var(--s1);
-    font-size: var(--t13);
-    line-height: var(--l18);
-    color: var(--text-2);
-  }
-  .remove {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    width: var(--h26);
-    height: var(--h26);
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    color: var(--text-2);
-    box-shadow: var(--shadow-press);
-  }
-  .remove:hover {
-    color: var(--error-text);
-  }
-  .add {
-    width: 84px;
-    height: 84px;
-    border-radius: var(--radius-sm);
-    border: 1.5px dashed var(--field-border);
-    background: var(--field);
-    color: var(--brand);
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 2px;
-    font-size: var(--t13);
-    font-weight: 600;
-  }
-  .add:hover {
-    background: var(--surface-hover);
-  }
-  @media (max-width: 899px) {
-    .add {
-      width: 72px;
-      height: 72px;
-    }
   }
 }

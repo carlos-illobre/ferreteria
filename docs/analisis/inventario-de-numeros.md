@@ -153,6 +153,10 @@ código que la lee.
 | Textos del cuaderno que se recuerdan (RF-VE-17, RNF-30) | `src/shared/security/securityLimits.ts` (`paperTextsKept`), que lee `src/backend/daily/prunePaperTexts.ts` | 5000 | Sin tope crecen la base y las copias |
 | Veces por hora que una cuenta guarda sus preferencias, y otras tantas sus atajos (RNF-30) | `src/shared/security/securityLimits.ts` (`savesPerAccountHour`), que lee `src/backend/settings/routes.ts` (`accountCap`) | 120 | Lo puede hacer cualquiera que entró: sin tope llena el disco y las copias | En el archivo |
 | Sugerencias que una cuenta manda por hora (RNF-30) | `securityLimits.ts` (`reportsPerAccountHour`), que lee `src/backend/feedback/routes.ts` | 20 | Ídem | En el archivo |
+| Comentarios que una cuenta escribe por hora (RF-EM-05, RNF-30) | `securityLimits.ts` (`commentsPerAccountHour`), ídem | 60 | Ídem | En el archivo |
+| Comentarios por reporte (RF-EM-05) | `securityLimits.ts` (`commentsPerReport`), que lee `src/backend/feedback/comments.ts` | 200 | La lista los trae todos: sin tope la haría pesada para cualquiera | En el archivo |
+| Capturas por reporte (RNF-30) | `securityLimits.ts` (`capturesPerReport`), que leen `src/shared/feedback/schemas.ts` y el formulario | 20 | Ídem | En el archivo |
+| Ediciones de reportes, y correcciones y borrados de comentarios, por cuenta y hora, cada cosa por su lado (RNF-30) | `securityLimits.ts` (`savesPerAccountHour`), que lee `src/backend/feedback/routes.ts` | 120 | Ídem | En el archivo |
 | Capturas que una cuenta sube por hora (RNF-30) | `securityLimits.ts` (`capturesPerAccountHour`), ídem | 40 | Ídem; cada una pesa hasta `photoBytes` | En el archivo |
 | Capturas que una cuenta sube por día (RNF-30) | `securityLimits.ts` (`capturesPerAccountDay`), ídem | 100 | Con el tope por hora solo, serían casi 5 GB por día | En el archivo |
 | Fotos que una cuenta pasa por hora del celular a la compu (RF-GE-19, RNF-30) | `securityLimits.ts` (`phonePhotosPerAccountHour`), que lee `src/backend/receive/routes.ts` (`accountCap`) | 300 | Una cada 12 s; no se guardan, pero cada una ocupa memoria del servidor | En el archivo |
