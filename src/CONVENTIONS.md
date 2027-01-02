@@ -474,6 +474,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Anular / Devolución (de una venta) | `voidSale` / `returnSale` (`sale_return`) |
 | Hoja del cuaderno (ventas en papel) / Producto elegido de la lista | `NotebookPage` (`readNotebook`) / `PaperLine.productId` (`PaperProduct`) |
 | Parecido (de lo anotado con un producto) / Los parecidos para elegir / «Para revisar», «Como la vez pasada» | likeness (`src/shared/likeness`, `alikeProducts`, `chooseAlike`) / `NotebookOption` (`offeredProducts`) / `NotebookMatch` `likely`, `remembered` |
+| El producto de un renglón del remito / Los parecidos para elegir / «No es ese», «Cambiar» | `productMatch` (`isGuess`; `match: "likely"`) / `LineOption` (`domain/Alike`) / `leaveOption` |
 | Lo que se recuerda de un texto del cuaderno | `paper_text` (`likenessKey`, `picksOf`, `rememberPicks`, `rememberedProducts`) |
 | Cuenta corriente | account (customer credit) |
 | Cliente / Bloquear | customer / `blockCustomer` |
@@ -517,7 +518,9 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
 | Lectura en vivo (una etapa, un elemento terminado, su vista previa) / Una acción que se ve mientras se hace | `ReadingStage` (`readPhoto(…, onStage)`, `documentPreview`, `listReader`) / `liveAnswer` (`tell`), `sendLive` |
-| La hoja del cuaderno mientras se lee: en qué va / sus ventas en la planilla | `PaperStage` / `seen` (`pageOnSheet`) |
+| La hoja del cuaderno mientras se lee: en qué va / sus ventas en la planilla | `LiveStage` (`domain/LiveReading`) / `seen` (`paperOnSheet`) |
+| El remito mientras se lee: cada renglón / cómo quedó / lo que salió por ser de otro remito | `SeenNoteLine` (`noteOnSheet`) / `NoteSheet` / `dropped` |
+| La foto que llena un formulario (factura, comprobante) / en qué va | `formReading` / `FormStep` |
 | Dejar de leer / Dejar lo leído / El mismo renglón leído de nuevo / «Puede estar repetida» | `stopReading` / `keepRead` / `sureTwins` / `mayRepeat` (`mayBeRepeated`) |
 | Proveedor de IA / Modelo / Final de la clave / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `ending` (`secretsScreenOf`) / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
 | Indicador (métrica) | metric |

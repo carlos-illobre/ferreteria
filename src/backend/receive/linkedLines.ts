@@ -2,18 +2,17 @@
 // a provisional one) and to what its open order awaits of it; the ordered products the delivery note does not
 // bring follow, with nothing arrived, so the difference shows before confirming.
 import type { DeliveryNoteReading } from "@shared/receive/deliveryNoteReadingSchema";
-import type { ReceivedLine } from "@shared/receive/types";
-import { lineName, provisionalName } from "./lineNames";
+import type { LineOption, ReceivedLine } from "@shared/receive/types";
+import { lineName, provisionalName } from "@shared/receive/lineNames";
 import type { AwaitedLine } from "./orderLines";
-import { productMatch, type SupplierProduct } from "./productMatch";
+import { type MatchFacts, productMatch, type SupplierProduct } from "./productMatch";
 
-export interface LinkFacts {
-  products: SupplierProduct[];
+export interface LinkFacts extends MatchFacts {
   // null without an open order.
   awaited: AwaitedLine[] | null;
 }
 
-type ReadLine = DeliveryNoteReading["lines"][number];
+export type ReadLine = DeliveryNoteReading["lines"][number];
 
 const orderFacts = (awaited: AwaitedLine[] | null, productId: string | null) => {
   if (awaited === null) return { orderedQuantity: null, orderPrice: null };
@@ -30,30 +29,33 @@ const readFacts = (read: ReadLine) => ({
   price: read.price ?? 0,
 });
 
-const ofProduct = (read: ReadLine, product: SupplierProduct, facts: LinkFacts): ReceivedLine => ({
+const productFacts = (product: SupplierProduct, { awaited }: LinkFacts) => ({
   productId: product.id,
-  provisionalName: null,
   ...lineName(product.name, product.brand),
   unitsPerPack: product.unitsPerPack ?? 1,
-  ...readFacts(read),
-  ...orderFacts(facts.awaited, product.id),
+  ...orderFacts(awaited, product.id),
 });
 
-const provisional = (read: ReadLine, facts: LinkFacts): ReceivedLine => {
+const optionOf = (product: SupplierProduct, facts: LinkFacts): LineOption => ({
+  ...productFacts(product, facts),
+  ...{ name: product.name, brand: product.brand ?? "", code: product.code ?? "" },
+  isDiscontinued: product.isDiscontinued,
+});
+
+const provisional = (read: ReadLine, { awaited }: LinkFacts) => {
   const name = provisionalName(read.text);
-  return {
-    productId: null,
-    provisionalName: name,
-    ...lineName(name, null),
-    unitsPerPack: 1,
-    ...readFacts(read),
-    ...orderFacts(facts.awaited, null),
-  };
+  const facts = { productId: null, unitsPerPack: 1, ...lineName(name, null), ...orderFacts(awaited, null) };
+  return { ...facts, provisionalName: name };
 };
 
-const linked = (read: ReadLine, facts: LinkFacts): ReceivedLine => {
-  const product = productMatch(facts.products, read);
-  return product ? ofProduct(read, product, facts) : provisional(read, facts);
+export const linkedLine = (read: ReadLine, facts: LinkFacts): ReceivedLine => {
+  const { product, isGuess, options } = productMatch(facts, read);
+  return {
+    ...(product ? { ...productFacts(product, facts), provisionalName: null } : provisional(read, facts)),
+    ...readFacts(read),
+    match: isGuess ? "likely" : null,
+    options: options.map((one) => optionOf(one, facts)),
+  };
 };
 
 const missing = (awaited: AwaitedLine): ReceivedLine => ({
@@ -66,10 +68,11 @@ const missing = (awaited: AwaitedLine): ReceivedLine => ({
   price: awaited.price,
   orderedQuantity: awaited.awaited,
   orderPrice: awaited.price,
+  ...{ match: null, options: [] },
 });
 
 export const linkedLines = (read: ReadLine[], facts: LinkFacts): ReceivedLine[] => {
-  const lines = read.map((line) => linked(line, facts));
+  const lines = read.map((line) => linkedLine(line, facts));
   const brought = new Set(lines.map(({ productId }) => productId));
   const notBrought = (facts.awaited ?? []).filter((line) => line.awaited > 0 && !brought.has(line.productId));
   return [...lines, ...notBrought.map(missing)];

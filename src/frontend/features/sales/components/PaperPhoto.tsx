@@ -1,21 +1,19 @@
 // CU-10 RF-VE-05 RF-GE-08 RF-GE-09 RF-GE-10, ADR-0034 §9
 import type { JSX } from "preact";
-import { useRef } from "preact/hooks";
 import { countText } from "@modules/es-ar/shared/countText";
-import { Button, Disclosure, Icon } from "@modules/ui-kit/client/ui/index";
+import { Disclosure } from "@modules/ui-kit/client/ui/index";
+import { ReadingStrip } from "@domain/LiveReading/ReadingStrip";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { UnreadPhoto } from "@domain/ReceiptUpload/UnreadPhoto";
 import type { NotebookPage } from "@shared/sales/types";
 import { keepRead, readPhoto } from "../paperReading";
-import { seenOnSheet } from "../paperSeen";
-import { stageSaid } from "../paperStage";
+import { seenSales } from "../paperSeen";
+import { pageWords, stageSaid } from "../paperStage";
 import { useSales } from "../useSales";
 import type { Paper } from "../createPaper";
 import { Notebook } from "./Notebook";
-import { PaperReading } from "./PaperReading";
 import sheet from "./PaperDialog.module.css";
-import styles from "./PaperReading.module.css";
 
 // «Cargar a mano»: the sheet stays as it is and its first product takes the cursor.
 const toSheet = (paper: Paper): void => {
@@ -41,36 +39,9 @@ const Problem = ({ paper }: { paper: Paper }): JSX.Element | null => {
 const saidOf = (paper: Paper): string => {
   const { photo, stage, page } = paper;
   if (photo.value === "reading") return stageSaid(stage.value);
-  if (photo.value === "cut")
-    return `La lectura se cortó con ${countText(seenOnSheet(paper).length, "venta")}.`;
+  if (photo.value === "cut") return `La lectura se cortó con ${countText(seenSales(paper).length, "venta")}.`;
   return `Listo: ${countText((page.value as NotebookPage).lines.length, "venta")}.`;
 };
-
-interface CutProps {
-  onRetry: () => void;
-  // «Dejar lo leído»; none: nothing was.
-  onKeep: (() => void) | null;
-}
-
-// RF-GE-09: some sales are on the sheet, and may not be all. Until it is answered, another photo is of this same page.
-const Cut = ({ onRetry, onKeep }: CutProps): JSX.Element => (
-  <span class={styles.reading}>
-    <span class={styles.stage}>
-      <Icon name="circle-alert" size="s" class={styles.alert} />
-      <span class={styles.text}>Se cortó: pueden faltar ventas</span>
-    </span>
-    <span class={styles.actions}>
-      {onKeep && (
-        <Button variant="plain" size="sm" onClick={onKeep}>
-          Dejar lo leído
-        </Button>
-      )}
-      <Button variant="soft" size="sm" onClick={onRetry}>
-        Reintentar
-      </Button>
-    </span>
-  </span>
-);
 
 const Read = ({ page }: { page: NotebookPage }): JSX.Element => (
   <Disclosure summary={`Se leyeron ${countText(page.lines.length, "venta")} · revisalas`}>
@@ -78,30 +49,24 @@ const Read = ({ page }: { page: NotebookPage }): JSX.Element => (
   </Disclosure>
 );
 
-// How the page goes, in one row of always the same height: the sheet under it never moves.
+// How the page goes. Cut, until it is answered another photo is of this same page.
 const Strip = ({ paper }: { paper: Paper }): JSX.Element => {
   const { customers } = useSales().data;
-  const strip = useRef<HTMLDivElement>(null);
-  // Its button goes away: the cursor stays in the row, not lost out of the window.
-  const answer = (act: () => void) => () => {
-    strip.current?.focus();
-    act();
-  };
-  const row = (): JSX.Element | null => {
-    const page = paper.page.value;
-    if (paper.photo.value === "reading")
-      return <PaperReading paper={paper} onStop={answer(() => paper.stopReading.value?.())} />;
-    if (paper.photo.value !== "cut") return page && <Read page={page} />;
-    const onKeep = paper.seen.value.length ? answer(() => keepRead(paper)) : null;
-    return <Cut onRetry={answer(() => void readPhoto(paper, customers))} onKeep={onKeep} />;
-  };
+  const page = paper.page.value;
+  const state = paper.photo.value;
   return (
-    <div ref={strip} class={styles.strip} tabIndex={-1}>
-      <span class={styles.said} role="status">
-        {saidOf(paper)}
-      </span>
-      {row()}
-    </div>
+    <ReadingStrip
+      state={state === "reading" || state === "cut" ? state : "read"}
+      stage={paper.stage.value}
+      words={pageWords}
+      said={saidOf(paper)}
+      cutText="Se cortó: pueden faltar ventas"
+      onStop={() => paper.stopReading.value?.()}
+      onRetry={() => void readPhoto(paper, customers)}
+      onKeep={paper.seen.value.length ? () => keepRead(paper) : null}
+    >
+      {page && <Read page={page} />}
+    </ReadingStrip>
   );
 };
 

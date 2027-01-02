@@ -19,16 +19,22 @@ const typed = { ...blankCostForm(today), category: "Otros", name: "Gas", amount:
 
 describe("filling the form with a receipt", () => {
   it("RF-RE-03: what was read replaces what is there", () => {
-    expect(filledForm(typed, receipt, categories)).toEqual({
+    expect(filledForm(typed, receipt, { categories })).toEqual({
       ...{ category: "Servicios", name: "Gas · factura de noviembre", paidOn: "2026-12-10", amount: 24600 },
       ...{ isRecurring: false, receiptName: "gas.jpg" },
     });
   });
 
+  it("RF-GE-09: but what the person typed since the photo", () => {
+    expect(filledForm(typed, receipt, { categories, kept: ["amount", "category"] })).toMatchObject({
+      ...{ category: "Otros", name: "Gas · factura de noviembre", paidOn: "2026-12-10", amount: 100 },
+    });
+  });
+
   it("ADR-0034: what was not read, and a category not of Administración's, keep what is there", () => {
     const unread = { ...receipt, name: null, category: "Viajes", amount: null, paidOn: null };
-    expect(filledForm(typed, unread, categories)).toEqual({ ...typed, receiptName: "gas.jpg" });
-    expect(filledForm(typed, { ...unread, category: null }, categories).category).toBe("Otros");
+    expect(filledForm(typed, unread, { categories })).toEqual({ ...typed, receiptName: "gas.jpg" });
+    expect(filledForm(typed, { ...unread, category: null }, { categories }).category).toBe("Otros");
   });
 });
 
@@ -42,7 +48,7 @@ describe("saving", () => {
   });
 
   it("RF-GE-07: as read, with its reading, not corrected; the name without spaces around", () => {
-    const filled = filledForm(blankCostForm(today), receipt, categories);
+    const filled = filledForm(blankCostForm(today), receipt, { categories });
     expect(costOfForm({ ...filled, name: ` ${filled.name} ` }, { data: receipt, filled })).toMatchObject({
       name: "Gas · factura de noviembre",
       reading: { readingId: "r1", isCorrected: false },
@@ -50,14 +56,14 @@ describe("saving", () => {
   });
 
   it("ADR-0024: a field changed after reading counts as corrected", () => {
-    const filled = filledForm(blankCostForm(today), receipt, categories);
+    const filled = filledForm(blankCostForm(today), receipt, { categories });
     const cost = costOfForm({ ...filled, amount: 25000 }, { data: receipt, filled });
     expect(cost.reading?.isCorrected).toBe(true);
   });
 
   it("RF-RE-03: typed by hand there is no reading; an empty amount is 0", () => {
     expect(costOfForm(blankCostForm(today), null)).toMatchObject({ amount: 0, reading: null });
-    const filled = filledForm(typed, { ...receipt, readingId: null }, categories);
+    const filled = filledForm(typed, { ...receipt, readingId: null }, { categories });
     expect(costOfForm(filled, { data: { ...receipt, readingId: null }, filled }).reading).toBeNull();
   });
 });

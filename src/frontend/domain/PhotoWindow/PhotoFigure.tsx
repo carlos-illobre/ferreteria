@@ -5,12 +5,12 @@ import styles from "./PhotoWindow.module.css";
 export interface PhotoFigureProps {
   src: string;
   alt: string;
-  caption: string;
+  caption?: string;
 }
 
 export const PhotoFigure = ({ src, alt, caption }: PhotoFigureProps): JSX.Element => (
   <figure class={`${styles.view} ${styles.sent}`}>
     <img src={src} alt={alt} />
-    <figcaption>{caption}</figcaption>
+    {caption && <figcaption>{caption}</figcaption>}
   </figure>
 );

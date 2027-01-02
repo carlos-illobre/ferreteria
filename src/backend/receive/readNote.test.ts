@@ -29,6 +29,7 @@ const screws = {
   orderedQuantity: 3,
   orderPrice: 4500,
   orderPriceBefore: 5000,
+  ...{ match: null, options: [] },
 };
 
 describe("POST /api/receive/read", () => {
@@ -50,12 +51,12 @@ describe("POST /api/receive/read", () => {
         {
           ...{ productId: receiveIds.tape, readText: "Cinta aisladora 20 m negra", provisionalName: null },
           ...{ shortName: "cinta", isFeminine: true, quantity: 10, unitsPerPack: 10, price: 1200 },
-          ...{ orderedQuantity: 10, orderPrice: 1089, orderPriceBefore: 1210 },
+          ...{ orderedQuantity: 10, orderPrice: 1089, orderPriceBefore: 1210, match: null, options: [] },
         },
         {
           ...{ productId: null, readText: "Llave térmica 2x16 A", provisionalName: "Llave térmica 2x16 A" },
           ...{ shortName: "llave", isFeminine: true, quantity: 1, unitsPerPack: 1, price: 0 },
-          ...{ orderedQuantity: 0, orderPrice: null },
+          ...{ orderedQuantity: 0, orderPrice: null, match: null, options: [] },
         },
       ],
       invoice: { number: "A 0001-00005678", total: 33015, dueDate: "2027-01-15" },

@@ -1,67 +1,56 @@
-// CU-15 CU-18 RF-CO-04 RF-GE-09 RF-GE-10 RF-GE-19: what the invoice's window shows at each step: the photo, why it was not
+// CU-15 CU-18 RF-CO-04 RF-GE-09 RF-GE-10 RF-GE-19: what the invoice's window shows at each step: the photo while it is read, why it was not
 // read, and its review.
 import type { JSX } from "preact";
-import { FormBody, useViewport } from "@modules/ui-kit/client/ui/index";
-import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
+import { FormBody, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { ReadingPhoto } from "@domain/ReceiptUpload/ReadingPhoto";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
-import type { ReadInvoice } from "../api";
+import type { InvoiceForm } from "../createInvoiceForm";
 import { InvoiceCamera } from "./InvoiceCamera";
 import type { InvoiceDraft } from "./invoiceDraft";
 import { InvoiceReview } from "./InvoiceReview";
-import { takenHint } from "./takenHint";
-
-// review: read is what the photo said (null: typed by hand).
-export type InvoiceStep =
-  | { kind: "camera" | "reading" | "failed" }
-  | { kind: "review"; draft: InvoiceDraft; read: ReadInvoice | null };
-
-// RF-GE-10: with no AI chosen the photo is not read: it is typed by hand looking at it.
-export const isTyped = (step: InvoiceStep): boolean =>
-  step.kind === "review" && (!step.read || aiSpend.value === "notChosen");
+import { InvoiceStrip } from "./InvoiceStrip";
+import { isTyped } from "./isTyped";
 
 export interface InvoiceStepBodyProps {
-  step: InvoiceStep;
-  // The one being read, or read.
-  photo: Blob | null;
-  onPhoto: (photo: Blob) => void;
-  onRetry: () => void;
-  onManual: () => void;
-  onChange: (draft: InvoiceDraft) => void;
+  form: InvoiceForm;
 }
 
 // The phone's camera, or the photo it took, while it is read; the computer took it in its own window (RF-GE-19).
-const Shooting = ({
-  step,
-  photo,
-  onPhoto,
-}: Pick<InvoiceStepBodyProps, "step" | "photo" | "onPhoto">): JSX.Element =>
-  !useViewport().isPhone.value && photo ? (
-    <ReadingPhoto photo={photo} caption={takenHint()} />
+const Shooting = ({ form: { reading } }: InvoiceStepBodyProps): JSX.Element => {
+  const photo = reading.photo.value;
+  return !useViewport().isPhone.value && photo ? (
+    <ReadingPhoto photo={photo} />
   ) : (
-    <InvoiceCamera isTaken={step.kind === "reading"} onPhoto={onPhoto} />
+    <InvoiceCamera isTaken={reading.step.value === "reading"} onPhoto={(taken) => void reading.read(taken)} />
   );
-
-export const InvoiceStepBody = ({
-  step,
-  photo,
-  onPhoto,
-  onRetry,
-  onManual,
-  onChange,
-}: InvoiceStepBodyProps): JSX.Element => {
-  if (step.kind === "review")
-    return (
-      <FormBody>
-        <InvoiceReview
-          draft={step.draft}
-          isManual={isTyped(step)}
-          photo={step.read && photo}
-          onChange={onChange}
-        />
-      </FormBody>
-    );
-  if (step.kind === "failed")
-    return <ReadProblem kind="failed" isPanel onRetry={onRetry} onManual={onManual} />;
-  return <Shooting step={step} photo={photo} onPhoto={onPhoto} />;
 };
+
+const Review = ({ form, draft }: InvoiceStepBodyProps & { draft: InvoiceDraft }): JSX.Element => {
+  const { step, document, photo } = form.reading;
+  return (
+    <InvoiceReview
+      draft={draft}
+      isManual={isTyped(form)}
+      hasStrip={step.value !== "none" && step.value !== "read"}
+      photo={document.value && photo.value}
+      onChange={(changed) => (form.draft.value = changed)}
+    />
+  );
+};
+
+const View = ({ form }: InvoiceStepBodyProps): JSX.Element => {
+  const { reading, draft, manual } = form;
+  if (draft.value) return <Review form={form} draft={draft.value} />;
+  const step = reading.step.value;
+  if (step !== "failed" && step !== "cut") return <Shooting form={form} />;
+  return <ReadProblem kind={step} isPanel onRetry={() => void reading.read()} onManual={manual} />;
+};
+
+export const InvoiceStepBody = ({ form }: InvoiceStepBodyProps): JSX.Element => (
+  <FormBody>
+    <Stack>
+      <InvoiceStrip form={form} />
+      <View form={form} />
+    </Stack>
+  </FormBody>
+);

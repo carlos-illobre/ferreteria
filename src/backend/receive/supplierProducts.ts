@@ -10,7 +10,8 @@ export const supplierProducts = async (
 ): Promise<SupplierProduct[]> => {
   const products = await db
     .selectFrom("product")
-    .select(["id", "code", "name", "brand", "search_text as searchText", "units_per_pack as unitsPerPack"])
+    .select(["id", "code", "name", "brand", "presentation", "status"])
+    .select(["search_text as searchText", "units_per_pack as unitsPerPack"])
     .where("supplier_id", "=", supplierId)
     .where("linked_product_id", "is", null)
     .orderBy("name")
@@ -22,8 +23,9 @@ export const supplierProducts = async (
     .where("product.supplier_id", "=", supplierId)
     .where("product_barcode.is_removed", "=", 0)
     .execute();
-  return products.map((product) => ({
+  return products.map(({ status, ...product }) => ({
     ...product,
+    isDiscontinued: status === "discontinued",
     barcodes: barcodes.filter((barcode) => barcode.product_id === product.id).map(({ code }) => code),
   }));
 };

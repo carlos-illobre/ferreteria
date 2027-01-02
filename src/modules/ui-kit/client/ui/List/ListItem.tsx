@@ -27,6 +27,8 @@ export interface ListItemProps {
   onMainClick?: () => void;
   // It opens nothing but has something to do: the arrows mark it too (RF-TE-04).
   isMarkable?: boolean;
+  // It is there, but what it has inside cannot be used yet.
+  isLocked?: boolean;
 }
 
 const Main = ({ children, onMainClick }: ListItemProps): JSX.Element => {
@@ -54,7 +56,7 @@ export const ListItem = (props: ListItemProps): JSX.Element => {
   const look = `${styles.item} ${useRowAdded()} ${props.isOpen ? styles.isOpen : ""} ${props.class ?? ""}`;
   if (!props.onClick)
     return (
-      <div class={look} data-view-item={props.viewItem} data-mark={markOf(props)}>
+      <div class={look} data-view-item={props.viewItem} data-mark={markOf(props)} inert={props.isLocked}>
         <Parts {...props} />
       </div>
     );

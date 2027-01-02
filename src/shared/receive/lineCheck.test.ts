@@ -15,6 +15,7 @@ const line = (patch: Partial<ReceivedLine>): ReceivedLine => ({
   price: 100.4,
   orderedQuantity: 6,
   orderPrice: 100,
+  ...{ match: null, options: [] },
   ...patch,
 });
 const noOrder = line({ orderedQuantity: null, orderPrice: null });

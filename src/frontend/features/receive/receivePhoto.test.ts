@@ -12,7 +12,7 @@ describe("taking the photo", () => {
     store.grab.value = async () => photo;
     store.shoot();
     await vi.waitFor(() => expect(store.step.value).toBe("reading"));
-    expect(api.readDeliveryNote).toHaveBeenCalledWith(photo);
+    expect(api.readDeliveryNote).toHaveBeenCalledWith(photo, expect.any(Function));
   });
 
   it("CU-13: before the camera is on, nothing happens", async () => {

@@ -1,48 +1,51 @@
 // CU-15 RF-RE-03 RNF-08 RF-GE-07 RF-GE-08 RF-GE-09
 import type { JSX } from "preact";
 import { Check, DateField, Field, FieldRow, Input, MoneyInput, Stack } from "@modules/ui-kit/client/ui/index";
-import { ReceiptUpload } from "@domain/ReceiptUpload/ReceiptUpload";
-import { readReceipt } from "../api";
-import type { CostFormState } from "../costForm";
+import { ReceiptReading } from "@domain/ReceiptUpload/ReceiptReading";
+import type { CostFormStore } from "../createCostForm";
 import { useExpenses } from "../useExpenses";
 import { CategoryChips } from "./CategoryChips";
 import { textLimits } from "@shared/bounds/textLimits";
 
 export interface CostFormProps {
-  state: CostFormState;
+  cost: CostFormStore;
   onSave: () => void;
 }
 
-const Receipt = ({ state }: { state: CostFormState }): JSX.Element => (
+const Receipt = ({ cost }: { cost: CostFormStore }): JSX.Element => (
   <Field label="Comprobante" isOptional>
-    <ReceiptUpload
-      photoOf="receipt"
-      onRead={(file) => readReceipt(file).then(state.fill)}
-      onRemove={state.removeReceipt}
-      onManual={() => document.getElementById("cost-name")?.focus()}
+    <ReceiptReading
+      reading={cost.reading}
+      onFile={cost.take}
+      onRemove={cost.removeReceipt}
+      onManual={() => {
+        cost.removeReceipt();
+        document.getElementById("cost-name")?.focus();
+      }}
     />
   </Field>
 );
 
-const Amount = ({ state, onSave }: CostFormProps): JSX.Element => (
+const Amount = ({ cost, onSave }: CostFormProps): JSX.Element => (
   <Field label="Monto" for="cost-amount">
     <MoneyInput
       id="cost-amount"
-      value={state.form.amount}
+      value={cost.form.value.amount}
       placeholder="0"
-      onChange={(amount) => state.patch({ amount })}
+      onChange={(amount) => cost.patch({ amount })}
       onSave={onSave}
     />
   </Field>
 );
 
 // The fields of a fixed cost: the receipt fills them; they can always be corrected by hand.
-export const CostForm = ({ state, onSave }: CostFormProps): JSX.Element => {
-  const { form, patch } = state;
+export const CostForm = ({ cost, onSave }: CostFormProps): JSX.Element => {
+  const { patch } = cost;
+  const form = cost.form.value;
   const { today } = useExpenses().data;
   return (
     <Stack isOneColumn>
-      <Receipt state={state} />
+      <Receipt cost={cost} />
       <CategoryChips value={form.category} onPick={(category) => patch({ category })} />
       <FieldRow>
         <Field label="Qué fue" for="cost-name">
@@ -66,7 +69,7 @@ export const CostForm = ({ state, onSave }: CostFormProps): JSX.Element => {
           />
         </Field>
       </FieldRow>
-      <Amount state={state} onSave={onSave} />
+      <Amount cost={cost} onSave={onSave} />
       <Check isChecked={form.isRecurring} onChange={(isRecurring) => patch({ isRecurring })}>
         Se repite todos los meses
       </Check>

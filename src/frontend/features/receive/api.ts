@@ -2,13 +2,14 @@
 // same exports. The products are the device's catalog (ADR-0029); a product's photo, domain/ProductEdits.
 import { http } from "@lib/http/http";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { readPhoto } from "@domain/ReceiptUpload/readPhoto";
+import { type OnStage, readPhoto } from "@domain/ReceiptUpload/readPhoto";
 import type {
   DeliveryNote,
   ReadDeliveryNote,
   ReceiveData,
   ReceivingSaved,
   SaveReceiving,
+  SeenNoteLine,
 } from "@shared/receive/types";
 import type { DeliveryPhoto } from "./mocks/deliveryPhoto";
 
@@ -25,7 +26,7 @@ export const deliveryPaper = (): DeliveryPhoto | null => null;
 export const receiveCameraSample = (): CameraSample | null => null;
 
 // ADR-0034: the photo shrunk and read; what it says comes linked to the catalog and the open order. Not read (no AI
-// chosen, RF-GE-10): an empty note, which the screen types by hand.
+// chosen, RF-GE-10): an empty note, which the screen types by hand. Its lines come to onStage as they are read (ADR-0034 §9).
 const unreadNote: DeliveryNote = {
   supplier: "",
   number: "",
@@ -35,8 +36,15 @@ const unreadNote: DeliveryNote = {
   invoice: null,
 };
 
-export const readDeliveryNote = async (photo: Blob): Promise<ReadDeliveryNote> => {
-  const { readingId, document } = await readPhoto<DeliveryNote>("/api/receive/read", photo);
+export const readDeliveryNote = async (
+  photo: Blob,
+  onStage: OnStage<SeenNoteLine>,
+): Promise<ReadDeliveryNote> => {
+  const { readingId, document } = await readPhoto<DeliveryNote, SeenNoteLine>(
+    "/api/receive/read",
+    photo,
+    onStage,
+  );
   return { ...(document ?? unreadNote), readingId };
 };
 

@@ -10,6 +10,9 @@
     border: 1.5px dashed var(--border-strong);
     background: var(--sunken);
   }
+  .place {
+    display: grid;
+  }
   /* RF-GE-10: the photo not read, with the way to take it out at its end. */
   .unread {
     display: flex;
@@ -35,6 +38,16 @@
     font-weight: 600;
     color: var(--text-3);
   }
+  /* The second line of the box, whatever it has. */
+  .under {
+    display: flex;
+    align-items: center;
+    height: var(--l16);
+  }
+  .bar {
+    flex: 1;
+    max-width: 320px;
+  }
   /* RF-GE-08: the 80 % notice under the hint. */
   .near {
     display: flex;
@@ -49,7 +62,8 @@
     animation: pop 420ms var(--ease) both;
   }
   @media (max-width: 899px) {
-    .pick {
+    .pick,
+    .stop {
       width: 100%;
     }
   }

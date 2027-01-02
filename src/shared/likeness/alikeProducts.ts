@@ -14,6 +14,8 @@ export interface Alike<P> {
   score: number;
   // Nothing written is missing from it, contradicted nor doubtful, and no other product has it all: it may be chosen.
   isSure: boolean;
+  // It has all that was written, even if some of it leaves a doubt, or others have it too.
+  hasAll: boolean;
 }
 
 interface Fit {
@@ -31,16 +33,11 @@ const factorOf = ({ found, measures, letters }: Fit): number =>
 const unwrittenOf = ({ found, measures }: Fit, weight: number): number =>
   rules.unwrittenWords * (1 - found.written / weight) + rules.unwrittenMeasures * Number(measures.hasMore);
 
-interface Compared<P> extends Alike<P> {
-  // It has all that was written, even if some of it leaves a doubt.
-  hasAll: boolean;
-}
-
 const compare = <P extends { isDiscontinued: boolean }>(
   text: LikenessText,
   one: IndexedProduct<P>,
   found: Found,
-): Compared<P>[] => {
+): Alike<P>[] => {
   const measures = measureFit(text.measures, one.measures);
   const fit = { found, measures, letters: letterFit(text, one.letters) };
   const factor = factorOf(fit);
@@ -67,8 +64,6 @@ export const alikeProducts = <P extends { isDiscontinued: boolean }>(
     .sort((a, b) => b.score - a.score);
   const all = compared.filter(({ hasAll }) => hasAll);
   // Two that have all that was written («Silicona», «SILIC.»): nobody can say which one it is.
-  const isAlone = (one: Compared<P>): boolean => all.every((other) => other === one);
-  return compared.map((one) => ({
-    ...{ product: one.product, score: one.score, isSure: one.isSure && isAlone(one) },
-  }));
+  const isAlone = (one: Alike<P>): boolean => all.every((other) => other === one);
+  return compared.map((one) => ({ ...one, isSure: one.isSure && isAlone(one) }));
 };

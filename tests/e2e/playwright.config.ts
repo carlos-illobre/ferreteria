@@ -29,6 +29,7 @@ import {
   e2eOwnerOnlyToken,
   e2ePhoneToken,
   e2ePort,
+  e2eAiPacePort,
   e2ePreproductionPort,
   e2eProcessesEditToken,
   e2ePayrollToken,
@@ -149,6 +150,7 @@ export default defineConfig({
       env: {
         ...server.env,
         E2E_PORT: String(e2ePreproductionPort),
+        E2E_AI_PACE_PORT: String(e2eAiPacePort),
         BACKUP_ENVIRONMENT: "preproduccion",
         AI_READER: "",
       },

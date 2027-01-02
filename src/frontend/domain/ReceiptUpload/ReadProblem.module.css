@@ -12,7 +12,8 @@
     background: var(--sunken);
     animation: rise 360ms var(--ease) both;
   }
-  .failed {
+  .failed,
+  .cut {
     border-color: var(--error);
     background: var(--error-soft);
   }
@@ -41,7 +42,8 @@
   .tile {
     animation: pop 420ms var(--ease) both;
   }
-  .failed .tile {
+  .failed .tile,
+  .cut .tile {
     background: var(--surface);
     animation:
       pop 420ms var(--ease) both,

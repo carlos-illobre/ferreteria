@@ -20,7 +20,10 @@ const packNote = ({ quantity, unitsPerPack }: ReceivedLine): string =>
 
 // The line under the state: why it is not «Coincide», or how many units a box adds.
 export const lineNote = (line: ReceivedLine, order: OpenOrder | null): string => {
-  if (line.productId === null) return "Sin producto: se crea provisorio";
+  if (line.productId === null)
+    return line.options.length
+      ? "Elegí el producto, o se crea provisorio"
+      : "Sin producto: se crea provisorio";
   if (isQuantityOff(line, order)) return `Pediste ${line.orderedQuantity}`;
   if (isPriceOff(line, order)) return `En el pedido: ${formatMoney(Number(line.orderPrice))}`;
   return packNote(line);

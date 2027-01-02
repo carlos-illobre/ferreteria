@@ -1,10 +1,10 @@
 // CU-10 RF-VE-05 RF-VE-16 RF-VE-17
 import { signal, type Signal } from "@preact/signals";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
-import type { ReadingStage } from "@shared/reading/types";
+import { livePhoto, type LivePhoto } from "@domain/LiveReading/livePhoto";
+import type { SeenLine } from "@domain/LiveReading/readLines";
 import type { NotebookLine, NotebookMatch, NotebookPage, ReadNotebook } from "@shared/sales/types";
 import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
-import type { PaperStage } from "./paperStage";
 
 export interface PaperLine {
   id: number;
@@ -40,39 +40,19 @@ export interface PaperReading {
   read: string;
 }
 
-// A sale put on the sheet while its page is read, and how it was then: to know whether the person worked on it since (no longer on
-// the sheet, they took it out); and the line of the page it came from, with its place and its photo, to know it when it is read again.
-export interface SeenSale {
-  id: number;
-  text: string;
-  line: NotebookLine;
-  at: number;
-  photo: Blob;
-}
+// A sale put on the sheet while its page is read, and the line it came from.
+export type SeenSale = SeenLine<NotebookLine>;
 
-// The photo being read, what it told so far and who hears it; its page, null if it broke.
-export interface PageAsked {
-  file: Blob;
-  told: ReadingStage<NotebookLine>[];
-  hear: (stage: ReadingStage<NotebookLine>) => void;
-  page: Promise<ReadNotebook | null>;
-}
-
-export interface Paper {
+// Its stage and its sales already read: while it is, they cannot be changed (ADR-0034 §9). Stopped, what was read stays, as a cut.
+export interface Paper extends LivePhoto<NotebookLine, ReadNotebook> {
   date: Signal<string>;
   sales: Signal<PaperSale[]>;
   // failed: the reading broke or did not answer (RF-GE-09); cut: it broke with some sales already on the sheet, or the person
   // stopped it: another photo is of the same page; unread: no AI is
   // chosen, so the photo stays in sight to type the sales from it (RF-GE-10).
   photo: Signal<"none" | "reading" | "read" | "failed" | "cut" | "unread">;
-  // How the reading goes, and the sales of the last page read: while it is, they cannot be changed (ADR-0034 §9).
-  stage: Signal<PaperStage>;
+  // The sales of the last page read.
   seen: Signal<SeenSale[]>;
-  // Which reading the sheet waits for: one before it, or of a sheet already closed, changes nothing.
-  turn: Signal<number>;
-  asked: Signal<PageAsked | null>;
-  // «Dejar de leer», while it is read: what was read stays, as a cut.
-  stopReading: Signal<(() => void) | null>;
   // The notebook page, once photographed; and the photo itself, for «Reintentar».
   page: Signal<NotebookPage | null>;
   file: Signal<Blob | null>;
@@ -120,11 +100,8 @@ export const createPaper = (date: string): Paper => ({
   date: signal(date),
   sales: signal([paperSale()]),
   photo: signal("none"),
-  stage: signal({ kind: "sending", percent: 0 }),
+  ...livePhoto(),
   seen: signal([]),
-  turn: signal(0),
-  asked: signal(null),
-  stopReading: signal(null),
   page: signal(null),
   file: signal(null),
   reading: signal(null),

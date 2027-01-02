@@ -43,6 +43,9 @@
   .table .right {
     text-align: right;
   }
+  .table tr[inert] > td > * {
+    opacity: 0.65;
+  }
   .lead {
     display: flex;
     align-items: center;
