@@ -1,6 +1,7 @@
 // RF-LP-21 ADR-0067 §7: the lists whose last answer nobody took back are imported once their wait is over, with no screen open and also after a
 // restart. Each one is read again from its file: what changed meanwhile asks, and nothing is left half way.
 import type { StartContext } from "@backend/app/featureModules";
+import type { Clock } from "@backend/app/clock";
 import { recordFailure } from "@backend/app/recordFailure";
 import { auditLateImport } from "../auditImport";
 import { endStep, movePath } from "./movePath";
@@ -69,23 +70,31 @@ export const importDue = async (start: StartContext): Promise<number | null> => 
   return next;
 };
 
+// Armed, that time did pass, whatever the clock says by then: one set back must not leave a list waiting.
+const clockFrom = ({ clock }: StartContext, ms: number): Clock => {
+  const due = clock().getTime() + ms;
+  return () => new Date(Math.max(clock().getTime(), due));
+};
+
 let timer: NodeJS.Timeout | undefined;
 
+const goOn = (start: StartContext, clock: Clock): void => {
+  void importDue({ ...start, clock })
+    .then((next) => {
+      if (next !== null) wakeIn(start, next);
+    })
+    .catch((error: unknown) => recordFailure(start, { where: "planilla contestada", error }));
+};
+
 const wakeIn = (start: StartContext, ms: number): void => {
+  const clock = clockFrom(start, ms);
   clearTimeout(timer);
-  timer = setTimeout(() => importTimer.wake(start), ms).unref();
+  timer = setTimeout(() => goOn(start, clock), ms).unref();
 };
 
 export const importTimer = {
   // Nobody waits for it.
-  wake: ({ db, clock, filesDir }: StartContext): void => {
-    const start = { db, clock, filesDir };
-    void importDue(start)
-      .then((next) => {
-        if (next !== null) wakeIn(start, next);
-      })
-      .catch((error: unknown) => recordFailure(start, { where: "planilla contestada", error }));
-  },
+  wake: ({ db, clock, filesDir }: StartContext): void => goOn({ db, clock, filesDir }, clock),
 };
 
 queuedSheets.onImporting = importTimer.wake;

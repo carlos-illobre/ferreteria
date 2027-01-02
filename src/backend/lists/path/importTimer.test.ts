@@ -85,10 +85,8 @@ describe("the wait, whatever happens meanwhile (RF-LP-21)", { timeout: 60_000 },
       if (!found) throw new Error("Not yet.");
       return found;
     });
-    // By the clock it is given it is not due yet: it is looked at again later.
+    // That time passed, though this clock stands still.
     (call[0] as () => void)();
-    await vi.waitFor(() => expect(later.mock.calls.filter(([, ms]) => ms === 9000)).toHaveLength(2));
-    importTimer.wake(startOf(app, 30));
     await vi.waitFor(async () => expect(await priceOf(app)).toBe(900), 20_000);
     vi.spyOn(app.db, "selectFrom").mockImplementationOnce(() => {
       throw new Error("Broken.");
