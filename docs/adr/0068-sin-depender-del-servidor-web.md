@@ -26,7 +26,8 @@ balanceador (decisión del responsable). Las cabeceras de seguridad, los topes d
    **todas** las respuestas: páginas, archivos, API, rechazos, errores y eventos. Donde la respuesta trae una propia, más estricta
    (`privatePageHeaders`, ADR-0063 §5), manda esa. `Strict-Transport-Security`, solo si la dirección del sitio es `https`. El *service
    worker* usa las mismas (ADR-0036 §6). Una respuesta de eventos lleva además `X-Accel-Buffering: no` y `no-transform`, para que nadie la
-   retenga ni la comprima.
+   retenga ni la comprima. Lo que se rechaza antes de llegar a la aplicación (400, 408, 431) también lleva las cabeceras, salvo
+   `Strict-Transport-Security`: ahí no se sabe qué dirección se pidió (`earlyRefusals.ts`).
 2. **Topes de tamaño:** los del servidor (`bodyLimit`, ADR-0043 §5) son los únicos. Cortan contando lo que llega, también sin
    `Content-Length`, con uno falso o en pedazos (`sentOverHttp.test.ts`). `site.caddy` queda en HTTPS y pasar el pedido; repite las cabeceras solo
    donde la aplicación no mandó ninguna (`?`), así vale también para una versión de antes, y nunca salen dos veces.
@@ -36,8 +37,9 @@ balanceador (decisión del responsable). Las cabeceras de seguridad, los topes d
    tamaño de algo comprimido deja adivinar un secreto que viaja junto a un texto elegido por otro (BREACH).
 4. **Dirección del cliente** (límites de intentos, actividad): `X-Forwarded-For` se cree solo si lo escribió alguien declarado:
    lo que llega por el socket, o por TCP desde `TRUSTED_PROXIES` (direcciones o redes, con coma; sin ella, nadie). Se lee de atrás
-   para adelante y vale la primera que no es de un proxy declarado: lo que el cliente haya inventado queda antes. Un valor que no es una
-   dirección frena el arranque.
+   para adelante y vale la primera que no es de un proxy declarado: lo que el cliente haya inventado queda antes. Un valor de `TRUSTED_PROXIES` que no es una
+   dirección frena el arranque. Del encabezado se saca el puerto, y lo que no es una dirección cuenta como «unknown», uno solo para todos: nadie
+   estrena límite inventando textos. Con un balanceador adelante: [deploy/README.md](../../deploy/README.md#con-otro-servidor-web).
 5. **Dirección del sitio:** Caddy dejaba pasar solo la de la instalación; otro servidor web puede dejar pasar cualquiera, y el enlace de un
    recibo sale con la que se pidió. Con `SITE_HOSTS` (la pone el instalador) la aplicación contesta 421 a las demás. La salud, que se pregunta desde
    la máquina, no la mira.
@@ -47,6 +49,7 @@ balanceador (decisión del responsable). Las cabeceras de seguridad, los topes d
    `--sin-caddy <puerto>`, para el que no sabe usar un socket, abre `127.0.0.1:<puerto>`, que `systemd-socket-proxyd` pasa a ese mismo socket.
    Nunca otra dirección. La aplicación escucha siempre solo en su socket, así que `switch.sh`, volver atrás, la salud y `uninstall.sh` no
    cambian. El instalador no toca el servidor web: comprueba la salud y las cabeceras como las va a pedir él, y dice qué le falta hacer.
+   El camino de antes (el sitio y el permiso de Caddy, el puerto) se saca al final, cuando el nuevo responde; si algo falla, se deshace el nuevo.
    Recuerda la elección; sin la opción, todo es como siempre, con Caddy. Dos instalaciones no comparten puerto ni dirección.
 
 ## Lo que sigue siendo del servidor web

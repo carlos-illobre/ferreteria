@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { databaseBytes } from "@backend/db/dialect";
 import { apiVersion } from "@shared/api-version";
 import { securityLimits } from "@shared/security/securityLimits";
+import { siteHeaders } from "@shared/security/siteHeaders";
 import { writeFileSync } from "node:fs";
 import { featureModules } from "./featureModules";
 import { startServer, type RunningServer } from "./startServer";
@@ -123,4 +124,37 @@ it("ADR-0068 §1 and §3: the headers and the compression, as they arrive", asyn
   const arrived = ["X-Content-Type-Options", "Content-Encoding"].map((name) => response.headers.get(name));
   expect([response.status, ...arrived]).toEqual([200, "nosniff", "gzip"]);
   expect(await response.json()).toBeTypeOf("object");
+});
+
+it.each<[string, string[], number]>([
+  ["lines that are not HTTP", ["nothing"], 400],
+  ["headers too long", ["GET / HTTP/1.1", "Host: localhost", `X-Long: ${"x".repeat(20_000)}`], 431],
+  ["no Host", ["GET / HTTP/1.1"], 400],
+  ["a Host that is none", ["GET / HTTP/1.1", "Host: a b"], 400],
+])(
+  "ADR-0068 §1: refused before it is a request, %s: with the security headers, once",
+  async (_, ...[asked, status]) => {
+    const said = await raw(asked);
+    expect(said).toMatch(new RegExp(`^HTTP/1.1 ${String(status)} `));
+    for (const [name, value] of Object.entries(siteHeaders))
+      expect(said.toLowerCase().split(`${name}: ${value}`.toLowerCase())).toHaveLength(2);
+  },
+);
+
+it("ADR-0068 §1: an answer on its way out is cut, never written over with a refusal", async () => {
+  const headers = { Host: "localhost", Cookie: testSessionCookie, "X-Api-Version": String(apiVersion) };
+  const asked = ["GET /api/events HTTP/1.1", ...Object.entries(headers).map((pair) => pair.join(": "))];
+  const said = await new Promise<string>((answered) => {
+    let text = "";
+    const socket = connect(Number(server.port), "127.0.0.1", () =>
+      socket.write(`${asked.join("\r\n")}\r\n\r\n`),
+    );
+    socket.setEncoding("utf8");
+    socket.on("data", (part: string) => {
+      if (!text) socket.write("nothing\r\n\r\n");
+      text += part;
+    });
+    socket.on("close", () => answered(text));
+  });
+  expect(said.match(/^HTTP\/1\.1 \d+/gm)).toEqual(["HTTP/1.1 200"]);
 });

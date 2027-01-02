@@ -47,6 +47,18 @@ it.each([
     from({ via: "socket" }, "192.0.2.7, 10.0.0.3", "10.0.0.3"),
     "192.0.2.7",
   ],
+  ["a proxy that writes the port too", from({ via: "socket" }, "192.0.2.7:51234"), "192.0.2.7"],
+  ["an IPv6 one with its port", from({ via: "socket" }, "[2001:db8::7]:51234"), "2001:db8::7"],
+  ["an IPv6 one in brackets", from({ via: "socket" }, "[2001:db8::7]"), "2001:db8::7"],
+  ["an IPv6 one as it is", from({ via: "socket" }, "2001:db8::7"), "2001:db8::7"],
+  ["what is not an address", from({ via: "socket" }, "203.0.113.9, made-up-1"), "unknown"],
+  ["nor is one with something glued", from({ via: "socket" }, "192.0.2.7:1:2"), "unknown"],
+  ["nor one that names a network card", from({ via: "socket" }, "fe80::1%made-up"), "unknown"],
+  [
+    "a trusted proxy with its port",
+    from({ via: "socket" }, "192.0.2.7:51234, 10.0.0.3:443", "10.0.0.3"),
+    "192.0.2.7",
+  ],
   ["a trusted proxy that says nothing", from(proxy, undefined, "10.0.0.2"), "::ffff:10.0.0.2"],
   ["TCP from a proxy that is not declared", from(proxy, "192.0.2.7", "10.0.0.9"), "::ffff:10.0.0.2"],
 ])("ADR-0043 §3, ADR-0068 §4: %s", (_, c, ip) => {

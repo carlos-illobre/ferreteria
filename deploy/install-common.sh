@@ -253,16 +253,15 @@ fill_files() {
 # The socket's folder (ADR-0043 §3): /run/<app>-web, the app user's, group <app>-web, 2710 and setgid, so the socket
 # the container creates there belongs to that group and the web server, its only member, can open it; nobody else can,
 # and the group reaches nothing else of the app (its home stays 700). systemd-tmpfiles makes it again on each boot,
-# before any user service. Caddy's user, the one its running process has, or the web server's of --sin-caddy, joins the group; the running Caddy only
+# before any user service. Caddy's user, the one its running process has, joins the group (--sin-caddy: install-web.sh); the running Caddy only
 # gets it once it starts again (install_caddy_site).
 prepare_socket() {
   local user conf=$TMPFILES/$APP_WEB_GROUP.conf
   getent group "$APP_WEB_GROUP" >/dev/null || groupadd --system "$APP_WEB_GROUP"
-  user=$(web_user) || exit 1
-  drop_other_members "$user"
-  if [[ -n $user && $user != root ]] && ! id -nG "$user" | tr ' ' '\n' | grep -qxF "$APP_WEB_GROUP"; then
-    usermod -aG "$APP_WEB_GROUP" "$user"
-    echo "$user ($(if other_web_server; then echo tu servidor web; else echo Caddy; fi)) quedó en el grupo $APP_WEB_GROUP: es lo único que le da, abrir $APP_SOCKET."
+  # Another web server's joins when its path is tried (finish_without_caddy).
+  if ! other_web_server; then
+    user=$(caddy_user) || exit 1
+    let_in "$user" Caddy
   fi
   printf '# %s (deploy/install-common.sh): the folder of its socket, which only the web server opens (ADR-0043 §3).\nd %s 2710 %s %s -\n' \
     "$APP_NAME" "$APP_SOCKET_DIR" "$APP_USER" "$APP_WEB_GROUP" >"$conf"
@@ -531,9 +530,9 @@ main() {
     return 0
   fi
   install_caddy_site
-  forget_other_web_server
   remember_old_address
   verify_site
+  forget_other_web_server
   report_host
   echo "Listo: https://$DOMAIN"
 }

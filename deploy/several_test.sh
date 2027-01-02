@@ -69,7 +69,7 @@ E
     fake userdel <<<'rm -rf "${FAKE:?}/users/${2:?}" "${FAKE:?}/home/${2:?}"'
     fake groupadd <<<'echo >"$FAKE/groups/$2"'
     fake groupdel <<<'rm "${FAKE:?}/groups/${1:?}"'
-    fake getent quiet <<<'[[ -f $FAKE/groups/$2 ]] && echo "$2:x:1500:caddy"'
+    fake getent quiet <<<'[[ -f $FAKE/groups/$2 ]] && echo "$2:x:1500:$(cat "$FAKE/members" 2>/dev/null || echo caddy)"'
     fake systemd-escape quiet <<<'echo "$(basename "${*: -1}").mount"'
     fake fallocate <<<'[[ -s $3 ]] || echo "$2" >"$3"'
     fake ss quiet <<<'cat "$FAKE/listening" 2>/dev/null || true'
@@ -426,10 +426,39 @@ test_leaving_caddy_and_coming_back() {
   : >"$FAKE/calls"
   check "ADR-0068 §7: production leaves Caddy: its site goes, and Caddy no longer opens its socket" \
     "$(installer "$PROD" "${same[@]}" --sin-caddy www-data) $(find "$FAKE/etc/caddy" -name "$name*" | wc -l) $(grep -c "$name" "$FAKE/etc/caddy/Caddyfile" || true) $(grep -c "gpasswd -d caddy $name-web" "$FAKE/calls")" "0 0 0 1"
+  check "  only once the new path answers, and Caddy reloaded without it" \
+    "$(grep -nE "(reload caddy|gpasswd -d caddy $name-web)$" "$FAKE/calls" | sed -E 's/.*(reload|gpasswd).*/\1/' | tr '\n' ' ')" "reload gpasswd "
   untouched "leaving Caddy"
+  echo www-data >"$FAKE/members"
+  check "  coming back, a site that fails leaves the web server of before in, and noted" \
+    "$(FAKE_HEADERS=x-other installer "$PROD" "${same[@]}" --sin-caddy no) $(grep -c "gpasswd -d www-data" "$FAKE/calls" || true) $(cut -d' ' -f1 "$FAKE/lib/$name-deploy/web-server")" "1 0 www-data"
   check "  and comes back" \
     "$(installer "$PROD" "${same[@]}" --sin-caddy no) $(grep -c "$name.caddy" "$FAKE/etc/caddy/Caddyfile") $([[ -e $FAKE/lib/$name-deploy/web-server ]] && echo kept) $(said 'Listo: https://produccion.test')" "0 1  1"
+  check "  then the one of before no longer opens the socket" "$(grep -c "gpasswd -d www-data $name-web" "$FAKE/calls")" 1
   untouched "coming back"
+}
+
+test_a_change_of_web_server_that_fails_changes_nothing() {
+  both
+  echo 33 >"$FAKE/users/www-data"
+  local name=$APP_NAME-produccion same=(--domain produccion.test --ambiente produccion) units=$FAKE/etc/systemd/system how
+  for how in www-data 8082; do
+    : >"$FAKE/calls"
+    check "ADR-0068 §7: to $how, with a version from before the headers: Caddy still opens the socket and serves its site" \
+      "$(FAKE_HEADERS=x-other installer "$PROD" "${same[@]}" --sin-caddy "$how") $(grep -c 'gpasswd -d caddy' "$FAKE/calls" || true) $(grep -c "$name.caddy" "$FAKE/etc/caddy/Caddyfile") $(grep -c 'caddy$' "$FAKE/calls" || true) $([[ -e $FAKE/lib/$name-deploy/web-server ]] && echo noted)" "1 0 1 0 "
+    check "  and nothing of the new path stays" \
+      "$(grep -c "usermod -aG $name-web www-data" "$FAKE/calls" || true) $(grep -c "gpasswd -d www-data $name-web" "$FAKE/calls" || true) $(find "$units" -name '*-web.*' | wc -l)" "$([[ $how == 8082 ]] && echo 0 0 || echo 1 1) 0"
+  done
+  fake caddy quiet <<<'exit 1'
+  check "the same if Caddy refuses to let its site go" \
+    "$(installer "$PROD" "${same[@]}" --sin-caddy www-data) $(grep -c 'gpasswd -d caddy' "$FAKE/calls" || true) $(grep -c "$name.caddy" "$FAKE/etc/caddy/Caddyfile")" "1 0 1"
+  fake caddy quiet <<<'exit 0'
+  installer "$PROD" "${same[@]}" --sin-caddy 8082 >/dev/null
+  check "from one port to another: the one of before goes on" \
+    "$(FAKE_HEADERS=x-other installer "$PROD" "${same[@]}" --sin-caddy 8083) $(grep '^Listen' "$units/$name-web.socket") $(cut -d' ' -f1 "$FAKE/lib/$name-deploy/web-server") $(tail -1 <(grep "web.socket" "$FAKE/calls"))" \
+    "1 ListenStream=127.0.0.1:8082 8082 systemctl restart $name-web.socket"
+  check "from a port to the socket: the port goes on" \
+    "$(FAKE_HEADERS=x-other installer "$PROD" "${same[@]}" --sin-caddy www-data) $(grep '^Listen' "$units/$name-web.socket")" "1 ListenStream=127.0.0.1:8082"
 }
 
 test_what_sin_caddy_refuses() {
