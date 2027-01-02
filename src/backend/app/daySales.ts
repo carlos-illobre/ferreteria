@@ -4,6 +4,7 @@
 import type { Kysely } from "kysely";
 import { businessDay } from "./businessDay";
 import { shopClock } from "./shopClock";
+import { shownName } from "./shownName";
 import { unitOfRow } from "./unitOfRow";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
@@ -20,8 +21,11 @@ const saleRows = (db: Db, day: string) =>
   db
     .selectFrom("sale")
     .leftJoin("customer", "customer.id", "sale.customer_id")
+    .leftJoin("authorized_user as seller", "seller.id", "sale.charged_by")
+    .leftJoin("authorized_user as loader", "loader.id", "sale.loaded_by")
     .select(["sale.id", "sale.sold_at", "sale.payment_method", "sale.invoice_type", "sale.total_cents"])
     .select(["sale.voided_at", "sale.void_reason", "sale.is_void_money_back", "customer.name as customer"])
+    .select(["sale.charged_by", "seller.name as seller_name", "sale.loaded_by", "loader.name as loader_name"])
     .where("sale.day", "=", day)
     .orderBy("sale.sold_at", "desc")
     .orderBy("sale.created_at", "desc")
@@ -84,6 +88,12 @@ const itemOf = (line: LineRow, kept: boolean): DaySaleItem => ({
 const isVoidedOn = ({ voided_at }: SaleRow, day: string): boolean =>
   voided_at !== null && businessDay(new Date(voided_at)) === day;
 
+// RF-VE-19: also of an account taken away, whose user is kept (ADR-0023 §6).
+const whoOf = (sale: SaleRow): Pick<DaySale, "seller" | "loadedBy"> => ({
+  seller: sale.charged_by === null ? null : { id: sale.charged_by, name: shownName(sale.seller_name) },
+  loadedBy: sale.loaded_by === null ? null : shownName(sale.loader_name),
+});
+
 // RF-VE-09: nothing on account (it is owed) nor once it was voided that same day; else the total less what came back that day.
 const inCashOf = (sale: SaleRow, day: string, back: { cents: number; day: string }[]): number => {
   if (sale.payment_method === "account" || isVoidedOn(sale, day)) return 0;
@@ -134,6 +144,7 @@ export const daySales = async (db: Db, day: string): Promise<DaySale[]> => {
         paymentMethod: sale.payment_method,
       },
       ...{ invoiceType: sale.invoice_type, customer: sale.customer, voidNote: voidNoteOf(sale, day, money) },
+      ...whoOf(sale),
     };
   });
 };

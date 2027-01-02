@@ -2,7 +2,7 @@
 // None has returns yet.
 import type { DaySale } from "@shared/sales/types";
 
-type MockSale = Omit<DaySale, "returned" | "inCash">;
+type MockSale = Omit<DaySale, "returned" | "inCash" | "seller" | "loadedBy">;
 
 const one = (name: string, quantity = 1): DaySale["items"] => [{ lineId: name, name, quantity, unit: null }];
 
@@ -66,6 +66,9 @@ const sales: MockSale[] = [
 
 export const todaySales: DaySale[] = sales.map((sale) => ({
   ...sale,
+  // RF-VE-19: one person sells that day; of the paper one, who loaded it.
+  seller: sale.time ? { id: "u1", name: "Usuario de prueba" } : null,
+  loadedBy: sale.time ? null : "Usuario de prueba",
   returned: 0,
   inCash: sale.voidNote || sale.paymentMethod === "account" ? 0 : sale.total,
 }));

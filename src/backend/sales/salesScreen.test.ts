@@ -63,7 +63,7 @@ describe("the sales of a day (GET /api/sales/day)", () => {
           { lineId: "s2-1", name: 'Llave ajustable profesional 6" serie 700 Cr-V', quantity: 1, unit: null },
         ],
         ...{ total: 30_000, returned: 0, inCash: 0, paymentMethod: "account", invoiceType: "B" },
-        ...{ customer: "Plomería Ruiz", voidNote: null },
+        ...{ customer: "Plomería Ruiz", voidNote: null, seller: null, loadedBy: null },
       },
       expect.objectContaining({
         id: "s1",

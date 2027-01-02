@@ -6,6 +6,18 @@
   .stat.stat {
     padding: var(--s3);
   }
+  .stat > :last-child {
+    min-width: 0;
+  }
+  /* A long name in one line: whole in the filter under it. */
+  .label {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
   /* The Stat's number (label, <br>, number). */
   .stat > :last-child > span:nth-of-type(2) {
     font-size: var(--figure-s);

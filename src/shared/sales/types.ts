@@ -23,6 +23,12 @@ export interface DaySaleItem {
   unit: SaleUnit | null;
 }
 
+// RF-VE-19: who charged a sale, by the name of their Google account (RF-US-28).
+export interface Seller {
+  id: string;
+  name: string;
+}
+
 export interface DaySale {
   id: string;
   // null: loaded from paper, without time (RF-VE-05).
@@ -41,6 +47,10 @@ export interface DaySale {
   customer: string | null;
   // RF-VE-08: voided, with when and why («Anulada a las 16:20. Motivo: …»).
   voidNote: string | null;
+  // RF-VE-19: null, nobody knows.
+  seller: Seller | null;
+  // RF-VE-19: who loaded it from paper, which does not say who sold.
+  loadedBy: string | null;
 }
 
 // RF-VE-08: what one payment paid of a purchase on account, less what was given back.

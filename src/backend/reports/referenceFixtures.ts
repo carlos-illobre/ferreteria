@@ -26,9 +26,22 @@ const topSold = (books: Books, sales: All<"sale">): { name: string; amount: numb
     .slice(0, 6);
 };
 
+// RF-RE-06: who sold, one by one.
+const bySeller = (books: Books, sales: All<"sale">): PeriodReport["bySeller"] => {
+  const ids = new Set(sales.flatMap(({ charged_by }) => charged_by ?? []));
+  const of = (id: string | null): All<"sale"> => sales.filter(({ charged_by }) => charged_by === id);
+  const sellers = [...ids].map((id) => {
+    const { amount, profit } = moneyOf(books, of(id));
+    return { id, name: "Alguien", amount: amount(of(id)), count: of(id).length, profit };
+  });
+  if (sellers.length < 2) return null;
+  const { amount } = moneyOf(books, []);
+  return { sellers: sellers.sort((a, b) => b.amount - a.amount), unknown: amount(of(null)) };
+};
+
 export type PeriodFigures = Pick<
   PeriodReport,
-  "sales" | "salesCount" | "profit" | "invoiceA" | "invoiceB" | "topSold"
+  "sales" | "salesCount" | "profit" | "invoiceA" | "invoiceB" | "bySeller" | "topSold"
 > & { payments: Omit<PeriodReport["payments"][number], "name">[] };
 
 export const periodFigures = (
@@ -52,6 +65,7 @@ export const periodFigures = (
     })),
     invoiceA: amount(sales.filter((sale) => sale.invoice_type === "A")),
     invoiceB: amount(sales.filter((sale) => sale.invoice_type === "B")),
+    bySeller: bySeller(books, sales),
     topSold: topSold(books, whole),
   };
 };

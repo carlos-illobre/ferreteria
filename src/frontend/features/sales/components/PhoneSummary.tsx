@@ -8,6 +8,7 @@ import { soldDigital, soldTotal, soldWith } from "@shared/sales/cashTotals";
 import type { CashClose, CashOpening, SalesDay } from "@shared/sales/types";
 import { cashState } from "../cashState";
 import { hasMoves } from "../hasMoves";
+import { soldLabel } from "../soldLabel";
 import { useSales } from "../useSales";
 import { ClosedAlone } from "./ClosedAlone";
 import { LateNotice } from "./LateNotice";
@@ -35,26 +36,27 @@ const State = ({ day }: { day: SalesDay }): JSX.Element => {
   if (day.close) return <ClosedPill {...day.close} />;
   if (day.uncounted) return <>Falta contar la plata de ese día</>;
   if (!day.opening) return <>La caja todavía no se abrió</>;
-  const live = day.sales.filter((sale) => !sale.voidNote).length;
+  const live = useSales().sold.value.filter((sale) => !sale.voidNote).length;
   return <>{`${countText(live, "venta")} · ${openText(day.opening)}`}</>;
 };
 
 // What was sold, how the cash register is, cash and digital.
 export const PhoneSummary = (): JSX.Element => {
-  const day = useSales().day.value;
+  const store = useSales();
+  const [day, sold] = [store.day.value, store.sold.value];
   return (
     <>
-      <Hero label={day.pastLabel ? "Vendido" : "Vendido hoy"} note={<State day={day} />}>
-        <CountUp value={soldTotal(day.sales)} />
+      <Hero label={soldLabel(store)} note={<State day={day} />}>
+        <CountUp value={soldTotal(sold)} />
       </Hero>
       {cashState(day) === "uncounted" ? <ClosedAlone /> : <LateNotice />}
       <OpenedAlone />
       <Stats class={styles.stats}>
         <Stat class={styles.stat} label="Efectivo">
-          {formatMoney(soldWith(day.sales, "cash"))}
+          {formatMoney(soldWith(sold, "cash"))}
         </Stat>
         <Stat class={styles.stat} label="Digital">
-          {formatMoney(soldDigital(day.sales))}
+          {formatMoney(soldDigital(sold))}
         </Stat>
       </Stats>
       {(day.sales.length > 0 || hasMoves(day)) && <PhoneMore />}

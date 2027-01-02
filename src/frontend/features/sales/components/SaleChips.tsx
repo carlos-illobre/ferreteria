@@ -6,11 +6,11 @@ import { useSales } from "../useSales";
 
 // The filters by payment method with how many sales each has; one without sales is not offered.
 export const SaleChips = (): JSX.Element => {
-  const { day, filter } = useSales();
+  const { sold, filter } = useSales();
   const options = saleFilters.map(({ id, label }) => ({
     value: id,
     label,
-    count: filterSales(day.value.sales, id).length,
+    count: filterSales(sold.value, id).length,
     isKept: id === "all",
   }));
   return (

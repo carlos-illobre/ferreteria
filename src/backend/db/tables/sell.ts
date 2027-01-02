@@ -22,6 +22,10 @@ export interface SellTables {
     void_reason: string | null;
     // RF-VE-08: a paper one, voided on a later day: 0, its money was not given back. Null: nobody was asked, and it was.
     is_void_money_back: 0 | 1 | null;
+    // RF-VE-19: who charged it; null: nobody knows (on paper, or from before it was kept).
+    charged_by: string | null;
+    // RF-VE-19: who loaded a paper sale, which does not say who sold.
+    loaded_by: string | null;
     created_at: string;
   };
   sale_line: {
