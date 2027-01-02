@@ -15,14 +15,16 @@ const wasReplaced = async (db: Kysely<Database>, hash: string): Promise<boolean>
   (await db.selectFrom("list_import").select("id").where("file_hash", "=", hash).executeTakeFirst()) !==
   undefined;
 
+// null: their names say nothing of which one is older.
+const orderOf = (day: string | null, own: string | null): boolean | null =>
+  day === null || own === null || day === own ? null : day < own;
+
 // By its name it may only be older; a name of the same day, or without one, says nothing of which came last.
 const isOlder = async (db: Kysely<Database>, sheet: SheetRow, inForce: InForce): Promise<boolean> => {
   // «Rehacer la receta» works over a copy of the one in force.
   if (sheet.file_hash === inForce.fileHash) return false;
   if (await wasReplaced(db, sheet.file_hash)) return true;
-  const [day = "", own = ""] = [dayInName(sheet.file_name) ?? undefined, inForce.day ?? undefined];
-  if (day && own && day !== own) return day < own;
-  return sheet.uploaded_at < inForce.uploadedAt;
+  return orderOf(dayInName(sheet.file_name), inForce.day) ?? sheet.uploaded_at < inForce.uploadedAt;
 };
 
 export const olderSheet = async (

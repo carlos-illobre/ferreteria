@@ -108,4 +108,22 @@ describe("«Importar con el lector de antes» (RF-LP-02)", () => {
       read(threeGe, sampleBytes(threeGe), { isByReader: true, inForce: { "3GE": other } }).causeKinds,
     ).toEqual(["jump"]);
   });
+
+  const row = (at: number, cells: (string | number | null)[]) => (sheet: xlsx.WorkSheet) =>
+    void xlsx.utils.sheet_add_aoa(sheet, [cells], { origin: { r: at, c: 0 } });
+  it.each([
+    ["a row it did not read", row(57, ["X1", "Nuevo", "consultar", 1, 1]), "rows"],
+    ["a title nobody knew, with data", row(2, [null, null, null, null, null, 99.5]), "columns"],
+    ["another header", row(57, ["Código", "Descripción", "Precio Bulto"]), "titles"],
+    ["a row with its cells out of place", row(2, [null, "CFCINTSA0101", "Cinta", 5, 6]), "rows"],
+  ] as [string, (sheet: xlsx.WorkSheet) => void, string][])(
+    "RF-LP-21: %s is asked about, as of a recipe",
+    (_, change, kind) => {
+      expect(read(threeGe, changed(threeGe, change), byReader).causeKinds).toContain(kind);
+    },
+  );
+
+  it("RF-LP-21: the sheet as it came asks nothing", () => {
+    expect(read(threeGe, sampleBytes(threeGe), byReader).state).toBe("sure");
+  });
 });

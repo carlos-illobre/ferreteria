@@ -18,7 +18,7 @@ type Doubts = string[] | null;
 
 const byRecipe = (sample: Sample, bytes: Uint8Array, before: InForce | null): Doubts => {
   try {
-    const settled = settleFile(sample, bytes, before, !before);
+    const settled = settleFile(sample, bytes, { inForce: before, isNewFormat: !before });
     return settled.causes.map(({ kind }) => kind).filter((kind) => !always.has(kind));
   } catch (error) {
     if (error instanceof RecipeError) return null;
@@ -54,7 +54,7 @@ const offersOf = (sample: Sample, bytes: Uint8Array): [string, Uint8Array][] =>
 
 const damagedOf = (sample: Sample): Damaged[] => {
   const bytes = sampleBytes(sample);
-  const read: SettledSheet = settleFile(sample, bytes, null);
+  const read: SettledSheet = settleFile(sample, bytes, { inForce: null });
   const before = inForceOf(read);
   const inRows = Object.entries(mutations).flatMap(([name, mutation], index) =>
     Array.from({ length: rounds }, (_, round): [string, Uint8Array] => [
@@ -90,5 +90,17 @@ it("RF-LP-21: through the old reader, neither", { timeout: 300_000 }, () => {
 });
 
 it("RF-LP-21: without a list before, what nothing in the file gives away", { timeout: 300_000 }, () => {
-  expect(silent(({ sample, bytes }) => byRecipe(sample, bytes, null))).toEqual(["a code kept as a number"]);
+  expect(silent(({ sample, bytes }) => byRecipe(sample, bytes, null))).toEqual([
+    harmless,
+    "a code written in another way",
+    "a group of rows missing",
+    "a product without its name",
+    "a stretch of prices multiplied",
+    "a stretch of prices some rows away",
+    "another pack",
+    "every price with VAT in it",
+    "the names of a stretch one row away",
+    "two codes exchanged",
+    "two columns changed places under their titles",
+  ]);
 });

@@ -101,6 +101,8 @@ export const settlePrice = async (c: Context<AppEnv>, { productId, result }: Set
   auditSummary({ targets: [{ kind: "product", id: product.id, name: product.name }] });
   const doubt = await openDoubt(db, productId);
   if (!doubt) throw new ApiError(409, "doubt_settled", "Somebody settled it already.");
+  if (result === "corrected" && doubt.price_e4 === product.list_price_e4)
+    throw new ApiError(409, "price_unchanged", "Its price is still the one somebody said is wrong.");
   const now = clock();
   const version = await db.transaction().execute(async (trx) => {
     await trx

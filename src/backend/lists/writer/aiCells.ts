@@ -34,8 +34,7 @@ const isContactRow = (row: Row): boolean => {
 // Over or under the products, only what a note of a list says stays.
 export type RowPlace = "product" | "loose";
 
-const cleanText = (text: string, place: RowPlace | "contact", inventor: SampleInventor): string => {
-  if (place === "contact") return sampleText.invented(text, "contact", inventor);
+const cleanText = (text: string, place: RowPlace, inventor: SampleInventor): string => {
   if (isAmount(text) && text.replace(/\D/g, "").length < mostDigits) return text;
   return place === "product" || sampleText.isListNote(text)
     ? sampleText.kept(text, inventor)
@@ -49,9 +48,10 @@ export const cleanRow = (
 ): Row => {
   const isContact = isContactRow(row);
   return row.map((cell, column) => {
-    if (typeof cell === "string")
-      return cleanText(cell, isContact || people.has(column) ? "contact" : place, inventor);
-    return isLongNumber(cell) ? Number(inventor.digits(String(cell))) : cell;
+    if (typeof cell !== "string") return isLongNumber(cell) ? Number(inventor.digits(String(cell))) : cell;
+    return isContact || people.has(column)
+      ? sampleText.invented(cell, "contact", inventor)
+      : cleanText(cell, place, inventor);
   });
 };
 

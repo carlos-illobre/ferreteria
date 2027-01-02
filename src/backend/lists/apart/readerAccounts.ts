@@ -49,23 +49,30 @@ const filledIn = (cells: BookSheet["rows"][number]): number[] =>
   cells.flatMap((cell, column) => (isFilled(cell) ? [column] : []));
 
 // A row with only one thing is a group; with more, it is a product nobody read.
+const leftRow = ({ sheet }: TableColumns, at: number): LeftRow[] => {
+  const cells = sheet.rows[at] as BookSheet["rows"][number];
+  const filled = filledIn(cells).map((column) => cellText(cells[column]));
+  const { row } = placeIn(sheet, at, 0);
+  return filled.length < 2 ? [] : [{ sheet: sheet.name, row, cells: filled, why: "outside" }];
+};
+
+const takeProduct = (accounts: Accounts, { sheet, rows, filled }: TableColumns, at: number): void => {
+  takeRow(accounts, { sheet, at, ...wholeRow });
+  rows.add(at);
+  for (const column of filledIn(sheet.rows[at] as BookSheet["rows"][number]))
+    if (!filled.has(column)) filled.set(column, at);
+};
+
 const rowsUnder = (
   accounts: Accounts,
   table: TableColumns,
   isProduct: (row: number) => boolean,
 ): LeftRow[] => {
-  const { sheet } = table;
-  return sheet.rows.flatMap((cells, at) => {
-    if (at <= table.at) return [];
-    const { row } = placeIn(sheet, at, 0);
-    const filled = filledIn(cells);
-    if (!isProduct(row)) {
-      if (filled.length < 2) return [];
-      return [{ sheet: sheet.name, row, cells: filled.map((c) => cellText(cells[c])), why: "outside" }];
-    }
-    takeRow(accounts, { sheet, at, ...wholeRow });
-    table.rows.add(at);
-    for (const column of filled) if (!table.filled.has(column)) table.filled.set(column, at);
+  const { sheet, at: head } = table;
+  return sheet.rows.flatMap((_, at) => {
+    if (at <= head) return [];
+    if (!isProduct(placeIn(sheet, at, 0).row)) return leftRow(table, at);
+    takeProduct(accounts, table, at);
     return [];
   });
 };

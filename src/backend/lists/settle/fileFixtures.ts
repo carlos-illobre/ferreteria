@@ -78,8 +78,8 @@ export const sampleBytes = ({ file }: Sample): Uint8Array => readFileSync(`docs/
 export const settleFile = (
   { recipe, rulings, file }: Sample,
   bytes: Uint8Array,
-  inForce: InForce | null,
-  isNewFormat = false,
+  // A first list has none, and its questions.
+  { inForce, isNewFormat = false }: { inForce: InForce | null; isNewFormat?: boolean },
 ): SettledSheet => {
   const { book: read, tabs } = readBoth(bytes);
   const second = readerList(read, file);

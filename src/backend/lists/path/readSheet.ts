@@ -34,9 +34,12 @@ const draftRecipe = ({ recipe, second }: Draft, { work, sheet }: PathRun) => {
   };
 };
 
+const importOf = (inForce: Record<string, InForce>, supplier: string | null): string | null =>
+  inForce[supplier ?? ""]?.importId ?? null;
+
 // What was said comparing with a list that is no longer in force is asked again, against the one there is.
 const forgetOthers = (work: PathWork, inForce: Record<string, InForce>): void => {
-  const now = (work.readAs !== null && inForce[work.readAs]?.importId) || null;
+  const now = importOf(inForce, work.readAs);
   if (work.against === now) return;
   work.rulings = work.rulings.filter(({ kind }) => !isComparing(kind));
 };
@@ -52,6 +55,6 @@ export const readSheet = async (run: PathRun): Promise<SheetRead> => {
     ...{ fileName: sheet.file_name, recipes, inForce, rulings: work.rulings },
     ...{ isByReader: work.isByReader, isDraft: work.draft !== null, other },
   });
-  if (answer.kind === "read") work.against = inForce[answer.sheet.supplier]?.importId ?? null;
+  if (answer.kind === "read") work.against = importOf(inForce, answer.sheet.supplier);
   return { answer, unopened: other.kind === "failed" ? other : null, inForce };
 };
