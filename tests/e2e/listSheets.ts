@@ -1,5 +1,5 @@
-// RF-LP-02 RF-LP-21, ADR-0067 §7: a supplier's sheet sent from Planillas and its questions answered. Their screen is not built yet: they are
-// answered through the server, as that screen will; each step is waited for by its state.
+// RF-LP-02 RF-LP-21, ADR-0067 §7: a supplier's sheet sent from Planillas and its questions answered. They are
+// answered through the server, as their screen does (listDoubts.spec.ts goes through it); each step is waited for by its state.
 import { expect, type Page } from "@playwright/test";
 import { apiVersion } from "../../src/shared/api-version";
 
@@ -74,13 +74,47 @@ export const answerSheet = async (
   return asked;
 };
 
+const shownAsk = async (page: Page): Promise<string | null> => {
+  const ended = page.getByText("Lista importada");
+  const heading = page.getByRole("heading", { level: 2 }).first();
+  await expect(heading.or(ended).first()).toBeVisible();
+  return (await ended.isVisible()) ? null : await heading.textContent();
+};
+
+const touchOption = async (page: Page, ask: string, words: string): Promise<void> => {
+  const answered = page.waitForResponse((response) => response.url().endsWith("/api/lists/answer"));
+  const options = page.getByRole("group", { name: ask }).getByRole("button");
+  await options.filter({ hasText: words }).first().click();
+  expect((await answered).status()).toBe(200);
+  await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+};
+
+// The same through the screen: each question read on it, and its option touched, until there is none left.
+export const answerOnScreen = async (page: Page, answers: Record<string, string>): Promise<string[]> => {
+  const asked: string[] = [];
+  for (let ask = await shownAsk(page); ask !== null; ask = await shownAsk(page)) {
+    const said = ask;
+    const words = Object.entries(answers).find(([one]) => said.includes(one))?.[1];
+    if (words) {
+      asked.push(said);
+      await touchOption(page, said, words);
+      continue;
+    }
+    // The AI works between two questions.
+    expect(said).toContain("la estamos procesando");
+    await expect(page.getByText(said, { exact: true })).toHaveCount(0, { timeout: 30_000 });
+  }
+  return asked;
+};
+
 // ERPA's sample, whatever the list in force is: the same server serves every spec.
 export const importErpa = async (page: Page, file: SheetFile): Promise<void> => {
   const answer = await sendSheet(page, file);
-  if (answer.kind !== "received") return;
-  await answerSheet(page, answer.path.sheetId, {
-    ...{ "Cuánto cuesta": "«ListaPrecio»", "incluyen IVA": "sin IVA", "de cada unidad": "De cada unidad" },
-    ...{ "ya no los vende": "Sí", "Casi todos los precios bajan": "Sí", "IVA tiene": "No" },
-  });
-  await page.reload();
+  if (answer.kind === "received")
+    await answerSheet(page, answer.path.sheetId, {
+      ...{ "Cuánto cuesta": "«ListaPrecio»", "incluyen IVA": "sin IVA", "de cada unidad": "De cada unidad" },
+      ...{ "ya no los vende": "Sí", "Casi todos los precios bajan": "Sí", "IVA tiene": "No" },
+    });
+  await page.goto("/lists");
+  await page.getByText("Importaciones anteriores").waitFor();
 };

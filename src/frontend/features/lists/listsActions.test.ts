@@ -8,7 +8,7 @@ import { myPermissions } from "@domain/Access/myPermissions";
 import type { SupplierList } from "@shared/lists/types";
 import * as api from "./api";
 import { ListsContext } from "./ListsContext";
-import { file, loaded, pending } from "./listsTestStore";
+import { file, go, loaded, pending } from "./listsTestStore";
 import { useListFile } from "./components/useListFile";
 
 vi.mock("./mocks/api", { spy: true });
@@ -49,6 +49,12 @@ describe("a list's state and its file", () => {
     store.tellState(waiting);
     myPermissions.value = null;
     expect(lastToast()?.action?.label).toBe("Ver");
+  });
+
+  it("RF-AN-04: «Ver» goes to Anomalías", async () => {
+    (await loaded()).tellState(pending({ state: "rejected" }));
+    lastToast()?.action?.onClick();
+    expect(go).toHaveBeenCalledWith("/anomalies");
   });
 
   it("RF-US-22: without «Anomalías del negocio» it says why, without «Ver»", async () => {

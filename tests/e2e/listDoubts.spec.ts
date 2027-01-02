@@ -1,9 +1,9 @@
-// CU-04 RF-LP-02 RF-LP-20 RF-LP-21, ADR-0067 §5 §7: a list with a column nobody knew waits, and «Sacar de la lista» takes it away; and one of a format nobody
+// CU-04 RF-LP-02 RF-LP-20 RF-LP-21, ADR-0067 §5 §7: a list with a column nobody knew waits, and «Quitar» takes it away; and one of a format nobody
 // knows is learnt by the AI (here a scripted one), asks what decides its prices and is imported.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { read, utils, write } from "xlsx";
-import { answerSheet, importErpa, sendSheet } from "./listSheets";
+import { answerOnScreen, importErpa, sendSheet } from "./listSheets";
 import { signedIn } from "./signedIn";
 
 const sample = "docs/analisis/muestras/Lista ERPA.xlsx";
@@ -18,23 +18,27 @@ const withNewColumn = (): Buffer => {
   return write(book, { type: "buffer", bookType: "xlsx" }) as Buffer;
 };
 
-test("RF-LP-20: una lista con una columna nueva espera y lo dice; «Sacar de la lista» la saca", async ({
-  page,
-}) => {
+test("RF-LP-20: una lista con una columna nueva espera y lo dice; «Quitar» la saca", async ({ page }) => {
   await signedIn(page, "/lists");
   await page.getByText("Importaciones anteriores").waitFor();
   await importErpa(page, sample);
   await page.getByText("Importaciones anteriores").waitFor();
   const answer = await sendSheet(page, { name: "erpa con medida.xlsx", mimeType, buffer: withNewColumn() });
   expect(answer.kind).toBe("received");
+  // Who uploaded it is taken to its question.
+  await expect(
+    page.getByRole("heading", { name: "¿Alguna de estas columnas cambia lo que pagamos?" }),
+  ).toBeVisible();
+  await page.goto("/lists");
   await expect(page.getByRole("heading", { name: "Sin terminar" })).toBeVisible();
-  await expect(page.getByText("¿Alguna de estas columnas cambia lo que pagamos?")).toBeVisible();
-  const left = page.waitForResponse((response) => response.url().endsWith("/api/lists/discard"));
   await page
-    .getByText("¿Alguna de estas columnas cambia lo que pagamos?")
-    .locator("xpath=following-sibling::button[1]")
+    .getByRole("button", { name: /^Contestar sobre/ })
+    .first()
     .click();
-  expect((await left).status(), await (await left).text()).toBe(200);
+  const left = page.waitForResponse((response) => response.url().endsWith("/api/lists/discard"));
+  await page.getByRole("button", { name: "Quitar", exact: true }).click();
+  expect((await left).status()).toBe(200);
+  await expect(page).toHaveURL(/\/lists$/);
   await expect(page.getByText("¿Alguna de estas columnas cambia lo que pagamos?")).toHaveCount(0);
 });
 
@@ -53,18 +57,46 @@ test("RF-LP-02 RF-LP-21: una planilla que nadie conoce: la IA la aprende, se con
   await page.getByText("Importaciones anteriores").waitFor();
   const answer = await sendSheet(page, { name: `${word}.csv`, mimeType: "text/csv", buffer });
   if (answer.kind !== "received") throw new Error(`It was ${answer.kind}.`);
-  await expect(
-    page
-      .getByText("La estamos procesando.")
-      .or(page.getByText("¿Qué precio nos cobra el proveedor?"))
-      .first(),
-  ).toBeVisible();
-  const asked = await answerSheet(page, answer.path.sheetId, {
+  await expect(page.getByRole("heading", { name: "Recibida, la estamos procesando" })).toBeVisible();
+  // It went on by itself: «Sin terminar» says that it asks something.
+  await page
+    .getByRole("button", { name: /^Contestar sobre/ })
+    .first()
+    .click();
+  const asked = await answerOnScreen(page, {
     ...{ "precio nos cobra": "Gremio", "De qué proveedor": word, "Cuánto cuesta": "«Gremio»" },
     ...{ "incluyen IVA": "sin IVA", "Alguna de estas columnas": "No, ninguna" },
   });
   expect(asked.filter((ask) => ask.includes("Cuánto cuesta"))).toHaveLength(3);
-  await page.reload();
+  await expect(page.getByText("Lista importada")).toBeVisible();
+  await expect(page.getByText(/^Coinciden \d+ celdas de datos\.$/)).toBeVisible();
+  await page.goto("/lists");
   await expect(page.getByRole("button", { name: `Descargar ${word}.csv` })).toBeVisible();
-  await expect(page.getByText(/^Coinciden \d+ celdas de datos$/).first()).toBeVisible();
+
+  // RF-LP-06: its VAT was answered wrong.
+  await page.getByRole("button", { name: `Cambiar el IVA de ${word}` }).click();
+  const ask = page.getByRole("dialog");
+  await ask.getByRole("radio", { name: "Con IVA" }).click();
+  await ask.getByRole("button", { name: "Cambiar" }).click();
+  await expect(page.getByText(`Los precios de ${word} incluyen IVA`)).toBeVisible();
+
+  // RF-LP-23 RF-LP-24: its row in a product's detail, the sheet at that row, and «Está mal».
+  await page.goto("/catalog");
+  await page.getByPlaceholder("Buscá por nombre, marca o código").fill("Caño 3 mm");
+  await page.getByText("Caño 3 mm").first().click();
+  const side = page.getByRole("complementary");
+  await side.getByText(`En la planilla de ${word}`).click();
+  await expect(side.getByText("fila 6")).toBeVisible();
+  await expect(side.getByText("El precio que usamos")).toBeVisible();
+  await side.getByRole("button", { name: "Está mal" }).click();
+  await side.getByRole("textbox").fill("En la factura vino otro");
+  await side.getByRole("button", { name: "Avisar que está mal" }).click();
+  await expect(side.getByText(/«En la factura vino otro»/)).toBeVisible();
+  await expect(
+    page.getByRole("row").filter({ hasText: "Caño 3 mm" }).getByText("Precio en duda"),
+  ).toBeVisible();
+  await side.getByRole("button", { name: "El precio está bien" }).click();
+  await expect(page.getByText("Precio en duda")).toHaveCount(0);
+  await side.getByRole("button", { name: "Ver en la planilla" }).click();
+  await expect(page.getByRole("grid").locator('[aria-rowindex="6"]')).toBeInViewport();
 });

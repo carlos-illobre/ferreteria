@@ -46,7 +46,7 @@ const KeyButton = ({ sheet: { sheetId } }: Pick<RowProps, "sheet">): JSX.Element
     </Button>
   ) : (
     <Button variant="soft" size="sm" onClick={() => lists.openPath(sheetId)}>
-      Ver
+      Ver qué falta
     </Button>
   );
 };
@@ -64,8 +64,8 @@ const StepButtons = ({ sheet }: Pick<RowProps, "sheet">): JSX.Element | null => 
   if (sheet.step !== "failed") return null;
   return (
     <>
-      <Button variant="soft" size="sm" label={`Ver ${sheet.name}`} onClick={open}>
-        Ver
+      <Button variant="soft" size="sm" label={`Ver por qué: ${sheet.name}`} onClick={open}>
+        Ver por qué
       </Button>
       <Button size="sm" label={`Quitar ${sheet.name}`} onClick={() => lists.discard(sheet)}>
         Quitar

@@ -15,22 +15,22 @@ const upload = async (page: Page, file: string): Promise<void> => {
   await page.reload();
   await expect(page.getByRole("button", { name: `Descargar ${file}` })).toBeVisible();
 };
+// In «Sin terminar», until somebody can read it (RF-LP-21).
+const rowOf = (page: Page, file: string) => page.locator("[data-mark]").filter({ hasText: file });
 const sheetUrl = /\/lists\/sheet\/./;
 
 test("RF-VP-01: el nombre abre la planilla, y el resto del renglón no", async ({ page }) => {
   const file = "remaches.csv";
   await upload(page, file);
   await expect(page.getByRole("button", { name: `Ver ${file}` })).toHaveCount(0);
-  const row = page.getByRole("row").filter({ hasText: file });
-  await row.getByRole("cell").nth(1).click();
-  await expect(page.getByText(/^Avisado en Anomalías/)).toBeVisible();
+  const row = rowOf(page, file);
+  await row.getByText("No se pudo leer").click();
   await expect(page).toHaveURL(/\/lists$/);
 
   await row.getByText(file).hover();
   await expect(page.getByText("Ver la planilla", { exact: true })).toBeVisible();
   await row.getByText(file).click();
   await expect(page).toHaveURL(sheetUrl);
-  await expect(page.getByText(/^Avisado en Anomalías/)).toHaveCount(0);
 });
 
 test("RF-VP-01: también con las flechas, y desde «Otras cosas»", async ({ page }) => {
@@ -38,9 +38,9 @@ test("RF-VP-01: también con las flechas, y desde «Otras cosas»", async ({ pag
   await upload(page, file);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   await markRow(page, file);
-  await press(page, "ArrowRight", "ArrowRight");
+  await press(page, "ArrowRight", "ArrowRight", "ArrowRight");
   await expect(marked(page)).toHaveAccessibleName(`Descargar ${file}`);
-  await press(page, "ArrowLeft", "ArrowLeft");
+  await press(page, "ArrowLeft", "ArrowLeft", "ArrowLeft");
   await openMore(page);
   await page.getByRole("menuitem", { name: "Ver la planilla" }).click();
   await expect(page).toHaveURL(sheetUrl);
@@ -56,11 +56,7 @@ test("RF-LP-18: «Descargar» está entero en la punta derecha del renglón y ba
 }) => {
   const file = "arandelas.csv";
   await upload(page, file);
-  const row = page.getByRole("row").filter({ hasText: file });
-  const download = row
-    .getByRole("cell")
-    .last()
-    .getByRole("button", { name: `Descargar ${file}` });
+  const download = rowOf(page, file).getByRole("button", { name: `Descargar ${file}` });
   await download.scrollIntoViewIfNeeded();
   await expect(download).toBeInViewport({ ratio: 1 });
   const downloaded = page.waitForEvent("download");
@@ -86,13 +82,13 @@ test("RF-VP-31: sin permiso para descargar no queda ni la columna", async ({ pag
 test.describe("en el celular", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("RF-VP-01: tocar el nombre abre la planilla; lo de abajo dice por qué espera", async ({ page }) => {
+  test("RF-VP-01: tocar el nombre abre la planilla; abajo dice por qué espera", async ({ page }) => {
     const file = "bisagras.csv";
     await upload(page, file);
     const name = page.getByRole("button", { name: file, exact: true });
-    await name.locator("xpath=following-sibling::button").click();
-    await expect(page.getByText(/^Avisado en Anomalías/)).toBeVisible();
-    await expect(page).toHaveURL(/\/lists$/);
+    await expect(
+      rowOf(page, file).getByText("La planilla no tiene una tabla con códigos y precios."),
+    ).toBeVisible();
     await name.click();
     await expect(page).toHaveURL(sheetUrl);
   });

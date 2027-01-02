@@ -53,7 +53,7 @@ test("RF-VP-04: una que ningún lector reconoce, con las letras de las columnas"
     Array.from({ length: 147 }, (_, at) => `${word} ${at + 4}`).join(";");
   const text = `Bulonera de ejemplo;;\nMedida;Precio;<b>Nota</b>;${wide("Título")}\n1/4;1.234,50;sin IVA;${wide("Dato")};Remate`;
   await upload(page, { name: "bulones.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
-  await page.getByRole("button", { name: "¿? bulones.csv", exact: true }).first().click();
+  await page.getByRole("button", { name: "bulones.csv", exact: true }).first().click();
   const sheet = page.getByRole("grid");
   await expect(sheet.getByRole("columnheader", { name: "B", exact: true })).toBeVisible();
   await expect(sheet.getByText("1.234,50")).toBeVisible();
