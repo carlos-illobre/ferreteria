@@ -124,7 +124,9 @@ const steps: ((story: Story) => Promise<string>)[] = [
   // One of three times, so the account is not left empty.
   async ({ shop, book, pick }) => {
     if (!book.purchases.length || pick([true, true, false])) return "nothing to void";
-    const purchase = pick(book.purchases);
+    // Now and then one voided before, which is refused.
+    const voided = book.purchases.filter(({ isVoided }) => isVoided);
+    const purchase = pick(pick([book.purchases, voided.length ? voided : book.purchases]));
     const response = await shop.voidSale(purchase.id);
     expect(response.status).toBe(book.void(purchase) ? 200 : 409);
     return `voids ${purchase.id}: ${response.status}`;
