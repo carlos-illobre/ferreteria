@@ -9,7 +9,7 @@ import { endBreak, type KeptEnd } from "@backend/app/auditChainCheck";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { CopyRun } from "./copyRun";
 import { copyBaseName } from "./copyTarget";
-import { copyNameOf } from "./driveCopies";
+import { copyNameOf } from "./copyNames";
 import type { DriveClient } from "./drive/driveClient";
 import type { DriveFile } from "./drive/driveFile";
 

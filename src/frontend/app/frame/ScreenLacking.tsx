@@ -1,16 +1,16 @@
 // RF-US-22 RF-US-23 RF-US-24 RF-US-28
 import type { ComponentChildren, JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
 import { Empty, Icon, LoadFailed, useScreenTitle } from "@modules/ui-kit/client/ui/index";
 import { environment } from "../environment";
 import { findScreen } from "../findScreen";
 import { movedScreen } from "../movedScreen";
-import { routePath } from "../routePath";
 import { screens } from "../screens";
 import { session } from "../session";
 import type { Lacking } from "./frameAlerts";
 import { grantTexts } from "./grantTexts";
+import { Moved } from "./Moved";
 import styles from "./ScreenLacking.module.css";
 import { useLacking } from "./useLacking";
 
@@ -83,13 +83,6 @@ const UnknownInstallation = (): JSX.Element => {
       text="Este dispositivo necesita conexión una vez para empezar."
     />
   );
-};
-
-// An address of before, whose part the person may see is a screen of its own now.
-const Moved = ({ path }: { path: string }): null => {
-  const { route } = useLocation();
-  useEffect(() => route(routePath(path), true), [path]);
-  return null;
 };
 
 // What it lacks; an address of before goes where its part is now.

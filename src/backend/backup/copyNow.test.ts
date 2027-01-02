@@ -52,7 +52,7 @@ describe("a copy now", () => {
     expect(data.lastCopy).toMatchObject({ copyKind: "manual", status: "done", when: "Hoy, 12:00" });
     expect(data.kept).toEqual([{ kind: "manual", count: 1, bytes: expect.any(Number) }]);
     // ADR-0048 §3.4: the first good copy, so the folder no longer asks to be moved.
-    expect(data.folderToMove).toBeNull();
+    expect(data.drives.map(({ foldersToMove }) => foldersToMove)).toEqual([[]]);
   });
 
   it("CU-20: with another copy running, «Ya se está haciendo una copia» and nothing else starts", async () => {
@@ -93,11 +93,11 @@ describe("a copy now", () => {
     expect(await storedFailures({ db })).toMatchObject([{ data: { where: "copias de seguridad" } }]);
   });
 
-  it("RF-US-19, RF-US-29: it asks for backups.manage, and for a confirmation", async () => {
+  it("RF-US-19, RF-US-29: it asks for backups.copy, and for a confirmation", async () => {
     const { test } = await connectTestApp();
     await test.db.updateTable("session").set({ confirmed_until: null }).execute();
     const unconfirmed = await test.request("/api/backup/copyNow", copyNow);
-    expect(await unconfirmed.json()).toMatchObject({ code: "confirm_needed", permission: "backups.manage" });
+    expect(await unconfirmed.json()).toMatchObject({ code: "confirm_needed", permission: "backups.copy" });
     await holdOnly(test, ["params.edit"]);
     expect((await test.request("/api/backup/copyNow", copyNow)).status).toBe(403);
     expect(await test.db.selectFrom("backup_run").select("id").execute()).toEqual([]);

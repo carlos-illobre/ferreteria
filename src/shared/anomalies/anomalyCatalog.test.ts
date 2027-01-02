@@ -142,7 +142,7 @@ describe("the anomaly catalog", () => {
     expect(anomalyReviewers).toEqual([
       "anomalies.resolve",
       "payroll.manage",
-      "backups.manage",
+      "backups.settings",
       "anomalies.security",
       "secrets.manage",
       "anomalies.errors",

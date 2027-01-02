@@ -1,0 +1,35 @@
+/* Copias de seguridad on the computer: the state, Drive and what is kept on the left, the notices and the operations on the
+   right, each with its own scroll. */
+@layer components {
+  /* To the edges of the screen, so nothing is cut beside what scrolls: each column gives the frame's margin back. */
+  .cols {
+    height: calc(100% + 2 * var(--s5));
+    margin-block: calc(-1 * var(--s5));
+  }
+  .column {
+    padding-block: var(--s5);
+    overflow-y: auto;
+  }
+  .main {
+    margin: 0 calc(-1 * var(--s2)) 0 calc(-1 * var(--s8));
+    padding-inline: var(--s8) var(--s2);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    margin-inline: calc(-1 * var(--s2));
+    padding-inline: var(--s2);
+  }
+  .side > * {
+    flex: none;
+  }
+  .list {
+    padding: 0 var(--s3) var(--s3);
+  }
+  @media (max-width: 899px) {
+    .list {
+      padding-inline: 6px;
+    }
+  }
+}

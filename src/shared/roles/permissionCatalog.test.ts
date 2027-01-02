@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import table from "../../../docs/requerimientos/permisos.md?raw";
 import { withNeeds } from "@modules/access/shared/withNeeds";
-import { administratorPermissions, businessRoles } from "./factoryRoles";
+import { administratorPermissions, businessRoles, superAdministratorPermissions } from "./factoryRoles";
 import { permissionCatalog } from "./permissionCatalog";
 
 interface Row {
@@ -58,7 +58,7 @@ describe("permissionCatalog", () => {
       explanation,
       needs,
     }));
-    expect(rows).toHaveLength(43);
+    expect(rows).toHaveLength(47);
     const byId = (a: { id: string }, b: { id: string }): number => a.id.localeCompare(b.id);
     expect(declared.sort(byId)).toEqual(rows.sort(byId));
   });
@@ -88,6 +88,14 @@ describe("permissionCatalog", () => {
     }
   });
 
+  it("RF-CF-30: the copies come only with the SuperAdministrador, and giving them asks who one is", () => {
+    const copies = permissionCatalog.groups.find(({ name }) => name === "Copias de seguridad")?.ids ?? [];
+    const added = superAdministratorPermissions.filter((id) => !administratorPermissions.includes(id));
+    const given = copies.filter((id) => !permissionCatalog.exclusive.has(id));
+    expect([...added]).toEqual(given);
+    expect(given.filter((id) => !permissionCatalog.provenGiving.has(id))).toEqual([]);
+  });
+
   it("RF-RS-45: only Contador and RRHH come with a salary permission: not the Administrador", () => {
     const paid = [{ name: "Administrador", permissions: administratorPermissions }, ...businessRoles];
     const withSalaries = paid.filter(({ permissions }) =>
@@ -100,7 +108,7 @@ describe("permissionCatalog", () => {
     const marked = documented()
       .filter(({ fixed }) => fixed.includes("confirma"))
       .map(({ id }) => id);
-    expect(marked).toEqual(["payroll.issue"]);
+    expect(marked).toEqual(["payroll.issue", "backups.copy", "backups.settings"]);
     expect([...permissionCatalog.confirm].sort()).toEqual([...permissionCatalog.exclusive, ...marked].sort());
   });
 });

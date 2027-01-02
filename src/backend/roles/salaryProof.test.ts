@@ -19,8 +19,11 @@ const administrator = async (permissions: string[]): Promise<TestApp> => {
   return app;
 };
 
-it("RF-RS-45: they are all the ones of the salaries, and nothing else", () => {
-  expect([...permissionCatalog.provenGiving]).toEqual(salaries);
+it("RF-RS-45: they are all the ones of the salaries", () => {
+  // And the copies' (RF-CF-30).
+  const others = [...permissionCatalog.provenGiving].filter((id) => !salaries.includes(id));
+  expect(others.every((id) => id.startsWith("backups."))).toBe(true);
+  expect(salaries.every((id) => permissionCatalog.provenGiving.has(id))).toBe(true);
   expect(salaries).toHaveLength(3);
 });
 

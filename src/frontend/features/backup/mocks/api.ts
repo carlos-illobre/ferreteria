@@ -1,8 +1,16 @@
 // The mock backend of «Copias de seguridad» (ADR-0046, CU-20): what api.ts exports, answered in memory. The state
-// comes from /admin?backup=<scenario> (backupMockData) and, back from Google, from ?drive=<result>.
+// comes from /backups?backup=<scenario> (backupMockData) and, back from Google, from ?drive=<result>.
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
-import type { BackupData, BackupRunShown, CopyNowAnswer, SaveBackupSettings } from "@shared/backup/types";
+import type {
+  BackupData,
+  BackupRunShown,
+  CopyNowAnswer,
+  RecoverCopy,
+  RecoverData,
+  SaveBackupSettings,
+} from "@shared/backup/types";
+import { recoverMockBefores, recoverMockCopies, recoverMockPlan } from "./recoverMockData";
 import { backupMockData, type BackupScenario } from "./backupMockData";
 
 const param = (name: string): string | null => new URLSearchParams(globalThis.location?.search).get(name);
@@ -67,21 +75,75 @@ export const saveCopyNow: (key: string) => Promise<CopyNowAnswer> = async () => 
   return { isAlreadyRunning };
 };
 
-// ADR-0048 §3: the browser goes to Google and comes back to Administración (?drive=<result>).
+// ADR-0048 §3: the browser goes to Google and comes back to Copias de seguridad (?drive=<result>).
 export const getDriveConnect = async (): Promise<never> => {
   await mockDelay(700);
-  location.assign("/admin?drive=connected");
+  location.assign("/backups?drive=connected");
   return new Promise(() => undefined);
 };
 
-// ADR-0048 §3: no more copies; those in Drive stay.
-export const deleteDrive: (key: string) => Promise<BackupData> = async () => {
+// ADR-0048 §3, §16: no more copies to that Drive; those in it stay.
+export const deleteDrive: (slot: number, key: string) => Promise<BackupData> = async (slot) => {
   await mockDelay(700);
-  return change(backupMockData.disconnected());
+  const data = state.get();
+  const drives = data.drives.filter((drive) => drive.slot !== slot);
+  return change(drives.length > 0 ? { ...data, drives, hasDrivePlace: true } : backupMockData.disconnected());
 };
 
 // The server's event when an operation ends (C16: backupChanged): the screen shows it without asking.
 export const listenBackupChanged = (listener: (data: BackupData) => void): (() => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
+};
+
+// RF-CF-33: /backups?recover=ready|preparing|failed shows each step; prepared, it is ready a moment later.
+const nothing: RecoverData = { stage: "idle", plan: null, problem: null, befores: recoverMockBefores };
+const recoverScenarios: Record<string, RecoverData> = {
+  preparing: { ...nothing, stage: "preparing" },
+  ready: { ...nothing, stage: "ready", plan: recoverMockPlan },
+  failed: { ...nothing, stage: "failed", problem: "No se pudo llegar a Google Drive." },
+};
+const recover = keptMock(() => recoverScenarios[String(param("recover"))] ?? nothing);
+
+const moveTo = (next: RecoverData): RecoverData => {
+  recover.set(next);
+  change({ ...state.get() });
+  return next;
+};
+
+export const getRecoverState = async (): Promise<RecoverData> => recover.get();
+
+export const getRecoverCopies = async (): Promise<RecoverCopy[]> => {
+  await mockDelay(700);
+  return recoverMockCopies;
+};
+
+export const saveRecoverPrepare: (id: string, key: string) => Promise<RecoverData> = async (id) => {
+  const copy = [...recoverMockCopies, ...recoverMockBefores].find((one) => one.id === id) ?? recoverMockPlan;
+  const plan = { ...recoverMockPlan, id, when: copy.when, kind: copy.kind };
+  void mockDelay(2500).then(() => moveTo({ ...recover.get(), stage: "ready", plan }));
+  return moveTo({ ...recover.get(), stage: "preparing", plan: null, problem: null });
+};
+
+export const saveRecoverLeave: (key: string) => Promise<RecoverData> = async () =>
+  moveTo({ ...recover.get(), stage: "idle", plan: null, problem: null });
+
+export const deleteBefore: (id: string, key: string) => Promise<RecoverData> = async (id) => {
+  await mockDelay(500);
+  const now = recover.get();
+  return moveTo({ ...now, befores: now.befores.filter((one) => one.id !== id) });
+};
+
+const recoverListeners = new Set<(isOn: boolean) => void>();
+
+export const saveRecoverConfirm: (id: string, key: string) => Promise<RecoverData> = async () => {
+  recoverListeners.forEach((listener) => listener(true));
+  return moveTo({ ...recover.get(), stage: "recovering" });
+};
+
+export const getIsRecovering = async (): Promise<boolean> => recover.get().stage === "recovering";
+
+export const listenRecovering = (listener: (isOn: boolean) => void): (() => void) => {
+  recoverListeners.add(listener);
+  return () => recoverListeners.delete(listener);
 };

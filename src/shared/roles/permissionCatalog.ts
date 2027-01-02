@@ -8,8 +8,8 @@ const files = import.meta.glob<{ permissions: PermissionDeclaration[] }>("../*/p
   eager: true,
 });
 
-// The screens in the order of the menu, as Roles groups them (permisos.md, checked by its test); Actividad and
-// Procesos come after Roles' own file.
+// The screens in the order of the menu, as Roles groups them (permisos.md, checked by its test); Actividad, Copias
+// de seguridad and Procesos come after Roles' own file.
 const menuOrder = [
   "../sell/permissions.ts",
   "../product/permissions.ts",
@@ -26,11 +26,11 @@ const menuOrder = [
   "../anomalies/permissions.ts",
   "../feedback/permissions.ts",
   "../admin/permissions.ts",
-  "../backup/permissions.ts",
   "../userAccess/permissions.ts",
   "../secrets/permissions.ts",
   "./permissions.ts",
   "../audit/permissions.ts",
+  "../backup/permissions.ts",
   "../processes/permissions.ts",
 ];
 

@@ -37,6 +37,8 @@ export interface ServerEvents {
     step: SheetStep["kind"];
     notice: { text: string; action: string } | null;
   };
+  // RF-CF-33: a copy is being put in place: every screen waits for the server to come back; or it was left, and goes on.
+  recovering: { isOn: boolean };
   // RF-RS-67: the employee's phone read the QR this person shows, or was linked.
   employeePhone: { employeeId: string; step: "read" | "linked" };
   // CU-22 RF-PN-08: a diagram was created, saved, renamed, set back or deleted, and who did it (their name, as the

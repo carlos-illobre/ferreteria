@@ -1,6 +1,6 @@
 // RF-CF-04, ADR-0048 §6 and §11.10: the shop's hours, saved for everyone like a parameter (only what differs from the
 // initial value stays in param). Only the days sent are written, over the ones in use: another person's stay. A real change leaves the notice «horario del local cambiado», with who and the
-// hours before and after, to whoever holds backups.manage: the copies follow these hours. Once saved, whoever follows
+// hours before and after, to whoever holds backups.view: the copies follow these hours. Once saved, whoever follows
 // the hours hears it (the copies' timer arms again).
 import type { Context } from "hono";
 import type { Kysely } from "kysely";

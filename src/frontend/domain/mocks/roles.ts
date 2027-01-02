@@ -2,7 +2,12 @@
 // shows in the other while the page is open. Invented data (ADR-0047 §6): the first account has the two protected
 // roles and the business's; the others, smaller ones.
 import { withNeeds } from "@modules/access/shared/withNeeds";
-import { administratorPermissions, businessRoles, type FactoryRole } from "@shared/roles/factoryRoles";
+import {
+  administratorPermissions,
+  businessRoles,
+  superAdministratorPermissions,
+  type FactoryRole,
+} from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
@@ -16,7 +21,7 @@ export const mockRoles: Omit<Role, "people">[] = [
     id: "superAdmin",
     name: "SuperAdministrador",
     description: fixedRoleTexts.superAdmin,
-    permissions: [...permissionCatalog.exclusive, ...administratorPermissions],
+    permissions: [...permissionCatalog.exclusive, ...superAdministratorPermissions],
     version: 1,
     fixed: "superAdmin",
   },

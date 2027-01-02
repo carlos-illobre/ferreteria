@@ -1,0 +1,20 @@
+/* What would change: the setting on the left, from what to what on the right. */
+@layer components {
+  .list {
+    display: grid;
+    gap: var(--s2);
+    margin: 0 0 var(--s3);
+    padding: 0;
+    list-style: none;
+  }
+  .change {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px var(--s3);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    font-size: var(--t14);
+  }
+}

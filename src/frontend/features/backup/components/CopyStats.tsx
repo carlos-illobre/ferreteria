@@ -26,6 +26,12 @@ const pills: Record<Ended, { text: string; tone: "success" | "error" | "neutral"
   failed: { text: "Falló", tone: "error", icon: "circle-x" },
 };
 
+// Why it failed; or what a test that went well did not look at.
+const Said = ({ run }: { run: BackupRunShown }): JSX.Element | null => {
+  if (run.status === "failed") return <span class={styles.why}>{run.text}</span>;
+  return run.operation === "test" && run.text ? <span class={styles.extra}>{run.text}</span> : null;
+};
+
 const Result = ({ run, extra }: { run: BackupRunShown; extra: string | null }): JSX.Element => {
   const pill = pills[run.status as Ended];
   return (
@@ -37,7 +43,7 @@ const Result = ({ run, extra }: { run: BackupRunShown; extra: string | null }): 
         </Pill>
         {extra && <span class={styles.extra}>{extra}</span>}
       </span>
-      {run.status === "failed" && <span class={styles.why}>{run.text}</span>}
+      <Said run={run} />
     </span>
   );
 };
@@ -66,7 +72,7 @@ export const LastTestStat = (): JSX.Element => {
   const test = useBackup().data.value.lastTest;
   const took = test?.durationMs ? `Tardó ${durationText(test.durationMs)}` : null;
   return (
-    <RunStat label="Última prueba de restauración">
+    <RunStat label="Última prueba">
       {test ? <Result run={test} extra={took} /> : <Nothing text="Todavía no hay" />}
     </RunStat>
   );

@@ -152,7 +152,7 @@ es de un renglón vale para el marcado.
 | Recibo de sueldo (emitido) | — | T ver la hoja en pantalla completa | 1 |
 | Anomalías | La solución propuesta (pedir el lector, →) | — | 1 |
 | Parámetros | Guardar cambios | X descartar (→) | 2 |
-| Horario del local | Guardar cambios | X descartar (→) | 2 |
+| Copias de seguridad | Hacer una copia ahora | A guardar los ajustes · C conectar Google Drive | 3 |
 | Roles | Guardar cambios (→) | N nuevo rol · X borrar | 3 |
 | Procesos | Editar; editando, Guardar | N nuevo diagrama · X borrar | 3 |
 | Sugerencias | Marcar hecho | X descartar | 2 |
@@ -178,7 +178,7 @@ Estas no tienen ninguna de las dos, así que su atajo **lleva al botón**:
 | Acción | Dónde | Tecla de fábrica |
 |---|---|---|
 | Guardar cambios de un rol (cambia lo que puede hacer cada persona que lo tiene) | Roles | P |
-| Descartar los cambios | Roles, Parámetros, Horario del local, Copias de seguridad | X en Parámetros y en Horario del local |
+| Descartar los cambios | Roles, Parámetros, Copias de seguridad (sus ajustes) | X en Parámetros |
 | Guardar los roles de una persona | Ventana de Usuarios | P |
 | Pedir el lector nuevo (abre un pedido público) | Anomalías | P |
 | Volver a esta versión | Ventana «Versiones» de Procesos | P |

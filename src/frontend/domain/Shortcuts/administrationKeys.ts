@@ -8,17 +8,6 @@ export const administrationKeys: KeyPlace[] = [
       ...{ id: "admin.discard", name: "Descartar los cambios", keys: "Alt+X" },
       ...{ isToButton: true, needs: ["params.business", "params.edit"] },
     },
-    {
-      id: "admin.discardBackup",
-      name: "Descartar los cambios de las copias de seguridad",
-      keys: null,
-      isToButton: true,
-      needs: ["backups.manage"],
-    },
-  ]),
-  keyPlace("shop-hours", "Horario del local", [
-    { id: "shop-hours.save", name: "Guardar cambios", keys: "Alt+P" },
-    { id: "shop-hours.discard", name: "Descartar los cambios", keys: "Alt+X", isToButton: true },
   ]),
   keyPlace("roles", "Roles", [
     {
@@ -36,6 +25,18 @@ export const administrationKeys: KeyPlace[] = [
       keys: null,
       isToButton: true,
       needs: ["roles.manage", "fixed.editAdmin"],
+    },
+  ]),
+  keyPlace("backups", "Copias de seguridad", [
+    { id: "backups.now", name: "Hacer una copia ahora", keys: "Alt+P", needs: ["backups.copy"] },
+    { id: "backups.save", name: "Guardar los ajustes", keys: "Alt+A", needs: ["backups.settings"] },
+    { id: "backups.connect", name: "Conectar Google Drive", keys: "Alt+C", needs: ["backups.drives"] },
+    {
+      id: "backups.discard",
+      name: "Descartar los cambios de los ajustes",
+      keys: null,
+      isToButton: true,
+      needs: ["backups.settings"],
     },
   ]),
 ];

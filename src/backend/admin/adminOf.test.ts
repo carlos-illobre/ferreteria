@@ -70,22 +70,6 @@ describe("Administración by parts", () => {
     await holdOnly(app, ["users.manage", "users.roles", "roles.manage", "params.edit"]);
     expect(await (await app.request("/api/admin/admin")).json()).not.toHaveProperty("notices");
   });
-
-  it("RF-AU-15: the years of the activity lowered are told in Parámetros, to the SuperAdministrador only", async () => {
-    const app: TestApp = await testApp();
-    const now = new Date("2026-12-16T15:00:00.000Z");
-    await openNotice(app.db, {
-      ...{ kind: "auditKeepingLowered", now },
-      params: { before: 10, after: 3, since: "23 de diciembre" },
-    });
-    await holdOnly(app, []);
-    await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
-    const { notices } = (await (await app.request("/api/admin/admin")).json()) as AdminParts;
-    expect(notices?.map(({ place }) => place)).toEqual(["activity"]);
-    await holdOnly(app, ["params.edit", "users.manage"]);
-    expect(await (await app.request("/api/admin/admin")).json()).not.toHaveProperty("notices");
-  });
-
   it("RF-US-19: without any permission of Administración, 403 and nothing of it", async () => {
     const app = await testApp();
     await holdOnly(app, ["sell.charge", "roles.manage"]);

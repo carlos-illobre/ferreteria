@@ -107,17 +107,10 @@ test("S7 UI-4: la pestaña dice «Preproducción» y se instala con su propio no
   expect(manifest.name).toBe("Ferrebress Preproducción");
 });
 
-test("S7 UI-2: en la compu, el panel de «Copias de seguridad» no tapa la franja", async ({ page }) => {
-  await signedIn(page, "/admin");
-  await page.getByRole("button", { name: "Ver todo" }).click();
-  await expect(page.getByRole("dialog", { name: "Copias de seguridad" })).toBeVisible();
-  expect(await isBandOnTop(page)).toBe(true);
-});
-
 test("S7 UI-7 RF-CF-23: una vuelta de Google armada a mano no dice que Drive quedó conectado", async ({
   page,
 }) => {
-  await signedIn(page, "/admin?drive=connected");
+  await signedIn(page, "/backups?drive=connected");
   await expect(page.getByText("Este ambiente no hace copias: sus datos se descartan.")).toBeVisible();
   await expect(page.getByText(/Google Drive conectado/)).toHaveCount(0);
 });
@@ -145,13 +138,6 @@ test.describe("en el celular", () => {
     await page.getByRole("radio", { name: /Bosque/ }).click();
     const gate = page.getByRole("dialog", { name: "Se cerró la sesión" });
     await expect(gate.getByText(/Es la preproducción: una copia para probar\./)).toBeVisible();
-    expect(await isBandOnTop(page)).toBe(true);
-  });
-
-  test("S7 UI-2: «Ver todo» de las copias deja la franja a la vista", async ({ page }) => {
-    await signedIn(page, "/admin", e2ePhoneToken);
-    await page.getByRole("button", { name: "Ver todo" }).click();
-    await expect(page.getByRole("dialog", { name: "Copias de seguridad" })).toBeInViewport();
     expect(await isBandOnTop(page)).toBe(true);
   });
 });

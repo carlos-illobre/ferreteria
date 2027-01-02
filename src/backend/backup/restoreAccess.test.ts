@@ -50,7 +50,7 @@ describe("restoring and the access after the copy", () => {
     expect(lines).toEqual([
       "Siguen sacadas las cuentas que se sacaron después de la copia: Usuario de prueba B.",
       "Estos cambios de roles y permisos son de después de la copia y quedan como estaban en ella; revisalos en Administración:",
-      "- El rol «Copias» vuelve a tener el permiso «Copias de seguridad».",
+      "- El rol «Copias» vuelve a tener el permiso «Ver las copias».",
       "- Usuario de prueba C deja de tener el rol «Copias».",
       "- El rol «Copias» deja de tener el permiso «permiso.viejo».",
       "- El rol «Copias» deja de tener el permiso «Claves de servicios».",
@@ -78,7 +78,7 @@ describe("restoring and the access after the copy", () => {
     const now = new Date("2026-12-21T07:00:00.000Z");
     await restoreNotices({ db: ready, clock: () => now, filesDir: bench.context.filesDir });
     const shown = await noticesOf(ready, {
-      permissions: new Set(["backups.manage"]),
+      permissions: new Set(["backups.view"]),
       now,
       places: ["backups"],
     });

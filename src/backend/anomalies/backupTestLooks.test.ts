@@ -35,7 +35,7 @@ describe("the anomalies of the restore test", () => {
       ),
       fix: "Marcar revisada",
       alt: "Ver las copias",
-      origin: "/admin",
+      origin: "/backups",
       reviewMode: "confirm",
     });
   });

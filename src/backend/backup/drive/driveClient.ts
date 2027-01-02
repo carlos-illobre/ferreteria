@@ -30,9 +30,15 @@ export interface DriveClient {
   createFolder(folder: { name: string; description: string }): Promise<string>;
   // Whether the folder is there and not in the trash.
   hasFolder(folderId: string): Promise<boolean>;
+  // The folders this app made with that name, or that hold a file of that name (the mark), not in the trash, the newest first:
+  // on a new server nothing else says which is its own (§3.5, §12).
+  foldersNamed(name: string): Promise<string[]>;
+  foldersWith(fileName: string): Promise<string[]>;
   // Every file in the folder that is not in the trash.
   list(folderId: string): Promise<DriveFile[]>;
   file(fileId: string): Promise<DriveFile>;
+  // Whether it is in that folder and not in the trash, also while a list does not show it yet.
+  isThere(fileId: string, folderId: string): Promise<boolean>;
   download(fileId: string): Promise<Buffer>;
   trash(fileId: string): Promise<void>;
   // Bytes used in the owner's Drive, and its limit (null: none).
@@ -58,6 +64,24 @@ const hasFolder = async (s: DriveSender, folderId: string): Promise<boolean> => 
   return folder.mimeType === folderType && !folder.trashed;
 };
 
+// Only names this app writes: letters, digits, dots and hyphens.
+const foundSchema = v.object({
+  files: v.array(v.object({ id: v.string(), parents: v.optional(v.array(v.string()), []) })),
+});
+
+const found = async (s: DriveSender, name: string, more: string) => {
+  if (!/^[\w.-]+$/.test(name)) throw new Error("Not a name of the copies.");
+  const q = `name = '${name}' and trashed = false${more}`;
+  const query = { q, fields: "files(id,parents)", orderBy: "createdTime desc", pageSize: "100" };
+  return (await s.json(foundSchema, filesUrl("", query))).files;
+};
+
+const foldersNamed = async (s: DriveSender, name: string): Promise<string[]> =>
+  (await found(s, name, ` and mimeType = '${folderType}'`)).map(({ id }) => id);
+
+const foldersWith = async (s: DriveSender, fileName: string): Promise<string[]> =>
+  (await found(s, fileName, "")).flatMap(({ parents }) => parents);
+
 // Drive may answer a list in several pages.
 const list = async (s: DriveSender, folderId: string, pageToken?: string): Promise<DriveFile[]> => {
   const q = `'${validDriveId(folderId)}' in parents and trashed = false`;
@@ -69,6 +93,16 @@ const list = async (s: DriveSender, folderId: string, pageToken?: string): Promi
 
 const file = (s: DriveSender, fileId: string): Promise<DriveFile> =>
   s.json(driveFileSchema, filesUrl(`/${validDriveId(fileId)}`, { fields: driveFileFields }));
+
+const placeSchema = v.object({ trashed: v.boolean(), parents: v.optional(v.array(v.string()), []) });
+
+const isThere = async (s: DriveSender, fileId: string, folderId: string): Promise<boolean> => {
+  const url = filesUrl(`/${validDriveId(fileId)}`, { fields: "trashed,parents" });
+  const response = await s.send({ url, init: {}, ok: [200, 404] });
+  if (response.status === 404) return false;
+  const { trashed, parents } = parsedFromDrive(placeSchema, await jsonOf(response));
+  return !trashed && parents.includes(folderId);
+};
 
 const download = async (s: DriveSender, fileId: string): Promise<Buffer> => {
   const url = filesUrl(`/${validDriveId(fileId)}`, { alt: "media" });
@@ -91,8 +125,11 @@ export const driveClient = (deps: DriveDeps & { token: string }): DriveClient =>
   return {
     createFolder: (folder) => createFolder(s, folder),
     hasFolder: (folderId) => hasFolder(s, folderId),
+    foldersNamed: (name) => foldersNamed(s, name),
+    foldersWith: (fileName) => foldersWith(s, fileName),
     list: (folderId) => list(s, folderId),
     file: (fileId) => file(s, fileId),
+    isThere: (fileId, folderId) => isThere(s, fileId, folderId),
     download: (fileId) => download(s, fileId),
     trash: (fileId) => trash(s, fileId),
     space: () => space(s),

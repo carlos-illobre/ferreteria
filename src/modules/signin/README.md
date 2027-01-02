@@ -103,8 +103,9 @@ What `createSignin(setup)` returns:
 | `startGoogle(c)`, `finishGoogle(c)` | Redirect to Google (`?device=`); the return signs in; ends on `paths.signIn?google=<GoogleResult>` | 400 `invalid_device`, 503 `google_not_configured` |
 | `fingerprintOptions(c)`, `saveFingerprint(c, body)` | Register the phone's passkey | 403 `phone_only`, `fresh_sign_in_needed`; 400 `fingerprint_rejected` |
 | `unlockOptions(c)`, `unlockSession(c, body)` | The day's fingerprint (no session check: the phone is locked) | 401; 403 `fingerprint_rejected`; 429 |
-| `confirmOptions(c)`, `confirmByFingerprint(c, body)` | Confirm this session with the fingerprint | 409 `no_fingerprint`; 403; 429 |
-| `newConfirmCode(c)` | The computer's code to confirm its session, and whether the person has a fingerprint; its steps come through `waitComputerCode` | 429 |
+| `confirmOptions(c, step?)`, `confirmByFingerprint(c, body)` | Confirm this session with the fingerprint; `step`, when it is for one thing only | 409 `no_fingerprint`; 403; 429 |
+| `takeConfirmedStep(c)` | The `step` of this session's last confirmation, once; null: none in particular | |
+| `newConfirmCode(c, step?)` | The computer's code to confirm its session, and whether the person has a fingerprint; its steps come through `waitComputerCode` | 429 |
 | `approveConfirmCode(c, body)`, `refuseConfirmCode(c, code)` | The phone's side, after `readComputerCode` and `computerCodeOptions` | 409 `no_fingerprint`; 410; 403 `fingerprint_rejected`, `account_not_authorized`, `code_of_other_account`; 429 |
 | `newConnectCode(c)`, `approveConnectCode(c, body)` | A computer already in asks for a code that only signs a phone in (`purpose: "connect"`); read and waited for as any code, `enterComputer` always refuses it | As `newComputerCode` and `approveComputerCode`; 403 `phone_of_other_account` |
 | `newComputerCode(c)`, `waitComputerCode(c, body)`, `enterComputer(c, secret)` | The computer's side, without session | 410 `code_expired`; 429 `too_many_codes`, `too_many_attempts` |

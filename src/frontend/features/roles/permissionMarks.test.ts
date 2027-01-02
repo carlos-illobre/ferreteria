@@ -33,7 +33,7 @@ describe("the permissions of a role", () => {
     expect(offered).not.toContain("fixed.giveAdmin");
     expect(offered).not.toContain("fixed.editAdmin");
     expect(offered).toContain("roles.manage");
-    expect(offered).toHaveLength(34);
+    expect(offered).toHaveLength(37);
     expect(marks.offered.map(({ name }) => name)).toEqual([
       "Vender",
       "Productos y ficha",
@@ -51,9 +51,10 @@ describe("the permissions of a role", () => {
       "Sugerencias",
       "Administración",
       "Roles",
+      "Copias de seguridad",
       "Procesos",
     ]);
-    expect(marks.all).toHaveLength(43);
+    expect(marks.all).toHaveLength(47);
   });
 
   it("RF-US-17: a screen with only exclusive permissions is not offered", () => {

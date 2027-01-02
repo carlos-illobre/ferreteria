@@ -48,7 +48,7 @@ export const screens: Record<string, Way> = {
   "/reports": {},
   "/anomalies": {},
   "/admin": { main: "Buscá un parámetro: recargo, redondeo…" },
-  "/shop-hours": {},
+  "/backups": {},
   "/users": { main: "Correo" },
   "/roles": {},
   "/audit": {},
@@ -59,7 +59,8 @@ export const screens: Record<string, Way> = {
   "/feedback": {},
 };
 // The seed has nobody employed: payslips.spec.ts walks over what it adds.
-export const elsewhere = ["/employee/:id", "/payslip/:id"];
+// An address of before only takes to another screen.
+export const elsewhere = ["/employee/:id", "/payslip/:id", "/shop-hours"];
 // Without the frame: only Tab goes over them.
 export const frameless = { "/": "Continuar con Google", "/privacidad": "consultas@ejemplo.com" };
 

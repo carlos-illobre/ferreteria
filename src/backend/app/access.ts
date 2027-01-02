@@ -5,7 +5,7 @@
 import { createAllow } from "@modules/access/server/createAllow";
 import type { AccessSetup } from "@modules/access/server/accessSetup";
 import type { FixedRole } from "@modules/access/shared/fixedRoles";
-import { administratorPermissions } from "@shared/roles/factoryRoles";
+import { administratorPermissions, superAdministratorPermissions } from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { guardedRole, protectedRoles } from "@shared/roles/protectedRoles";
 import { roleGivers } from "@shared/roles/roleGivers";
@@ -25,13 +25,13 @@ const protectionOf = (
 export const accessSetup: AccessSetup = {
   catalog: permissionCatalog,
   fixedRoles: [
-    // SuperAdministrador: what an Administrador comes with and the catalogue's exclusive permissions; nobody changes it nor
+    // SuperAdministrador: what an Administrador comes with, the copies and the catalogue's exclusive permissions; nobody changes it nor
     // takes it from themselves.
     {
       id: "superAdmin",
       name: "SuperAdministrador",
       ...protectionOf("superAdmin"),
-      alwaysGrants: administratorPermissions,
+      alwaysGrants: superAdministratorPermissions,
       initialPermissions: [],
     },
     // Administrador: accounts, roles, anomalies, suggestions and the system's parameters; none of the business nor the salaries.

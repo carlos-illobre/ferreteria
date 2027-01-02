@@ -70,6 +70,7 @@ const screens = [
   "/secrets",
   "/settings",
   "/roles",
+  "/backups",
   "/catalog",
   "/shortcuts",
 ];

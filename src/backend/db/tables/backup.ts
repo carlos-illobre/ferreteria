@@ -18,6 +18,8 @@ export interface BackupTables {
     file_name: string | null;
     drive_file_id: string | null;
     size_bytes: number | null;
+    // The full copy an incremental one needs, by its name (RF-CF-34); null: it is a full one.
+    base_name: string | null;
     // The snapshot without compressing, with only the business data: its SHA-256 says «sin cambios» (§6).
     raw_bytes: number | null;
     sha256: string | null;
@@ -49,7 +51,7 @@ export interface BackupTables {
     is_waiting: 0 | 1;
     held: number;
   };
-  // The connection with Drive: one row. Business data: it comes back with the copy, so a new machine reconnects
+  // The connection with the first Drive, the owner's: one row. Business data: it comes back with the copy, so a new machine reconnects
   // to the same folder (§3.5, §12). The token is not here, but in data/secrets/drive-token (ADR-0049 §3).
   backup_drive: {
     // UUID v7, written in the folder's mark (§2, capa 3).
@@ -57,5 +59,61 @@ export interface BackupTables {
     // null until the folder is made in Drive.
     folder_id: string | null;
     created_at: string;
+    // null: connected before they were kept.
+    connected_at: string | null;
+    // Google cut it (accessCut) and nobody connected it again.
+    cut_at: string | null;
+    // RF-CF-32: the folder of the files that go with the copies; null until one goes.
+    files_folder_id: string | null;
   };
+  // RF-CF-31: the other Drives, each of its own account. Business data, as the first one's.
+  backup_drive_more: {
+    // 2, 3… (@shared/backup/driveSlots); its token is in data/secrets/drive-token-<slot>.
+    slot: number;
+    // Whose account it is: never shown, and while they may no longer connect one, no copy goes there.
+    user_id: string;
+    install_id: string;
+    folder_id: string | null;
+    created_at: string;
+    connected_at: string | null;
+    cut_at: string | null;
+    // RF-CF-32: the folder of the files that go with the copies; null until one goes.
+    files_folder_id: string | null;
+  };
+  // Where each copy is, besides the first Drive (backup_run.drive_file_id), or why it did not get to one, the first
+  // included. Not in a backup, as backup_run.
+  backup_drive_copy: {
+    run_id: string;
+    slot: number;
+    // null: it is not there, by its reason.
+    drive_file_id: string | null;
+    // A StopReason or accessCut.
+    reason: string | null;
+    trashed_at: string | null;
+    missing_at: string | null;
+  };
+  // The free space of each Drive when its last copy went; null: the account has no limit.
+  backup_drive_space: {
+    slot: number;
+    free_bytes: number | null;
+    seen_at: string;
+    // RF-CF-32: the files left to send there, and the reason (DriveReason) the last one did not go.
+    files_pending: number | null;
+    files_reason: string | null;
+    // The last time it took a copy, or already had the last one: what failed before is over (RF-CF-31).
+    arrived_at: string | null;
+  };
+  // RF-CF-32: the files the copies need in each Drive, by the hash they are named with. Not in a backup.
+  backup_drive_file: {
+    slot: number;
+    name: string;
+    // null: a copy needs it and it is not there.
+    drive_file_id: string | null;
+    size_bytes: number;
+    // The first and the last noted copy that needed it (copyMinute); both empty: none of them.
+    needed_from: string;
+    needed_until: string;
+  };
+  // RF-CF-32: the copies whose files were noted, by when they started (copyMinute): of any other, nothing is known.
+  backup_drive_noted: { slot: number; copy_at: string };
 }

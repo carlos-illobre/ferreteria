@@ -1,18 +1,21 @@
 // CU-20, RF-CF-13, RF-AN-03, ADR-0048 §11.10: the anomalies of the copies, with what each stores: instants, sizes,
 // counts, the kind of a copy and a reason of backupReasons; never a token, an id of Drive, a path nor a datum of the
-// business. Only who holds backups.manage sees them, and reviewing one asks to confirm who acts (RF-US-29); how
+// business. Only who holds backups.view sees them, and reviewing one asks to confirm who acts (RF-US-29); how
 // Anomalías draws them: backend/anomalies/backupLooks.ts and backupTestLooks.ts.
 import * as v from "valibot";
 import { declareKind } from "@modules/anomalies/shared/declareKind";
+import { driveName, driveSlots } from "./driveSlots";
 import { copyKindNames } from "./copyKindNames";
 import type { BackupCopyKind } from "./types";
 
-const backupKind = { seeWith: "backups.manage", reviewWith: "backups.manage", repeat: "once" } as const;
+const backupKind = { seeWith: "backups.view", reviewWith: "backups.settings", repeat: "once" } as const;
 
 const instant = v.pipe(v.string(), v.isoTimestamp());
 const count = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000));
 const bytes = v.pipe(v.number(), v.integer(), v.minValue(0));
 const copyKind = v.picklist(Object.keys(copyKindNames) as BackupCopyKind[]);
+// RF-CF-31: which Drive; an older anomaly has none, and it was the first.
+const drive = v.optional(v.picklist(driveSlots));
 // The free space there was and the least the settings ask for, in percent, when that was what stopped it.
 const room = v.nullable(v.object({ freePercent: count, neededPercent: count }));
 
@@ -28,6 +31,7 @@ export const stopReasons = [
   "noSpace",
   "badDatabase",
   "uploadChanged",
+  "accountOut",
   "copyFailed",
   "interrupted",
   "testFailed",
@@ -39,6 +43,8 @@ export const badCopyReasons = [
   "testDamaged",
   "testRowsChanged",
   "testNotUpToDate",
+  "testFilesMissing",
+  "testBaseMissing",
 ] as const;
 
 export const backupAnomalyKinds = {
@@ -73,16 +79,30 @@ export const backupAnomalyKinds = {
   backupCopyMissing: declareKind({
     ...backupKind,
     id: "backupCopyMissing",
-    data: v.object({ copyKind, copyAt: instant, seenAt: instant }),
+    data: v.object({ copyKind, copyAt: instant, seenAt: instant, drive }),
     title: "Desapareció una copia de Google Drive",
     text: (data) => `Copia ${copyKindNames[data.copyKind].one} del ${data.copyAt}`,
   }),
   backupDriveCut: declareKind({
     ...backupKind,
     id: "backupDriveCut",
-    data: v.object({}),
+    data: v.object({ drive }),
     title: "Google desconectó Drive",
     text: () => "Las copias no se hacen hasta volver a conectarlo",
+  }),
+  // RF-CF-31: the copies are good in another Drive, and do not get to this one; once until one does. lastGoodAt: null when none
+  // ever did.
+  backupDriveMissed: declareKind({
+    ...backupKind,
+    id: "backupDriveMissed",
+    data: v.object({
+      drive,
+      startedAt: instant,
+      reason: v.picklist(stopReasons),
+      lastGoodAt: v.nullable(instant),
+    }),
+    title: "Las copias no llegan a un Google Drive",
+    text: ({ drive, reason }) => `${driveName(drive ?? 1)} · motivo: ${reason}`,
   }),
   // isCopyBad: a copy that would not be restored, and which; otherwise the test stopped before judging it.
   backupTestFailed: declareKind({

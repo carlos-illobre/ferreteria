@@ -1,4 +1,4 @@
-// CU-02 RF-US-22: what is typed in the search of Parámetros and lives somewhere else in Administración: another tab, or the card beside.
+// CU-02 RF-US-22: what is typed in the search of Parámetros and lives somewhere else in Administración: another tab.
 // Only for who may open it.
 import { canDo } from "@domain/Access/canDo";
 import type { PermissionId } from "@modules/access/shared/types";
@@ -12,8 +12,7 @@ export interface OtherPlace {
   name: string;
   detail: string;
   icon: IconName;
-  // Null: on this screen, in the card with the copies and the activity.
-  path: string | null;
+  path: string;
 }
 
 interface Found extends OtherPlace {
@@ -25,12 +24,8 @@ const inTab = "En otra pestaña de Administración";
 
 const places: Found[] = [
   {
-    ...{ name: "Horario del local", detail: inTab, icon: "clock", path: "/shop-hours" },
-    ...{ words: "días horas atención abre cierra apertura cierre", permissions: tabPermissions.hours },
-  },
-  {
-    ...{ name: "Copias de seguridad", detail: "En esta pantalla, aparte de los parámetros", path: null },
-    ...{ icon: "archive", words: "backup respaldo Drive", permissions: ["backups.manage"] },
+    ...{ name: "Copias de seguridad", detail: inTab, icon: "archive", path: "/backups" },
+    ...{ words: "backup respaldo resguardo Google Drive restaurar", permissions: ["backups.view"] },
   },
   {
     ...{ name: "Anomalías", detail: inTab, icon: "triangle-alert", path: "/anomalies" },
@@ -46,7 +41,7 @@ const places: Found[] = [
   },
   {
     ...{ name: "Actividad", detail: inTab, icon: "history", path: "/audit" },
-    ...{ words: "auditoría registro quién cambió", permissions: ["audit.manage"] },
+    ...{ words: "auditoría registro quién cambió años que se guarda", permissions: ["audit.manage"] },
   },
   {
     ...{ name: "Claves de servicios", detail: inTab, icon: "key-round", path: "/secrets" },

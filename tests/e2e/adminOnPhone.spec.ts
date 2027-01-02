@@ -1,4 +1,4 @@
-// RF-GE-13 RF-GE-14 RF-US-22: Parámetros and Horario del local on the phone, and the old address.
+// RF-GE-13 RF-GE-14 RF-US-22: Parámetros, with the shop's hours, on the phone, and the old address.
 import { expect, test, type APIRequestContext, type Locator, type Route } from "@playwright/test";
 import { apiVersion } from "../../src/shared/api-version";
 import { pressSection } from "./paramSections";
@@ -40,22 +40,29 @@ test.describe("en el celular", () => {
   test("RF-GE-13: el horario sin guardar pregunta al volver atrás, y un día mal no se guarda", async ({
     page,
   }) => {
-    await signedIn(page, "/admin");
-    await page.getByRole("tab", { name: "Horario del local" }).click();
+    await signedIn(page, "/users");
+    await page.getByRole("tab", { name: "Parámetros" }).click();
+    await pressSection(page, "Horario del local");
     const monday = page.getByText("Lunes", { exact: true }).locator("..");
     for (let tap = 0; tap < 20; tap++) await monday.getByRole("button", { name: "Más" }).first().click();
     let isSent = false;
     page.on("request", (request) => (isSent ||= request.url().endsWith("/shopHours")));
     await page.getByRole("button", { name: "Guardar", exact: true }).click();
-    await expect(page.getByText("Revisá el lunes.")).toBeVisible();
+    await expect(page.getByText("Revisá el lunes (Horario del local).")).toBeVisible();
     expect(isSent).toBe(false);
     await page.evaluate(() => history.back());
     const question = page.getByRole("dialog", { name: "¿Descartar los cambios?" });
     await question.getByRole("button", { name: "Volver" }).click();
-    await expect(page).toHaveURL(/\/shop-hours$/);
+    await expect(page).toHaveURL(/\/admin$/);
     await page.evaluate(() => history.back());
     await question.getByRole("button", { name: "Descartar" }).click();
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL(/\/users$/);
+  });
+
+  test("RF-CF-04: la dirección de antes del horario lleva a su sección, abierta", async ({ page }) => {
+    await signedIn(page, "/shop-hours");
+    await expect(page).toHaveURL(/\/admin\?section=hours$/);
+    await expect(page.getByText("Lunes", { exact: true })).toBeInViewport();
   });
 });
 

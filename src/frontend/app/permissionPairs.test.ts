@@ -13,23 +13,29 @@ afterEach(() => (myPermissions.value = null));
 
 const ids = permissionCatalog.permissions.map(({ id }) => id);
 const pairs = ids.flatMap((one, at) => ids.slice(at).map((other) => new Set([one, other])));
-const inAdmin = adminPermissions.map(({ id }) => id);
+const inAdmin: string[] = [...adminPermissions.map(({ id }) => id), "backups.view", "audit.manage"];
 
 it("the catalogue was read", () => expect(ids.length).toBeGreaterThan(40));
 
 // RF-EM-07: anyone opens Sugerencias. What is wrong for whoever has only those permissions: nothing, if every part is as it was.
 const partsWrong = (has: (id: string) => boolean, name: string): string[] => {
-  const people = inAdmin.some((id) => !id.startsWith("params.") && has(id));
-  const expected = [has("params.business"), people, has("processes.view"), true];
-  const now = (["shop-hours", "users", "processes", "feedback"] as const).map((place) => canOpenPlace(place));
+  const people = adminPermissions.some(({ id }) => !id.startsWith("params.") && has(id));
+  const expected = [
+    has("params.business") || has("params.edit"),
+    ...[people, has("backups.view"), has("audit.manage"), has("processes.view"), true],
+  ];
+  const now = (["admin", "users", "backups", "audit", "processes", "feedback"] as const).map((place) =>
+    canOpenPlace(place),
+  );
   return JSON.stringify(expected) === JSON.stringify(now) ? [] : [name];
 };
 
 // The old address still opens something for whoever it opened for, and where it takes does not move again.
-const isOldLost = (wasOpen: boolean): boolean =>
-  wasOpen && !canOpenPlace("admin") && movedScreen("admin") !== "/users";
-const isOldLoop = (): boolean =>
-  Boolean(movedScreen("admin")) && (!canOpenPlace("users") || Boolean(movedScreen("users")));
+const isOldLost = (wasOpen: boolean): boolean => wasOpen && !canOpenPlace("admin") && !movedScreen("admin");
+const isOldLoop = (): boolean => {
+  const to = movedScreen("admin")?.slice(1);
+  return to !== undefined && (!canOpenPlace(to) || movedScreen(to) !== null);
+};
 const oldAddressWrong = (wasOpen: boolean, name: string): string[] => [
   ...(isOldLost(wasOpen) ? [`old ${name}`] : []),
   ...(isOldLoop() ? [`loop ${name}`] : []),

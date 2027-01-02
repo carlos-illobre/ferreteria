@@ -34,7 +34,7 @@ describe("the list (GET /api/audit/entries)", () => {
         { id: "a1", when: "18:02", day: "Ayer", type: "sell.charged" },
       ],
     });
-    expect(page.choices).toBeUndefined();
+    expect([page.choices, page.notices]).toEqual([undefined, undefined]);
   });
 
   it("RF-AU-19: with no activity yet, an empty page", async () => {

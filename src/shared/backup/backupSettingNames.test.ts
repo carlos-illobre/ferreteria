@@ -1,4 +1,4 @@
-// RF-CF-04, ADR-0048 §8: «Copias de seguridad» names each setting of §8 (15 numbers and 2 switches), and only those.
+// RF-CF-04, ADR-0048 §8: «Copias de seguridad» names each setting of §8 (15 numbers and 7 switches), and only those.
 import { describe, expect, it } from "vitest";
 import { backupSettingNames } from "./backupSettingNames";
 import { backupSettings } from "./backupSettings";
@@ -14,7 +14,7 @@ const elsewhere = [
 describe("backupSettingNames", () => {
   it("ADR-0048 §8: every setting of the table has a name; the other numbers of the copies have none", () => {
     const named = Object.keys(backupSettingNames);
-    expect(named).toHaveLength(17);
+    expect(named).toHaveLength(22);
     expect(new Set([...named, ...elsewhere])).toEqual(new Set(Object.keys(backupSettings)));
   });
 

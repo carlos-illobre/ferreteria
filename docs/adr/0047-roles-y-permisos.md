@@ -261,6 +261,8 @@
      para saber qué puede conocer la persona (ADR-0052 §1), nunca para dejar pasar una acción. Esa respuesta libera la
      `Idempotency-Key`: no se hizo nada. La pantalla hace la confirmación y repite el pedido, como con la sesión
      vencida (ADR-0031 §6): `lib/http` lo pide con `httpSettings.confirmAgain`, sin que cada pantalla lo maneje.
+     Si la acción pide una confirmación solo para ella (recuperar una copia, ADR-0048 §20), el 403 trae además `step`, distinto cada vez: la
+     pantalla lo manda al pedir el desafío o el código, se guarda con ellos y `signin.takeConfirmedStep` dice, una vez, para qué fue la última huella.
      Si la persona cancela, el pedido falla como `cancelled`: no se hizo nada ni falló nada, así que solo se ve
      «No se hizo el cambio» y `saveOrRetry` y `sendWithUndo` vuelven la pantalla a como estaba, sin aviso.
    - **Celular:** la huella con la passkey de siempre (SimpleWebAuthn, verificación del usuario obligatoria, ADR-0031

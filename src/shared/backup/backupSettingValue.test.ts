@@ -11,6 +11,8 @@ const table: [BackupSettingId, number, number, number, number][] = [
   ["backupClosingCopy", 1, 1, 0, 1],
   ["backupClosingMinutes", 15, 15, 0, 120],
   ["backupSkipUnchanged", 1, 1, 0, 1],
+  ["backupIncremental", 0, 0, 0, 1],
+  ["backupFullEveryDays", 7, 7, 1, 30],
   ["backupKeepFrequent", 8, 0, 0, 48],
   ["backupKeepDaily", 7, 3, 1, 60],
   ["backupKeepWeekly", 4, 1, 0, 52],
@@ -19,10 +21,9 @@ const table: [BackupSettingId, number, number, number, number][] = [
   ["backupKeepManual", 3, 1, 0, 20],
   ["backupTestEveryDays", 7, 7, 1, 30],
   ["backupTestMinutes", 60, 60, 15, 600],
-  ["backupTestSlowMinutes", 30, 30, 5, 240],
+  ["backupTestSlowMinutes", 120, 120, 5, 240],
   ["backupFreeSpacePercent", 10, 10, 5, 50],
   ["backupSizeJumpPercent", 50, 50, 10, 500],
-  ["backupUncopiedHours", 4, 24, 1, 24],
 ];
 
 describe("backup settings", () => {
@@ -51,11 +52,12 @@ describe("backup settings", () => {
     expect(isBackupSettingInRange("backupAnnualYears", 31, "pruebas")).toBe(false);
   });
 
-  it("RF-CF-17: every floor and ceiling of the 15 numbers is the one of securityLimits.ts", () => {
+  it("RF-CF-17: every floor and ceiling of the numbers is the one of securityLimits.ts", () => {
     const limits = securityLimits.backupSettings;
     const pairs: [BackupSettingId, { min: unknown; max: number }][] = [
       ["backupEveryHours", limits.everyHours],
       ["backupClosingMinutes", limits.closingCopyMinutes],
+      ["backupFullEveryDays", limits.fullEveryDays],
       ["backupKeepFrequent", limits.frequentKept],
       ["backupKeepDaily", limits.dailyKept],
       ["backupKeepWeekly", limits.weeklyKept],
@@ -67,7 +69,6 @@ describe("backup settings", () => {
       ["backupTestSlowMinutes", limits.restoreTestWarnMinutes],
       ["backupFreeSpacePercent", limits.freeSpacePct],
       ["backupSizeJumpPercent", limits.sizeChangePct],
-      ["backupUncopiedHours", limits.uncopiedHours],
     ];
     expect(pairs).toHaveLength(Object.keys(limits).length - 1);
     for (const [id, { min, max }] of pairs) expect(backupSettings[id]).toMatchObject({ min, max });

@@ -9,9 +9,14 @@ export const sectionIcons: Record<string, IconName> = {
   buy: "receipt-text",
   alerts: "triangle-alert",
   exp: "calendar-clock",
+  hours: "clock",
   processes: "workflow",
   public: "globe",
 };
+
+export const shopHoursName = "Horario del local";
+export const shopHoursDesc =
+  "Los días y horas de atención. Las copias de seguridad se hacen en este horario y al cierre";
 
 // By the id of the block: a set's own, or its only value's.
 export const otherWords: Record<string, string> = {
@@ -34,6 +39,8 @@ export const otherWords: Record<string, string> = {
   symbolic: "precio cero lista importar",
   errorYears: "fallas historial borrar",
   cats: "gastos alquiler sueldos servicios impuestos",
+  hours:
+    "abre abierto apertura cierra cerrado cierre feriado lunes martes miércoles jueves viernes sábado domingo fin de semana",
   diagramVersions: "historial diagrama",
   public: "correo mail email contacto privacidad consultas",
 };

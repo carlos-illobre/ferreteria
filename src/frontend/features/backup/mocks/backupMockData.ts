@@ -1,16 +1,25 @@
 // The invented states of «Copias de seguridad» (CU-20, RF-CF-12, RF-CF-13, RF-CF-20) for the mock backend: one per
-// scenario of /admin?backup=<scenario> (pnpm dev, the previews and the visual tests). Friday 11/12 at 10:00, the
+// scenario of /backups?backup=<scenario> (pnpm dev, the previews and the visual tests). Friday 11/12 at 10:00, the
 // shop open Monday to Friday from 9 to 17, a copy every 2 hours and the restore test every 7 days.
 import { backupReasons, type BackupReason } from "@shared/backup/backupReasons";
 import { backupSettingNames, type NamedBackupSettingId } from "@shared/backup/backupSettingNames";
 import { backupSettings } from "@shared/backup/backupSettings";
 import { backupSettingRange, backupSettingValues } from "@shared/backup/backupSettingValue";
-import type { BackupData, BackupRunShown, BackupSettingShown } from "@shared/backup/types";
+import type { BackupData, BackupDriveShown, BackupRunShown, BackupSettingShown } from "@shared/backup/types";
+import type { SpaceFacts } from "@shared/backup/estimateSpace";
 import { noticeKinds } from "@shared/notices/noticeKinds";
 import type { PermissionNotice } from "@shared/notices/types";
 
 export type BackupScenario =
-  "default" | "unconfigured" | "noCopies" | "disconnected" | "new" | "failed" | "running" | "busy";
+  | "default"
+  | "several"
+  | "unconfigured"
+  | "noCopies"
+  | "disconnected"
+  | "new"
+  | "failed"
+  | "running"
+  | "busy";
 
 const MB = 1_000_000;
 const folderUrl = "https://drive.google.com/drive/folders/carpeta-de-prueba";
@@ -91,9 +100,38 @@ const kept = [
   { kind: "manual", count: 2, bytes: 25 * MB },
 ] as const;
 
+// RF-CF-32: what the estimate comes from.
+const space: SpaceFacts = {
+  copyBytes: 12.9 * MB,
+  incrementalBytes: null,
+  monthlyGrowthBytes: 0.8 * MB,
+  files: {
+    photos: { count: 214, bytes: 31 * MB },
+    documents: { count: 3, bytes: 1.1 * MB },
+    sheets: { count: 9, bytes: 14.2 * MB },
+    captures: { count: 6, bytes: 2.4 * MB },
+  },
+};
+
+const firstDrive: BackupDriveShown = {
+  ...{ slot: 1, isConnected: true, since: "20/11, 09:30", lastGood: "Ayer, 17:15" },
+  ...{
+    copies: 33,
+    bytes: 413 * MB,
+    freeBytes: 11_400 * MB,
+    problem: null,
+    foldersToMove: [],
+    filesBytes: 0,
+    filesPending: 0,
+    filesProblem: null,
+  },
+};
+
 const usual: BackupData = {
   connection: "connected",
-  folderToMove: null,
+  drives: [firstDrive],
+  hasDrivePlace: true,
+  space,
   lastCopy: usualRuns[0] ?? null,
   lastTest: {
     ...run({ id: "run-7", when: "08/12, 18:00", operation: "test", copyKind: null }),
@@ -110,8 +148,31 @@ const usual: BackupData = {
   notices: usualNotices,
 };
 
+const several: BackupData = {
+  ...usual,
+  drives: [
+    firstDrive,
+    {
+      ...{ slot: 2, isConnected: true, since: "02/12, 11:20", lastGood: "Ayer, 11:00" },
+      ...{
+        copies: 29,
+        bytes: 366 * MB,
+        freeBytes: 0,
+        foldersToMove: [],
+        filesBytes: 0,
+        filesPending: 0,
+        filesProblem: null,
+      },
+      problem: backupReasons.driveFull.text({}),
+    },
+  ],
+  lastCopy: usualRuns[0] ? { ...usualRuns[0], text: "No llegó a Google Drive 2" } : null,
+  runs: usualRuns.map((one, at) => (at < 2 ? { ...one, text: "No llegó a Google Drive 2" } : one)),
+};
+
 const empty: BackupData = {
   ...usual,
+  drives: [],
   lastCopy: null,
   lastTest: null,
   kept: [],
@@ -143,12 +204,14 @@ const failedReasons: [BackupReason, string][] = [
   ["testSlow", "08/12, 18:00"],
   ["sizeJump", "08/12, 17:15"],
   ["copyMissing", "08/12, 17:15"],
+  ["driveMissed", "07/12, 17:15"],
 ];
 
 const reasonParams: Record<string, object> = {
   testSlow: { minutes: 41 },
   uncopiedChanges: { hours: 6 },
   sizeJump: { percent: 64, isSmaller: true },
+  driveMissed: { drive: 2 },
   copyMissing: { name: "ferrebress-produccion-2026-12-05T1400Z-frecuente.db.gz" },
 };
 
@@ -195,11 +258,21 @@ export const backupMockData: Record<BackupScenario, () => BackupData> = {
   busy: () => usual,
   running: () => running,
   failed: () => failed,
-  unconfigured: () => ({ ...empty, connection: "unconfigured", settings: [] }),
+  unconfigured: () => ({
+    ...empty,
+    connection: "unconfigured",
+    hasDrivePlace: false,
+    space: null,
+    settings: [],
+  }),
+  // RF-CF-31: two Drives, the second without room since yesterday.
+  several: () => several,
   // RF-CF-23: preproduction, after a copy of production was restored in it.
   noCopies: () => ({
     ...empty,
     connection: "noCopies",
+    hasDrivePlace: false,
+    space: null,
     settings: [],
     notices: [
       notice(
@@ -222,7 +295,13 @@ export const backupMockData: Record<BackupScenario, () => BackupData> = {
   }),
   new: () => ({
     ...empty,
-    folderToMove: { name: "produccion", url: folderUrl },
+    drives: [
+      {
+        ...firstDrive,
+        ...{ since: "Hoy, 10:00", lastGood: null, copies: 0, bytes: 0, freeBytes: null },
+        foldersToMove: [{ name: "produccion", url: folderUrl }],
+      },
+    ],
     nextCopy: "Hoy, 11:00",
     nextTest: "15/12, 18:00",
     notices: [

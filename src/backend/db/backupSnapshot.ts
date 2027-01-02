@@ -12,6 +12,12 @@ export interface SnapshotOf {
   technicalTables: readonly string[];
 }
 
+export const emptyTables = async (db: Kysely<Database>, tables: readonly string[]): Promise<void> => {
+  for (const table of tables) await sql`delete from ${sql.table(table)}`.execute(db);
+  await forgetSequences(db, tables);
+  await compactDatabase(db);
+};
+
 export const takeSnapshot = async (
   db: Kysely<Database>,
   { file, technicalTables }: SnapshotOf,
@@ -19,9 +25,7 @@ export const takeSnapshot = async (
   await vacuumInto(db, file);
   const snapshot = openDatabase(file);
   try {
-    for (const table of technicalTables) await sql`delete from ${sql.table(table)}`.execute(snapshot);
-    await forgetSequences(snapshot, technicalTables);
-    await compactDatabase(snapshot);
+    await emptyTables(snapshot, technicalTables);
   } finally {
     await snapshot.destroy();
   }

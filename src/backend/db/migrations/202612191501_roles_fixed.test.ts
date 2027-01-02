@@ -4,7 +4,7 @@ import type { Kysely } from "kysely";
 import { describe, expect, it } from "vitest";
 import { accessSetup } from "@backend/app/access";
 import { listRoles } from "@modules/access/server/listRoles";
-import { administratorPermissions } from "@shared/roles/factoryRoles";
+import { administratorPermissions, superAdministratorPermissions } from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { openDatabase } from "../dialect";
 import { migrate } from "../migrate";
@@ -23,7 +23,7 @@ describe("roles_fixed", () => {
     const [superAdmin, admin] = roles;
     expect(new Set(admin?.permissions)).toEqual(new Set(administratorPermissions));
     expect(new Set(superAdmin?.permissions)).toEqual(
-      new Set([...administratorPermissions, ...permissionCatalog.exclusive]),
+      new Set([...superAdministratorPermissions, ...permissionCatalog.exclusive]),
     );
   });
 

@@ -7,7 +7,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readAccessNow, withAccessNow } from "./accessNow";
 import { checkDownload } from "./checkCopy";
-import { manifestNameOf } from "./restoreCopies";
+import { manifestNameOf } from "./copyNames";
 import { failureText } from "./restoreProblem";
 import { hasRoomToRestore, refuse, type RestoreRun } from "./restoreRun";
 import { fetchCopy } from "./restoreSource";

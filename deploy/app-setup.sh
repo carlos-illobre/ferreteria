@@ -72,7 +72,7 @@ case ${1:-} in
     first_email
     ;;
   exclusions)
-    printf '%s\n' backup-tmp restore-test restore-drill
+    printf '%s\n' backup-tmp backup-base backup-whole backup-whole-terminal restore-test restore-drill
     "$DEPLOY_DIR/sql.sh" "select hash from file where kind = 'document'" |
       sed -n 's/^{"hash":"\([0-9a-zA-Z._-]*\)"}$/files\/\1*/p'
     ;;

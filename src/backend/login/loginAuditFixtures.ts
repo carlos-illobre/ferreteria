@@ -36,7 +36,7 @@ export const phoneWithFingerprint = async (): Promise<[TestApp, SoftAuthenticato
 
 // The code the test user's computer shows to confirm who acts, and what the phone does with it.
 export const confirmCode = async (app: TestApp): Promise<string> =>
-  ((await (await app.request("/api/login/confirm/code", post)).json()) as ConfirmCode).code;
+  ((await (await app.request("/api/login/confirm/code", request({}))).json()) as ConfirmCode).code;
 
 export const onPhone = (app: TestApp, step: string, body: object): Promise<Response> =>
   app.request(`/api/login/qr/${step}`, phone(body));

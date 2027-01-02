@@ -21,7 +21,7 @@ test("CU-02: abre con todo plegado y los valores a la vista; buscar deja solo lo
   await signedIn(page, "/admin");
   const search = page.getByPlaceholder(placeholder);
   await expect(search).toBeFocused();
-  await expect(sections(page)).toHaveCount(8);
+  await expect(sections(page)).toHaveCount(9);
   await expect(page.locator("[data-params] details[open]")).toHaveCount(0);
   await expect(sectionOf(page, "Precios")).toContainText("Redondeo $ 1.000");
   await expect(sectionOf(page, "Datos públicos")).toBeInViewport({ ratio: 1 });
@@ -36,7 +36,7 @@ test("CU-02: abre con todo plegado y los valores a la vista; buscar deja solo lo
   await search.fill("zapato");
   await expect(page.getByText("Ningún parámetro con «zapato»")).toBeVisible();
   await page.getByRole("button", { name: "Ver todos" }).click();
-  await expect(sections(page)).toHaveCount(8);
+  await expect(sections(page)).toHaveCount(9);
   await search.fill("recargo");
   await page.getByRole("button", { name: "Borrar la búsqueda" }).click();
   await expect(search).toBeFocused();
@@ -79,10 +79,19 @@ test("CU-02: lo que está en otra parte de Administración se ofrece y lleva ah�
   await signedIn(page, "/admin");
   await page.getByPlaceholder(placeholder).fill("copias");
   await page.getByRole("button", { name: /^Copias de seguridad/ }).click();
-  await expect(page.locator("[data-system]")).toBeFocused();
-  await page.getByPlaceholder(placeholder).fill("horario");
-  await page.getByRole("button", { name: /^Horario del local/ }).click();
-  await expect(page).toHaveURL(/\/shop-hours$/);
+  await expect(page).toHaveURL(/\/backups$/);
+});
+
+test("RF-CF-04: el horario del local se encuentra como se lo llama, y plegado dice cuál es", async ({
+  page,
+}) => {
+  await signedIn(page, "/admin");
+  await expect(sectionOf(page, "Horario del local")).toContainText(/ de \d/);
+  for (const word of ["horario", "abre", "cierra", "feriado"]) {
+    await page.getByPlaceholder(placeholder).fill(word);
+    await expect(sectionOf(page, "Horario del local")).toBeVisible();
+  }
+  await expect(page.getByRole("switch", { name: "Abre el domingo" })).toBeVisible();
 });
 
 test("RF-US-22: con «Parámetros del sistema» solo, ni las secciones del negocio ni lo que no puede abrir", async ({
@@ -108,7 +117,7 @@ for (const width of [360, 390])
     }) => {
       await signedIn(page, "/admin");
       const search = page.getByPlaceholder("Buscá: recargo, redondeo…");
-      await expect(sections(page)).toHaveCount(8);
+      await expect(sections(page)).toHaveCount(9);
       await expect(search).not.toBeFocused();
       await pressSection(page, "Ventas");
       await expect(sectionOf(page, "Ventas")).toBeInViewport({ ratio: 1 });

@@ -7,9 +7,9 @@ import { describe, expect, it } from "vitest";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { securityLimits } from "@shared/security/securityLimits";
 import { allow, guardIds, isAllowGuard } from "./access";
-import { confirmedNow } from "./confirmFixtures";
 import { featureModules } from "./featureModules";
 import { featureRoutes, type FeatureRoute } from "./featureRoutes";
+import { confirmAsAsked } from "./fingerprintFixtures";
 import { isRead } from "@modules/request-guard/server/isRead";
 import { holdOnly } from "./permissionFixtures";
 import { testApp } from "./testApp";
@@ -131,8 +131,7 @@ describe("security of every route", () => {
       await test.db.insertInto("user_role").values({ user_id: test.userId, role_id: "superAdmin" }).execute();
       const response = await test.request(path, { method });
       expect(response.status).toBe(403);
-      expect(await response.json()).toMatchObject({ code: "confirm_needed", permission: expect.any(String) });
-      await confirmedNow(test);
+      await confirmAsAsked(test, response);
       const confirmed = await test.request(path, { method });
       expect(await confirmed.json()).not.toMatchObject({ code: "confirm_needed" });
     },

@@ -4,20 +4,24 @@
 // and the notices («Se restauró la copia…»). Without Drive connected, nothing of Drive and nothing scheduled: the
 // record and the settings still show.
 import type { Context } from "hono";
+import { driveSlots } from "@shared/backup/driveSlots";
 import type { BackupConnection, BackupData } from "@shared/backup/types";
 import type { AppEnv } from "@backend/app/appEnv";
 import { noticesOf } from "@backend/app/noticesOf";
-import { readSecret, secretsDirOf } from "@backend/app/secretFiles";
 import { backupConfigOf, isWithoutCopies } from "./backupConfig";
 import { driveNotShown, driveShown } from "./driveShown";
+import { connectedSlots } from "./drives";
 import { nextShown } from "./nextShown";
 import { readBackupSettings } from "./readBackupSettings";
 import { runsShown } from "./runsShown";
 import { settingsShown } from "./settingsShown";
+import { spaceFacts } from "./spaceFacts";
 import { uncopiedHours } from "./uncopiedHours";
 
 const unconfigured: Omit<BackupData, "notices"> = {
   ...driveNotShown,
+  hasDrivePlace: false,
+  space: null,
   connection: "unconfigured",
   lastCopy: null,
   lastTest: null,
@@ -34,9 +38,6 @@ const bareState = (): Omit<BackupData, "notices"> =>
 
 const notScheduled = { nextCopy: null, nextTest: null };
 
-const isConnected = async (filesDir: string): Promise<boolean> =>
-  (await readSecret(secretsDirOf(filesDir), "drive-token", {})) !== undefined;
-
 export const backupOf = async (c: Context<AppEnv>): Promise<BackupData> => {
   const { db, permissions, filesDir } = c.var;
   const now = c.var.clock();
@@ -45,13 +46,16 @@ export const backupOf = async (c: Context<AppEnv>): Promise<BackupData> => {
   if (!config) return { ...bareState(), notices };
   const { environment } = config;
   const settings = await readBackupSettings(db, environment);
-  const connection: BackupConnection = (await isConnected(filesDir)) ? "connected" : "disconnected";
+  const slots = await connectedSlots(filesDir);
+  const connection: BackupConnection = slots.length > 0 ? "connected" : "disconnected";
   const connected = connection === "connected";
   return {
     connection,
-    ...(connected ? await driveShown(db, { settings, environment, now }) : driveNotShown),
+    ...(await driveShown(db, { settings, app: config.app, environment, now, slots })),
+    hasDrivePlace: slots.length < driveSlots.length,
     ...(connected ? await nextShown(db, { environment, now }) : notScheduled),
     ...(await runsShown(db, now)),
+    space: await spaceFacts(db, { filesDir, now }),
     uncopiedHours: await uncopiedHours(db, now),
     settings: settingsShown(settings, environment),
     notices,

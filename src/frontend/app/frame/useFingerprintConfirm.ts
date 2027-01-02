@@ -8,7 +8,7 @@ import { saveFingerprintConfirm } from "@features/login/api";
 import { fingerprintFailure, type FingerprintFailure } from "@features/login/fingerprintFailure";
 import { registerFingerprint, type Registration } from "@features/login/registerFingerprint";
 import { signInNotice, type SignInProblem } from "@features/login/signInNotice";
-import { answerConfirm } from "../confirmAgain";
+import { answerConfirm, confirmStep } from "../confirmAgain";
 
 export type FingerprintStep = "confirm" | "register" | "google";
 
@@ -30,7 +30,7 @@ const notices: Record<FingerprintFailure, SignInProblem | null> = {
 // The step after trying to confirm; null once confirmed.
 const confirm = async (): Promise<FingerprintStep | null> => {
   try {
-    await saveFingerprintConfirm();
+    await saveFingerprintConfirm(confirmStep.value);
     return null;
   } catch (error) {
     if (error instanceof HttpError && error.code === "no_fingerprint") return "register";

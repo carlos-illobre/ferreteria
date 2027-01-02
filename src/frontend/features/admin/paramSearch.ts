@@ -3,7 +3,7 @@
 import { foldText } from "@modules/es-ar/shared/foldText";
 import { cellsOf } from "@shared/admin/cellsOf";
 import type { ParamBlock, ParamGroup } from "@shared/admin/types";
-import { otherWords } from "./paramLooks";
+import { otherWords, shopHoursDesc, shopHoursName } from "./paramLooks";
 
 const wordsOf = (text: string): string[] =>
   foldText(text)
@@ -31,6 +31,10 @@ const textOf = (group: ParamGroup, block: ParamBlock): string => {
 // RF-CF-16: «Datos públicos», which has no parameters.
 export const isPublicDataFound = (query: string): boolean =>
   isFound(`Datos públicos Se ven fuera de la aplicación ${otherWords["public"]}`, query);
+
+// RF-CF-04: the shop's hours, which are no parameters either.
+export const isShopHoursFound = (query: string): boolean =>
+  isFound(`${shopHoursName} ${shopHoursDesc} ${otherWords["hours"]}`, query);
 
 // The blocks of a section that match; all of them with nothing typed.
 export const foundBlocks = (group: ParamGroup, query: string): ParamBlock[] =>

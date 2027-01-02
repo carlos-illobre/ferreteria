@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { AnomalyType } from "@shared/anomalies/types";
 import { lookOf, storedLookOf } from "./anomaliesFixtures";
 
-const look = { kind: "backup", fix: "Marcar revisada", alt: "Ver las copias", origin: "/admin" } as const;
+const look = { kind: "backup", fix: "Marcar revisada", alt: "Ver las copias", origin: "/backups" } as const;
 
 describe("the words of the copies' anomalies", () => {
   it.each([

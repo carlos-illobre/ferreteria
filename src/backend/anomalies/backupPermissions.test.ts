@@ -1,4 +1,4 @@
-// RF-AN-04, RF-US-29, RF-CF-13 (ADR-0052 §1, plan C17): only who holds backups.manage sees the anomalies of the copies,
+// RF-AN-04, RF-US-29, RF-CF-13 (ADR-0052 §1, plan C17): only who holds backups.view sees the anomalies of the copies,
 // in the list and in the count, and reviewing one asks to confirm who acts; for anyone else they do not exist.
 import { describe, expect, it } from "vitest";
 import { confirmedNow } from "@backend/app/confirmFixtures";

@@ -36,6 +36,11 @@ export interface FakeDrive {
   // Drive keeps a byte different from the one sent.
   changesUploads: boolean;
   reportsSha256: boolean;
+  // An account with unlimited space.
+  isUnlimited: boolean;
+  // Its account's tokens.
+  refreshToken: string;
+  accessToken: string;
 }
 
 const refresh = (drive: FakeDrive, body: URLSearchParams): Response => {
@@ -43,9 +48,9 @@ const refresh = (drive: FakeDrive, body: URLSearchParams): Response => {
     body.get("client_id") === fakeGoogleEnv.GOOGLE_CLIENT_ID &&
     body.get("client_secret") === fakeGoogleEnv.GOOGLE_CLIENT_SECRET;
   if (!isClient) return reply(401, { error: "invalid_client" });
-  if (drive.revoked || body.get("refresh_token") !== fakeRefreshToken)
+  if (drive.revoked || body.get("refresh_token") !== drive.refreshToken)
     return reply(400, { error: "invalid_grant" });
-  return reply(200, { access_token: fakeAccessToken, expires_in: 3599, token_type: "Bearer" });
+  return reply(200, { access_token: drive.accessToken, expires_in: 3599, token_type: "Bearer" });
 };
 
 const failureOf = (failures: Failure[], url: string): Failure | undefined => {
@@ -58,8 +63,8 @@ const failed = ({ answer }: Failure): Response => {
   return reply(answer, {});
 };
 
-const isSigned = (init: RequestInit): boolean =>
-  new Headers(init.headers).get("authorization") === `Bearer ${fakeAccessToken}`;
+const isSigned = (drive: FakeDrive, init: RequestInit): boolean =>
+  new Headers(init.headers).get("authorization") === `Bearer ${drive.accessToken}`;
 
 interface Answering {
   drive: FakeDrive;
@@ -70,10 +75,11 @@ interface Answering {
 const answerOf = ({ drive, failure, answer }: Answering, url: string, init: RequestInit): Response => {
   if (failure) return failed(failure);
   if (url === "https://oauth2.googleapis.com/token") return refresh(drive, init.body as URLSearchParams);
-  return isSigned(init) ? answer(new URL(url), init) : driveRefusal(401, "authError");
+  return isSigned(drive, init) ? answer(new URL(url), init) : driveRefusal(401, "authError");
 };
 
-export const fakeDrive = (): FakeDrive => {
+// Another account's, with its own tokens (RF-CF-31).
+export const fakeDrive = (account = ""): FakeDrive => {
   const failures: Failure[] = [];
   const drive: FakeDrive = {
     files: new Map(),
@@ -82,6 +88,9 @@ export const fakeDrive = (): FakeDrive => {
     full: false,
     changesUploads: false,
     reportsSha256: true,
+    isUnlimited: false,
+    refreshToken: `${fakeRefreshToken}${account}`,
+    accessToken: `${fakeAccessToken}${account}`,
     fail: (answer, { times = 1, on = "" } = {}) => {
       failures.push(...Array.from({ length: times }, () => ({ answer, on })));
     },

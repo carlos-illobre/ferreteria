@@ -1,7 +1,7 @@
 // The backend test harness (ADR-0046): the real server on an in-memory SQLite with every migration, a fixed
 // clock and request() signed in as a made-up user who may do everything (both fixed roles and every permission of the
 // business, ADR-0047 §6), with the headers the client always sends, arriving as through Caddy's socket.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Hono } from "hono";
@@ -39,6 +39,8 @@ export interface TestApp {
 
 export interface TestAppOptions extends Partial<FeatureModules> {
   staticDir?: string;
+  // A file for its database, as on a server; without one, in memory.
+  dbFile?: string;
 }
 
 // Wednesday 16 Dec 2026, 12:00 in Argentina.
@@ -99,8 +101,14 @@ const migratedBytes = (): Promise<Buffer> =>
     return bytes;
   })());
 
+const fileDatabase = async (file: string): Promise<Kysely<Database>> => {
+  writeFileSync(file, await migratedBytes());
+  return openDatabase(file);
+};
+
 export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> => {
-  const db = openDatabase(await migratedBytes());
+  const { dbFile } = options;
+  const db = dbFile ? await fileDatabase(dbFile) : openDatabase(await migratedBytes());
   let now = testNow;
   const userId = await signIn(db, now);
   const modules: FeatureModules = {

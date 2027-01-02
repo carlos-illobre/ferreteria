@@ -7,7 +7,7 @@ import { useBackup } from "../useBackup";
 export const PayrollNotice = (): JSX.Element | null =>
   useBackup().data.value.connection === "connected" && isPayrollOpen() ? (
     <Notice isInline icon="shield-check">
-      Las copias llevan los recibos de sueldo. Tené activada la verificación en dos pasos en esa cuenta de
+      Las copias llevan los recibos de sueldo. Tené activada la verificación en dos pasos en cada cuenta de
       Google.
     </Notice>
   ) : null;

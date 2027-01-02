@@ -43,6 +43,7 @@ const works: Record<string, string> = {
   "tarea al arrancar": "arrancar la aplicación",
   "lectura de documentos": "leer una foto",
   "copias de seguridad": "hacer una copia de seguridad",
+  "recuperar una copia": "arrancar con la copia recuperada",
   "canal de eventos": "avisar a las pantallas abiertas",
 };
 

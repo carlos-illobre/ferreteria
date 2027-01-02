@@ -1,9 +1,11 @@
 // The contract of Copias de seguridad (CU-20, RF-CF-04, ADR-0048 §8, ADR-0028 §3): what the client sends, checked by
-// the server. Connecting, disconnecting and «Hacer una copia ahora» send no body.
+// the server. Connecting and «Hacer una copia ahora» send no body.
 import * as v from "valibot";
+import { driveSlots } from "./driveSlots";
 import { backupEnvironments } from "./backupEnvironment";
 import { backupSettings, type BackupSettingId } from "./backupSettings";
 import { isBackupSettingInRange } from "./backupSettingValue";
+import { recoverWord } from "./recoverWord";
 
 const settingIds = Object.keys(backupSettings) as BackupSettingId[];
 
@@ -18,3 +20,12 @@ export const saveBackupSettingsSchema = v.object({
     v.check((values) => Object.entries(values).every(isInSomeRange)),
   ),
 });
+
+// RF-CF-33: the copy to recover, by its file name; and, to put it in place, the word written by hand.
+const recoverId = v.pipe(v.string(), v.maxLength(200), v.regex(/^[\w.-]+$/));
+export const prepareRecoverSchema = v.object({ id: recoverId });
+export const deleteBeforeSchema = v.object({ id: recoverId });
+export const confirmRecoverSchema = v.object({ id: recoverId, word: v.literal(recoverWord) });
+
+// RF-CF-31: which Google Drive; none, the first one (a screen of before several).
+export const disconnectDriveSchema = v.object({ drive: v.optional(v.picklist(driveSlots), 1) });
