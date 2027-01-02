@@ -5,6 +5,7 @@ import { columnKey } from "../recipe/tableColumns";
 import { placeIn } from "../recipe/reading";
 import { shownNumbers } from "../seen/shownNumbers";
 import type { Choice, Product } from "./causeTypes";
+import { placedAs } from "./datumPlace";
 
 type Cell = Extract<Choice, { kind: "cell" }>;
 
@@ -41,7 +42,8 @@ const columnIn = (
 // The only number a cell shows; null: none, or more than one.
 export const amountAt = ({ seen }: Pick<Settling, "seen">, place: CellPlace): number | null => {
   const numbers = shownNumbers(seen.textAt(place) ?? "", seen.marksOf(place));
-  return numbers.length === 1 ? (numbers[0]?.value ?? null) : null;
+  const [only, another] = numbers;
+  return only && !another ? only.value : null;
 };
 
 type Write = (product: Product, value: number, place: CellPlace) => Product | null;
@@ -49,11 +51,14 @@ const vatRates = [0, 10.5, 21, 27];
 const writes: Partial<Record<ProductDatum, Write>> = {
   price: (product, value, cell) => withAmount(product, "price", { value, cell }),
   offer: (product, value, cell) => withAmount({ ...product, offerPriceE4: value }, "offer", { value, cell }),
-  pack: (product, value) =>
-    Number.isInteger(value) && value > 0 ? { ...product, unitsPerPack: value } : null,
-  vat: (product, value) => {
+  pack: (product, value, { column }) =>
+    Number.isInteger(value) && value > 0
+      ? placedAs({ ...product, unitsPerPack: value }, "pack", { columns: { pack: [column] } })
+      : null,
+  vat: (product, value, { column }) => {
     const rate = value < 1 ? Number((value * 100).toFixed(4)) : value;
-    return vatRates.includes(rate) ? { ...product, vatRateE2: Math.round(rate * 100) } : null;
+    if (!vatRates.includes(rate)) return null;
+    return placedAs({ ...product, vatRateE2: Math.round(rate * 100) }, "vat", { columns: { vat: [column] } });
   },
 };
 
@@ -69,8 +74,9 @@ function withAmount(
   if (!(value > 0) || !product.place) return null;
   const scale = scaleAt(product.place[datum], cell);
   const e4 = Math.round(value * scale * 10_000);
-  const place = { ...product.place, [datum]: { cells: [cell], scale } };
-  return { ...product, place, [datum === "price" ? "listPriceE4" : "offerPriceE4"]: e4 };
+  const amount = { [datum === "price" ? "listPriceE4" : "offerPriceE4"]: e4 };
+  const from = { [datum]: { cells: [cell], scale }, columns: { [datum]: [cell.column] } };
+  return placedAs({ ...product, ...amount }, datum, from);
 }
 
 const cellOf = (settling: Settling, { sheet: tab, place }: Product, choice: Cell): CellPlace | null => {

@@ -96,12 +96,12 @@ const optionFor = (
 const importedAnswer = async (app: TestApp, sheetId: string): Promise<ImportAnswer> => {
   const data = await listed(app);
   const list = data.lists.find((one) => one.sheetId === sheetId) as SupplierList;
-  return { kind: "imported", data, list, changedCount: data.lastImport?.changedCount ?? 0 };
+  return { kind: "imported", data, list, changedCount: Number(data.lastImport?.changedCount) };
 };
 
 export const answer = (app: TestApp, { sheetId, step }: SheetPath, id: string): Promise<SheetPath> => {
-  if (step.kind !== "question") throw new Error("It asks nothing.");
-  const body = { sheetId, questionId: step.question.id, answer: { kind: "option", id } };
+  const { question } = step as Extract<typeof step, { kind: "question" }>;
+  const body = { sheetId, questionId: question.id, answer: { kind: "option", id } };
   return jsonOf(app.request("/api/lists/answer", postJson(body)));
 };
 

@@ -15,10 +15,15 @@ import { chooseRecipe, type Read, type SheetJob } from "./chooseRecipe";
 import { byReader } from "./byReader";
 import type { JobRecipe, ReadSheet, SheetJobAnswer, SheetOutcome, ShownCellAt } from "./jobTypes";
 
-const secondOf = ({ book, fileName }: SheetJob, { second, formatId }: JobRecipe): SecondList | null => {
+const secondOf = (
+  { book, fileName }: SheetJob,
+  seen: SeenBook,
+  { second, formatId }: JobRecipe,
+): SecondList | null => {
   if (!second) {
     const reader = readerList(book, fileName);
-    return reader?.formatId === formatId ? { by: "reader", list: reader.list } : null;
+    if (reader?.formatId !== formatId) return null;
+    return { by: "reader", list: byReader(book, seen, reader.list).list };
   }
   const read = listWith(second, book, fileName);
   return read && { by: "recipe", list: read };
@@ -82,7 +87,8 @@ const answerOf = ({ settled, recipe, supplier, second, reading, seen }: Settled)
 
 const settleRead = (job: SheetJob, tabs: SheetViewTab[], { recipe, reading }: Read): SheetOutcome => {
   const { supplier } = recipe.recipe;
-  const [seen, second] = [seenBook(tabs), secondOf(job, recipe)];
+  const seen = seenBook(tabs);
+  const second = secondOf(job, seen, recipe);
   const inForce = job.inForce[supplier] ?? null;
   const settled = settleSheet({
     ...{ book: job.book, reading, seen, second, inForce },

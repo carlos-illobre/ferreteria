@@ -120,11 +120,12 @@ export const applyList = async (
   }
   await addProducts(applying);
   await addBarcodes(applying, barcodes);
+  const isKept = new Set(job.kept);
   await keepPrices(
     applying,
-    job.kept.flatMap((code) => existing.get(code) ?? []),
+    [...existing].filter(([code]) => isKept.has(code)).map(([, row]) => row),
   );
-  for (const code of job.kept) existing.delete(code);
+  for (const code of isKept) existing.delete(code);
   await discontinue(applying, [...existing.values()]);
   if (applying.touched.length) applying.applied.version = await bumpCatalogVersion(trx, applying.touched);
   return applying.applied;

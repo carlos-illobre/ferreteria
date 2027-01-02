@@ -15,6 +15,7 @@ import { erpaRecipe } from "../recipes/erpaRecipe";
 import { ixnovaRecipe } from "../recipes/ixnovaRecipe";
 import { threeGeRecipe } from "../recipes/threeGeRecipeFixture";
 import { seenBook } from "../seen/seenBook";
+import type { ProductPlace } from "../parsedList";
 import type { Ruling } from "./causeTypes";
 import type { InForce } from "./inForce";
 import { settleSheet, type SettledSheet } from "./settleSheet";
@@ -82,6 +83,6 @@ export const inForceOf = ({ products, isWithVat }: SettledSheet): InForce => ({
   products: products.map((product) => ({
     ...{ code: product.code, name: product.name, brand: product.brand, priceE4: product.listPriceE4 },
     ...{ suggestedE4: product.supplierPriceE4, vatRateE2: product.vatRateE2 },
-    ...{ sheet: product.sheet, row: product.place?.row ?? null },
+    ...{ sheet: product.sheet, row: (product.place as ProductPlace).row },
   })),
 });

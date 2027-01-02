@@ -33,12 +33,6 @@ export interface Importing {
   newRecipe: NewRecipe | null;
 }
 
-export interface ImportedList {
-  supplierId: string;
-  sheetId: string;
-  importId: string;
-}
-
 const supplierOf = async (trx: Transaction<Database>, name: string, now: Date): Promise<string> => {
   const known = await trx.selectFrom("supplier").select("id").where("name", "=", name).executeTakeFirst();
   if (known) return known.id;
@@ -98,27 +92,27 @@ const checkedOf = ({ read }: Importing, cellCount: number): CheckedSheet => {
 const write = async (
   trx: Transaction<Database>,
   importing: Importing,
-): Promise<ImportedList & { unused: string[]; version: number | null }> => {
+): Promise<{ importId: string; unused: string[]; version: number | null }> => {
   const { read, vat, sheet, userId, now } = importing;
   const { supplierId, importId, version, cellCount } = await writeList(trx, importing);
   const answer = { parserId: read.formatId, supplier: read.supplier, isWithVat: vat.isWithVat, userId, now };
   if (vat.source === "answered") await saveVatAnswer(trx, answer);
   const recipeId = await recipeOf(trx, importing);
-  if (sheet.pendingId) await settlePending(trx, sheet.pendingId, now);
-  const { unused, sheetId } = await replaceSheet(trx, sheet, {
+  await settlePending(trx, sheet.id, now);
+  const unused = await replaceSheet(trx, sheet, {
     ...{ supplierId, parserId: read.formatId, productCount: read.products.length, vat, recipeId, now },
     offerCount: read.products.filter(({ offerPriceE4 }) => offerPriceE4 !== null).length,
     checked: checkedOf(importing, cellCount),
   });
-  return { supplierId, importId, version, unused, sheetId };
+  return { importId, version, unused };
 };
 
-// The devices hear of the new version once the transaction commits (ADR-0029 §3).
-export const importList = async (importing: Importing): Promise<ImportedList> => {
-  const { unused, version, ...imported } = await importing.db
+// Returns the import's id. The devices hear of the new version once the transaction commits (ADR-0029 §3).
+export const importList = async (importing: Importing): Promise<string> => {
+  const { unused, version, importId } = await importing.db
     .transaction()
     .execute((trx) => write(trx, importing));
   for (const name of unused) await deleteFile(importing.filesDir, name);
   if (version !== null) events.sendAll("catalogChanged", { version });
-  return imported;
+  return importId;
 };

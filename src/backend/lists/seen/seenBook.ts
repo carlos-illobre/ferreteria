@@ -11,13 +11,17 @@ export interface SeenCell {
   isNumber: boolean;
 }
 
-export interface SeenBook {
-  tabs: SheetViewTab[];
-  // null: the row, or its tab, is hidden or is not there.
-  rowAt: (tab: string, row: number) => SeenCell[] | null;
+// What a cell says, by its place in the file.
+export interface SeenCells {
   textAt: (place: CellPlace) => string | null;
   // How the numbers of a column write their decimals.
   marksOf: (place: CellPlace) => Set<Mark>;
+}
+
+export interface SeenBook extends SeenCells {
+  tabs: SheetViewTab[];
+  // null: the row, or its tab, is hidden or is not there.
+  rowAt: (tab: string, row: number) => SeenCell[] | null;
 }
 
 interface SeenTab {

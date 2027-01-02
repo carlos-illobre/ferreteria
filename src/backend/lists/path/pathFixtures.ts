@@ -16,6 +16,12 @@ export const unknownRows = (change: (price: number) => number = (price) => price
   ]),
 ];
 
+// Of a sheet that was not imported at once.
+export const pathOf = (answer: ImportAnswer): SheetPath => {
+  expect(answer.kind).toBe("received");
+  return (answer as Extract<ImportAnswer, { kind: "received" }>).path;
+};
+
 export const sendSheet = async (
   app: ListsApp,
   rows: Cell[][],
@@ -24,8 +30,7 @@ export const sendSheet = async (
   const { file } = (await (await app.upload(csvOf(rows))).json()) as { file: string };
   const response = await app.request("/api/lists/import", postJson({ file, fileName }));
   const answer = (await response.json()) as ImportAnswer;
-  if (answer.kind !== "received") throw new Error(`It was ${answer.kind}.`);
-  return answer.path;
+  return pathOf(answer);
 };
 
 export const pathNow = async (app: ListsApp, sheetId: string, product = 0): Promise<SheetPath> =>
@@ -62,7 +67,7 @@ export const say = async (
 ): Promise<SheetPath> => {
   const { id: questionId, options } = await questionOf(app, sheetId);
   const option = options.find(({ text, note }) => `${text} ${note ?? ""}`.includes(String(answer)));
-  const said = typeof answer === "string" ? { kind: "option" as const, id: option?.id ?? answer } : answer;
+  const said = typeof answer === "string" ? { kind: "option" as const, id: String(option?.id) } : answer;
   const response = await sayAs(app, { sheetId, questionId, answer: said });
   expect(response.status).toBe(200);
   return response.json() as Promise<SheetPath>;

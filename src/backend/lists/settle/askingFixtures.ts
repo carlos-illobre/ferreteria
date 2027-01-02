@@ -1,11 +1,16 @@
 // Tests only: a small sheet through everything the process apart does with it, in this same process, and a person who answers each question
 // by one of its texts (RF-LP-21).
+import { expect } from "vitest";
 import * as xlsx from "xlsx";
+import type { AskedCause, AskedVariant } from "../question/askedCause";
 import { recipeWith } from "../recipe/recipeFixtures";
 import type { Recipe, RecipeFields } from "../recipe/recipeTypes";
 import { sheetJob } from "../apart/sheetJob";
 import type { JobRecipe, ReadSheet, SheetJobInput } from "../apart/jobTypes";
+import type { ProductPlace } from "../parsedList";
 import type { Choice, Product, Ruling } from "./causeTypes";
+import { seenOf } from "../checkSaved";
+import { rebuild } from "../seen/rebuild";
 import { readBoth } from "./fileFixtures";
 import type { InForce } from "./inForce";
 
@@ -45,39 +50,43 @@ export const inForceOfProducts = (products: Product[], more: Partial<InForce> = 
   ...{ day: null, importedAt: "2026-12-01T12:00:00.000Z", isWithVat: false, fileHash: null },
   symbolicE4: 10_000,
   products: products.map(({ code, name, brand, sheet, place, ...rest }) => ({
-    ...{ code, name, brand, sheet, row: place?.row ?? null, priceE4: rest.listPriceE4 },
+    ...{ code, name, brand, sheet, row: (place as ProductPlace).row, priceE4: rest.listPriceE4 },
     ...{ suggestedE4: rest.supplierPriceE4, vatRateE2: rest.vatRateE2 },
   })),
   ...more,
 });
+
+const inputOf = (asking: Asking): SheetJobInput => {
+  const { inForce = inForceOfProducts([]), isNew, more } = asking;
+  return {
+    ...{ fileName: "ejemplo.xlsx", recipes: [recipeOf(asking)], rulings: [] },
+    ...{ inForce: isNew ? {} : { Ejemplo: inForce }, isByReader: false, isDraft: false, ...more },
+  };
+};
 
 export const readAsking = (
   sheets: Cells | Record<string, Cells>,
   asking: Asking = {},
   rulings: Ruling[] = [],
 ): ReadSheet => {
-  const { inForce, isNew = false, change, more } = asking;
-  const bytes = workbook(Array.isArray(sheets) ? { Lista: sheets } : sheets, change);
-  const same = inForce ?? inForceOfProducts([]);
-  const answer = sheetJob({
-    ...{ ...readBoth(bytes), fileName: "ejemplo.xlsx", recipes: [recipeOf(asking)], rulings },
-    ...{ inForce: isNew ? {} : { Ejemplo: same }, isByReader: false, isDraft: false, ...more },
-  });
-  if (answer.kind !== "read") throw new Error(`It was ${JSON.stringify(answer)}.`);
-  return answer.sheet;
+  const bytes = workbook(Array.isArray(sheets) ? { Lista: sheets } : sheets, asking.change);
+  const answer = sheetJob({ ...readBoth(bytes), ...inputOf(asking), rulings });
+  const { sheet } = answer as Extract<typeof answer, { kind: "read" }>;
+  // What would be saved is what its cells say (checkSaved).
+  if (sheet.state === "sure") expect(rebuild(seenOf(sheet.shown), sheet.products).mismatches).toEqual([]);
+  return sheet;
 };
 
-const textsOf = ({ text, note }: { text: string; note: string | null }): string => `${text} ${note ?? ""}`;
+const textsOf = ({ text, note }: { text: string; note: string | null }): string => `${text} ${note}`;
 
-// What a person says of the question there is now; «leave» and «redo» are «Ninguno de estos».
+// What a person says of the question there is now; «leave» is «Ninguno de estos».
 export const rulingFor = ({ asked }: ReadSheet, said: string): Ruling => {
-  const [variant] = asked?.variants ?? [];
-  if (!asked || !variant) throw new Error("It asks nothing.");
-  const option = variant.question.options.find((one) => textsOf(one).includes(said));
-  const choice: Choice | undefined =
-    said === "leave" || said === "redo" ? { kind: said } : variant.choices[option?.id ?? ""];
-  if (!choice) throw new Error(`«${said}» is none of ${variant.question.options.map(textsOf).join(" | ")}.`);
-  const { key, kind, rowKeys, titles } = asked;
+  const { key, kind, rowKeys, titles, variants } = asked as AskedCause;
+  const [variant] = variants as [AskedVariant];
+  const texts = variant.question.options.map((one) => `${one.id}|${textsOf(one)}`);
+  const id = texts.find((text) => text.includes(said))?.split("|")[0];
+  expect([texts, said === "leave" || id !== undefined]).toEqual([texts, true]);
+  const choice: Choice = said === "leave" ? { kind: "leave" } : (variant.choices[String(id)] as Choice);
   return {
     ...{ key, kind, rowKeys, titles, choice, asked: variant.question.ask, answered: said },
     ...{ userId: null, at: "2026-12-16T15:00:00.000Z", place: variant.place },
@@ -97,8 +106,8 @@ export const talk = (sheets: Cells | Record<string, Cells>, asking: Asking, answ
   const asks: string[] = [];
   let sheet = readAsking(sheets, asking);
   for (const said of answers) {
-    asks.push(sheet.asked?.variants[0]?.question.ask ?? "");
     rulings.push(rulingFor(sheet, said));
+    asks.push(String(rulings.at(-1)?.asked));
     sheet = readAsking(sheets, asking, rulings);
   }
   return { sheet, asks, rulings };
@@ -106,3 +115,17 @@ export const talk = (sheets: Cells | Record<string, Cells>, asking: Asking, answ
 
 export const pricesOf = ({ products }: ReadSheet): Record<string, number> =>
   Object.fromEntries(products.map(({ code, listPriceE4 }) => [code, listPriceE4 / 10_000]));
+
+export const head = ["Código", "Detalle", "Precio"];
+// Prices far from each other, as a real list's.
+export const listOf = (
+  count: number,
+  change: (price: number, at: number) => number = (price) => price,
+): Cells => [
+  head,
+  ...Array.from({ length: count }, (_, at) => [
+    `A${at}`,
+    `Artículo ${at}`,
+    change(100 + ((at * 37) % 90) * 3, at),
+  ]),
+];

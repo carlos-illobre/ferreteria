@@ -45,6 +45,9 @@ const failures: Record<"cannot" | "noGood" | "overCap" | "noAnswer", (why: strin
 type Written = Extract<WrittenRecipe, { kind: "written" }>;
 type NotWritten = Exclude<WrittenRecipe, Written>;
 
+// A service that did not answer leaves the sheet as it was: it is asked again, as many times as it takes.
+const countedOf = ({ kind, calls }: WrittenRecipe): number => (kind === "noAnswer" ? 0 : calls);
+
 // Apart: the second one is not told of the first, and the first's doubts are the ones asked.
 const writeBoth = async (
   run: PathRun,
@@ -53,10 +56,10 @@ const writeBoth = async (
 ): Promise<[Written, Written] | NotWritten> => {
   const { work } = run;
   const first = await writeRecipe(run, writer, sheet);
-  work.calls += first.calls;
+  work.calls += countedOf(first);
   if (first.kind !== "written") return first;
   const second = await writeRecipe(run, writer, { ...sheet, fault: null });
-  work.calls += second.calls;
+  work.calls += countedOf(second);
   return second.kind === "written" ? [first, second] : second;
 };
 

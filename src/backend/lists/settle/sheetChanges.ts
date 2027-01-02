@@ -25,8 +25,7 @@ export const put = ({ sheet }: Target, [r, c]: [number, number], cell: xlsx.Cell
 };
 export const number = (v: number, z?: string): xlsx.CellObject => ({ t: "n", v, ...(z ? { z } : {}) });
 export const text = (v: string): xlsx.CellObject => ({ t: "s", v });
-export const amountAt = (target: Target, r: number, c: number): number =>
-  Number(cellAt(target, r, c)?.v ?? 0);
+export const amountAt = (target: Target, r: number, c: number): number => Number(cellAt(target, r, c)?.v);
 
 export const one = <Item>(random: Random, items: Item[]): Item =>
   items[Math.floor(random() * items.length)] as Item;

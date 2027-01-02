@@ -44,12 +44,11 @@ export const importRead = async (run: PathRun, read: ReadSheet): Promise<ShownSt
   const vat = await vatOf(run, read);
   if (!vat) return null;
   const newRecipe = newRecipeOf(run, read);
-  const { importId } = await importList({
+  const importId = await importList({
     ...{ db, filesDir, userId, now: clock(), read, vat, newRecipe },
     rulings: newRecipe ? [] : work.rulings,
     sheet: {
-      ...{ pendingId: sheet.id, fileHash: sheet.file_hash, fileKind: sheet.file_kind },
-      ...{ fileName: sheet.file_name, uploadedAt: sheet.uploaded_at },
+      ...{ id: sheet.id, fileHash: sheet.file_hash, fileName: sheet.file_name },
     },
   });
   return { kind: "imported", result: await resultOf(run, importId) };

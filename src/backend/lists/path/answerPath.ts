@@ -47,9 +47,8 @@ const textOf = ({ question }: AskedVariant, answer: Answer): string => {
 const choiceOf = ({ asked }: Question, variant: AskedVariant, answer: Answer): Choice => {
   if (answer.kind === "cell") return cellChoice(variant, answer);
   if (answer.kind === "option") {
-    const choice = variant.choices[answer.id];
-    if (!choice) throw invalid();
-    return choice;
+    // textOf found it among its options already.
+    return variant.choices[answer.id] as Choice;
   }
   return { kind: ofProducts.has(asked.kind) ? "leave" : "redo" };
 };

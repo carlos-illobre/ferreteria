@@ -5,7 +5,7 @@ import { importedWhen } from "@backend/app/importedWhen";
 import { personName } from "@backend/app/personName";
 import type { Database } from "@backend/db/schema";
 import type { Unanswered, UnfinishedSheet } from "@shared/lists/sheetPathTypes";
-import { findPath, type StoredPath } from "./pathStore";
+import { readPath, type StoredPath } from "./pathStore";
 import type { ShownStep } from "./pathTypes";
 import { supplierOf, variantOf } from "./shownPath";
 
@@ -59,8 +59,7 @@ export const unfinishedSheets = async (db: Kysely<Database>, now: Date): Promise
     .execute();
   const sheets: UnfinishedSheet[] = [];
   for (const { sheet_id } of rows) {
-    const path = await findPath(db, sheet_id);
-    if (!path) continue;
+    const path = await readPath(db, sheet_id);
     const { sheet, shown } = path;
     const [text, next] = await textOf(db, path);
     const name = supplierOf(path) ?? sheet.file_name;

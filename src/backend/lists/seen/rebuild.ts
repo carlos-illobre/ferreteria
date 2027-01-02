@@ -2,7 +2,7 @@
 // cell. It starts from the numbers, never from a text kept from the sheet, so it can not repeat a mistake of the reading. What it
 // does not see is the meaning: the suggested price taken as the cost rebuilds just as well.
 import type { CellPlace, ParsedList, ProductDatum } from "../parsedList";
-import type { SeenBook } from "./seenBook";
+import type { SeenCells } from "./seenBook";
 import {
   showsAmount,
   showsCode,
@@ -19,8 +19,8 @@ type Product = ParsedList["products"][number];
 export type UsedProduct = Pick<
   Product,
   | ("code" | "name" | "brand" | "presentation" | "unitsPerPack" | "listPriceE4" | "vatRateE2")
-  | ("quantityNote" | "offerPriceE4" | "offerUntilDay" | "sheet" | "place")
->;
+  | ("quantityNote" | "offerPriceE4" | "offerUntilDay" | "sheet")
+> & { place?: Product["place"] | undefined };
 
 export interface Mismatch {
   code: string;
@@ -65,16 +65,16 @@ const dataCells = ({ place, sheet: tab }: UsedProduct, datum: ProductDatum): Cel
 };
 
 // Its amounts say exactly which cells.
+const amounts = new Set<ProductDatum>(["price", "offer"]);
 const cellsOf = (product: UsedProduct, datum: ProductDatum): CellPlace[] => {
-  const { place } = product;
-  const amounts = { price: place?.price, offer: place?.offer };
-  return datum in amounts ? (amounts[datum as keyof typeof amounts]?.cells ?? []) : dataCells(product, datum);
+  if (!amounts.has(datum)) return dataCells(product, datum);
+  return product.place?.[datum as "price" | "offer"]?.cells ?? [];
 };
 
 // Without them, nobody could check it.
 const neededData = new Set<ProductDatum>(["code", "name", "price", "offer"]);
 
-const shownCells = (seen: SeenBook, places: CellPlace[]): ShownCell[] =>
+const shownCells = (seen: SeenCells, places: CellPlace[]): ShownCell[] =>
   places.flatMap((place) => {
     const text = seen.textAt(place);
     return text === null ? [] : [{ text, marks: seen.marksOf(place) }];
@@ -88,7 +88,7 @@ const isShown = (cells: ShownCell[], shows: (cells: ShownCell[]) => boolean): bo
 const nothing: Rebuilt = { cellCount: 0, mismatches: [] };
 
 const rebuildDatum = (
-  seen: SeenBook,
+  seen: SeenCells,
   product: UsedProduct,
   [datum, writer]: [ProductDatum, Writer],
 ): Rebuilt => {
@@ -105,14 +105,14 @@ const rebuildDatum = (
   };
 };
 
-const untilMismatch = (seen: SeenBook, product: UsedProduct): Mismatch[] => {
+const untilMismatch = (seen: SeenCells, product: UsedProduct): Mismatch[] => {
   const { offerUntilDay: day, code } = product;
   const cells = shownCells(seen, dataCells(product, "offer"));
   if (day === null || showsNumbers(cells, dayText(day).replace("/", " "))) return [];
   return [{ code, datum: "offer", seen: textIn(cells) }];
 };
 
-export const rebuild = (seen: SeenBook, products: UsedProduct[]): Rebuilt => {
+export const rebuild = (seen: SeenCells, products: UsedProduct[]): Rebuilt => {
   const data = Object.entries(writers) as [ProductDatum, Writer][];
   const total: Rebuilt = { cellCount: 0, mismatches: [] };
   for (const product of products) {

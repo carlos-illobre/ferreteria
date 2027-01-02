@@ -6,11 +6,11 @@ import type { Database } from "@backend/db/schema";
 import type { SheetWithFile } from "@backend/db/tables/lists";
 
 export const discardSheet = async (trx: Transaction<Database>, sheetId: string): Promise<string | null> => {
-  // A change of state: only a sheet still pending; 0 rows = it was imported or discarded meanwhile.
+  // A change of state: only a sheet not in force; 0 rows = it was imported or discarded meanwhile.
   const sheet = await trx
     .deleteFrom("supplier_sheet")
     .where("id", "=", sheetId)
-    .where("state", "=", "pending")
+    .where("state", "!=", "current")
     .returning(["file_hash", "file_kind"])
     .$narrowType<SheetWithFile>()
     .executeTakeFirst();

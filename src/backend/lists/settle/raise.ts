@@ -3,6 +3,7 @@
 import type { ProductDatum } from "../parsedList";
 import type { Cause, CauseCase, Choice, Product } from "./causeTypes";
 import { withCell } from "./cellChoice";
+import { placedAs } from "./datumPlace";
 import { caseOf, leave, rulingOf, settle, type Settling } from "./settling";
 
 export interface Doubt extends Pick<Cause, "key" | "kind" | "reason"> {
@@ -14,9 +15,8 @@ export interface Doubt extends Pick<Cause, "key" | "kind" | "reason"> {
 }
 
 type Part = (other: Product) => Partial<Product>;
-type Parts<Value> = Partial<Record<ProductDatum | "product", Value>>;
 
-const without: Parts<Partial<Product>> = {
+const without: Partial<Record<ProductDatum, Partial<Product>>> = {
   offer: { offerPriceE4: null, offerUntilDay: null },
   ...{ unit: { unit: null }, pack: { unitsPerPack: null }, note: { quantityNote: null } },
   ...{ vat: { vatRateE2: null }, brand: { brand: null }, presentation: { presentation: null } },
@@ -24,8 +24,9 @@ const without: Parts<Partial<Product>> = {
 };
 
 // What the other reading says of that datum only.
-const taken: Parts<Part> = {
-  price: ({ listPriceE4, place }) => ({ listPriceE4, ...(place ? { place } : {}) }),
+const taken: Record<ProductDatum, Part> = {
+  code: ({ code }) => ({ code }),
+  price: ({ listPriceE4 }) => ({ listPriceE4 }),
   vat: ({ vatRateE2 }) => ({ vatRateE2 }),
   pack: ({ unitsPerPack }) => ({ unitsPerPack }),
   offer: ({ offerPriceE4, offerUntilDay }) => ({ offerPriceE4, offerUntilDay }),
@@ -36,7 +37,6 @@ const taken: Parts<Part> = {
   brand: ({ brand }) => ({ brand }),
   presentation: ({ presentation }) => ({ presentation }),
   barcodes: ({ barcodes }) => ({ barcodes }),
-  product: (other) => other,
 };
 
 type Said = Product | "leave" | null;
@@ -48,9 +48,21 @@ const isUnsure = ({ unsure }: Settling, datum: Doubt["datum"], chosen: Product):
 const chosenBy = ({ kind }: Choice, [product, second]: [Product, Product | undefined]): Product =>
   kind === "second" && second ? second : product;
 
+// What can not be compared with a cell is not saved.
+const isPlaced = (datum: ProductDatum, { place, offerPriceE4 }: Product): boolean =>
+  datum !== "offer" || offerPriceE4 === null || !!place?.offer;
+
 // As the other reading, or the other row, has it.
-const asOther = (product: Product, datum: Doubt["datum"], second: Product | undefined): Said =>
-  second ? { ...product, ...taken[datum]?.(second) } : "leave";
+const asOther = (product: Product, datum: Doubt["datum"], second: Product | undefined): Said => {
+  if (!second) return "leave";
+  if (datum === "product") return second;
+  return isPlaced(datum, second)
+    ? placedAs({ ...product, ...taken[datum](second) }, datum, second.place)
+    : "leave";
+};
+
+const withNone = (product: Product, datum: Doubt["datum"]): Product =>
+  datum === "product" ? product : placedAs({ ...product, ...without[datum] }, datum);
 
 // null: the answer says nothing of this row (that cell is empty in it).
 const answered = (
@@ -63,7 +75,7 @@ const answered = (
   if (isUnsure(settling, datum, chosenBy(choice, [product, second]))) return "leave";
   const said: Partial<Record<Choice["kind"], Said>> = {
     second: asOther(product, datum, second),
-    none: { ...product, ...without[datum] },
+    none: withNone(product, datum),
     ...{ leave: "leave", notNeeded: "leave" },
   };
   return said[choice.kind] ?? product;

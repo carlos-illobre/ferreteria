@@ -68,6 +68,8 @@ const goOnAll = async (start: StartContext): Promise<void> => {
     .execute();
   const awaiting: AwaitingParser[] = [];
   for (const sheet of waiting) awaiting.push(...(await goOnOrDrop(start, sheet)));
+  // The files of the ones dropped.
+  await deleteUnnamed(start);
   writerQueue.wake(start);
   await askGithubLater(start, awaiting)();
 };

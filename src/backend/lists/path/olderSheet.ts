@@ -16,7 +16,6 @@ const wasReplaced = async (db: Kysely<Database>, hash: string): Promise<boolean>
   undefined;
 
 const isOlder = async (db: Kysely<Database>, sheet: SheetRow, inForce: InForce): Promise<boolean> => {
-  if (sheet.file_hash === inForce.fileHash) return false;
   const day = dayInName(sheet.file_name);
   if (day !== null && inForce.day !== null) return day < inForce.day;
   return sheet.uploaded_at < inForce.importedAt || wasReplaced(db, sheet.file_hash);
