@@ -1,1 +1,0 @@
-import{E as e,P as t,b as n,f as r,j as i,w as a}from"./dist-EBHNcgiJ.js";import{c as o}from"./aiModels-Dz0SD1hj.js";var s=a(i(),t(),r(255),e(/^[A-Za-z0-9-]+\.apps\.googleusercontent\.com$/,o));n({id:s,secret:a(i(),r(255),e(/^[\x21-\x7e]+$/,o))});export{s as t};
