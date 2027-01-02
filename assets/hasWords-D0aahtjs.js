@@ -1,1 +1,0 @@
-import{rr as e}from"./index-CmbKpWoE.js";var t=(t,n)=>{let r=e(t);return(typeof n==`string`?e(n).split(/\s+/).filter(Boolean):n).every(e=>r.includes(e))};export{t};
