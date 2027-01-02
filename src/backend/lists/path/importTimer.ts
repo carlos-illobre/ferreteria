@@ -29,6 +29,8 @@ const importNow = async (start: StartContext, { sheet, work }: StoredPath): Prom
     return endStep({ ...run, work: before }, shown);
   }
   try {
+    // Its wait is over, whatever the clock says.
+    work.importsAt = start.clock().toISOString();
     const { kind } = await movePath(run);
     if (kind === "imported") await auditLateImport(run, userId);
   } catch (error) {
@@ -52,19 +54,20 @@ const tellImported = async (start: StartContext, { sheet, work }: StoredPath): P
 };
 
 // Milliseconds until it is due; null: it is not waiting any more.
-const turnOf = (start: StartContext, sheetId: string): Promise<number | null> =>
+const turnOf = (start: StartContext, sheetId: string, clock: Clock): Promise<number | null> =>
   sheetLock(sheetId, async () => {
     const path = await findPath(start.db, sheetId);
     if (path?.shown.kind !== "importing") return null;
     if (path.sheet.state === "current") return tellImported(start, path);
-    const left = Date.parse(path.shown.at) - start.clock().getTime();
+    const left = Date.parse(path.shown.at) - clock().getTime();
     if (left > 0) return left;
     await importNow(start, path);
     return null;
   });
 
 // The ones that are due; returns how long until the next one.
-export const importDue = async (start: StartContext): Promise<number | null> => {
+// clock: by which the wait is over; the import is dated by the server's own.
+export const importDue = async (start: StartContext, clock = start.clock): Promise<number | null> => {
   const rows = await start.db
     .selectFrom("sheet_path")
     .select("sheet_id")
@@ -73,7 +76,7 @@ export const importDue = async (start: StartContext): Promise<number | null> => 
     .execute();
   let next: number | null = null;
   for (const { sheet_id } of rows) {
-    const left = await turnOf(start, sheet_id);
+    const left = await turnOf(start, sheet_id, clock);
     if (left !== null) next = Math.min(next ?? left, left);
   }
   return next;
@@ -88,7 +91,7 @@ const clockFrom = ({ clock }: StartContext, ms: number): Clock => {
 let timer: NodeJS.Timeout | undefined;
 
 const goOn = (start: StartContext, clock: Clock): void => {
-  void importDue({ ...start, clock })
+  void importDue(start, clock)
     .then((next) => {
       if (next !== null) wakeIn(start, next);
     })

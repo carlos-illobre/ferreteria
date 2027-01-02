@@ -63,6 +63,8 @@ test("RF-LP-02 RF-LP-21: una planilla que nadie conoce: la IA la aprende, se con
     .getByRole("button", { name: /^Contestar sobre/ })
     .first()
     .click();
+  // Planillas stays in sight until the sheet's screen is loaded.
+  await expect(page.getByText("Importaciones anteriores")).toHaveCount(0);
   const asked = await answerOnScreen(page, {
     ...{ "precio nos cobra": "Gremio", "De qué proveedor": word, "Cuánto cuesta": "«Gremio»" },
     ...{ "incluyen IVA": "sin IVA", "Alguna de estas columnas": "No, ninguna" },

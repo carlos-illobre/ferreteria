@@ -88,6 +88,14 @@ describe("the wait, whatever happens meanwhile (RF-LP-21)", { timeout: 60_000 },
     // That time passed, though this clock stands still.
     (call[0] as () => void)();
     await vi.waitFor(async () => expect(await priceOf(app)).toBe(900), 20_000);
+    // And it is dated by that clock: the next list, a moment later, is newer.
+    const dates = await app.db.selectFrom("list_import").select("imported_at").execute();
+    expect(
+      dates
+        .map(({ imported_at }) => imported_at)
+        .sort()
+        .at(-1),
+    ).toBe(at(1));
     vi.spyOn(app.db, "selectFrom").mockImplementationOnce(() => {
       throw new Error("Broken.");
     });
