@@ -7,6 +7,7 @@ import { importList, ListMoved } from "../importList";
 import type { NewRecipe } from "../recipeStore";
 import type { SheetFacts } from "../replaceSheet";
 import { isRemembered } from "../settle/causeTypes";
+import { waitStep } from "./importWait";
 import type { PathRun, ShownStep } from "./pathTypes";
 import { formatOf } from "./readSheet";
 import { resultOf } from "./resultOf";
@@ -43,6 +44,8 @@ export const importRead = async (run: PathRun, read: ReadSheet): Promise<ShownSt
   const { db, filesDir, clock, sheet, work, userId } = run;
   const vat = await vatOf(run, read);
   if (!vat) return null;
+  const wait = waitStep(run);
+  if (wait) return wait;
   const newRecipe = newRecipeOf(run, read);
   const importId = await importList({
     ...{ db, filesDir, userId, now: clock(), read, vat, newRecipe },

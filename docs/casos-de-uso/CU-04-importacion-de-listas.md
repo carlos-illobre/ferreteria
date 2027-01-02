@@ -25,6 +25,7 @@
 - **Nadie sabe la respuesta:** «No sé» deja la pregunta para cualquiera que importe listas; Planillas y el menú dicen que hay una sin contestar.
 - **Ninguno de los valores es el correcto:** el producto queda con su precio de antes, «sin actualizar».
 - **Es más vieja que la vigente:** lo dice y pregunta; no se importa sola.
+- **Un toque equivocado:** «Deshacer» la última respuesta, hasta que se importa: después de la última hay 10 segundos (RF-LP-21).
 - **Alguien contesta que falta una parte de la lista, o que no es la nueva:** no se importa.
 - **El IVA se contestó mal:** se corrige en Planillas, sobre la lista vigente.
 - **Es la planilla vigente:** no se hace nada; dice que ya está importada.

@@ -1,0 +1,91 @@
+// RF-LP-21 ADR-0067 §7: the lists whose last answer nobody took back are imported once their wait is over, with no screen open and also after a
+// restart. Each one is read again from its file: what changed meanwhile asks, and nothing is left half way.
+import type { StartContext } from "@backend/app/featureModules";
+import { recordFailure } from "@backend/app/recordFailure";
+import { auditLateImport } from "../auditImport";
+import { endStep, movePath } from "./movePath";
+import { findPath, savePath, type StoredPath } from "./pathStore";
+import type { LastSaid, PathRun, ShownStep } from "./pathTypes";
+import { resultOf } from "./resultOf";
+import { queuedSheets } from "./queuedSheets";
+import { sheetLock } from "./sheetLock";
+
+const broken: ShownStep = {
+  ...{ kind: "failed", why: "No se pudo importar la planilla." },
+  advice: "No se cambió ningún precio. Probá otra vez, o avisale a quien mantiene Ferrebress.",
+};
+
+const importNow = async (start: StartContext, { sheet, work }: StoredPath): Promise<void> => {
+  const { userId } = work.last as LastSaid;
+  const run: PathRun = { ...start, sheet, work, userId };
+  try {
+    const { kind } = await movePath(run);
+    if (kind === "imported") await auditLateImport(run, userId);
+  } catch (error) {
+    await endStep(run, broken);
+    await recordFailure(start, { where: "planilla contestada", error });
+  }
+};
+
+// The server stopped right after saving it: only its end was not told.
+const tellImported = async (start: StartContext, { sheet, work }: StoredPath): Promise<null> => {
+  const { userId } = work.last as LastSaid;
+  const run: PathRun = { ...start, sheet, work, userId };
+  const { id } = await start.db
+    .selectFrom("list_import")
+    .select("id")
+    .where("file_hash", "=", sheet.file_hash)
+    .orderBy("imported_at", "desc")
+    .executeTakeFirstOrThrow();
+  await savePath(run, { kind: "imported", result: await resultOf(run, id) });
+  return null;
+};
+
+// Milliseconds until it is due; null: it is not waiting any more.
+const turnOf = (start: StartContext, sheetId: string): Promise<number | null> =>
+  sheetLock(sheetId, async () => {
+    const path = await findPath(start.db, sheetId);
+    if (path?.shown.kind !== "importing") return null;
+    if (path.sheet.state === "current") return tellImported(start, path);
+    const left = Date.parse(path.shown.at) - start.clock().getTime();
+    if (left > 0) return left;
+    await importNow(start, path);
+    return null;
+  });
+
+// The ones that are due; returns how long until the next one.
+export const importDue = async (start: StartContext): Promise<number | null> => {
+  const rows = await start.db
+    .selectFrom("sheet_path")
+    .select("sheet_id")
+    .where("step", "=", "importing")
+    .orderBy("updated_at")
+    .execute();
+  let next: number | null = null;
+  for (const { sheet_id } of rows) {
+    const left = await turnOf(start, sheet_id);
+    if (left !== null) next = Math.min(next ?? left, left);
+  }
+  return next;
+};
+
+let timer: NodeJS.Timeout | undefined;
+
+const wakeIn = (start: StartContext, ms: number): void => {
+  clearTimeout(timer);
+  timer = setTimeout(() => importTimer.wake(start), ms).unref();
+};
+
+export const importTimer = {
+  // Nobody waits for it.
+  wake: ({ db, clock, filesDir }: StartContext): void => {
+    const start = { db, clock, filesDir };
+    void importDue(start)
+      .then((next) => {
+        if (next !== null) wakeIn(start, next);
+      })
+      .catch((error: unknown) => recordFailure(start, { where: "planilla contestada", error }));
+  },
+};
+
+queuedSheets.onImporting = importTimer.wake;

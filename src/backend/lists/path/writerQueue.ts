@@ -63,13 +63,21 @@ const writeBoth = async (
   return second.kind === "written" ? [first, second] : second;
 };
 
-// Whether it has to be asked again later.
-const write = async (run: PathRun, writer: WriterInUse): Promise<boolean> => {
+const bothOf = async (run: PathRun, writer: WriterInUse): Promise<[Written, Written] | NotWritten> => {
   const { work, sheet, filesDir } = run;
   const bytes = await bytesOf(filesDir, sheet);
   const sample = await sampleApart(bytes, sheet.file_kind, sheet.file_name);
   const asked = { bytes, kind: sheet.file_kind, fileName: sheet.file_name, sample };
-  const both = await writeBoth(run, writer, { ...asked, told: work.told, fault: work.fault });
+  return writeBoth(run, writer, { ...asked, told: work.told, fault: work.fault });
+};
+
+// Whether it has to be asked again later.
+const goOnWith = async (
+  run: PathRun,
+  both: [Written, Written] | NotWritten,
+  model: string,
+): Promise<boolean> => {
+  const { work } = run;
   if (!Array.isArray(both)) {
     await endStep(run, failures[both.kind]("why" in both ? both.why : ""));
     return both.kind === "noAnswer";
@@ -77,30 +85,52 @@ const write = async (run: PathRun, writer: WriterInUse): Promise<boolean> => {
   const [first, second] = both;
   // Asked once: with the answers, it is written again.
   const doubts = work.told.length ? [] : first.doubts;
-  const draft = { recipe: first.recipe, second: second.recipe, model: writer.model };
-  Object.assign(work, { draft, doubts, fault: null });
+  Object.assign(work, { draft: { recipe: first.recipe, second: second.recipe, model }, doubts, fault: null });
   await movePath(run);
   return false;
 };
 
-const writeNext = async (start: StartContext, sheetId: string): Promise<boolean> =>
+interface Begun {
+  run: PathRun;
+  writer: WriterInUse;
+  round: number;
+}
+
+const begin = (start: StartContext, sheetId: string): Promise<Begun | null> =>
   sheetLock(sheetId, async () => {
     const path = await findPath(start.db, sheetId);
-    if (!path || !["queued", "processing"].includes(path.shown.kind)) return false;
-    const { sheet, work } = path;
-    const run: PathRun = { ...start, sheet, work, userId: path.userId };
+    if (!path || !["queued", "processing"].includes(path.shown.kind)) return null;
+    const { sheet, work, userId, round } = path;
+    const run: PathRun = { ...start, sheet, work, userId };
     const writer = await writerInUse(start);
     if (!writer) {
       await movePath(run);
-      return false;
+      return null;
     }
     await savePath(run, { kind: "processing", isFirstTime: work.redoOf === null });
-    return write(run, writer).catch(async (error: unknown) => {
-      // It is not tried again by itself: it would fail the same way.
-      await endStep(run, failures.noGood(""));
-      throw error;
-    });
+    return { run, writer, round: round + 1 };
   });
+
+// It takes minutes: meanwhile the answer that asked for it may be taken back, or the sheet out of the list, and what is written is for nobody.
+const end = ({ run, round }: Begun, act: () => Promise<boolean>): Promise<boolean> =>
+  sheetLock(run.sheet.id, async () => {
+    const path = await findPath(run.db, run.sheet.id);
+    return path?.round === round ? act() : false;
+  });
+
+const writeNext = async (start: StartContext, sheetId: string): Promise<boolean> => {
+  const begun = await begin(start, sheetId);
+  if (!begun) return false;
+  const { run, writer } = begun;
+  try {
+    const both = await bothOf(run, writer);
+    return await end(begun, () => goOnWith(run, both, writer.model));
+  } catch (error) {
+    // It is not tried again by itself: it would fail the same way.
+    await end(begun, () => endStep(run, failures.noGood("")).then(() => false));
+    throw error;
+  }
+};
 
 let isWriting = false;
 // Another one came while the last was being looked for.

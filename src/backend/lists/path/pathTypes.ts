@@ -18,6 +18,15 @@ export interface Draft {
   model: string;
 }
 
+// before, shown: what there was when it was said, to go back to.
+export interface LastSaid {
+  id: string;
+  text: string;
+  userId: string;
+  before: PathWork;
+  shown: ShownStep;
+}
+
 export interface PathWork {
   // What was said of this sheet, and what was told to whoever writes the recipe.
   rulings: Ruling[];
@@ -45,6 +54,9 @@ export interface PathWork {
   twoFormats: string[];
   // The second program could not open it: the next start tries again, it may have it by then.
   isUnopened: boolean;
+  // The last answer or decision, while it may be taken back; and when the list is imported, once nothing is left to ask.
+  last: LastSaid | null;
+  importsAt: string | null;
   // Who said «No sé» to the question it has.
   unknownBy: string | null;
 }
@@ -59,6 +71,8 @@ export const newWork = (): PathWork => ({
     calls: 0,
     fault: null,
     unknownBy: null,
+    last: null,
+    importsAt: null,
     sizes: [],
     twoFormats: [],
   },
@@ -68,7 +82,8 @@ export const newWork = (): PathWork => ({
 export type Asking = "cause" | "doubt" | "supplier";
 
 export type ShownStep =
-  | Exclude<SheetStep, { kind: "question" }>
+  | Exclude<SheetStep, { kind: "question" | "importing" }>
+  | { kind: "importing"; at: string }
   | { kind: "question"; by: Asking; asked: AskedCause; turn: { at: number; of: number } | null };
 
 export type SheetRow = Selectable<Database["supplier_sheet"]> & SheetWithFile;

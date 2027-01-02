@@ -7,6 +7,7 @@ import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AnswerSheet, DecideSheet, SheetPath, SheetToRedo } from "@shared/lists/sheetPathTypes";
 import { auditImport } from "../auditImport";
 import { keepAnswer } from "./answerPath";
+import { keepLast } from "./importWait";
 import { movePath } from "./movePath";
 import { readPath, savePath, type StoredPath } from "./pathStore";
 import { newWork, type PathRun, type ShownStep } from "./pathTypes";
@@ -18,16 +19,18 @@ const runOf = (c: Context<AppEnv>, { sheet, work }: StoredPath): PathRun => {
   return { db, clock, filesDir, sheet, work, userId: session.userId };
 };
 
-const shownNow = async ({ var: { db } }: Context<AppEnv>, sheetId: string): Promise<SheetPath> =>
-  shownPath(db, await readPath(db, sheetId));
+const shownNow = async (c: Context<AppEnv>, sheetId: string, product = 0): Promise<SheetPath> => {
+  const { db, clock, session } = c.var;
+  return shownPath(await readPath(db, sheetId), { db, now: clock(), userId: session.userId, product });
+};
 
 export const pathOfSheet = async (c: Context<AppEnv>, sheetId: string): Promise<SheetPath> => {
   const asked = Number(c.req.query("product"));
   const product = Number.isInteger(asked) && asked > 0 ? asked : 0;
-  return shownPath(c.var.db, await readPath(c.var.db, sheetId), product);
+  return shownNow(c, sheetId, product);
 };
 
-// The last answer imports it: then the entry says so.
+// The last answer imports it, at once when there is no wait: then the entry says so.
 const moveOn = async (c: Context<AppEnv>, run: PathRun): Promise<void> => {
   const { kind } = await movePath(run);
   if (kind === "imported") await auditImport(c, run.sheet.id);
@@ -37,7 +40,9 @@ export const answerSheet = (c: Context<AppEnv>, sent: AnswerSheet): Promise<Shee
   sheetLock(sent.sheetId, async () => {
     const path = await readPath(c.var.db, sent.sheetId);
     const run = runOf(c, path);
+    const before = structuredClone(run.work);
     const { asked, answered } = await keepAnswer(run, path, sent);
+    if (sent.answer.kind !== "unknown") keepLast(run, { before, shown: path.shown, text: answered });
     if (sent.answer.kind === "unknown") auditSummary({ type: "lists.notKnown" });
     auditSummary({ targets: [{ kind: "listQuestion", id: sent.sheetId, name: `${asked} ${answered}` }] });
     if (sent.answer.kind === "unknown") await savePath(run, path.shown);
@@ -57,6 +62,8 @@ export const decideSheet = (c: Context<AppEnv>, { sheetId, decision }: DecideShe
     if (!can(path.shown, decision))
       throw new ApiError(409, "sheet_moved_on", "The sheet is in another step now.");
     const run = runOf(c, path);
+    const before = structuredClone(run.work);
+    keepLast(run, { before, shown: path.shown, text: decisionNames[decision] });
     if (decision === "import") run.work.olderSureOf = run.work.against;
     if (decision === "reader") run.work.isByReader = true;
     if (decision === "redo") Object.assign(run.work, { calls: 0, rulings: [] });

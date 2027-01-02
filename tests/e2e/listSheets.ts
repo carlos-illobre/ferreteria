@@ -13,7 +13,7 @@ interface SheetPath {
   sheetId: string;
   step:
     | { kind: "question"; question: Question }
-    | { kind: "queued" | "processing" | "older" | "noKey" | "failed" | "imported" };
+    | { kind: "queued" | "processing" | "importing" | "older" | "noKey" | "failed" | "imported" };
 }
 type ImportAnswer = { kind: "imported" | "same" } | { kind: "received"; path: SheetPath };
 
@@ -31,12 +31,12 @@ export const sendSheet = async (page: Page, file: SheetFile): Promise<ImportAnsw
 const pathOf = async (page: Page, sheetId: string): Promise<SheetPath> =>
   (await (await page.request.get(`/api/lists/path/${sheetId}`)).json()) as SheetPath;
 
-// The step it stops at: the AI's work goes on by itself.
+// The step it stops at: the AI's work goes on by itself, and so does the import, some seconds after the last answer.
 export const settledStep = async (page: Page, sheetId: string): Promise<SheetPath["step"]> => {
   let path: SheetPath | undefined;
   await expect
     .poll(async () => (path = await pathOf(page, sheetId)).step.kind, { timeout: 30_000 })
-    .not.toMatch(/^(queued|processing)$/);
+    .not.toMatch(/^(queued|processing|importing)$/);
   return (path as SheetPath).step;
 };
 

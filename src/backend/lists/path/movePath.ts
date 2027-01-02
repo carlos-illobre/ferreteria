@@ -39,5 +39,6 @@ export const movePath = async (run: PathRun): Promise<ShownStep> => {
   const shown = await nextStep(run);
   await endStep(run, shown);
   if (shown.kind === "queued") queuedSheets.onQueued(run);
+  if (shown.kind === "importing") queuedSheets.onImporting(run);
   return shown;
 };

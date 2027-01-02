@@ -20,7 +20,7 @@ import { auditImport } from "./auditImport";
 import { listsData } from "./listsData";
 import { movePath } from "./path/movePath";
 import { findPath, readPath } from "./path/pathStore";
-import { newWork, type PathRun, type SheetRow, type ShownStep } from "./path/pathTypes";
+import { newWork, type SheetRow, type ShownStep } from "./path/pathTypes";
 import { sheetLock } from "./path/sheetLock";
 import { shownPath } from "./path/shownPath";
 
@@ -85,18 +85,22 @@ const answerOf = async (c: Context<AppEnv>, sheetId: string, { kind }: ShownStep
   if (kind === "imported") return imported(c, sheetId);
   if (kind === "question") auditSummary({ type: "lists.leftWaiting" });
   else auditSummary({ type: "lists.leftPending" });
-  const { db, clock } = c.var;
+  const { db, clock, session } = c.var;
+  const viewer = { db, now: clock(), userId: session.userId };
   return {
     kind: "received",
     data: await listsData(db, clock()),
-    path: await shownPath(db, await readPath(db, sheetId)),
+    path: await shownPath(await readPath(db, sheetId), viewer),
   };
 };
 
-const runOf = async (c: Context<AppEnv>, sheet: SheetRow): Promise<PathRun> => {
+// One whose recipe is being written goes on being written.
+const moveOn = async (c: Context<AppEnv>, sheet: SheetRow): Promise<ShownStep> => {
   const { db, clock, filesDir, session } = c.var;
   const known = await findPath(db, sheet.id);
-  return { db, clock, filesDir, sheet, work: known?.work ?? newWork(), userId: session.userId };
+  if (known?.shown.kind === "processing") return known.shown;
+  const work = known?.work ?? newWork();
+  return movePath({ db, clock, filesDir, sheet, work, userId: session.userId });
 };
 
 // RNF-30: one that can not even be read leaves nothing behind.
@@ -126,11 +130,12 @@ export const importSheet = async (c: Context<AppEnv>, request: ImportSheet): Pro
   const named = { fileName: request.fileName, now: clock() };
   const sheet = await db.transaction().execute((trx) => keepRow(trx, file, named));
   return sheetLock(sheet.id, async () => {
-    const run = await runOf(c, sheet);
-    const shown = await sheetOfAccount(session.userId, () => movePath(run)).catch(async (error: unknown) => {
-      await forgetNew(c, sheet.id);
-      throw error;
-    });
+    const shown = await sheetOfAccount(session.userId, () => moveOn(c, sheet)).catch(
+      async (error: unknown) => {
+        await forgetNew(c, sheet.id);
+        throw error;
+      },
+    );
     return answerOf(c, sheet.id, shown);
   });
 };

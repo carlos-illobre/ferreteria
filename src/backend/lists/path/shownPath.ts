@@ -5,7 +5,8 @@ import type { Database } from "@backend/db/schema";
 import type { SheetPath, SheetQuestion, SheetStep } from "@shared/lists/sheetPathTypes";
 import type { AskedVariant } from "../question/askedCause";
 import type { StoredPath } from "./pathStore";
-import type { ShownStep } from "./pathTypes";
+import { secondsLeft } from "./importWait";
+import type { LastSaid, ShownStep } from "./pathTypes";
 
 // The question of this round: an answer to another one comes late.
 export const questionIdOf = ({ round }: StoredPath): string => `question-${round}`;
@@ -31,11 +32,31 @@ const questionOf = async (
 
 export const supplierOf = ({ work }: StoredPath): string | null => work.supplier ?? work.readAs;
 
-export const shownPath = async (db: Kysely<Database>, path: StoredPath, product = 0): Promise<SheetPath> => {
-  const { shown, sheet } = path;
-  const step: SheetStep =
-    shown.kind === "question"
-      ? { kind: "question", question: await questionOf(db, path, [shown, product]) }
-      : shown;
-  return { sheetId: sheet.id, file: sheet.file_name, supplier: supplierOf(path), step, undo: null };
+// What that person may still take back: their own last answer, until the list is imported.
+export const lastOf = ({ work: { last }, shown }: StoredPath, userId: string): LastSaid | null =>
+  last?.userId === userId && shown.kind !== "imported" ? last : null;
+
+export interface Viewer {
+  db: Kysely<Database>;
+  now: Date;
+  userId: string;
+  // «Ver otro producto», from 0.
+  product?: number;
+}
+
+const stepOf = async (path: StoredPath, { db, now, product = 0 }: Viewer): Promise<SheetStep> => {
+  const { shown } = path;
+  if (shown.kind === "question")
+    return { kind: "question", question: await questionOf(db, path, [shown, product]) };
+  return shown.kind === "importing" ? { kind: "importing", seconds: secondsLeft(shown, now) } : shown;
+};
+
+export const shownPath = async (path: StoredPath, viewer: Viewer): Promise<SheetPath> => {
+  const { sheet } = path;
+  const last = lastOf(path, viewer.userId);
+  return {
+    ...{ sheetId: sheet.id, file: sheet.file_name, supplier: supplierOf(path) },
+    step: await stepOf(path, viewer),
+    undo: last && { id: last.id, text: last.text },
+  };
 };
