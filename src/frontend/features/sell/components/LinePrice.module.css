@@ -57,6 +57,7 @@
     line-height: var(--l18);
     font-weight: 500;
     margin-top: -2px;
-    white-space: nowrap;
+    /* The cell never folds; the cost may (CostText). */
+    white-space: normal;
   }
 }

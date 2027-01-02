@@ -39,7 +39,7 @@ describe("paramSummary", () => {
       "Ganancia 300, 200, 100, 50 y 25 %",
       "IVA 21 %",
       "Redondeo $ 1.000",
-      "Aviso de precio manual 30 %",
+      "Aviso a mano 30 %",
     ]);
     expect(said("sales").slice(0, 3)).toEqual([
       "Sin recargos",

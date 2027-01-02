@@ -27,7 +27,7 @@ const labels: Record<string, string> = {
   pcts: "Ganancia",
   vat: "IVA",
   round: "Redondeo",
-  manualTh: "Aviso de precio manual",
+  manualTh: "Aviso a mano",
   step: "Se vende de a",
   paperDays: "Ventas en papel hasta",
   offlineHours: "Sin internet hasta",

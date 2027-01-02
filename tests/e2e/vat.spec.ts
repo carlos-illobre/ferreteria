@@ -45,13 +45,13 @@ test("RF-PR-15: una lista sin IVA: el costo lo dice, y el total cuánto es, sin 
   await chooseMarkup(page, 100);
   await expect(page.getByRole("columnheader", { name: "Precio por unidad" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Precio total" })).toBeVisible();
-  // 890 × 1,21; × 2 = 2.153,80; of it, × 21 / 121.
-  await expect(page.getByText("Costo $ 1.077 con IVA")).toBeVisible();
-  await expect(priceOf(page)).toHaveText("$ 2.154");
-  await expect(page.getByText("IVA 21 % incluido: $ 374")).toBeVisible();
+  // 890 less the 10 % of its last order, × 1,21; × 2 = 1.938,42; of it, × 21 / 121.
+  await expect(page.getByText("Costo $ 969 con IVA")).toBeVisible();
+  await expect(priceOf(page)).toHaveText("$ 1.938");
+  await expect(page.getByText("IVA 21 % incluido: $ 336")).toBeVisible();
   await page.getByRole("button", { name: "Ocultar los importes" }).click();
   await expect(page.getByText("IVA ** % incluido: $ ****")).toBeVisible();
-  await expect(priceOf(page)).toHaveText("$ 2.154");
+  await expect(priceOf(page)).toHaveText("$ 1.938");
 });
 
 test("RF-PR-15: una lista con IVA no lo suma, y lo dice; otra alícuota, en su propio renglón", async ({
@@ -64,23 +64,23 @@ test("RF-PR-15: una lista con IVA no lo suma, y lo dice; otra alícuota, en su p
   await signedIn(page, "/sell");
   await add(page, "cable", /Cable unipolar/);
   await chooseMarkup(page, 100);
-  await expect(page.getByText("Costo $ 890 con IVA")).toBeVisible();
-  // 1.780 × 21 / 121.
-  await expect(page.getByText("IVA 21 % incluido: $ 309")).toBeVisible();
+  await expect(page.getByText("Costo $ 801 con IVA")).toBeVisible();
+  // 1.602 × 21 / 121.
+  await expect(page.getByText("IVA 21 % incluido: $ 278")).toBeVisible();
   await page
     .getByRole("button", { name: /^Cable unipolar/ })
     .first()
     .click();
   await expect(page.getByText("IVA ya incluido en la lista (21 %)")).toBeVisible();
-  await expect(page.getByText("Lista con IVA + 100 %")).toBeVisible();
+  await expect(page.getByText("Lista con IVA − desc. + 100 %")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar" }).last().click();
 
   await add(page, "silicona", /Silicona/);
   await chooseMarkup(page, 100);
-  // 3.136,60 × 1,105; × 2 = 6.931,89; of it, × 10,5 / 110,5.
-  await expect(page.getByText("Costo $ 3.466 con IVA")).toBeVisible();
-  await expect(page.getByText("IVA 21 % incluido: $ 309")).toBeVisible();
-  await expect(page.getByText("IVA 10,5 % incluido: $ 659")).toBeVisible();
+  // 3.136,60 less its 5 %, × 1,105; × 2 = 6.585,29; of it, × 10,5 / 110,5.
+  await expect(page.getByText("Costo $ 3.293 con IVA")).toBeVisible();
+  await expect(page.getByText("IVA 21 % incluido: $ 278")).toBeVisible();
+  await expect(page.getByText("IVA 10,5 % incluido: $ 626")).toBeVisible();
 });
 
 test("RF-PR-16: cambiar el IVA cambia el precio en Vender, también en el celular que estaba abierto; el que dice la lista queda", async ({
@@ -96,25 +96,25 @@ test("RF-PR-16: cambiar el IVA cambia el precio en Vender, también en el celula
     .first()
     .click();
   await phone.getByRole("button", { name: "Cerrar" }).first().click();
-  await expect(phone.getByText("Costo $ 1.077 con IVA")).toBeVisible();
+  await expect(phone.getByText("Costo $ 969 con IVA")).toBeVisible();
 
   await signedIn(page, "/admin");
   await saveVat(page, "10,5");
-  // Told by the server, without touching it: 890 × 1,105.
-  await expect(phone.getByText("Costo $ 983 con IVA")).toBeVisible();
+  // Told by the server, without touching it: 801 × 1,105.
+  await expect(phone.getByText("Costo $ 885 con IVA")).toBeVisible();
   await phone.context().close();
 
   await page.goto("/sell");
   await add(page, "cable", /Cable unipolar/);
   await chooseMarkup(page, 100);
-  await expect(priceOf(page)).toHaveText("$ 1.967");
-  await expect(page.getByText("IVA 10,5 % incluido: $ 187")).toBeVisible();
+  await expect(priceOf(page)).toHaveText("$ 1.770");
+  await expect(page.getByText("IVA 10,5 % incluido: $ 168")).toBeVisible();
   await add(page, "silicona", /Silicona/);
   // IXNOVA's list says 21 % for each product.
-  await expect(page.getByText("Costo $ 3.795 con IVA")).toBeVisible();
+  await expect(page.getByText("Costo $ 3.606 con IVA")).toBeVisible();
 
   // Back as it was, for the other tests.
   await saveVat(page, "21");
   await page.goto("/sell");
-  await expect(page.getByText("Costo $ 1.077 con IVA")).toBeVisible();
+  await expect(page.getByText("Costo $ 969 con IVA")).toBeVisible();
 });

@@ -30,7 +30,8 @@ const SumLabel = (): JSX.Element => {
       Suma de los productos
       {sell.vatOf(sell.lines.value).map(({ rate, vat }) => (
         <span key={rate} class={styles.vat}>
-          {`IVA ${formatPercent(rate)} incluido: ${formatMoney(vat)}`}
+          {`IVA ${formatPercent(rate)} incluido: `}
+          <span class={styles.vatAmount}>{formatMoney(vat)}</span>
         </span>
       ))}
     </>
