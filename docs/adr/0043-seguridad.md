@@ -91,7 +91,8 @@ anonimizadas en los *issues* (ADR-0025).
    justifica en su ADR. `pnpm audit --prod` dentro de `pnpm check`. Una dependencia instalada desde una dirección
    en vez del registro de npm (SheetJS, ADR-0025) no la ven ni `pnpm audit` ni Dependabot: la audita
    `tools/ci/url-dependencies.mjs`, que pregunta por su nombre y versión a la misma base de avisos, dentro de
-   `pnpm audit:prod`.
+   `pnpm audit:prod`. Las librerías de Python que comprueban las planillas (ADR-0067, punto 9) van con versión y hash, y las audita
+   `tools/ci/python-dependencies.mjs`.
 8. **Secretos en el código:** `secretlint` (MIT, se verifica al sumarlo) dentro de `pnpm check`, además
    del *push protection* de GitHub.
 

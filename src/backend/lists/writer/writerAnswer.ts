@@ -4,6 +4,7 @@ import * as v from "valibot";
 import type { JsonSchema } from "@backend/reading/documentAsks";
 import { checkRecipe } from "../recipe/checkRecipe";
 import { RecipeError } from "../recipe/recipeError";
+import type { TabNames } from "./tabNames";
 import type { Recipe } from "../recipe/recipeTypes";
 
 // A doubt of the AI, for a person.
@@ -74,19 +75,20 @@ const recipeIn = (written: string): Recipe | string => {
   }
 };
 
-export const readAnswer = (output: unknown): ReadAnswer => {
+// names: the tabs it was told of by their number get their own again.
+export const readAnswer = (output: unknown, names: TabNames): ReadAnswer => {
   const answer = v.safeParse(answerSchema, output);
   if (!answer.success) return { kind: "wrong", fault: "La respuesta no tiene la forma del esquema." };
   const { receta, preguntas, noSePuede } = answer.output;
   if (noSePuede) return { kind: "cannot", why: noSePuede };
-  const recipe = recipeIn(receta);
+  const recipe = recipeIn(names.withNames(receta, true));
   if (typeof recipe === "string") return { kind: "wrong", fault: recipe };
   const doubts = preguntas
     .filter(({ pregunta, opciones }) => pregunta && opciones.filter(Boolean).length > 1)
     .slice(0, mostDoubts)
-    .map(({ pregunta: ask, porQue: why, hoja: sheet, fila: row, opciones }) => ({
-      ...{ ask, why, sheet, row },
-      options: [...new Set(opciones.filter(Boolean))].slice(0, 5),
+    .map(({ pregunta, porQue, hoja, fila: row, opciones }) => ({
+      ...{ ask: names.withNames(pregunta), why: names.withNames(porQue), sheet: names.withNames(hoja), row },
+      options: [...new Set(opciones.filter(Boolean).map((one) => names.withNames(one)))].slice(0, 5),
     }));
   return { kind: "recipe", recipe, doubts };
 };

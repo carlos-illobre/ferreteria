@@ -77,13 +77,16 @@ const read = async <Answer>(reading: SheetReading): Promise<Answer> => {
   return apart<Answer>(reading);
 };
 
-// One reading at a time: two hostile files never add up their memory.
+// One reading at a time, also by the second program (lists/otherReader): two hostile files never add up their memory.
 let queue: Promise<unknown> = Promise.resolve();
 
-export const sheetApart = <Answer>(reading: SheetReading): Promise<Answer> => {
-  const answer = queue.then(() => read<Answer>(reading));
+export const sheetTurn = <Answer>(work: () => Promise<Answer>): Promise<Answer> => {
+  const answer = queue.then(work);
   queue = answer.catch(() => undefined);
-  return answer.catch(() => {
+  return answer;
+};
+
+export const sheetApart = <Answer>(reading: SheetReading): Promise<Answer> =>
+  sheetTurn(() => read<Answer>(reading)).catch(() => {
     throw new ApiError(422, "sheet_unreadable", "The sheet could not be read within the server's limits.");
   });
-};

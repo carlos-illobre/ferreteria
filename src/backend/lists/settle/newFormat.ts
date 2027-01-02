@@ -42,8 +42,13 @@ const priceFact = ({ choice }: Ruling): string =>
     ? `El precio que pagamos está en la columna «${choice.title ?? choice.column + 1}».`
     : "El precio que pagamos no está en la columna elegida.";
 
-const saidTwice = (wrong: Ruling[]): string[] =>
-  [...groupBy(wrong, priceFact)].filter(([, rulings]) => rulings.length > 1).map(([fact]) => fact);
+// Twice the same, it is that; two different ones, nobody knows which, and neither of them is what the recipes read.
+const saidTwice = (wrong: Ruling[]): string[] => {
+  const facts = groupBy(wrong, priceFact);
+  const [twice] = [...facts].find(([, rulings]) => rulings.length > 1) ?? [];
+  if (twice !== undefined) return [twice];
+  return facts.size > 1 ? ["Las respuestas sobre qué columna tiene el precio que pagamos no coinciden."] : [];
+};
 
 const isLastOf = (wrong: Ruling[], answers: Ruling[]): boolean =>
   wrong.length > 0 && wrong.at(-1) === answers.at(-1);
@@ -52,7 +57,7 @@ const askPrice = (settling: Settling): string[] => {
   const answers = said(settling, "newPrice");
   const wrong = answers.filter((ruling) => !isPriceCell(settling, ruling));
   const facts = saidTwice(wrong);
-  if (facts.length) return facts.slice(0, 1);
+  if (facts.length) return facts;
   const left = misleading(settling).filter((one) => !answers.some((ruling) => isOfPlace(one, ruling)));
   const isAgain = isLastOf(wrong, answers);
   const isPriced = left.some(({ place }) => place?.price);

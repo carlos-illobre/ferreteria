@@ -2,6 +2,7 @@
 // the supplier charges, so the list has to wait or to be read with the prices it had.
 import * as xlsx from "xlsx";
 import type { Sample } from "./fileFixtures";
+import { reviewMutations } from "./reviewMutations";
 import { valueMutations } from "./valueMutations";
 import {
   amountAt,
@@ -84,6 +85,7 @@ export const mutations: Record<string, Mutation> = {
       put(target, [r, price], number(amountAt(target, r, price) * by));
   },
   ...valueMutations,
+  ...reviewMutations,
 };
 
 // The file with that mutation.

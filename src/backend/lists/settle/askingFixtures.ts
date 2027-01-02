@@ -48,11 +48,13 @@ const recipeOf = ({ fields = {}, second = fields, recipe = {} }: Asking): JobRec
 
 // The same list, as if it were in force.
 export const inForceOfProducts = (products: Product[], more: Partial<InForce> = {}): InForce => ({
+  ...{ importId: "i", uploadedAt: "2026-12-01T12:00:00.000Z" },
   ...{ day: null, importedAt: "2026-12-01T12:00:00.000Z", isWithVat: false, fileHash: null },
   symbolicE4: 10_000,
   products: products.map(({ code, name, brand, sheet, place, ...rest }) => ({
     ...{ code, name, brand, sheet, row: (place as ProductPlace).row, priceE4: rest.listPriceE4 },
     ...{ suggestedE4: rest.supplierPriceE4, vatRateE2: rest.vatRateE2 },
+    ...{ barcodes: rest.barcodes, offerE4: rest.offerPriceE4, unitsPerPack: rest.unitsPerPack },
   })),
   ...more,
 });
@@ -61,7 +63,13 @@ const inputOf = (asking: Asking): SheetJobInput => {
   const { inForce = inForceOfProducts([]), isNew, more } = asking;
   return {
     ...{ fileName: "ejemplo.xlsx", recipes: [recipeOf(asking)], rulings: [] },
-    ...{ inForce: isNew ? {} : { Ejemplo: inForce }, isByReader: false, isDraft: false, ...more },
+    ...{
+      inForce: isNew ? {} : { Ejemplo: inForce },
+      isByReader: false,
+      isDraft: false,
+      other: null,
+      ...more,
+    },
   };
 };
 

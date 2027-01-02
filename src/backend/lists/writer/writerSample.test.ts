@@ -22,7 +22,7 @@ it("RNF-22: emails, phones, webs, CUIT, addresses and names over the table are c
       ],
     },
   ];
-  const sample = writerSample(book, "Lista Pérez ventas@perez-hijos.com.ar.xlsx");
+  const { text: sample } = writerSample(book, "Lista Pérez ventas@perez-hijos.com.ar.xlsx");
   for (const secret of [
     "4567-8901",
     "@perez",
@@ -45,7 +45,10 @@ it("RNF-30 RNF-23: of a long list, some rows of each shape, with their number in
     [null, "Herramientas", null],
     ["Z1", null, 5],
   ];
-  const sample = writerSample([{ name: "Lista", rows, start: { row: 2, column: 0 } }], "lista.xlsx");
+  const { text: sample } = writerSample(
+    [{ name: "Lista", rows, start: { row: 2, column: 0 } }],
+    "lista.xlsx",
+  );
   const lines = sample.split("\n").filter((line) => /^\d/.test(line));
   expect(lines.length).toBeLessThan(120);
   expect(lines[0]).toBe('3 ["Código","Detalle","Precio"]');
@@ -53,11 +56,11 @@ it("RNF-30 RNF-23: of a long list, some rows of each shape, with their number in
   const wide = Array.from({ length: 200 }, () =>
     Array.from({ length: 200 }, (_, at) => `texto ${at} ${"x".repeat(180)}`),
   );
-  expect(writerSample([{ name: "Lista", rows: wide }], "lista.xlsx").length).toBeLessThan(151_000);
+  expect(writerSample([{ name: "Lista", rows: wide }], "lista.xlsx").text.length).toBeLessThan(151_000);
 });
 
 it("RNF-22: a sheet without titles has its first price as the start of its table", () => {
-  const sample = writerSample(
+  const { text: sample } = writerSample(
     [
       { name: "H", rows: [["Juan Carlos"], ["A1", 5, 7]] },
       { name: "Vacía", rows: [] },

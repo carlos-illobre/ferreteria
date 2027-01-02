@@ -9,6 +9,7 @@ import type {
   DecideSheet,
   SheetPath,
   Unanswered,
+  UndoAnswer,
 } from "@shared/lists/sheetPathTypes";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
 import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types";
@@ -72,6 +73,10 @@ export const answerSheet = (answer: AnswerSheet, key: string): Promise<SheetPath
 
 export const decideSheet = (decision: DecideSheet, key: string): Promise<SheetPath> =>
   http.post("/api/lists/decide", decision, key);
+
+// «Deshacer» the last answer, until the list is imported.
+export const undoAnswer = (undone: UndoAnswer, key: string): Promise<SheetPath> =>
+  http.post("/api/lists/undoAnswer", undone, key);
 
 // «Rehacer la receta» of a sheet in force: the prices and the recipe of now go on meanwhile.
 export const redoRecipe = (sheetId: string, key: string): Promise<SheetPath> =>

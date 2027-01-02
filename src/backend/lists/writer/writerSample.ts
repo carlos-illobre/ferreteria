@@ -1,12 +1,13 @@
 // ADR-0067 §9, RNF-22: what the AI that writes the recipes gets of a supplier's sheet: enough rows of each tab, with their real products and
-// prices, to know where each thing is. Never the contact data: emails, phones, webs, CUIT, addresses and who attends are changed for
-// invented ones, and so is any text over the table that is no note of the list.
+// prices, to know where each thing is. Never the contact data: it is changed for invented
+// one (aiCells), and so is any text over or under the table that is no note of the list.
 import type { SheetBook, SheetCell } from "@backend/app/readBook";
 import { sampleInventor, type SampleInventor } from "@backend/app/sampleInventor";
-import { sampleText } from "@backend/app/sampleText";
 import { cellText } from "../cellText";
 import { isFilled } from "../recipe/cleanCell";
 import { isAmount, looksLikeTitles } from "../recipe/looksPriced";
+import { cleanRow, isProductRow, peopleColumns } from "./aiCells";
+import { plainFileName, tabNames } from "./tabNames";
 
 type Row = SheetCell[];
 type Tab = SheetBook[number];
@@ -45,36 +46,35 @@ const headOf = ({ rows }: Tab): number => {
   return titles < 0 ? rows.findIndex((row) => row.filter(isAmount).length > 1) : titles;
 };
 
-// A contact's row is rewritten whole, unless it has a product in it.
-const withoutContacts = (row: Row, isOverTable: boolean, inventor: SampleInventor): Row => {
-  const texts = row.filter((cell) => typeof cell === "string");
-  const isContact = texts.some(sampleText.isContact) && row.filter(isAmount).length < 2;
-  return row.map((cell) => {
-    if (typeof cell !== "string") return cell;
-    if (isContact) return sampleText.invented(cell, "contact", inventor);
-    const isNote = sampleText.isListNote(cell);
-    return isOverTable && !isNote
-      ? sampleText.invented(cell, "note", inventor)
-      : sampleText.kept(cell, inventor);
-  });
-};
-
 const written = (cell: SheetCell): string | number | null =>
   typeof cell === "number" ? cell : cellText(cell).slice(0, 200) || null;
 
-const tabText = (tab: Tab, inventor: SampleInventor): string => {
-  const [head, from] = [headOf(tab), tab.start?.row ?? 0];
+// The last row with something like a product: under it there are notes and contacts.
+const lastOf = ({ rows }: Tab): number => rows.findLastIndex(isProductRow);
+
+const tabText = (tab: Tab, alias: string, inventor: SampleInventor): string => {
+  const [head, last, from] = [headOf(tab), lastOf(tab), tab.start?.row ?? 0];
+  const people = peopleColumns(tab.rows);
   const lines = chosenRows(tab).map((at) => {
-    const row = withoutContacts(tab.rows[at] as Row, at < head, inventor);
+    const place = at < head || (last >= 0 && at > last) ? "loose" : "product";
+    const row = cleanRow(tab.rows[at] as Row, { place, people }, inventor);
     return `${at + 1 + from} ${JSON.stringify(row.map(written))}`;
   });
-  return [`## Hoja «${tab.name}» (${tab.rows.length} filas)`, ...lines].join("\n");
+  return [`## Hoja «${alias}» (${tab.rows.length} filas)`, ...lines].join("\n");
 };
 
-export const writerSample = (book: SheetBook, fileName: string): string => {
+export interface WriterSample {
+  text: string;
+  // The names of all its tabs: they stay here (tabNames).
+  tabs: string[];
+}
+
+export const writerSample = (book: SheetBook, fileName: string): WriterSample => {
   const inventor = sampleInventor(Math.random);
+  const names = book.map(({ name }) => name);
+  const { aliasOf } = tabNames(names);
   const tabs = book.filter(({ rows }) => rows.some((row) => row.some(isFilled)));
   const share = Math.floor(mostLetters / Math.max(1, tabs.length));
-  const texts = tabs.map((tab) => tabText(tab, inventor).slice(0, share));
-  return [`Archivo: «${sampleText.kept(fileName, inventor)}»`, ...texts].join("\n\n");
+  const texts = tabs.map((tab) => tabText(tab, aliasOf(tab.name), inventor).slice(0, share));
+  return { text: [`Archivo: «${plainFileName(fileName)}»`, ...texts].join("\n\n"), tabs: names };
 };

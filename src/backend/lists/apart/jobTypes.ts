@@ -1,5 +1,7 @@
 // RNF-30 ADR-0067 §8: what the process apart gets to read and settle a sheet, and what it answers: plain data both ways. It knows
 // neither the database nor anything of the application.
+import type { ReadersCheck } from "../otherReader/checkReaders";
+import type { OtherReading } from "../otherReader/otherReading";
 import type { Recipe } from "../recipe/recipeTypes";
 import type { UnreadRow } from "../recipe/runRecipe";
 import type { LeftRow } from "../recipe/rowsLeft";
@@ -31,6 +33,8 @@ export interface SheetJobInput {
   isByReader: boolean;
   // A format nobody confirmed yet.
   isDraft: boolean;
+  // What the second program that opens the file says of it; null: only a trial of a recipe.
+  other: OtherReading | null;
 }
 
 // A cell as a person sees it, to check what is saved against it.
@@ -46,6 +50,8 @@ export interface ReadSheet extends Omit<SettledSheet, "causes"> {
   // What is left to ask, in order; the first one is in asked.
   causeKinds: Cause["kind"][];
   secondBy: "recipe" | "reader" | null;
+  // Whether the two programs that open the file say the same of it: only then it may be imported.
+  readers: ReadersCheck;
   shown: ShownCellAt[];
   unread: Pick<UnreadRow, "sheet" | "row" | "reason">[];
   // The first rows nobody read.

@@ -59,6 +59,11 @@ export const securityLimits = {
   sheetReaderMb: 256,
   // RNF-30: seconds the sheet reader may take.
   sheetReaderSeconds: 30,
+  // RNF-30, ADR-0067 §5: megabytes the second program that opens a sheet may use: never while the first one runs, and the server needs the
+  // rest of its 768. A list of 50,000 products in 10 columns takes less.
+  otherReaderMb: 500,
+  // RNF-30: bytes of what it answers (that same list: 9 MB).
+  otherReaderBytes: 32 * mib,
   // RNF-30, RNF-20: rows a file may have, over all its sheets.
   sheetRows: 100_000,
   // RNF-30: sheets a file may have.

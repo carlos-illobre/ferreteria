@@ -55,6 +55,19 @@ describe("«Está mal» (RF-LP-24)", { timeout: 30_000 }, () => {
     ]);
   });
 
+  it("RF-LP-24: «Corregido» only when its price is another one by now", async () => {
+    const app = await imported(list);
+    const productId = await idOf(app, "A2");
+    await report(app, { productId });
+    const settle = (): Promise<Response> =>
+      app.request("/api/lists/settleDoubt", postJson({ productId, result: "corrected" }));
+    const refused = await settle();
+    expect([refused.status, await refused.json()]).toMatchObject([409, { code: "price_unchanged" }]);
+    expect((await rowNow(app, "A2")).doubt).not.toBeNull();
+    await app.db.updateTable("product").set({ list_price_e4: 250_000 }).where("id", "=", productId).execute();
+    expect((await settle()).status).toBe(200);
+  });
+
   it("RF-LP-24: of a product without a row nor a price; of one there is not, 404", async () => {
     const app = await imported(list);
     const productId = await idOf(app, "A2");

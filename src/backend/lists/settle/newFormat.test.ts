@@ -52,6 +52,13 @@ describe("a supplier's first list (RF-LP-02, RF-LP-21)", () => {
     expect(sheet.state).toBe("sure");
   });
 
+  it("RF-LP-21: two different wrong answers do not go on, though the third one is right", () => {
+    const { sheet } = talk(withPack, { fields, isNew: true }, ["«Bulto»", "leave"]);
+    expect(sheet).toMatchObject({ state: "redo", facts: [expect.stringContaining("no coinciden")] });
+    const last = talk(withPack, { fields, isNew: true }, ["«Bulto»", "«Precio»", "leave"]).sheet;
+    expect(last.state).toBe("redo");
+  });
+
   it("RF-LP-06: a VAT against what the sheet says is asked twice; twice the same, it counts", () => {
     const asking = { isNew: true, recipe: { isWithVat: true } };
     const once = talk(rows, asking, [...all, "sin IVA"]);

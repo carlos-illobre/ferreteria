@@ -2,15 +2,15 @@
 // it, with the mouse, the finger or the keyboard, and «Descargar» is a button at its right end.
 import { expect, test, type Page } from "@playwright/test";
 import { button, marked, markRow, openMore, press } from "./keyboardSteps";
+import { sendUnreadable } from "./listSheets";
 import { signedIn } from "./signedIn";
 
 // The seed keeps no files: one nobody can read, which adds no product. Each upload is another row, so each test has its name.
 const upload = async (page: Page, file: string): Promise<void> => {
   await signedIn(page, "/lists");
-  const chooser = page.waitForEvent("filechooser");
-  await button(page, /^(Elegir|Importar) archivo$/).click();
-  const sheet = { name: file, mimeType: "text/csv", buffer: Buffer.from("Remache,1\nPop,2") };
-  await (await chooser).setFiles(sheet);
+  await sendUnreadable(page, {
+    ...{ name: file, mimeType: "text/csv", buffer: Buffer.from(`Remache ${file},1\nPop,2`) },
+  });
   await expect(page.getByRole("button", { name: `Descargar ${file}` })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: `Descargar ${file}` })).toBeVisible();

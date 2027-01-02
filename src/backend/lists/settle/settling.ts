@@ -14,11 +14,15 @@ export interface Settling {
   reading: RecipeReading;
   seen: SeenBook;
   inForce: InForce | null;
+  // What the other suppliers have in force, by their names.
+  others: Record<string, InForce>;
   before: Map<string, InForceProduct>;
   rulings: Ruling[];
   // By code, as the list has it.
   products: Map<string, Product>;
   kept: Set<string>;
+  // The new ones a person left out.
+  leftOut: Product[];
   // The rows with something that could not be read: none of them is taken by another answer.
   unsure: Set<Product>;
   // What a person already said of a product: no later cause asks it again.
@@ -56,9 +60,11 @@ export const settle = ({ settled }: Settling, code: string, datum: ProductDatum 
   void settled.set(code, (settled.get(code) ?? new Set()).add(datum));
 
 // It stays out of the list: with its price of before, if it has one.
-export const leave = ({ products, kept, before }: Settling, code: string): void => {
+export const leave = ({ products, kept, leftOut, before }: Settling, product: Product): void => {
+  const { code } = product;
   products.delete(code);
   if (before.has(code)) kept.add(code);
+  else leftOut.push(product);
 };
 
 // Grouped by what they have in common: one answer for all.

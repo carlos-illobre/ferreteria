@@ -68,6 +68,11 @@ jobs:
           bytes=$(( ${kb%%[[:space:]]*} * 1024 ))
           echo "image.bytes = $bytes (tope $MAX_IMAGE_BYTES)" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$bytes" -le "$MAX_IMAGE_BYTES"
+      # ADR-0067 §5: sin él no se importa ninguna planilla; con las opciones con que lo corre la aplicación.
+      - name: El segundo programa de las planillas
+        run: >-
+          docker run --rm --network none --entrypoint /usr/local/bin/python3 "$IMAGE" -I -S -c
+          "import sys; sys.path.insert(0, '/app/.python'); import openpyxl, xlrd, defusedxml; assert openpyxl.DEFUSEDXML"
       - name: Guardar
         run: docker save -o "$RUNNER_TEMP/imagen.tar" "$IMAGE"
       # El SHA-256 del archivo, en el registro de este trabajo (y en su salida): cualquier trabajo de la corrida

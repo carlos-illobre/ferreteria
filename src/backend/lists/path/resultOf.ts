@@ -19,7 +19,8 @@ const unreadOf = (unread: CheckedSheet["unread"]): SheetResult["unread"] =>
       const words = reason.replace(/^\w+: /, "");
       return {
         ...{ title: `${words.charAt(0).toUpperCase()}${words.slice(1)}`, note: "", tab: sheet },
-        rows: rows.map(({ row }) => row),
+        // 0: an old reader that does not say it.
+        rows: rows.map(({ row }) => row).filter((row) => row > 0),
       };
     },
   );

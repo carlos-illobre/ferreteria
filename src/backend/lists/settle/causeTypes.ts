@@ -7,11 +7,23 @@ export type Product = ParsedList["products"][number];
 
 export type CauseKind =
   // Of the whole sheet.
-  | ("lost" | "currency" | "sheet" | "columns" | "titles" | "rows" | "vat" | "gone" | "down")
+  | (
+      | "lost"
+      | "currency"
+      | "sheet"
+      | "columns"
+      | "titles"
+      | "rows"
+      | "note"
+      | "vat"
+      | "gone"
+      | "down"
+      | "recoded"
+    )
   // Always asked of a new format, whatever the readings say.
   | ("newPrice" | "newVat" | "newPack")
   // Of some products.
-  | ("fault" | "repeated" | "odd" | "unseen" | "difference" | "slide" | "jump");
+  | ("fault" | "repeated" | "odd" | "unseen" | "difference" | "slide" | "jump" | "mark" | "renamed");
 
 // A row it is about. beforeE4: its price in force; nowE4: the one read; secondE4: the other reading's.
 export interface CauseCase {
@@ -77,10 +89,13 @@ export interface Ruling {
   place: { tab: string; row: number | null } | null;
 }
 
-// What the next month's sheet does not ask again: the same column, sheet or row; or the same datum in the same columns.
-const byWhat = new Set<CauseKind>(["currency", "sheet", "columns", "titles", "rows"]);
-const byKey = new Set<CauseKind>(["fault", "difference"]);
+// The ones that come from comparing with the list in force.
+const comparing = new Set<CauseKind>(["vat", "gone", "down", "slide", "jump", "recoded", "renamed"]);
+export const isComparing = (kind: CauseKind): boolean => comparing.has(kind);
+
+// What the next month's sheet does not ask again: the same column, sheet or row, which is not needed. Of a product nothing is: a value that
+// can not be read, or two readings that differ, are another doubt each time.
+const byWhat = new Set<CauseKind>(["currency", "sheet", "columns", "titles", "rows", "note"]);
 
 export const isRemembered = ({ kind, choice }: Ruling): boolean =>
-  (byWhat.has(kind) && choice.kind === "notNeeded") ||
-  (byKey.has(kind) && ["cell", "first", "second", "none"].includes(choice.kind));
+  byWhat.has(kind) && choice.kind === "notNeeded";

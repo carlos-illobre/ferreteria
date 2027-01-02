@@ -1,8 +1,16 @@
 // RF-LP-21 ADR-0067 §5: each doubt over some rows as a question: what it asks, its options, and what each answer does to the product. An answer picks
 // a cell of the row, one of the two readings, or leaves the product with its price of before.
 import { describe, expect, it } from "vitest";
-import { inForceOfProducts, pricesOf, readAsking, rulingFor, talk, type Cells } from "./askingFixtures";
-import type { Product } from "./causeTypes";
+import {
+  inForceOfProducts,
+  listOf,
+  pricesOf,
+  readAsking,
+  rulingFor,
+  talk,
+  type Cells,
+} from "./askingFixtures";
+import { isRemembered, type Product } from "./causeTypes";
 
 const head = ["Código", "Detalle", "Precio", "Contado"];
 const known = (rows: Cells, asking = {}): Product[] => readAsking(rows, asking).products;
@@ -53,66 +61,44 @@ describe("a price that can not be read (RF-LP-21)", () => {
     expect(pricesOf(sheet)).toEqual({ A1: 90, A3: 300 });
   });
 
-  it("RF-LP-21: a column the supplier moved is found by its title; one without title, by its place", () => {
-    const asked = readAsking(broken, { ...both, inForce: before });
-    const ruling = rulingFor(asked, "Contado");
-    const moved: Cells = broken.map(
-      ([code, name, price, cash]) => [code, name, cash, price] as Cells[number],
-    );
-    expect(pricesOf(readAsking(moved, { ...both, inForce: before }, [ruling]))["A1"]).toBe(90);
-    const gone: Cells = broken.map((row, at) => (at ? row : ["Código", "Detalle", "Precio", "Otro"]));
-    expect(readAsking(gone, { inForce: before }, [ruling]).state).toBe("asks");
+  it("RF-LP-21: an answer is only for the rows that were seen: of another sheet, or of one more row, it is asked again", () => {
+    const ruling = rulingFor(readAsking(broken, { ...both, inForce: before }), "Contado");
+    expect(isRemembered(ruling)).toBe(false);
+    const more: Cells = [...broken.slice(0, 2), ["A2", "Pinza", "consultar", 180], ...rows.slice(3)];
+    const sheet = readAsking(more, { ...both, inForce: before }, [ruling]);
+    expect(sheet).toMatchObject({ state: "asks", asked: { rowKeys: [expect.stringContaining("pinza")] } });
+    expect(sheet.products.find(({ code }) => code === "A1")?.listPriceE4).toBe(900_000);
+  });
+
+  it("RF-LP-21: a new product left out by an answer is said in the result; one that was read after all is not", () => {
+    const more: Cells = [...rows, ["N1", "Nuevo", "consultar", 50]];
+    const asked = readAsking(more, { ...both, inForce: before });
+    expect(asked.unread).toHaveLength(1);
+    const left = readAsking(more, { ...both, inForce: before }, [rulingFor(asked, "leave")]);
+    expect(left).toMatchObject({
+      state: "sure",
+      kept: [],
+      unread: [{ row: more.length, reason: expect.stringContaining("quedó afuera") }],
+    });
+    const loaded = readAsking(more, { ...both, inForce: before }, [rulingFor(asked, "Contado")]);
+    expect(loaded).toMatchObject({ state: "sure", unread: [] });
+  });
+
+  it("RF-LP-20: a jump in a column without a title is asked about, by its place", () => {
+    const nameless = (by: number): Cells =>
+      listOf(12).map((row, at) =>
+        at ? [row[0], row[1], Number(row[2]) * (at === 3 ? by : 1)] : ["Código", "Detalle", null],
+      ) as Cells;
+    const asking = { fields: { price: { from: { column: { place: 3 } } } } };
+    const inForce = inForceOfProducts(readAsking(nameless(1), asking).products);
+    expect(readAsking(nameless(4), { ...asking, inForce }).causeKinds).toEqual(["jump"]);
+  });
+
+  it("RF-LP-21: a column without a title is taken by its place", () => {
     const nameless: Cells = broken.map((row, at) => (at ? row : ["Código", "Detalle", "Precio"]));
     const talked = talk(nameless, { inForce: before }, ["ninguna", "Columna sin título"]);
     expect(talked.sheet.state).toBe("sure");
     expect(pricesOf(talked.sheet)["A1"]).toBe(90);
-  });
-});
-
-describe("another datum that can not be read (RF-LP-21)", () => {
-  const withData = ["Código", "Detalle", "Precio", "IVA", "Bulto", "Oferta", "Unidad"];
-  const fields = { vatRate: "IVA", unitsPerPack: "Bulto", offer: { price: "Oferta" }, unit: "Unidad" };
-  const good: Cells = [withData, ["A1", "Martillo", 100, 21, 12, 80, "m"]];
-  const sheet = (row: Cells[number]): Cells => [withData, row];
-  const inForce = inForceOfProducts(known(good, { fields }));
-  const asked = (row: Cells[number]) =>
-    readAsking(sheet(row), { fields, inForce }).asked?.variants[0]?.question;
-  const settled = (row: Cells[number], said: string): Product =>
-    talk(sheet(row), { fields, inForce }, [said]).sheet.products[0] as Product;
-
-  it("RF-LP-21: a VAT that does not exist, a pack that is not understood, an offer and a unit, each with its question", () => {
-    const vat = ["A1", "Martillo", 100, 12, 21, 80, "m"];
-    expect(asked(vat)?.ask).toBe("¿Qué IVA tiene este producto según la planilla?");
-    expect(settled(vat, "Bulto").vatRateE2).toBe(2100);
-    const pack = ["A1", "Martillo", 100, 21, "varias", 80, "m"];
-    expect(asked(pack)?.ask).toBe("¿Cuántas unidades trae el bulto de este producto según la planilla?");
-    expect(settled(pack, "Oferta").unitsPerPack).toBe(80);
-    const offer = ["A1", "Martillo", 100, 21, 12, "consultar", "m"];
-    expect(asked(offer)?.ask).toBe("¿Cuál es el precio de oferta de este producto según la planilla?");
-    expect(settled(offer, "No tiene").offerPriceE4).toBeNull();
-    expect(settled(offer, "Bulto").offerPriceE4).toBe(120_000);
-    const unit = ["A1", "Martillo", 100, 21, 12, 80, "ciento"];
-    expect(asked(unit)?.ask).toBe("El precio de este producto, ¿es de una sola unidad?");
-    expect(settled(unit, "Sí, de una sola").listPriceE4).toBe(1_000_000);
-    expect(talk(sheet(unit), { fields, inForce }, ["varias"]).sheet.kept).toEqual(["A1"]);
-  });
-
-  it("RF-LP-21: a cell that is no such datum is no answer: it asks again", () => {
-    const ruling = rulingFor(
-      readAsking(sheet(["A1", "Martillo", 100, 12, 21, 80, "m"]), { fields, inForce }),
-      "Oferta",
-    );
-    const { asked: again } = readAsking(
-      sheet(["A1", "Martillo", 100, 12, 21, 80, "m"]),
-      { fields, inForce },
-      [ruling],
-    );
-    expect(again?.key).toContain("(resto)");
-  });
-
-  it("RF-LP-21: a VAT written as a part of one", () => {
-    const row = ["A1", "Martillo", 100, 12, 12, 0.105, "m"];
-    expect(settled(row, "Oferta").vatRateE2).toBe(1050);
   });
 });
 

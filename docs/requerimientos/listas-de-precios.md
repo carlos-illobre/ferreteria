@@ -27,8 +27,9 @@
 - **RF-LP-08** `[SI]` Pantalla propia de importación y de **búsqueda en el catálogo** de
   proveedores, aunque el producto no esté en el inventario, para armar pedidos de compra.
 - **RF-LP-09** `[OK]` Un mismo artículo ofrecido por varios proveedores se trata como productos
-  distintos (sin unificar) en el MVP.
-- **RF-LP-10** `[SI]` Formatos de archivo: .xlsx, .xls y .csv.
+  distintos (sin unificar) en el MVP. Si el proveedor le cambia el código a un producto y deja el nombre, se pregunta si es el mismo: así conserva su stock.
+- **RF-LP-10** `[SI]` Formatos de archivo: .xlsx, .xls y .csv. Otro con uno de esos nombres (.ods, .xlsb, una página web) no se importa: se pide
+  guardarlo de nuevo como Excel.
 - **RF-LP-11** `[SI]` La receta extrae **todo lo que identifica al producto y permite buscarlo**:
   proveedor, código del proveedor, nombre, marca, características o presentación (litro, ½ kg,
   unidades…), unidades por caja, código de barras y fotos (si la lista los trae), precio e IVA.
@@ -52,7 +53,7 @@
   al terminar: un código escaneado antes se busca entonces, nunca se da por desconocido. Si la descarga se corta, vuelve a empezar sola al volver la conexión o al reabrir. Las
   actualizaciones de después no muestran nada.
 - **RF-LP-20** `[SI]` **Los precios vigentes no se tocan hasta estar seguros.** Un precio mal importado es inaceptable: una lista que deja una sola duda
-  espera. Una lista **más vieja** que la vigente, también la que quedó esperando mientras entraba otra, no se importa sola nunca. La que ya está vigente no se vuelve a
+  espera. Una lista **más vieja** que la vigente, también la que quedó esperando mientras entraba otra, no se importa sola nunca: el «sí» de una persona vale solo contra la lista vigente en ese momento. La que ya está vigente no se vuelve a
   importar: dice «ya está importada», quién la subió y cuándo.
 - **RF-LP-21** `[SI]` **Lo que no está claro se pregunta, nunca se inventa.** Los siete controles y qué atrapa cada uno están en ADR-0067 §5.
   - Cada pregunta muestra la fila de la planilla y ofrece los valores que hay en ella, «Ninguno de estos» (con una línea para contarlo) y «No sé», que la deja para
@@ -61,9 +62,9 @@
     y, si hay bultos, de cuántas unidades es el precio. Se eligen los productos donde más se notaría un error.
   - Una respuesta vale para todas las filas con la misma causa, y dice cuántas son. Nunca escribe un valor: elige una celda o deja el producto con su precio de antes,
     marcado **«sin actualizar»**.
-  - Lo contestado queda con la receta y no se pregunta cada mes. Queda en Actividad quién contestó y qué.
+  - Lo contestado vale para lo que se vio. Cada mes no se pregunta otra vez por una columna, una hoja o una nota que no hace falta; por un producto, sí. Queda en Actividad quién contestó y qué.
   - Con más de diez causas distintas no se pregunta: se dice que no entendemos el formato.
-- **RF-LP-22** `[SI]` **Se comprueba contra la planilla.** Con lo que quedó guardado se rehace la planilla y se compara celda por celda con la original, tal como se ve al
+- **RF-LP-22** `[SI]` **Se comprueba contra la planilla.** La abren dos programas distintos: si no leen lo mismo, o uno no puede, espera y dice por qué (ADR-0067, punto 9). Con lo que quedó guardado se rehace la planilla y se compara celda por celda con la original, tal como se ve al
   abrirla. Si una sola no coincide, no se guarda nada. Planillas dice «Coinciden N celdas de datos». De cada precio se guarda la hoja, la fila y la columna.
 - **RF-LP-23** `[SI]` **«En la planilla de ERPA · fila 214».** Desde la ficha de un producto, en Listas de precios y en Vender, se ve su fila como la mandó el proveedor,
   con sus títulos, y marcada la celda de donde salió el precio. Sale del archivo en ese momento, buscando el código: nunca de lo que se leyó al importar.
@@ -71,7 +72,7 @@
   - Si el archivo ya no está, lo dice. Si el producto ya no viene en la lista o quedó «sin actualizar», también, con la fecha de la lista de su precio.
   - «Ver en la planilla» la abre en esa fila y «Descargar» baja el archivo, cada una con su permiso de hoy. Muestra el costo: solo con el ojo abierto.
 - **RF-LP-24** `[SI]` **«Está mal».** Quien ve esa fila puede avisar que el precio está mal, con una línea opcional. Abre una anomalía, queda en Actividad y el producto dice
-  **«precio en duda»** en su ficha, en los buscadores y en la venta, que no se bloquea, hasta que alguien que importe listas lo resuelva. Avisar dos veces no abre dos.
+  **«precio en duda»** en su ficha, en los buscadores y en la venta, que no se bloquea, hasta que alguien que importe listas lo resuelva. «Corregido» solo se acepta si el precio ya es otro. Avisar dos veces no abre dos.
 
 ## Formatos conocidos
 Muestras y particularidades: [`../analisis/muestras/README.md`](../analisis/muestras/README.md).

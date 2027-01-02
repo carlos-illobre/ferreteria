@@ -64,4 +64,7 @@ const parse = (book: SheetBook): ParsedList => {
   return list;
 };
 
-export const parser3ge: ParserContract = { id: "3ge", codeTitle: "Código", recognize, parse };
+export const parser3ge: ParserContract = {
+  ...{ id: "3ge", codeTitle: "Código", titles: header, otherTabs: [] },
+  ...{ recognize, parse },
+};

@@ -37,5 +37,5 @@ export const shownPath = async (db: Kysely<Database>, path: StoredPath, product 
     shown.kind === "question"
       ? { kind: "question", question: await questionOf(db, path, [shown, product]) }
       : shown;
-  return { sheetId: sheet.id, file: sheet.file_name, supplier: supplierOf(path), step };
+  return { sheetId: sheet.id, file: sheet.file_name, supplier: supplierOf(path), step, undo: null };
 };

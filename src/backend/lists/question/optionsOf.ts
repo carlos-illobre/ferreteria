@@ -98,13 +98,24 @@ const repeatedOptions: OptionsOf = (_, __, { first = "", second = "" }) => [
   },
 ];
 
+const wrongInSheet = said("no", "No, está mal en la planilla", { kind: "leave" });
+
+const jumpOptionsOf: Partial<Record<ProductDatum, OptionsOf>> = {
+  vat: () => [said("yes", "Sí, el IVA cambió", { kind: "first" }), wrongInSheet],
+  pack: () => [said("yes", "Sí, el bulto cambió", { kind: "first" }), wrongInSheet],
+  offer: (_, __, { first }) => [
+    said("yes", `Sí, es ${first}`, { kind: "first" }),
+    said("no", "No: sin la oferta", { kind: "none" }),
+  ],
+};
+
 const jumpOptions: OptionsOf = (settling, cause, shown) =>
-  cause.datum === "vat"
-    ? [
-        said("yes", "Sí, el IVA cambió", { kind: "first" }),
-        said("no", "No, está mal en la planilla", { kind: "leave" }),
-      ]
-    : cellOptions(settling, cause, shown);
+  (jumpOptionsOf[cause.datum as ProductDatum] ?? cellOptions)(settling, cause, shown);
+
+const renamedOptions: OptionsOf = (_, __, { first }) => [
+  said("yes", `Sí, antes se llamaba «${first}»`, { kind: "first" }),
+  said("no", "No: que siga como estaba", { kind: "leave" }),
+];
 
 const two =
   (yes: [string, Choice], no: [string, Choice]): OptionsOf =>
@@ -131,6 +142,13 @@ export const optionsOf: Record<Cause["kind"], OptionsOf> = {
   columns: two(["No, ninguna hace falta", notNeeded], ["Sí, alguna hace falta", redo]),
   titles: two(["Sí, las mismas", notNeeded], ["No, son otras", redo]),
   rows: two(["No, son títulos o notas", notNeeded], ["Sí, son productos", redo]),
+  note: two(["No, o ya están calculados así", notNeeded], ["Sí, cambia lo que pagamos", redo]),
+  renamed: renamedOptions,
+  recoded: two(["Sí, cambió el código", { kind: "yes" }], ["No, son productos nuevos", notNeeded]),
+  mark: two(
+    ["Sí, en pesos y de cada uno", { kind: "first" }],
+    ["No: que sigan con el precio de ahora", { kind: "leave" }],
+  ),
   gone: two(["Sí, ya no los vende", { kind: "yes" }], ["No, falta una parte de la lista", refuse]),
   down: two(["Sí, es la nueva", { kind: "yes" }], ["No, es otra lista", refuse]),
   // Never asked: nobody can see those rows.

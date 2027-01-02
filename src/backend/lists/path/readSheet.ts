@@ -5,12 +5,17 @@ import { join } from "node:path";
 import type { SheetJobAnswer } from "../apart/jobTypes";
 import { readApart } from "../apart/readApart";
 import { inForceLists } from "../inForceLists";
+import { keptReading } from "../otherReader/keptReading";
+import { otherReading, type OtherReading } from "../otherReader/otherReading";
 import { currentRecipes } from "../recipeStore";
+import { isComparing } from "../settle/causeTypes";
 import type { InForce } from "../settle/inForce";
 import type { Draft, PathRun, PathWork, SheetRow } from "./pathTypes";
 
 export interface SheetRead {
   answer: SheetJobAnswer;
+  // Why the second program could not open it; null: it did.
+  unopened: Extract<OtherReading, { kind: "failed" }> | null;
   inForce: Record<string, InForce>;
 }
 
@@ -29,13 +34,27 @@ const draftRecipe = ({ recipe, second }: Draft, { work, sheet }: PathRun) => {
   };
 };
 
+const importOf = (inForce: Record<string, InForce>, supplier: string | null): string | null =>
+  inForce[supplier ?? ""]?.importId ?? null;
+
+// What was said comparing with a list that is no longer in force is asked again, against the one there is.
+const forgetOthers = (work: PathWork, inForce: Record<string, InForce>): void => {
+  const now = importOf(inForce, work.readAs);
+  if (work.against === now) return;
+  work.rulings = work.rulings.filter(({ kind }) => !isComparing(kind));
+};
+
 export const readSheet = async (run: PathRun): Promise<SheetRead> => {
   const { db, filesDir, sheet, work } = run;
+  const [bytes, { file_kind: kind, file_hash: hash }] = [await bytesOf(filesDir, sheet), sheet];
+  const other = await keptReading(hash, () => otherReading(bytes, kind));
   const inForce = await inForceLists(db);
+  forgetOthers(work, inForce);
   const recipes = work.draft ? [draftRecipe(work.draft, run)] : await currentRecipes(db);
-  const answer = await readApart(await bytesOf(filesDir, sheet), sheet.file_kind, {
+  const answer = await readApart(bytes, kind, {
     ...{ fileName: sheet.file_name, recipes, inForce, rulings: work.rulings },
-    ...{ isByReader: work.isByReader, isDraft: work.draft !== null },
+    ...{ isByReader: work.isByReader, isDraft: work.draft !== null, other },
   });
-  return { answer, inForce };
+  if (answer.kind === "read") work.against = importOf(inForce, answer.sheet.supplier);
+  return { answer, unopened: other.kind === "failed" ? other : null, inForce };
 };

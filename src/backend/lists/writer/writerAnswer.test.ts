@@ -3,7 +3,10 @@
 import { describe, expect, it } from "vitest";
 import { runRecipe } from "../recipe/runRecipe";
 import { exampleRecipe, exampleSheet, recipeGuide } from "./recipeGuide";
-import { readAnswer } from "./writerAnswer";
+import { tabNames } from "./tabNames";
+import { readAnswer, type ReadAnswer } from "./writerAnswer";
+
+const readIt = (output: unknown): ReadAnswer => readAnswer(output, tabNames(["Lista"]));
 
 const recipe = JSON.stringify(exampleRecipe);
 const doubt = {
@@ -17,7 +20,7 @@ const doubt = {
 describe("the AI's answer (RNF-30)", () => {
   it("RF-LP-02: a recipe with its doubts, without the ones nobody can answer and three at most", () => {
     const preguntas = [doubt, { ...doubt, opciones: ["Una"] }, doubt, doubt, doubt];
-    const answer = readAnswer({ receta: recipe, preguntas, noSePuede: null });
+    const answer = readIt({ receta: recipe, preguntas, noSePuede: null });
     expect(answer).toMatchObject({ kind: "recipe", recipe: exampleRecipe });
     expect(answer.kind === "recipe" && answer.doubts).toHaveLength(3);
     expect(answer.kind === "recipe" && answer.doubts[0]).toEqual({
@@ -27,13 +30,13 @@ describe("the AI's answer (RNF-30)", () => {
 
   it("RNF-30: what is no recipe is told so, and never used", () => {
     const empty = { preguntas: [], noSePuede: null };
-    expect(readAnswer({ ...empty, receta: "process.exit()" })).toEqual({
+    expect(readIt({ ...empty, receta: "process.exit()" })).toEqual({
       kind: "wrong",
       fault: "«receta» no es un JSON.",
     });
-    expect(readAnswer({ ...empty, receta: '{"version":1,"code":"x"}' })).toMatchObject({ kind: "wrong" });
-    expect(readAnswer("hola")).toMatchObject({ kind: "wrong", fault: expect.stringContaining("esquema") });
-    expect(readAnswer({ ...empty, receta: "", noSePuede: "Es una foto." })).toEqual({
+    expect(readIt({ ...empty, receta: '{"version":1,"code":"x"}' })).toMatchObject({ kind: "wrong" });
+    expect(readIt("hola")).toMatchObject({ kind: "wrong", fault: expect.stringContaining("esquema") });
+    expect(readIt({ ...empty, receta: "", noSePuede: "Es una foto." })).toEqual({
       kind: "cannot",
       why: "Es una foto.",
     });

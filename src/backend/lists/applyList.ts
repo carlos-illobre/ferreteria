@@ -23,6 +23,7 @@ import {
   type ListFields,
   type ListTerms,
 } from "./listProductRow";
+import type { Recoded } from "./settle/identityCauses";
 import { sameCodes } from "./settle/sameCodes";
 
 const existingOf = (trx: Transaction<Database>, supplierId: string): Promise<Existing[]> =>
@@ -94,10 +95,25 @@ const place = async (
   return id;
 };
 
-export const applyList = async (
-  trx: Transaction<Database>,
-  job: { supplierId: string; products: ListedProduct[]; kept: string[]; terms: ListTerms; now: Date },
-): Promise<AppliedList> => {
+export interface ListToApply {
+  supplierId: string;
+  products: ListedProduct[];
+  kept: string[];
+  // The ones a person said came with another code.
+  recoded: Recoded[];
+  terms: ListTerms;
+  now: Date;
+}
+
+// The code each product of before has in the new list. One that had that other code once goes by its own.
+const codeNow = (known: Existing[], { recoded, products, kept }: ListToApply): ((code: string) => string) => {
+  const own = new Set(known.map(({ code }) => code));
+  const moved = new Map(recoded.filter(({ to }) => !own.has(to)).map(({ from, to }) => [from, to]));
+  const same = sameCodes([...own], [...products.map(({ code }) => code), ...kept]);
+  return (code) => moved.get(code) ?? same(code);
+};
+
+export const applyList = async (trx: Transaction<Database>, job: ListToApply): Promise<AppliedList> => {
   const applying: Applying = {
     ...job,
     trx,
@@ -106,10 +122,7 @@ export const applyList = async (
     added: [],
   };
   const known = await existingOf(trx, job.supplierId);
-  const same = sameCodes(
-    known.map(({ code }) => code),
-    [...job.products.map(({ code }) => code), ...job.kept],
-  );
+  const same = codeNow(known, job);
   const existing = new Map(known.map((row) => [same(row.code), row]));
   const barcodes: { code: string; product_id: string }[] = [];
   for (const product of job.products) {

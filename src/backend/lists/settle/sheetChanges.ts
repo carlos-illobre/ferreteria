@@ -51,3 +51,12 @@ export const append = (target: Target, rows: (xlsx.CellObject | undefined)[][]):
 
 export const rowOf = (target: Target, r: number): (xlsx.CellObject | undefined)[] =>
   Array.from({ length: target.width }, (_, c) => cellAt(target, r, c));
+
+// A row more before that one: the ones under it move down.
+export const insert = (target: Target, before: number, cells: (xlsx.CellObject | undefined)[]): void => {
+  const { e } = xlsx.utils.decode_range(target.sheet["!ref"] as string);
+  grow(target, { rows: 1 });
+  for (let r = e.r; r >= before; r -= 1)
+    for (let c = 0; c <= e.c; c += 1) put(target, [r + 1, c], cellAt(target, r, c));
+  for (let c = 0; c <= e.c; c += 1) put(target, [before, c], cells[c]);
+};

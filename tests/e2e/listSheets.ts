@@ -22,7 +22,7 @@ export type SheetFile = string | { name: string; mimeType: string; buffer: Buffe
 // On Planillas already.
 export const sendSheet = async (page: Page, file: SheetFile): Promise<ImportAnswer> => {
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Elegir archivo" }).click();
+  await page.getByRole("button", { name: /^(Elegir|Importar) archivo$/ }).click();
   const imported = page.waitForResponse((response) => response.url().endsWith("/api/lists/import"));
   await (await chooser).setFiles(file);
   return (await (await imported).json()) as ImportAnswer;
@@ -38,6 +38,13 @@ export const settledStep = async (page: Page, sheetId: string): Promise<SheetPat
     .poll(async () => (path = await pathOf(page, sheetId)).step.kind, { timeout: 30_000 })
     .not.toMatch(/^(queued|processing)$/);
   return (path as SheetPath).step;
+};
+
+// One nobody can read: until the AI said so, its row says another thing.
+export const sendUnreadable = async (page: Page, file: SheetFile): Promise<void> => {
+  const answer = await sendSheet(page, file);
+  if (answer.kind !== "received") throw new Error(`It was ${answer.kind}.`);
+  expect((await settledStep(page, answer.path.sheetId)).kind).toBe("failed");
 };
 
 const optionFor = (
@@ -74,6 +81,8 @@ export const answerSheet = async (
   return asked;
 };
 
+const goingOn = /la estamos procesando|Se importa en|Importando la lista/;
+
 const shownAsk = async (page: Page): Promise<string | null> => {
   const ended = page.getByText("Lista importada");
   const heading = page.getByRole("heading", { level: 2 }).first();
@@ -100,9 +109,9 @@ export const answerOnScreen = async (page: Page, answers: Record<string, string>
       await touchOption(page, said, words);
       continue;
     }
-    // The AI works between two questions.
-    expect(said).toContain("la estamos procesando");
-    await expect(page.getByText(said, { exact: true })).toHaveCount(0, { timeout: 30_000 });
+    // The AI works between two questions; after the last one, it waits a little to be imported.
+    expect(said).toMatch(goingOn);
+    await expect(page.getByRole("heading", { level: 2, name: goingOn })).toHaveCount(0, { timeout: 30_000 });
   }
   return asked;
 };
@@ -114,6 +123,8 @@ export const importErpa = async (page: Page, file: SheetFile): Promise<void> => 
     await answerSheet(page, answer.path.sheetId, {
       ...{ "Cuánto cuesta": "«ListaPrecio»", "incluyen IVA": "sin IVA", "de cada unidad": "De cada unidad" },
       ...{ "ya no los vende": "Sí", "Casi todos los precios bajan": "Sí", "IVA tiene": "No" },
+      // The seed's products say no pack, and some go by a shorter name.
+      ...{ "trae otra cantidad": "Sí", "sigue siendo el mismo": "Sí", "otro código": "No" },
     });
   await page.goto("/lists");
   await page.getByText("Importaciones anteriores").waitFor();

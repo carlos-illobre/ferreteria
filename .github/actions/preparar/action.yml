@@ -1,5 +1,5 @@
 # Lo que necesita cada trabajo de «Revisión» después del checkout: pnpm, Node 22 con la caché de pnpm y las
-# dependencias exactas del lockfile. Acciones fijadas por el SHA de su commit.
+# dependencias exactas del lockfile, las de Python también. Acciones fijadas por el SHA de su commit.
 name: Preparar
 description: pnpm, Node 22 y las dependencias del lockfile.
 runs:
@@ -11,4 +11,7 @@ runs:
         node-version: 22
         cache: pnpm
     - run: pnpm install --frozen-lockfile
+      shell: bash
+    # El segundo programa que abre las planillas (ADR-0067 §5): las librerías exactas, por su hash.
+    - run: pnpm python
       shell: bash

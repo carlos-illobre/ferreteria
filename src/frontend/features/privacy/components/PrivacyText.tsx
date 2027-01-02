@@ -8,6 +8,7 @@ import { isPayrollOpen } from "@shared/roles/isPayrollOpen";
 import type { PrivacyContact } from "@shared/privacy/types";
 import { ActivityLog } from "./ActivityLog";
 import { Copies } from "./Copies";
+import { ListsRead } from "./ListsRead";
 import { PhotosRead } from "./PhotosRead";
 import { PrivacyPart } from "./PrivacyPart";
 import { Salaries } from "./Salaries";
@@ -77,6 +78,7 @@ const WhoSeesIt = ({ contact }: PrivacyTextProps): JSX.Element => (
         decís para pasarlo a texto. El sistema no recibe ni guarda ese audio.
       </li>
       <PhotosRead contact={contact} />
+      <ListsRead />
       <li>
         Si no se puede leer la lista de precios de un proveedor y se pide un lector nuevo, se publica una
         muestra anónima de esa lista: algunos productos con los números cambiados, y los nombres, teléfonos,

@@ -36,14 +36,14 @@ describe("anomalies of an import (CU-04, RF-AN-03)", reading, () => {
     shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", first));
-    await app.importSheet(sheetOf("erpa", [["L1", "Llave", 114], ...first.slice(1)]));
+    await app.importSheet(sheetOf("erpa", [["L1", "Llave acética 13 mm", 114], ...first.slice(1)]));
     expect(await anomalies(app)).toEqual([]);
     // More than half again is asked about first (RF-LP-21).
     await app.importSheet(
       sheetOf("erpa", [
-        ["L1", "Llave", 165],
-        ["L2", "Pinza", 260],
-        ["L3", "Sierra", 300],
+        ["L1", "Llave acética 13 mm", 165],
+        ["L2", "Pinza universal", 260],
+        ["L3", "Sierra copa", 300],
       ]),
     );
     expect(await anomalies(app)).toEqual([{ type: "costRise", subject: "ERPA", closed_at: null }]);

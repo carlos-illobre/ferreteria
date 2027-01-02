@@ -139,6 +139,9 @@ const readBlock = (block: RecipeBlock, reading: Reading, read: Read): void => {
 const rowCount = (rows: SeenRow[]): number =>
   new Set(rows.map(({ sheet, row, cells }) => JSON.stringify([sheet, row, cells]))).size;
 
+// RF-AN-03: the rows the file lost before anyone saw them are unread too (readBook).
+export const lostIn = (book: SheetBook): number => book.reduce((sum, { lostRows = 0 }) => sum + lostRows, 0);
+
 export const runRecipe = (recipe: Recipe, book: SheetBook, fileName: string): RecipeReading => {
   const reading = newReading(recipe, book);
   for (const [name, lookup] of Object.entries(recipe.lookups ?? {}))
@@ -147,8 +150,7 @@ export const runRecipe = (recipe: Recipe, book: SheetBook, fileName: string): Re
   const list = { supplier, isWithVat: isWithVatIn(recipe, book, fileName), products: [], unreadRows: 0 };
   const read: Read = { list, unread: [], skipped: [] };
   for (const block of recipe.blocks) readBlock(block, reading, read);
-  // RF-AN-03: the rows the file lost before anyone saw them are unread too (readBook).
-  const lostRows = book.reduce((sum, { lostRows: lost = 0 }) => sum + lost, 0);
+  const lostRows = lostIn(book);
   read.list.unreadRows = rowCount(read.unread) + lostRows;
   const tables = [...reading.accounts.tables.values()];
   const odd = tables.flatMap(oddRows);

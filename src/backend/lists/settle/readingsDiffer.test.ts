@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { inForceOfProducts, pricesOf, readAsking, talk, type Cells } from "./askingFixtures";
 import type { ReadSheet } from "../apart/jobTypes";
 import type { AskedCause } from "../question/askedCause";
-import type { Product } from "./causeTypes";
+import { isRemembered, type Product } from "./causeTypes";
 
 const head = ["Código", "Detalle", "Precio", "Contado"];
 const known = (rows: Cells, asking = {}): Product[] => readAsking(rows, asking).products;
@@ -72,6 +72,24 @@ describe("two readings that differ (RF-LP-21)", () => {
       expect(talk(list, other, ["ninguna", texts[0]]).sheet.products[0]?.[datum]).not.toBeNull();
     },
   );
+
+  it("RF-LP-21: a difference a person settled is a difference again in the next sheet: nothing of it is remembered", () => {
+    const asking = { inForce: before, second };
+    const { sheet, rulings } = talk(rows, asking, ["ninguna", "Contado"]);
+    expect(sheet.state).toBe("sure");
+    const kept = rulings.filter(isRemembered);
+    expect(kept.map(({ kind }) => kind)).toEqual(["columns"]);
+    const next = rows.map((row, at) =>
+      at ? [row[0], row[1], Number(row[2]) + 1, Number(row[3]) + 1] : row,
+    ) as Cells;
+    // Not even by whoever kept it: those rows were never seen.
+    for (const said of [kept, rulings])
+      expect(readAsking(next, asking, said)).toMatchObject({
+        state: "asks",
+        causeKinds: ["difference"],
+        differenceCount: 3,
+      });
+  });
 
   it("RF-LP-21: two readings of columns without a title differ all the same", () => {
     const nameless: Cells = [

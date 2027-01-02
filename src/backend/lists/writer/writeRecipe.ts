@@ -9,6 +9,9 @@ import { readApart } from "../apart/readApart";
 import type { Recipe } from "../recipe/recipeTypes";
 import type { Telling } from "../recipeStore";
 import { recipeGuide } from "./recipeGuide";
+import { tabNames } from "./tabNames";
+import { writerAsk, type Fault } from "./writerAsk";
+import type { WriterSample } from "./writerSample";
 import { readAnswer, writerSchema, type WriterDoubt } from "./writerAnswer";
 
 export const writerLimits = {
@@ -23,7 +26,7 @@ export interface SheetToWrite {
   kind: SheetFileKind;
   fileName: string;
   // The sheet as the AI gets it (writerSample).
-  sample: string;
+  sample: WriterSample;
   told: Telling[];
   // Why the one before does not do, if there was one.
   fault: string | null;
@@ -37,43 +40,8 @@ export type WrittenRecipe =
   // To try again later.
   | { kind: "overCap" | "noAnswer"; calls: number };
 
-const toldText = (told: Telling[]): string[] =>
-  told.length
-    ? [
-        "# Lo que ya contestó la gente de la ferretería (vale más que lo que parezca en la planilla)",
-        ...told.map(({ asked, answered }) => `- ${asked} → ${answered}`),
-      ]
-    : [];
-
-const askText = ({ sample, told }: SheetToWrite, [before, fault]: [Recipe | null, string | null]): string =>
-  [
-    "# La planilla (algunas de sus filas, con su número; los datos de contacto están cambiados)",
-    sample,
-    ...toldText(told),
-    ...(before ? ["# La receta que escribiste antes", JSON.stringify(before)] : []),
-    ...(fault ? ["# Lo que falló al usarla con la planilla entera: corregilo", fault] : []),
-  ].join("\n\n");
-
-const mostExamples = 12;
-
-const faultsOf = ({ unread, left, products }: ReadSheet): string | null => {
-  const lines = [
-    ...unread
-      .slice(0, mostExamples)
-      .map(({ sheet, row, reason }) => `- Fila ${row} de «${sheet}»: ${reason}`),
-    ...left
-      .slice(0, mostExamples)
-      .map(
-        ({ sheet, row, cells }) =>
-          `- Fila ${row} de «${sheet}», que nadie leyó: ${cells.join(" · ").slice(0, 200)}`,
-      ),
-  ];
-  if (!lines.length) return null;
-  const totals = `Leyó ${products.length} productos; ${unread.length} filas no se pudieron leer y ${left.length} quedaron afuera.`;
-  return [totals, "Las que no son productos, o no tienen precio de verdad, están bien así:", ...lines].join(
-    "\n",
-  );
-};
+const faultOf = (sheet: ReadSheet): Fault | null =>
+  sheet.unread.length + sheet.left.length > 0 ? sheet : null;
 
 const whyNot = (answer: SheetJobAnswer): string =>
   (answer.kind === "none" && answer.fault) || "No se pudo leer.";
@@ -82,17 +50,25 @@ const whyNot = (answer: SheetJobAnswer): string =>
 const tryOut = async (
   { bytes, kind, fileName }: SheetToWrite,
   recipe: Recipe,
-): Promise<{ isReading: boolean; fault: string | null }> => {
+): Promise<{ isReading: boolean; fault: Fault | null }> => {
   const draft = { id: null, formatId: "draft", recipe, second: recipe, rulings: [] };
-  const input = { fileName, recipes: [draft], inForce: {}, rulings: [], isByReader: false, isDraft: true };
+  const input = {
+    fileName,
+    recipes: [draft],
+    inForce: {},
+    rulings: [],
+    isByReader: false,
+    isDraft: true,
+    other: null,
+  };
   const answer = await readApart(bytes, kind, input);
   if (answer.kind !== "read") return { isReading: false, fault: whyNot(answer) };
-  return { isReading: true, fault: faultsOf(answer.sheet) };
+  return { isReading: true, fault: faultOf(answer.sheet) };
 };
 
 interface Trying {
   before: Recipe | null;
-  fault: string | null;
+  fault: Fault | null;
   // The last one that reads something.
   good: { recipe: Recipe; doubts: WriterDoubt[] } | null;
 }
@@ -118,10 +94,11 @@ const tryOnce = async (
   writer: WriterInUse,
   [sheet, trying]: [SheetToWrite, Trying],
 ): Promise<Ended | null> => {
-  const text = askText(sheet, [trying.before, trying.fault]);
+  const { sample, told } = sheet;
+  const text = writerAsk({ sample, told, before: trying.before, fault: trying.fault });
   const said = await askWriter(run, writer, { rules: recipeGuide, text, schema: writerSchema });
   if (said.kind !== "answered") return goodOr(trying, { kind: said.kind });
-  const answer = readAnswer(said.output);
+  const answer = readAnswer(said.output, tabNames(sample.tabs));
   if (answer.kind === "cannot") return answer;
   if (answer.kind === "wrong") {
     trying.fault = answer.fault;

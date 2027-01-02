@@ -18,8 +18,7 @@ export const github = (state: string, commentStatus = 201): Mock<typeof fetch> =
 };
 
 // The deploy, the next day: the start, then what it left for once the server listens.
-export const started = async (app: ListsApp): Promise<ListsData> => {
-  const next = "2026-12-17T15:00:00.000Z";
+export const started = async (app: ListsApp, next = "2026-12-17T15:00:00.000Z"): Promise<ListsData> => {
   app.setNow(next);
   await onStart({ db: app.db, filesDir: app.filesDir, clock: () => new Date(next) }).then((later) => later());
   return (await app.request("/api/lists/lists")).json() as Promise<ListsData>;

@@ -3,10 +3,17 @@
 // the same questions as any other.
 import type { SheetBook } from "@backend/app/readBook";
 import type { ParsedList, ProductPlace } from "../parsedList";
+import { lostIn } from "../recipe/runRecipe";
 import { foldCell } from "../recipe/foldText";
 import type { RecipeReading } from "../recipe/runRecipe";
+import { readerLeft, type KnownFormat } from "./readerAccounts";
 import type { SeenBook, SeenCell } from "../seen/seenBook";
 import { showsAmount, showsCode } from "../seen/shownDatum";
+
+interface Seen {
+  book: SheetBook;
+  seen: SeenBook;
+}
 
 type Product = ParsedList["products"][number];
 
@@ -44,7 +51,18 @@ const placeIn = (seen: SeenBook, product: Product, row: number): ProductPlace | 
   };
 };
 
-export const byReader = (book: SheetBook, seen: SeenBook, list: ParsedList): RecipeReading => {
+// Of each tab, the rows with the code of one of its products.
+const rowsOf = (products: Product[], rows: Map<string, number[]>): Map<string, Set<number>> => {
+  const found = new Map<string, Set<number>>();
+  for (const { sheet, code } of products) {
+    const own = found.get(sheet) ?? new Set<number>();
+    for (const row of rows.get(`${sheet} ${foldCell(code)}`) ?? []) own.add(row);
+    found.set(sheet, own);
+  }
+  return found;
+};
+
+export const byReader = ({ book, seen }: Seen, list: ParsedList, format: KnownFormat): RecipeReading => {
   const rows = rowsByText(book);
   const products = list.products.map((product) => {
     const own = rows.get(`${product.sheet} ${foldCell(product.code)}`) ?? [];
@@ -53,6 +71,7 @@ export const byReader = (book: SheetBook, seen: SeenBook, list: ParsedList): Rec
   });
   return {
     list: { ...list, products },
-    ...{ unread: [], skipped: [], left: [], leftColumns: [], odd: [], tables: [], lostRows: 0 },
+    ...readerLeft(book, format, rowsOf(products, rows)),
+    ...{ unread: [], skipped: [], lostRows: lostIn(book) },
   };
 };

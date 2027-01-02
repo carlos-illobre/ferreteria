@@ -125,7 +125,7 @@ depende de él.
 - **RNF-21** `[OK]` Las preferencias de Configuración se guardan **por usuario**, en el servidor (RF-CF-01).
 - **RNF-22** `[OK]` Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se pueden mandar
   al proveedor de IA, también con una cuenta gratis que las use para mejorar sus productos (ADR-0034 §7). Pueden llevar
-  nombres y CUIT de clientes y proveedores: al elegir el modelo se advierte lo de la cuenta gratis, una sola vez, y Privacidad lo dice todo. Datos personales: solo clientes (nombre, CUIT, deuda) y correos de los usuarios,
+  nombres y CUIT de clientes y proveedores: al elegir el modelo se advierte lo de la cuenta gratis, una sola vez, y Privacidad lo dice todo. De la lista de un proveedor va una parte, sin contactos, para aprender a leerla (ADR-0067 §8). Datos personales: solo clientes (nombre, CUIT, deuda) y correos de los usuarios,
   guardados en el servidor propio.
 - **RNF-29** `[OK]` **Lo que queda en el navegador:** al «Salir», desde cualquiera de sus botones, se borran del navegador la venta en curso
   (con su cliente y su deuda) y la copia del catálogo del dispositivo (con costos y stock); la sesión siguiente

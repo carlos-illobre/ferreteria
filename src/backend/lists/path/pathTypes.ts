@@ -32,7 +32,10 @@ export interface PathWork {
   readAs: string | null;
   // What the AI could not know, still to ask.
   doubts: WriterDoubt[];
-  isOlderSure: boolean;
+  // The import in force when a person said yes to this older one: it is only for that one. Null: nobody did.
+  olderSureOf: string | null;
+  // The import in force when it was last read: another one, and what was said comparing with it is asked again.
+  against: string | null;
   isByReader: boolean;
   // Answers asked to the AI for it, and why the last recipe does not do.
   calls: number;
@@ -40,6 +43,8 @@ export interface PathWork {
   // What its file has, and the formats it may be of when there are two.
   sizes: SheetSizes;
   twoFormats: string[];
+  // The second program could not open it: the next start tries again, it may have it by then.
+  isUnopened: boolean;
   // Who said «No sé» to the question it has.
   unknownBy: string | null;
 }
@@ -47,8 +52,10 @@ export interface PathWork {
 export const newWork = (): PathWork => ({
   ...{ rulings: [], told: [], draft: null, redoOf: null, supplier: null, readAs: null, doubts: [] },
   ...{
-    isOlderSure: false,
+    olderSureOf: null,
+    against: null,
     isByReader: false,
+    isUnopened: false,
     calls: 0,
     fault: null,
     unknownBy: null,

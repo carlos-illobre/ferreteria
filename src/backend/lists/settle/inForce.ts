@@ -3,8 +3,11 @@ export interface InForceProduct {
   code: string;
   name: string;
   brand: string | null;
+  barcodes: string[];
   priceE4: number;
   suggestedE4: number | null;
+  offerE4: number | null;
+  unitsPerPack: number | null;
   // null: the general one.
   vatRateE2: number | null;
   // Where it was in its sheet; null: imported before this was kept.
@@ -13,6 +16,10 @@ export interface InForceProduct {
 }
 
 export interface InForce {
+  // Of its import: another one is another list.
+  importId: string;
+  // When its sheet was uploaded; the import's moment, if its sheet is not kept.
+  uploadedAt: string;
   // The day its file says, and when it was imported.
   day: string | null;
   importedAt: string;
