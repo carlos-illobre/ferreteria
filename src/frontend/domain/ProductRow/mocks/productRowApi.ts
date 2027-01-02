@@ -53,7 +53,7 @@ export const reportPrice: (report: ReportPrice, key: string) => Promise<PriceDou
   productId,
   note = null,
 }) => {
-  const doubt = doubts.get(productId) ?? { by: "Vos", when: "Hoy, 10:04", note };
+  const doubt = doubts.get(productId) ?? { by: "Usuario de prueba", when: "Hoy, 10:04", note };
   doubts.set(productId, doubt);
   return doubt;
 };

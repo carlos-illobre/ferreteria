@@ -82,7 +82,7 @@ describe("«Está mal» (RF-LP-24)", () => {
     expect(store.note.value).toBeNull();
     expect(onDoubt).toHaveBeenLastCalledWith(true);
     const { doubt } = rowIn(store);
-    expect(doubt && doubtText(doubt)).toBe("Lo avisó Vos, hoy, 10:04: «Vino a $ 8.400»");
+    expect(doubt && doubtText(doubt)).toBe("Lo avisó Usuario de prueba, hoy, 10:04: «Vino a $ 8.400»");
     store.settle("right");
     await settled(store);
     expect(rowIn(store).doubt).toBeNull();
