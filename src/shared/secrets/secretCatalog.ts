@@ -61,6 +61,21 @@ export const secretCatalog = declareSecrets({
     stops: "las fotos no se leen y los datos se cargan a mano",
     maxLength: 255,
   },
+  // ADR-0067 §9: the ones of the AI that writes how a new supplier's list is read: each task has its own keys.
+  recipeClaudeKey: {
+    file: "recipe-claude-key",
+    env: null,
+    name: "la clave de Anthropic de las listas de proveedores",
+    stops: "las planillas con un formato nuevo quedan esperando",
+    maxLength: 255,
+  },
+  recipeGeminiKey: {
+    file: "recipe-gemini-key",
+    env: null,
+    name: "la clave de Google de las listas de proveedores",
+    stops: "las planillas con un formato nuevo quedan esperando",
+    maxLength: 255,
+  },
 });
 
 export type SecretId = keyof typeof secretCatalog;

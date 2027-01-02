@@ -15,6 +15,9 @@ const fallbackEnv = {
   // ADR-0034 §1: the keys of the AI that may read the photos.
   "photo-gemini-key": null,
   "photo-claude-key": null,
+  // ADR-0067 §9: the keys of the AI that writes the recipes of the suppliers' lists.
+  "recipe-claude-key": null,
+  "recipe-gemini-key": null,
   // ADR-0062 §2: the business Gmail, its project's secret and its permission to send.
   "mail-client-secret": null,
   "mail-token": null,

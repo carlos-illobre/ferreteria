@@ -105,7 +105,7 @@ it.each<[string, AiAnswer, string, number]>([
 });
 
 describe("the test of its key (ADR-0049 §3.5)", () => {
-  const access = { key: aiKeyMadeUp, model: haiku.model };
+  const access = { key: aiKeyMadeUp, model: haiku.model, thinking: "medium" } as const;
 
   it("ADR-0049 §3.5: taken; only text goes, with the schema of a page", async () => {
     expect(await claude.testKey(access)).toBeNull();

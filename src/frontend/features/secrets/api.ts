@@ -9,6 +9,7 @@ import type {
   DeleteSecret,
   SaveAiModel,
   SaveIssuesRepo,
+  SaveRecipeModel,
   SaveSecret,
   SaveSecretAnswer,
   SecretsData,
@@ -34,6 +35,10 @@ export const saveIssuesRepo = (sent: SaveIssuesRepo, key: string): Promise<SaveS
 // ADR-0034 §1: neither is the model; tried with the key in use first.
 export const saveAiModel = (sent: SaveAiModel, key: string): Promise<SaveSecretAnswer> =>
   http.post("/api/secrets/model", sent, key);
+
+// ADR-0067 §9: the one of the suppliers' lists, the same way.
+export const saveRecipeModel = (sent: SaveRecipeModel, key: string): Promise<SaveSecretAnswer> =>
+  http.post("/api/secrets/recipeModel", sent, key);
 
 // RF-CF-27: how many anomalies are open now that a key changed, for the menu: the one of a key about to expire closes with it.
 export const getOpenAnomalyCount = async (): Promise<number> =>

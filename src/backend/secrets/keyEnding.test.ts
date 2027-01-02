@@ -27,7 +27,9 @@ afterEach(() => {
 
 const screen = async (app: TestApp): Promise<string> => (await app.request("/api/secrets/secrets")).text();
 const endings = async (app: TestApp): Promise<(string | undefined)[]> =>
-  (JSON.parse(await screen(app)) as SecretsData).secrets.map(({ ending }) => ending);
+  (JSON.parse(await screen(app)) as SecretsData).secrets
+    .filter(({ id }) => !id.startsWith("recipe"))
+    .map(({ ending }) => ending);
 const send = async (app: TestApp, path: string, body: object): Promise<string> =>
   (await app.request(`/api/secrets/${path}`, postJson(body))).text();
 

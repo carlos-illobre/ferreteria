@@ -3,7 +3,8 @@ import { countText } from "@modules/es-ar/shared/countText";
 import type { AiHour, AiPeriod, ReadingFailure } from "@shared/reading/aiFigures";
 import { enoughAttempts } from "@shared/reading/aiFigures";
 import { aiProviderOf, type AiModelId } from "@shared/reading/aiModels";
-import { aiCostUsdE6, mostTokens } from "@shared/reading/aiPrice";
+import { recipeModels, type RecipeModelId } from "@shared/reading/recipeModels";
+import { aiCostUsdE6, mostRecipeTokens, mostTokens } from "@shared/reading/aiPrice";
 import { shopTime } from "@shared/shopHours/shopTime";
 
 export const failureNames: Record<ReadingFailure, string> = {
@@ -40,10 +41,18 @@ export const photoFacts = ({ photos, unread, retried, saved, corrected }: AiPeri
 export const hourText = ({ attempts, failed }: AiHour): string =>
   attempts === 0 ? "Sin fotos" : `${failedShare({ attempts, failed })} % · ${failed} de ${attempts}`;
 
+// Whole cents, never less than it.
+const centsText = (usdE6: number): string => (Math.ceil(usdE6 / 10_000) / 100).toFixed(2).replace(".", ",");
+
 // ADR-0034 §6: the most a photo may cost, in whole cents and never less than it. What is charged is by tokens, a word that
 // says nothing to whoever chooses.
 export const aiPriceText = (model: AiModelId, now: Date): string => {
-  const cents = Math.ceil(aiCostUsdE6({ model, today: shopTime.dayOf(now) }, mostTokens) / 10_000);
   const isMaybeFree = aiProviderOf(model).free !== null;
-  return `Cada foto cuesta hasta US$ ${(cents / 100).toFixed(2).replace(".", ",")}${isMaybeFree ? ", si la cuenta es paga" : ""}.`;
+  return `Cada foto cuesta hasta US$ ${centsText(aiCostUsdE6({ model, today: shopTime.dayOf(now) }, mostTokens))}${isMaybeFree ? ", si la cuenta es paga" : ""}.`;
+};
+
+// ADR-0067 §9: two readers at least, and each answer again if something is missing.
+export const recipePriceText = (model: RecipeModelId, now: Date): string => {
+  const most = aiCostUsdE6({ model, today: shopTime.dayOf(now) }, mostRecipeTokens);
+  return `Solo se usa con un formato de planilla nuevo. Cada respuesta de ${recipeModels[model].name} cuesta hasta US$ ${centsText(most)}; un formato lleva dos o más.`;
 };

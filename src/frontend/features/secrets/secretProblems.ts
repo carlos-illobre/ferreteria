@@ -4,7 +4,7 @@ import type { FormProblem } from "@modules/ui-kit/client/ui/FormCheck/formProble
 import { issuesRepoSchema } from "@shared/admin/schemas";
 import { mailClientIdSchema } from "@shared/mail/schemas";
 import type { AiModelId } from "@shared/reading/aiModels";
-import type { AiChosen } from "@shared/secrets/types";
+import type { RecipeModelId } from "@shared/reading/recipeModels";
 
 export const secretBoxes = {
   ...{ key: "secret-value", repo: "issues-repo", model: "ai-model" },
@@ -23,7 +23,10 @@ export const repoProblems = (typed: string, now: string | null): FormProblem[] =
   return repo === now ? [{ ...box, line: "Es el mismo que ya está." }] : [];
 };
 
-export const aiModelProblems = (model: AiModelId, now: AiChosen | null): FormProblem[] =>
+export const aiModelProblems = (
+  model: AiModelId | RecipeModelId,
+  now: { model: string } | null,
+): FormProblem[] =>
   model === now?.model
     ? [{ id: secretBoxes.model, name: "el modelo", line: "Es el mismo que ya está." }]
     : [];

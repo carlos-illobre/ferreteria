@@ -12,6 +12,7 @@ import { getSecrets } from "./api";
 import { AiCard } from "./components/AiCard";
 import { AiFiguresCard } from "./components/AiFiguresCard";
 import { CareCard } from "./components/CareCard";
+import { RecipeAiCard } from "./components/RecipeAiCard";
 import { RecentChanges } from "./components/RecentChanges";
 import { SecretsCard } from "./components/SecretsCard";
 import { SecretWindows } from "./components/SecretWindows";
@@ -50,6 +51,12 @@ const Keys = (): JSX.Element => {
         onDelete={onDelete}
       />
       {data.ai && <AiFiguresCard ai={data.ai} />}
+      <RecipeAiCard
+        data={data}
+        onModel={() => void store.ask({ kind: "recipeModel" })}
+        onLoad={onLoad}
+        onDelete={onDelete}
+      />
     </>
   );
 };

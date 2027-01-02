@@ -4,6 +4,7 @@
 // one of them is enough. A file no row names is nobody's. RF-EM-07: whoever sent a report sees its captures without any
 // permission.
 import type { Kysely } from "kysely";
+import type { DocumentKind } from "@shared/reading/types";
 import type { Database } from "@backend/db/schema";
 import { readerPermissions } from "@backend/reading/readerPermissions";
 import type { PermissionId } from "@modules/access/shared/types";
@@ -67,6 +68,9 @@ const imageOwners = (db: Kysely<Database>, hash: string): Promise<Owner[]>[] => 
     .selectFrom("ai_reading")
     .select("kind")
     .where("file_hash", "=", hash)
+    // That one never has a photo.
+    .where("kind", "!=", "listRecipe")
+    .$narrowType<{ kind: DocumentKind }>()
     .execute()
     .then((rows) => rows.map(({ kind }) => ({ readers: [readerPermissions[kind]], isCatalogImage: false }))),
 ];

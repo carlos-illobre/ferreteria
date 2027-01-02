@@ -35,4 +35,11 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
     icon: "scan-text",
     tone: "plain",
   },
+  {
+    id: "secrets.recipeModelSaved",
+    text: () => "Eligió el modelo de IA para las listas de proveedores nuevas",
+    group: "Claves de servicios",
+    icon: "sparkles",
+    tone: "plain",
+  },
 ];

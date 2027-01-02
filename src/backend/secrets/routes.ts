@@ -1,7 +1,7 @@
 // Claves de servicios, with a session (P-23, RF-CF-16, ADR-0049 §3; permisos.md secrets.manage, exclusive and with
 // confirm, RF-US-29): the state of each secret (never its value, but the ending of a photo key) and its notices; loading or replacing one, tested
 // first; deleting one; and the GitHub project of the requests, which decides where the GitHub key's power goes
-// (S3 SRV-2), tested with the key in use; and so the AI model (ADR-0034 §1). «prepare» only asks to confirm who acts before the value leaves the
+// (S3 SRV-2), tested with the key in use; and so the AI models (ADR-0034 §1, ADR-0067 §9). «prepare» only asks to confirm who acts before the value leaves the
 // device: the request layer keeps an action that waits for the confirmation in the tab, and a value must never be
 // kept there (§3.1, «Lo que se pierde»). It changes nothing, so it has no audit of its own: the save it prepares has.
 import { Hono } from "hono";
@@ -10,6 +10,7 @@ import {
   deleteSecretSchema,
   saveAiModelSchema,
   saveIssuesRepoSchema,
+  saveRecipeModelSchema,
   saveSecretSchema,
 } from "@shared/secrets/schemas";
 import { securityLimits } from "@shared/security/securityLimits";
@@ -20,6 +21,7 @@ import { audit } from "@backend/app/audit";
 import { loadSecret } from "./loadSecret";
 import { removeSecret } from "./removeSecret";
 import { saveAiModel } from "./saveAiModel";
+import { saveRecipeModel } from "./saveRecipeModel";
 import { saveIssuesRepo } from "./saveIssuesRepo";
 import { secretsScreenOf } from "./secretsScreenOf";
 
@@ -48,4 +50,11 @@ export const routes = new Hono<AppEnv>()
     audit("secrets.modelSaved", { edits: ["public_setting"] }),
     accountCap(keyTests),
     async (c) => c.json(await saveAiModel(c, await validBody(c, saveAiModelSchema))),
+  )
+  .post(
+    "/recipeModel",
+    allow("secrets.manage"),
+    audit("secrets.recipeModelSaved", { edits: ["public_setting"] }),
+    accountCap(keyTests),
+    async (c) => c.json(await saveRecipeModel(c, await validBody(c, saveRecipeModelSchema))),
   );

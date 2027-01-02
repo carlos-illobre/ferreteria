@@ -117,12 +117,10 @@ it("RF-GE-08: «Reintentar» with the same photo reads it once the cap is raised
 
 it("RF-GE-10: a photo read says so, though its key was deleted meanwhile", async () => {
   const app = await capped(1000, flashLite);
-  vi.spyOn(gemini, "reader").mockImplementationOnce(() => ({
-    read: async () => {
-      await writeSecret(secretsDirOf(app.filesDir), "photo-gemini-key", "");
-      return { output: inventedDocuments.receipt, costUsdE6: 0 };
-    },
-  }));
+  vi.spyOn(gemini, "answering").mockImplementationOnce(() => async () => {
+    await writeSecret(secretsDirOf(app.filesDir), "photo-gemini-key", "");
+    return { output: inventedDocuments.receipt, costUsdE6: 0 };
+  });
   const answer = await (await app.read(webpPhoto(1))).json();
   expect(answer).toMatchObject({ document: inventedDocuments.receipt, spend: "ok" });
   // The next one finds no key.

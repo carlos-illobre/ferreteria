@@ -17,7 +17,9 @@ export interface SecretLook {
   refusals: Partial<Record<SecretRefusal, string>>;
 }
 
-export const secretLooks: Record<SecretId, SecretLook> = {
+const waiting = "Sin ella las planillas con un formato nuevo quedan esperando.";
+
+const looks: Record<Exclude<SecretId, "recipeGeminiKey" | "recipeClaudeKey">, SecretLook> = {
   githubIssuesToken: {
     name: "Pedidos de lectores",
     use: "La clave de GitHub con la que la aplicación anota los pedidos de lector de planillas nuevas.",
@@ -71,4 +73,11 @@ export const secretLooks: Record<SecretId, SecretLook> = {
         "Anthropic no contestó la prueba: puede estar saturado o cortado. Probá de nuevo en un rato. No se guardó.",
     },
   },
+};
+
+// ADR-0067 §9: each task has its own key; what its provider may say of it is the same.
+export const secretLooks: Record<SecretId, SecretLook> = {
+  ...looks,
+  recipeClaudeKey: { ...looks.photoClaudeKey, without: waiting },
+  recipeGeminiKey: { ...looks.photoGeminiKey, without: waiting },
 };

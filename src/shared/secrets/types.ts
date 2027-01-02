@@ -5,10 +5,12 @@ import type { PermissionNotice } from "../notices/types";
 import type { SecretId } from "./secretCatalog";
 import type { AiFigures } from "../reading/aiFigures";
 import type { AiModelId } from "../reading/aiModels";
+import type { RecipeModelId } from "../reading/recipeModels";
 import type {
   deleteSecretSchema,
   saveAiModelSchema,
   saveIssuesRepoSchema,
+  saveRecipeModelSchema,
   saveSecretSchema,
 } from "./schemas";
 
@@ -46,6 +48,8 @@ export interface SecretsData {
   secrets: SecretShown[];
   issuesRepo: string | null;
   ai: AiChosen | null;
+  // ADR-0067 §9: the model that writes the recipes of the suppliers' lists; null, none chosen.
+  recipeModel: RecipeModelId | null;
   notices: PermissionNotice[];
 }
 
@@ -80,3 +84,5 @@ export type DeleteSecret = InferOutput<typeof deleteSecretSchema>;
 export type SaveIssuesRepo = InferOutput<typeof saveIssuesRepoSchema>;
 
 export type SaveAiModel = InferOutput<typeof saveAiModelSchema>;
+
+export type SaveRecipeModel = InferOutput<typeof saveRecipeModelSchema>;

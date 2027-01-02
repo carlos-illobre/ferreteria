@@ -1,28 +1,35 @@
 // ADR-0034 §2: what each provider's adapter has: its reader of photos and the test of its key, both with fetch and no SDK, asking
 // the same of any (documentAsks.ts); and what they share: asking without ever letting the key out, and reading JSON.
-import type { AiModelId } from "@shared/reading/aiModels";
-import { mostTokens } from "@shared/reading/aiPrice";
+import type { AiModel } from "@shared/reading/aiModels";
+import { mostTokens, type AnyModelId } from "@shared/reading/aiPrice";
 import { secretSettings } from "@shared/secrets/secretSettings";
 import type { SecretRefusal } from "@shared/secrets/types";
 import { documentAsks, type JsonSchema } from "./documentAsks";
-import type { Reader } from "./reader";
+import type { ReaderAnswer, ReadingFollow } from "./reader";
 import { ReadingFault } from "./readingFault";
 
 export interface AiAccess {
   key: string;
-  model: AiModelId;
+  model: AnyModelId;
+  // How much it thinks first.
+  thinking: AiModel["thinking"];
 }
 
 export interface AiAsk {
   rules: string;
+  // The most it may write; absent, a photo's.
+  mostOutput?: number;
   // The photo, WebP in base64; without one, only the text goes (the test of a key).
   photo: string | null;
   text: string;
   schema: JsonSchema;
 }
 
+// Any ask, answered as it is written: a photo's or, for the lists' recipes, only text.
+export type Answering = (ask: AiAsk, follow: ReadingFollow) => Promise<ReaderAnswer>;
+
 export interface AiAdapter {
-  reader: (use: AiAccess & { today: string }) => Reader;
+  answering: (use: AiAccess & { today: string }) => Answering;
   testKey: (access: AiAccess) => Promise<SecretRefusal | null>;
 }
 
