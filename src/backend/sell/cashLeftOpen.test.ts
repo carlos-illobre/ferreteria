@@ -15,7 +15,7 @@ describe("a day left open", () => {
     await sell(2000);
     expect(await day(monday)).toMatchObject({
       close: null,
-      uncounted: { time: "18:42", hasSale: true, expected: 9000, late: null },
+      uncounted: { time: "18:42", closedWith: "sale", expected: 9000, late: null },
     });
     const kept = await app.db
       .selectFrom("cash_expected")
@@ -52,7 +52,7 @@ describe("a day left open", () => {
           facts: [
             ["Se abrió", "mar\u00a022/12\u00a009:12"],
             ["Con la venta", "$ 2.000"],
-            ["Cambio", "$ 1.000"],
+            ["Cambio al abrirse", "$ 1.000"],
           ],
         },
       },
@@ -93,7 +93,7 @@ describe("a day left open", () => {
     await sell(2000);
     expect((await day(monday)).uncounted).toEqual({
       time: "18:50",
-      hasSale: true,
+      closedWith: "sale",
       expected: 11_000,
       late: null,
     });
@@ -110,14 +110,14 @@ describe("a day left open", () => {
     await sell(2000);
     expect((await day(monday)).uncounted).toEqual({
       time: "08:30",
-      hasSale: false,
+      closedWith: "none",
       expected: 500,
       late: null,
     });
     // Voided, its cash register stays as it opened.
     expect(await day(tuesday)).toMatchObject({
       opening: { time: "11:00" },
-      uncounted: { time: "11:00", hasSale: true, expected: 500 },
+      uncounted: { time: "11:00", closedWith: "sale", expected: 500 },
     });
   });
 

@@ -42,7 +42,13 @@ export const CashBoxHead = (): JSX.Element => {
       </div>
     );
   if (close) return <Closed />;
-  if (uncounted) return <ClosedAlone />;
+  if (uncounted)
+    return (
+      <>
+        <ClosedAlone />
+        <OpenedAlone />
+      </>
+    );
   const change = `cambio ${formatMoney(opening.change).replace(" ", "\u00a0")}`;
   return (
     <>

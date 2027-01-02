@@ -84,10 +84,14 @@ describe("one that opened by itself (RF-VE-13)", () => {
   it("RF-VE-13: its change corrected closes the window and shows what the server kept", async () => {
     const store = await loaded();
     store.layer.value = { kind: "change" };
-    vi.mocked(api.saveChange).mockResolvedValueOnce({ ...alone, change: 12000 });
+    vi.mocked(api.saveChange).mockResolvedValueOnce({
+      ...{ opening: { ...alone, change: 12000 }, close: null },
+      uncounted: { time: "18:42", closedWith: "sale", expected: 12_000, late: null },
+    });
     await store.correctChange(12000);
     expect(api.saveChange).toHaveBeenCalledWith({ day: "2026-12-11", change: 12000 }, expect.any(String));
     expect([store.layer.value, store.day.value.opening?.change]).toEqual([null, 12000]);
+    expect(store.day.value.uncounted?.expected).toBe(12_000);
     expect(lastToast()?.text).toBe("Cambio corregido: $ 12.000");
   });
 

@@ -1,6 +1,7 @@
 // CU-03, RF-AN-01..03: how each type of anomaly shows on Anomalías, built from what the use case that opened it
 // stored (anomaly.data). Data that does not have the expected shape still shows: its title and what it is about.
 import * as v from "valibot";
+import type { UncountedCash } from "@backend/app/uncountedCash";
 import type { Anomaly, AnomalyDetail, ComparedValue } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
 import type { SaleUnit } from "@shared/sell/types";
@@ -20,6 +21,8 @@ export interface LookFacts {
   products: Map<string, ProductFacts>;
   // RF-LP-02: the parser asked for each sheet, by the sheet's id.
   requests: Map<string, ParserRequest>;
+  // RF-VE-09: the cash registers that closed by themselves, by day, as they are now.
+  cash: Map<string, UncountedCash>;
   // Who did it (their email, or Ferrebress), how many times and on which day («hoy», «el 14/12»): RF-AN-06.
   who: string;
   times: number;

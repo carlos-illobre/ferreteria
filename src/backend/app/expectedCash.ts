@@ -15,13 +15,19 @@ export interface ExpectedCash {
   expected_cents: number;
 }
 
-// change, in pesos.
+const writtenAfter = async (trx: Transaction<Database>, day: string, until: string): Promise<Set<string>> => {
+  const sales = trx.selectFrom("sale").select("id").where("day", "=", day).where("created_at", ">", until);
+  return new Set((await sales.execute()).map(({ id }) => id));
+};
+
+// change, in pesos; until, only what was written by then.
 export const expectedCash = async (
   trx: Transaction<Database>,
-  day: string,
-  change: number,
+  { day, change, until }: { day: string; change: number; until?: string },
 ): Promise<ExpectedCash[]> => {
-  const found = { sales: await daySales(trx, day), moves: await cashMoves(trx, day) };
+  const later = until ? await writtenAfter(trx, day, until) : new Set<string>();
+  const sales = (await daySales(trx, day)).filter(({ id }) => !later.has(id));
+  const found = { sales, moves: await cashMoves(trx, day) };
   return countedMethods.map((method) => ({
     day,
     payment_method: method,

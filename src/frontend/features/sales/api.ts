@@ -9,6 +9,7 @@ import type {
   CashOpening,
   ChangeOpening,
   CloseCash,
+  DayCash,
   DaySale,
   NotebookLine,
   NotebookPage,
@@ -44,7 +45,7 @@ export const saveReturn = (body: ReturnSale, key: string): Promise<DaySale> =>
 export const saveOpening = (body: OpenCash, key: string): Promise<CashOpening> =>
   http.post("/api/sales/open", body, key);
 
-export const saveChange = (body: ChangeOpening, key: string): Promise<CashOpening> =>
+export const saveChange = (body: ChangeOpening, key: string): Promise<DayCash> =>
   http.post("/api/sales/changeOpening", body, key);
 
 // RF-VE-13: another device sold, which may have opened or closed the cash register. Also when the channel was cut meanwhile.

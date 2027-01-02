@@ -83,12 +83,20 @@ export interface CashClose {
 
 // RF-VE-09: the day closed by itself and nobody counted the money, so nobody knows whether it matched.
 export interface CashUncounted {
-  // When: the last sale of the day; without one (hasSale false), when it was opened.
+  // When: the last sale of the day; without one, when it was opened.
   time: string;
-  hasSale: boolean;
+  // «paper»: its sales were all loaded from paper on another day, without a time.
+  closedWith: "sale" | "paper" | "none";
   // What there should have been then, in all.
   expected: number;
   late: LateSales | null;
+}
+
+// How the cash register of a day is: what correcting its change answers, since what there should be moves with it.
+export interface DayCash {
+  opening: CashOpening | null;
+  close: CashClose | null;
+  uncounted: CashUncounted | null;
 }
 
 export interface MethodAmount {

@@ -38,7 +38,7 @@ export const auditTypes: AuditTypeDeclaration[] = [
   {
     id: "sales.cashChangeCorrected",
     text: onCash("Corrigió el cambio de"),
-    ...{ group, icon: "pencil", tone: "plain" },
+    ...{ group, icon: "piggy-bank", tone: "plain" },
   },
   { id: "sales.cashClosed", text: onCash("Cerró"), group, icon: "lock", tone: "plain" },
   { id: "sales.cashReopened", text: onCash("Volvió a abrir"), group, icon: "history", tone: "plain" },

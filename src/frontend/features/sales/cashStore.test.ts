@@ -14,9 +14,6 @@ const navigate = vi.fn();
 vi.mock("@lib/router/useNavigate", () => ({ useNavigate: () => navigate }));
 resetEachTest();
 
-const undo = (): void => lastToast()?.onUndo?.();
-const retry = async (): Promise<boolean | undefined> => lastToast()?.failure?.onRetry();
-
 describe("closing it (RF-VE-09)", () => {
   it("RF-VE-09: expected by method, the sample count and its differences as typed", async () => {
     const store = await loaded();
@@ -106,25 +103,6 @@ describe("closing it (RF-VE-09)", () => {
       expect([await retried, store.layer.value]).toEqual([true, null]);
     },
   );
-
-  it("RNF-08: «Deshacer» leaves it open again and the server is told", async () => {
-    const store = await loaded();
-    store.closeCash({ time: "19:05", by: "x", differences: [], late: null }, () => undefined);
-    lastToast()?.onUndo?.();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(store.day.value.close).toBeNull();
-    expect(api.reopenCash).toHaveBeenCalledWith("2026-12-11", expect.any(String));
-  });
-
-  it.each(failures)("RF-GE-05: the server not told (%s), «Reintentar» tells it", async (kind) => {
-    const store = await loaded();
-    vi.mocked(api.reopenCash).mockRejectedValueOnce(httpFailure(kind));
-    store.closeCash({ time: "19:05", by: "x", differences: [], late: null }, () => undefined);
-    undo();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(lastToast()?.text).toBe("No se pudo volver a abrir la caja");
-    expect(await retry()).toBe(true);
-  });
 });
 
 describe("«Ver el cierre»", () => {

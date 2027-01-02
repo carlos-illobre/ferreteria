@@ -31,7 +31,7 @@ const openRegister = async (trx: Transaction<Database>, day: string): Promise<nu
 
 // Expected and counted in cents, by method; a method not counted counts as nothing.
 const countRows = async (trx: Transaction<Database>, { day, counted }: CloseCash, change: number) =>
-  (await expectedCash(trx, day, change)).map((row) => ({
+  (await expectedCash(trx, { day, change })).map((row) => ({
     ...row,
     counted_cents: toCents(
       counted.find(({ paymentMethod }) => paymentMethod === row.payment_method)?.amount ?? 0,

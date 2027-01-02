@@ -5,7 +5,6 @@ import * as v from "valibot";
 import { declareKind } from "@modules/anomalies/shared/declareKind";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { businessKind } from "./businessKind";
-import { sumBy } from "../../arrays/sumBy";
 
 const caseSchema = v.object({
   // The cash register's.
@@ -24,15 +23,9 @@ export const cashAnomalyKinds = {
   cashAutoClosed: declareKind({
     ...businessKind,
     id: "cashAutoClosed",
-    data: v.object({
-      ...caseSchema.entries,
-      closedAt: v.string(),
-      // Without any sale, at the moment it was opened.
-      hasSale: v.boolean(),
-      expected: v.array(v.object({ method: v.string(), amount: v.number() })),
-    }),
+    // What there should have been is read from the cash register: it moves while nobody counts it (backend/app/uncountedCash.ts).
+    data: v.object({ ...caseSchema.entries, closedAt: v.string() }),
     title: "La caja se cerró sola, sin contar",
-    text: ({ expected }) =>
-      `Nadie contó la plata. Tendría que haber ${formatMoney(sumBy(expected, ({ amount }) => amount))}`,
+    text: () => "Nadie contó la plata de ese día",
   }),
 };

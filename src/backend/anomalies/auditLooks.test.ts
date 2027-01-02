@@ -5,7 +5,14 @@ import type { LookFacts } from "./anomalyLook";
 import { auditLooks } from "./auditLooks";
 
 const facts: LookFacts = {
-  ...{ subject: "Actividad", data: { seq: "x" }, originId: null, products: new Map(), requests: new Map() },
+  ...{
+    subject: "Actividad",
+    data: { seq: "x" },
+    originId: null,
+    products: new Map(),
+    requests: new Map(),
+    cash: new Map(),
+  },
   ...{
     who: "Ferrebress",
     times: 1,

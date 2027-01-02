@@ -49,7 +49,7 @@ const texts: Readonly<Record<string, string>> = {
   cash_closed: "La caja ya estaba cerrada.",
   cash_not_open: "La caja no estaba abierta.",
   cash_already_open: "La caja ya estaba abierta.",
-  cash_change_fixed: "El cambio solo se corrige en una caja que se abrió sola y sigue abierta.",
+  cash_change_fixed: "El cambio solo se corrige en una caja que se abrió sola y que nadie contó.",
   cash_not_closed: "La caja no estaba cerrada.",
   future_day: "El día todavía no llegó.",
   invalid_day: "El día no era válido.",

@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { cashState } from "./cashState";
 
 const opening = { time: "09:12", by: "Ana", change: 0 };
-const uncounted = { time: "18:42", hasSale: true, expected: 0, late: null };
+const uncounted = { time: "18:42", closedWith: "sale" as const, expected: 0, late: null };
 const close = { time: "19:05", by: "Ana", differences: [], late: null };
 
 it.each([

@@ -28,9 +28,8 @@ export const closeCashAlone = async (
   { day, opened_at, change_cents }: Register,
   sale: CashSale,
 ): Promise<void> => {
-  const lastSale = await lastSaleAt(trx, day);
-  const closedAt = lastSale ?? opened_at;
-  const rows = await expectedCash(trx, day, change_cents / 100);
+  const closedAt = (await lastSaleAt(trx, day)) ?? opened_at;
+  const rows = await expectedCash(trx, { day, change: change_cents / 100 });
   await trx
     .updateTable("cash_register")
     .set({
@@ -41,13 +40,5 @@ export const closeCashAlone = async (
     .execute();
   await trx.insertInto("cash_expected").values(rows).execute();
   const { data, ...common } = cashCase(day, sale);
-  const expected = rows.map(({ payment_method, expected_cents }) => ({
-    method: payment_method,
-    amount: expected_cents / 100,
-  }));
-  await openAnomaly(trx, {
-    ...common,
-    type: "cashAutoClosed",
-    data: { ...data, closedAt, hasSale: lastSale !== undefined, expected },
-  });
+  await openAnomaly(trx, { ...common, type: "cashAutoClosed", data: { ...data, closedAt } });
 };

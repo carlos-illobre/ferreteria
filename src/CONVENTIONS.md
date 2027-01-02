@@ -472,7 +472,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Nombre leído de una foto (proveedor, cliente) | `onlyNamed` / `supplierNamed` |
 | Factura de proveedor | supplierInvoice |
 | Caja / Apertura / Cierre / Volver a abrir la caja | cashRegister / `openCash` / cashClose (`closeCash`) / `reopenCash` |
-| La caja que se abre y se cierra sola / Cerrada sola, sin contar / Corregir el cambio | `cashForSale` (`openDay`, `closeCashAlone`; `opening_sale_id`, `auto_closed_at`) / `uncounted` (`CashUncounted`, `cash_expected`) / `changeOpening` (`correctChange`) |
+| La caja que se abre y se cierra sola / Cerrada sola, sin contar / Corregir el cambio | `cashForSale` (`openDay`, `closeCashAlone`; `opening_sale_id`, `auto_closed_at`) / `uncounted` (`CashUncounted`, `uncountedCash`, `cash_expected`) / `changeOpening` (`correctChange`) |
 | Anular / Devolución (de una venta) | `voidSale` / `returnSale` (`sale_return`) |
 | Hoja del cuaderno (ventas en papel) / Producto elegido de la lista | `NotebookPage` (`readNotebook`) / `PaperLine.productId` (`PaperProduct`) |
 | Parecido (de lo anotado con un producto) / Los parecidos para elegir / «Para revisar», «Como la vez pasada» | likeness (`src/shared/likeness`, `alikeProducts`, `chooseAlike`) / `NotebookOption` (`offeredProducts`) / `NotebookMatch` `likely`, `remembered` |

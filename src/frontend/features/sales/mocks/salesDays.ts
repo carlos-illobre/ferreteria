@@ -66,6 +66,6 @@ export const pastDay = (date: string, pastLabel: string): SalesDay => {
     ...day,
     opening: { ...opening, time: "09:12", isAutomatic: true },
     close: null,
-    uncounted: { time: "18:42", hasSale: true, expected: 214_000, late: null },
+    uncounted: { time: "18:42", closedWith: "sale", expected: 214_000, late: null },
   };
 };

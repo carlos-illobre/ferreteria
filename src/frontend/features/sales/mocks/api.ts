@@ -13,6 +13,7 @@ import type {
   CashOpening,
   ChangeOpening,
   CloseCash,
+  DayCash,
   DaySale,
   NotebookLine,
   OpenCash,
@@ -95,9 +96,10 @@ export const saveOpening: (body: OpenCash, key: string) => Promise<CashOpening> 
 });
 
 // RF-VE-13: the change corrected of the one that opened by itself.
-export const saveChange: (body: ChangeOpening, key: string) => Promise<CashOpening> = async ({ change }) => ({
-  ...(days.todayNormal.opening as CashOpening),
-  change,
+export const saveChange: (body: ChangeOpening, key: string) => Promise<DayCash> = async ({ change }) => ({
+  opening: { ...(days.todayNormal.opening as CashOpening), change },
+  close: null,
+  uncounted: null,
 });
 
 export const onSaleRecorded: (listener: () => void) => () => void = () => () => undefined;

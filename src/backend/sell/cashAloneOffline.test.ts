@@ -48,7 +48,7 @@ describe("a sale that arrives later", () => {
     at(tuesday, "14:00");
     await arrives(tuesday, "09:12");
     expect((await day(tuesday)).opening).toMatchObject({ time: "09:12", change: 1000, isAutomatic: true });
-    expect((await day(monday)).uncounted).toMatchObject({ time: "08:00", hasSale: false });
+    expect((await day(monday)).uncounted).toMatchObject({ time: "08:00", closedWith: "none" });
   });
 
   it("RF-VE-13: one of a past day without cash register opens that day's, not today's; the next sale closes it", async () => {
@@ -86,7 +86,7 @@ describe("a sale that arrives later", () => {
     at(wednesday, "08:30");
     await arrives(tuesday, "18:30");
     const late = { count: 1, amounts: [{ paymentMethod: "cash", amount: 18_000 }] };
-    expect((await day(tuesday)).uncounted).toEqual({ time: "08:00", hasSale: false, expected: 0, late });
+    expect((await day(tuesday)).uncounted).toEqual({ time: "08:00", closedWith: "none", expected: 0, late });
     const row = app.db.selectFrom("anomaly").select("data").where("type", "=", "offlineLate");
     expect(JSON.parse(String((await row.executeTakeFirstOrThrow()).data))).toEqual({
       ...{ day: tuesday, isCashClosed: true },

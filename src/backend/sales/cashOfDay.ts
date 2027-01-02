@@ -2,11 +2,12 @@
 // how much change, and its close with the differences counted (none: everything matched) and what arrived after it; or that it
 // closed by itself and nobody counted it.
 import type { Kysely, Selectable } from "kysely";
+import { lateSales } from "@backend/app/lateSales";
 import { shopClock } from "@backend/app/shopClock";
+import { uncountedCash } from "@backend/app/uncountedCash";
 import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
-import type { CashClose, CashOpening, CashUncounted } from "@shared/sales/types";
-import { lateSales } from "./lateSales";
+import type { CashClose, CashUncounted, DayCash } from "@shared/sales/types";
 
 type Db = Kysely<Database>;
 
@@ -42,34 +43,18 @@ const closeOf = async (db: Db, { day, closed_at, closed_by }: Register): Promise
     time: shopClock(new Date(closed_at)),
     by: await emailOf(db, closed_by),
     differences: await differencesOf(db, day),
-    late: await lateSales(db, day, closed_at),
+    late: await lateSales(db, { day, closedAt: closed_at }),
   };
 };
 
-// Late is what came after it was really written: until then, everything of that day was counted.
-const uncountedOf = async (
-  db: Db,
-  { day, closed_at, opened_at, opening_sale_id, auto_closed_at, auto_written_at }: Register,
-): Promise<CashUncounted | null> => {
-  if (closed_at || !auto_closed_at || !auto_written_at) return null;
-  const expected = await db
-    .selectFrom("cash_expected")
-    .select("expected_cents")
-    .where("day", "=", day)
-    .execute();
-  return {
-    time: shopClock(new Date(auto_closed_at)),
-    hasSale: opening_sale_id !== null || auto_closed_at !== opened_at,
-    expected: sumBy(expected, ({ expected_cents }) => expected_cents) / 100,
-    late: await lateSales(db, day, auto_written_at),
-  };
+const uncountedOf = async (db: Db, register: Register): Promise<CashUncounted | null> => {
+  if (register.closed_at) return null;
+  const cash = await uncountedCash(db, register);
+  if (!cash) return null;
+  const { closedAt, closedWith, expected, late } = cash;
+  const total = sumBy(expected, ({ amount }) => amount);
+  return { time: shopClock(new Date(closedAt)), closedWith, expected: total, late };
 };
-
-export interface DayCash {
-  opening: CashOpening | null;
-  close: CashClose | null;
-  uncounted: CashUncounted | null;
-}
 
 export const cashOfDay = async (db: Db, day: string): Promise<DayCash> => {
   const register = await db.selectFrom("cash_register").selectAll().where("day", "=", day).executeTakeFirst();

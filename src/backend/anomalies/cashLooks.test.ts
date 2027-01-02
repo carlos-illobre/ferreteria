@@ -4,15 +4,14 @@ import { describe, expect, it } from "vitest";
 import { lookOf, storedLookOf } from "./anomaliesFixtures";
 
 describe("the anomalies of a cash register that moved by itself", () => {
-  it("RF-VE-09: closed on a day without sales, it says so", async () => {
+  it("RF-VE-09: without its cash register, only when it closed and the sale that did it", async () => {
     const shown = await lookOf("cashAutoClosed", "Caja del 14/12", {
       ...{ day: "2026-12-14", sale: { id: "s1", at: "2026-12-15T12:12:00.000Z", total: 2000 } },
-      ...{ closedAt: "2026-12-14T11:30:00.000Z", hasSale: false, expected: [] },
+      closedAt: "2026-12-14T11:30:00.000Z",
     });
     expect(shown?.detail).toMatchObject({
       facts: [
-        ["Se cerró", "Sin ventas · lun\u00a014/12\u00a008:30"],
-        ["Tendría que haber", "$ 0"],
+        ["Se cerró", "lun\u00a014/12\u00a008:30"],
         ["La cerró la venta", "mar\u00a015/12\u00a009:12 · $ 2.000"],
       ],
     });

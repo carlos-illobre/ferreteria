@@ -6,7 +6,7 @@ import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
-import type { CashClose, CashOpening } from "@shared/sales/types";
+import type { CashClose, CashOpening, SalesDay } from "@shared/sales/types";
 import { reopenCash, saveChange, saveOpening } from "./api";
 import type { Sales } from "./createSales";
 
@@ -47,34 +47,37 @@ const correctChange = async (sales: Sales, change: number): Promise<void> => {
   const text = `Cambio corregido: ${formatMoney(change)}`;
   await saveOrRetry(
     async () => {
-      const opening = await saveChange({ day, change }, key);
+      const cash = await saveChange({ day, change }, key);
       sales.layer.value = null;
-      if (sales.day.value.date === day) setOpening(sales, opening);
+      if (sales.day.value.date === day) sales.day.value = { ...sales.day.value, ...cash };
       showToast({ text, isOk: true });
     },
     { text: "No se pudo corregir el cambio", retriedText: text },
   );
 };
 
-const setClose = (sales: Sales, close: CashClose | null): void => {
-  sales.day.value = { ...sales.day.value, close };
-};
+// How it was before its count: open, or closed by itself (RF-VE-09), which the server no longer says once it is counted.
+type Before = Pick<SalesDay, "date" | "uncounted">;
 
-// RNF-08: «Deshacer» leaves the cash register open again.
-const reopen = (sales: Sales, day: string): void => {
-  setClose(sales, null);
+const againText = ({ uncounted }: Before): string =>
+  `La caja volvió a quedar ${uncounted ? "sin contar" : "abierta"}`;
+
+// RNF-08: «Deshacer» leaves the cash register as it was; another day shown by then stays as it is.
+const reopen = (sales: Sales, before: Before): void => {
+  const { date, uncounted } = before;
+  if (sales.day.value.date === date) sales.day.value = { ...sales.day.value, close: null, uncounted };
   const key = crypto.randomUUID();
-  void saveOrRetry(() => reopenCash(day, key), {
-    text: "No se pudo volver a abrir la caja",
-    retriedText: "La caja volvió a quedar abierta",
+  void saveOrRetry(() => reopenCash(date, key), {
+    text: uncounted ? "No se pudo deshacer el cierre" : "No se pudo volver a abrir la caja",
+    retriedText: againText(before),
   });
 };
 
 // RF-VE-09: the close the server saved; its differences went to Anomalías.
 const closeCash = (sales: Sales, close: CashClose, onSee: () => void): void => {
-  const { date: day } = sales.day.value;
-  setClose(sales, close);
-  const undo = { onUndo: () => reopen(sales, day), undoneText: "La caja volvió a quedar abierta" };
+  const before = sales.day.value;
+  sales.day.value = { ...before, close };
+  const undo = { onUndo: () => reopen(sales, before), undoneText: againText(before) };
   if (!close.differences.length)
     return void showToast({ text: "Caja cerrada · todo coincidió", isOk: true, ...undo });
   showToast({

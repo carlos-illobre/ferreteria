@@ -44,7 +44,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Faltan ventas hechas sin internet: el dispositivo las numeró y no llegaron | RF-SC-16 | — |
   | Diferencia en el cierre de caja | RF-VE-09 | Cerrar la caja |
   | La caja se abrió sola con la primera venta (una por día; se marca revisada) | RF-VE-13 | El cobro |
-  | La caja se cerró sola, sin contar (una por día; se cierra sola cuando alguien la cuenta y la cierra) | RF-VE-09 | El cobro |
+  | La caja se cerró sola, sin contar (una por día; muestra lo que tendría que haber ahora y lo que llegó después; se cierra sola cuando alguien la cuenta y la cierra) | RF-VE-09 | El cobro |
   | Diferencia en un conteo de producto inventariado | RF-IN-05 | Guardar el conteo |
   | Pedido atrasado | RF-CO-06 | — (lo abre la tarea del día) |
   | Diferencia entre pedido y recepción | RF-CO-07 | La recepción |
