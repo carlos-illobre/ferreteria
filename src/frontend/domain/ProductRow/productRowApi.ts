@@ -6,6 +6,14 @@ import type { PriceDoubt, ProductRow, ReportPrice, SettlePrice } from "@shared/l
 export const getProductRow = (productId: string): Promise<ProductRow> =>
   http.get(`/api/lists/productRow/${encodeURIComponent(productId)}`);
 
+// RF-LP-18: the supplier's file as it was uploaded, with its name.
+export const getRowFile = (url: string, name: string): void => {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+};
+
 export const reportPrice = (report: ReportPrice, key: string): Promise<PriceDoubt> =>
   http.post("/api/lists/priceDoubt", report, key);
 

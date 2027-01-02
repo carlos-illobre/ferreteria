@@ -6,6 +6,7 @@ import type { ChosenUnit } from "@shared/sell/unitPatch";
 import { canDo } from "../Access/canDo";
 import { ProductHead } from "../ProductHead/ProductHead";
 import { SaleUnitField } from "../SaleUnit/SaleUnitField";
+import { SupplierRow } from "../ProductRow/SupplierRow";
 import { ManualNotice } from "./ManualNotice";
 import { ProductMarkup } from "./ProductMarkup";
 import { ProductMore } from "./ProductMore";
@@ -86,6 +87,7 @@ export const ProductDetail = (props: ProductDetailProps): JSX.Element => {
           suggestedDiscount={props.suggestedDiscount}
           onDiscount={applyDiscount}
         />
+        <SupplierRow product={product} />
         <ProductMore product={product} />
       </div>
     </Overlay>

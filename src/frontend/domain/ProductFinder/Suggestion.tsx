@@ -2,6 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Pill, Thumb } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
+import { DoubtPill } from "../ProductRow/DoubtPill";
 import { StockLabel } from "../StockLabel/StockLabel";
 import { MarkedName } from "./MarkedName";
 import styles from "./ProductFinder.module.css";
@@ -37,6 +38,7 @@ export const Suggestion = ({ product, words, isActive, meta, onPick }: Suggestio
             <Pill tone="urgent">Discontinuado</Pill>
           </>
         )}
+        <DoubtPill product={product} />
       </span>
     </span>
     {meta}

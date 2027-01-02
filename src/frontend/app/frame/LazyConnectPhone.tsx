@@ -1,11 +1,12 @@
 // RF-US-06: connecting the phone from «Escanear» (with the login's code) is fetched only once asked, so it does not weigh
 // on the first load.
-import type { ComponentType, JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import type { JSX } from "preact";
+import { useApart } from "@lib/apart/useApart";
 import type { ConnectPhoneProps } from "@domain/LinkedPhone/phoneConnect";
 
+const load = () => import("./ConnectPhone").then((m) => m.ConnectPhone);
+
 export const LazyConnectPhone = (props: ConnectPhoneProps): JSX.Element | null => {
-  const [View, setView] = useState<ComponentType<ConnectPhoneProps> | null>(null);
-  useEffect(() => void import("./ConnectPhone").then((m) => setView(() => m.ConnectPhone)), []);
-  return View ? <View {...props} /> : null;
+  const View = useApart(load);
+  return View && <View {...props} />;
 };

@@ -7,7 +7,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { SheetPath } from "@shared/lists/sheetPathTypes";
-import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types";
+import type { ImportAnswer, ListsData } from "@shared/lists/types";
 import { importSheet } from "./api";
 import { sideOf, type Lists } from "./createLists";
 
@@ -59,52 +59,63 @@ const tick = (lists: Lists, answer: Imported): void => {
   else setTimeout(() => finish(lists, answer), DONE_MS);
 };
 
-// RF-LP-21: it goes on by itself, or someone has to say something.
-const tellReceived = ({ step }: SheetPath): void => {
-  const isGoingOn = step.kind === "queued" || step.kind === "processing";
-  showToast({
-    text: isGoingOn ? "Recibida, la estamos procesando" : "Recibida: falta algo para poder importarla",
-    icon: isGoingOn ? "hourglass" : "info",
-  });
+const pathAddress = (sheetId: string): string => `/lists/path/${encodeURIComponent(sheetId)}`;
+
+// RF-LP-02 RF-LP-20 RF-LP-21: what a sheet on its way needs: its window if it is older than the one in force; its question; nothing while it is
+// processed, which the side card says.
+export const showPath = (lists: Lists, path: SheetPath, go: (address: string) => void): void => {
+  const { kind } = path.step;
+  if (kind === "older") lists.window.value = { kind, path };
+  else if (kind !== "queued" && kind !== "processing") go(pathAddress(path.sheetId));
 };
 
-// RF-LP-20: the sheet in force again: nothing was done.
-const tellSame = ({ supplier }: SupplierList): void => {
-  showToast({ text: `La planilla de ${supplier} ya está importada`, icon: "info" });
+// The import went on in the background: whoever is doing something else is not taken away from it.
+const tellReceived = ({ sheetId, step }: SheetPath, go: (address: string) => void): void => {
+  const isGoingOn = step.kind === "queued" || step.kind === "processing";
+  if (isGoingOn) return void showToast({ text: "Recibida, la estamos procesando", icon: "hourglass" });
+  const see = { label: "Ver", onClick: () => go(pathAddress(sheetId)) };
+  showToast({ text: "Recibida: falta algo para poder importarla", icon: "info", action: see });
 };
 
 // What the import ended in: the steps light up and the lists change; or the sheet is the one in force; or it is on its way.
-const reveal = (lists: Lists, answer: ImportAnswer): void => {
+const reveal = (lists: Lists, answer: ImportAnswer, go: (address: string) => void): void => {
   if (answer.kind === "imported") {
     lists.importing.value = { file: answer.list.file, productCount: answer.list.productCount };
     // A moment later, so the window is in when the first step lights up.
     return void setTimeout(() => tick(lists, answer), 120);
   }
+  const isWatched = lists.isImportShown.value;
   close(lists);
   applyListsData(lists, answer.data);
-  if (answer.kind === "same") return tellSame(answer.list);
-  tellReceived(answer.path);
+  if (answer.kind === "same") {
+    const { list, inForce } = answer;
+    lists.window.value = { kind: "same", list, inForce };
+  } else if (isWatched) showPath(lists, answer.path, go);
+  else tellReceived(answer.path, go);
 };
 
 export interface SheetImport {
   file: File;
   // The same import, however many times it is tried (sheetImport).
   send: () => Promise<ImportAnswer>;
+  // To another screen: the question of a sheet.
+  go: (address: string) => void;
 }
-export const sheetImport = (file: File): SheetImport => ({
+export const sheetImport = (file: File, go: (address: string) => void): SheetImport => ({
   file,
+  go,
   send: sameKey((key) => importSheet(file, key)),
 });
 
 // Resolves whether the file got an answer; if not, the window closes and nothing on screen changes.
-export const runImport = async (lists: Lists, { file, send }: SheetImport): Promise<boolean> => {
+export const runImport = async (lists: Lists, { file, send, go }: SheetImport): Promise<boolean> => {
   batch(() => {
     lists.importStep.value = 0;
     lists.isImportShown.value = true;
     lists.importing.value = { file: file.name, productCount: 0 };
   });
   const answer = await send().catch(() => null);
-  if (answer) reveal(lists, answer);
+  if (answer) reveal(lists, answer, go);
   else close(lists);
   return answer !== null;
 };

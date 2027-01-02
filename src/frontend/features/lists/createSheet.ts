@@ -2,6 +2,7 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import type { SheetTab, SheetViewData } from "@shared/lists/sheetTypes";
 import { createSheetSearch, type SheetSearch } from "./createSheetSearch";
+import type { SheetPlace } from "./sheetAddress";
 import { sheetLines } from "./sheetLines";
 
 export interface OpenRow {
@@ -21,6 +22,8 @@ export interface Sheet {
   lines: ReadonlySignal<number[]>;
   // The line the arrows are at (RF-VP-26); null until one is used.
   cursor: Signal<number | null>;
+  // RF-LP-23: the row it was opened for, by its place in the tab's rows; null for none.
+  askedRow: Signal<number | null>;
   // The row whose data are open (RF-VP-21); null for none.
   opened: Signal<OpenRow | null>;
   chooseTab: (at: number) => void;
@@ -54,9 +57,33 @@ const lineAfter = (key: string, { line, page, last }: Place): number | null => {
   return Math.min(Math.max(step(line, page, last), 0), last);
 };
 
-export const createSheet = (data: SheetViewData): Sheet => {
-  const tabAt = signal(0);
-  const cursor = signal<number | null>(null);
+// Its tab, the row in it and its line under the header; what is not there, as with no place at all.
+const placeIn = ({ tabs }: SheetViewData, place: SheetPlace | null) => {
+  const tabAt = Math.max(
+    tabs.findIndex(({ name }) => name === place?.tab),
+    0,
+  );
+  const tab = tabs[tabAt] as SheetTab;
+  const at = tab.rows.findIndex(({ n }) => n === place?.row);
+  const line = sheetLines(tab).indexOf(at);
+  return at < 0 || line < 0 ? { tabAt, at: null, line: null } : { tabAt, at, line };
+};
+
+const mover =
+  (cursor: Signal<number | null>, lines: ReadonlySignal<number[]>): Sheet["move"] =>
+  (key, page) => {
+    const line = lineAfter(key, { line: cursor.value ?? -1, page, last: lines.value.length - 1 });
+    if (line === null) return false;
+    cursor.value = line;
+    return true;
+  };
+
+// place: the row it is opened for, if any.
+export const createSheet = (data: SheetViewData, place: SheetPlace | null = null): Sheet => {
+  const asked = placeIn(data, place);
+  const tabAt = signal(asked.tabAt);
+  const cursor = signal(asked.line);
+  const askedRow = signal(asked.at);
   const opened = signal<OpenRow | null>(null);
   const tab = computed(() => data.tabs[tabAt.value] as SheetTab);
   const search = createSheetSearch(data.tabs, tabAt);
@@ -71,10 +98,12 @@ export const createSheet = (data: SheetViewData): Sheet => {
     lines,
     cursor,
     opened,
+    askedRow,
     chooseTab: (at) => {
       tabAt.value = at;
       search.matchAt.value = 0;
       cursor.value = null;
+      askedRow.value = null;
     },
     enter: () => {
       const line = lines.value.indexOf(search.current.value ?? -1);
@@ -86,11 +115,6 @@ export const createSheet = (data: SheetViewData): Sheet => {
       opened.value = { at, column: 0 };
       return true;
     },
-    move: (key, page) => {
-      const line = lineAfter(key, { line: cursor.value ?? -1, page, last: lines.value.length - 1 });
-      if (line === null) return false;
-      cursor.value = line;
-      return true;
-    },
+    move: mover(cursor, lines),
   };
 };

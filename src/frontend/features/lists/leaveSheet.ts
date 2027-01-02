@@ -1,4 +1,4 @@
-// CU-04 RF-LP-21: «Sacar de la lista» a sheet that is not imported yet. What fails says so with «Reintentar» and leaves the screen as it was
+// CU-04 RF-LP-21: «Quitar» a sheet that is not imported yet. What fails says so with «Reintentar» and leaves the screen as it was
 // (RF-GE-02).
 import { sameKey } from "@modules/ui-kit/client/ui/Toast/sameKey";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
@@ -8,7 +8,10 @@ import { discardSheet } from "./api";
 import type { Lists } from "./createLists";
 import { applyListsData } from "./runImport";
 
-export const leaveSheet = (lists: Lists, { sheetId, file }: UnfinishedSheet): void => {
+export const leaveSheet = (
+  lists: Lists,
+  { sheetId, file }: Pick<UnfinishedSheet, "sheetId" | "file">,
+): void => {
   const send = sameKey((key) => discardSheet(sheetId, key));
   const leave = async (): Promise<boolean> => {
     const data = await send().catch(() => null);
@@ -21,7 +24,7 @@ export const leaveSheet = (lists: Lists, { sheetId, file }: UnfinishedSheet): vo
     (isLeft) =>
       isLeft ||
       showFailure({
-        ...{ text: "No se pudo sacar la planilla", retriedText: "Se sacó la planilla", isClosable: true },
+        ...{ text: "No se pudo quitar la planilla", retriedText: "Se quitó la planilla", isClosable: true },
         onRetry: leave,
       }),
   );

@@ -6,6 +6,8 @@ import { ActionBar, Button, Card, CardBody, Stack, Thumb } from "@modules/ui-kit
 import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
+import { DoubtPill } from "@domain/ProductRow/DoubtPill";
+import { SupplierRow } from "@domain/ProductRow/SupplierRow";
 import { SaleUnitField } from "@domain/SaleUnit/SaleUnitField";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import { withMin } from "../withMin";
@@ -30,6 +32,7 @@ const PriceBox = (): JSX.Element => {
           <div class={text.grow}>
             <div class={text.row}>{product.name}</div>
             <div class={text.quieter}>{`${product.brand} · ${product.supplier} · ${product.code}`}</div>
+            <DoubtPill product={product} />
           </div>
         </div>
         <PriceHero hasLabel={false} />
@@ -84,6 +87,7 @@ export const ProductPhone = (): JSX.Element => {
         label="Cómo sale"
         isGeneric
       />
+      <SupplierRow product={product} isInCard={false} onDoubt={record.markDoubt} />
       <PhoneData />
       <PhoneHistory />
       <StockButtons />

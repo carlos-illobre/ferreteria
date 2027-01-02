@@ -13,6 +13,7 @@ import { LazyConfirmLayer } from "./frame/LazyConfirmLayer";
 import { BandStage } from "./frame/BandStage";
 import { LazyComputerScan } from "./frame/LazyComputerScan";
 import { LazySessionLayer } from "./frame/LazySessionLayer";
+import { LazySheetNotices } from "./frame/LazySheetNotices";
 import { LeaveQuestion } from "./frame/LeaveQuestion";
 import { ReportLayer } from "./frame/ReportLayer";
 import { UnsavedLayer } from "./frame/UnsavedLayer";
@@ -52,6 +53,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
       <UnsavedLayer />
       <LeaveQuestion />
       <LinkedPhoneLayer />
+      <LazySheetNotices />
       {isPhone ? <LazyComputerScan /> : <LazyKeyboard />}
     </>
   );

@@ -31,3 +31,9 @@ export const columnLetters = (at: number): string => {
   const last = String.fromCharCode(65 + (at % 26));
   return at < 26 ? last : columnLetters(Math.floor(at / 26) - 1) + last;
 };
+
+// RF-LP-21: a column by its title, or by its letter when it has none.
+export const columnName = (column: { at: number; title: string } | undefined): string => {
+  if (!column) return "la planilla";
+  return column.title ? `la columna «${column.title}»` : `la columna ${columnLetters(column.at)}`;
+};

@@ -1,14 +1,12 @@
 // RF-US-29: the confirmation of a change of power (with the computer's code) is fetched only when one is asked, so it
 // does not weigh on the first load.
-import type { ComponentType, JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import type { JSX } from "preact";
+import { useApart } from "@lib/apart/useApart";
 import { frameAlerts } from "./frameAlerts";
 
+const load = () => import("./ConfirmLayer").then((m) => m.ConfirmLayer);
+
 export const LazyConfirmLayer = (): JSX.Element | null => {
-  const [Layer, setLayer] = useState<ComponentType | null>(null);
-  const isAsked = frameAlerts.isConfirmAsked.value;
-  useEffect(() => {
-    if (isAsked && !Layer) void import("./ConfirmLayer").then((m) => setLayer(() => m.ConfirmLayer));
-  }, [isAsked]);
-  return Layer ? <Layer /> : null;
+  const Layer = useApart(load, frameAlerts.isConfirmAsked.value);
+  return Layer && <Layer />;
 };

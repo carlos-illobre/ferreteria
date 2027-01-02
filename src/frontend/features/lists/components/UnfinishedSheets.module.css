@@ -1,0 +1,32 @@
+/* «Sin terminar»: the sheets that are not imported yet; on the phone, their buttons go under what they say. */
+@layer components {
+  .part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--s2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  @media (max-width: 899px) {
+    .row {
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .row > :last-child {
+      flex: 1 0 100%;
+      justify-items: start;
+      padding-left: 52px;
+    }
+  }
+}

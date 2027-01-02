@@ -2,6 +2,7 @@
 // and the stores' tests.
 import { canDo } from "@domain/Access/canDo";
 import { HttpError } from "@lib/http/HttpError";
+import type { ServerEvents } from "@shared/events/types";
 import type { ChangeListVat } from "@shared/lists/sheetPathTypes";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
 import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types";
@@ -40,6 +41,10 @@ export const importSheet: (file: File, key: string) => Promise<ImportAnswer> = a
 
 // RF-LP-21: the server's event: nothing moves by itself here.
 export const listenListsChanged: (listener: (data: ListsData) => void) => () => void = () => () => undefined;
+
+export const listenSheetChanged: (
+  listener: (changed: ServerEvents["listSheetChanged"] | null) => void,
+) => () => void = () => () => undefined;
 
 export const discardSheet: (sheetId: string, key: string) => Promise<ListsData> = async () => data();
 

@@ -8,6 +8,7 @@ import { DropZone } from "./DropZone";
 import { ListsTable } from "./ListsTable";
 import { PastImports } from "./PastImports";
 import { SummarySide } from "./SummarySide";
+import { UnfinishedSheets } from "./UnfinishedSheets";
 import styles from "./ListsDesktop.module.css";
 
 const Tools = (): JSX.Element => {
@@ -42,11 +43,14 @@ const ImportedLists = (): JSX.Element => (
   <Columns
     side={<SummarySide />}
     sideWidth="clamp(320px, 26vw, 380px)"
-    mainRows="auto auto minmax(0, max-content) minmax(150px, 1fr)"
+    mainRows="auto auto auto minmax(0, max-content) minmax(150px, 1fr)"
     class={styles.lists}
     canStack
   >
     <DropZone />
+    <div>
+      <UnfinishedSheets />
+    </div>
     <Tools />
     <ListsTable />
     <PastImports />

@@ -6,6 +6,7 @@ import { ProductMarkup } from "@domain/ProductDetail/ProductMarkup";
 import { ProductMore } from "@domain/ProductDetail/ProductMore";
 import { ProductPriceHero } from "@domain/ProductDetail/ProductPriceHero";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
+import { SupplierRow } from "@domain/ProductRow/SupplierRow";
 import type { Product } from "@shared/sell/types";
 import { useMarkup } from "../useMarkup";
 
@@ -34,6 +35,7 @@ export const ProductPrice = ({ product }: ProductPriceProps): JSX.Element => {
       <ProductPriceHero product={product} price={price} help={<FormulaHelp />} />
       {canDo("products.edit") && <ProductMarkup markups={markups} value={markup} onChange={pick} />}
       <ProductPricing product={product} markup={markup} lineDiscount={null} />
+      <SupplierRow product={product} />
       <ProductMore product={product} />
     </>
   );

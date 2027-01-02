@@ -2,6 +2,7 @@
 // exports.
 import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
+import type { ServerEvents } from "@shared/events/types";
 import type {
   AnswerSheet,
   ChangeListVat,
@@ -28,6 +29,11 @@ export const importSheet = async (file: File, key: string): Promise<ImportAnswer
   const { file: stored } = await http.upload<{ file: string }>("/api/lists/sheet", sent, `${key}-file`);
   return http.post("/api/lists/import", { file: stored, fileName: file.name }, key);
 };
+
+// RF-LP-21: a sheet on its way is in another step; null: the channel was cut and is back, so any may be.
+export const listenSheetChanged = (
+  listener: (changed: ServerEvents["listSheetChanged"] | null) => void,
+): (() => void) => listenServerEvent("listSheetChanged", listener, { onMissed: () => listener(null) });
 
 // RF-LP-21: a sheet on its way is in another step: the lists as they are now; only while the screen is visible (RNF-14).
 export const listenListsChanged = (listener: (data: ListsData) => void): (() => void) => {

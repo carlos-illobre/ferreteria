@@ -4,6 +4,8 @@ import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { Card, CardBody, Help } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
+import { SupplierRow } from "@domain/ProductRow/SupplierRow";
+import { DoubtPill } from "@domain/ProductRow/DoubtPill";
 import { SaleUnitField } from "@domain/SaleUnit/SaleUnitField";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import type { Product } from "@shared/sell/types";
@@ -53,6 +55,7 @@ export const PriceCard = (): JSX.Element => {
   const help = (
     <>
       <StatusPill status={status} />
+      <DoubtPill product={product} />
       <PriceHelp product={product} />
     </>
   );
@@ -77,6 +80,7 @@ export const PriceCard = (): JSX.Element => {
           hasNotes={false}
           isGeneric
         />
+        <SupplierRow product={product} onDoubt={record.markDoubt} />
         <PriceCompare />
       </CardBody>
     </Card>

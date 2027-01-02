@@ -1,0 +1,404 @@
+/* CU-04 RF-LP-21: a sheet on its way: its question with the piece of the sheet under it, and what it ended in. */
+@layer components {
+  .screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-height: 100%;
+  }
+  .narrow {
+    max-width: 640px;
+  }
+  .question,
+  .result,
+  .column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--s4);
+  }
+  .ask {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--t24);
+    line-height: var(--l30);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .heads {
+    display: grid;
+    gap: var(--s1);
+  }
+  .top,
+  .file,
+  .checked {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-width: 0;
+  }
+  .from {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .checked > :first-child {
+    flex: none;
+    color: var(--success-text);
+  }
+  .product {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px var(--s3);
+    padding: var(--s3) var(--s4);
+    border-radius: 16px;
+    background: var(--sunken);
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(var(--options), minmax(0, 1fr));
+    gap: var(--s3);
+  }
+  .option {
+    display: grid;
+    gap: 2px;
+    align-content: center;
+    min-height: 76px;
+    padding: var(--s3) var(--s4);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    color: var(--ink);
+    text-align: left;
+    overflow-wrap: anywhere;
+    transition:
+      border-color var(--time) var(--ease),
+      background var(--time) var(--ease),
+      transform var(--time-micro) var(--ease);
+  }
+  .option:hover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .option:active {
+    transform: scale(0.98);
+  }
+  .option.isGoing {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    animation: going 900ms var(--ease) infinite alternate;
+  }
+  .said {
+    font-family: var(--font-display);
+    font-size: var(--t18);
+    line-height: var(--l24);
+    font-weight: 600;
+  }
+  .isMoney .said {
+    font-size: var(--t22);
+    line-height: var(--l28);
+    font-variant-numeric: tabular-nums;
+  }
+  .outs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s3);
+  }
+  .another {
+    margin-left: auto;
+  }
+  .tell {
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s4);
+    border-radius: 18px;
+    background: var(--brand-soft);
+  }
+  .tellFoot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s3);
+  }
+  .changes,
+  .cells,
+  .reasons,
+  .names,
+  .next {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .changes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s3);
+  }
+  .changes > li {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    padding: var(--s3) var(--s4);
+    border-radius: 16px;
+    background: var(--sunken);
+  }
+  .change {
+    font-size: var(--t18);
+    line-height: var(--l24);
+    font-variant-numeric: tabular-nums;
+  }
+  .change s {
+    font-size: var(--t15);
+    color: var(--text-3);
+  }
+  .next > li,
+  .reasons > li {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: 10px 0;
+  }
+  .next > li + li,
+  .reasons > li + li,
+  .names > li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .next b,
+  .reasons li > b {
+    flex: none;
+    min-width: 30px;
+    font-family: var(--font-display);
+    font-size: var(--t20);
+    font-weight: 600;
+    text-align: right;
+  }
+  .reason {
+    display: grid;
+    flex: 1;
+    gap: 1px;
+    min-width: 0;
+  }
+  .names > li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s3);
+    padding: var(--s2) 0;
+    font-size: var(--t14);
+    font-weight: 600;
+  }
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3) var(--s4);
+  }
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s2);
+    margin: 0;
+  }
+  .figures > div {
+    padding: var(--s3);
+    border-radius: 16px;
+    background: var(--sunken);
+  }
+  .figures dd {
+    display: grid;
+    margin: 0;
+  }
+  .figures b {
+    font-family: var(--font-display);
+    font-size: var(--t24);
+    line-height: var(--l30);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    align-items: start;
+    gap: var(--s4);
+  }
+  /* The piece of the sheet: the only thing that goes sideways, inside its own box. */
+  .piece {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .pieceBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pointHint {
+    padding: 0 var(--s5) var(--s3);
+  }
+  .chosen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s2) var(--s5);
+    background: var(--brand-soft);
+  }
+  .chosen > :first-child {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+  .sheet {
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+    scrollbar-width: thin;
+  }
+  .sheet:focus-visible {
+    outline: none;
+    box-shadow: inset var(--ring);
+  }
+  .sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t14);
+    font-weight: 550;
+  }
+  .sheet :is(th, td) {
+    height: 38px;
+    padding: 0 10px;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .sheet tr:last-child > * {
+    border-bottom: 0;
+  }
+  .sheet thead th {
+    background: var(--sunken);
+    font-family: var(--font-display);
+    font-size: var(--t13);
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .sheet .n {
+    width: 52px;
+    background: var(--surface-hover);
+    font-family: var(--font);
+    font-size: var(--t12);
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-3);
+  }
+  .sheet .isRight {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .sheet td.isMarked {
+    background: color-mix(in srgb, var(--brand-soft) 65%, var(--surface));
+  }
+  .sheet th.isMarked {
+    color: var(--brand-text);
+  }
+  .sheet .isOn td {
+    background: var(--brand-soft);
+  }
+  .sheet .isOn .n {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .sheet .isOn td.isPointed,
+  .cells .isPointed {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 2px var(--brand);
+  }
+  .touch {
+    display: block;
+    width: calc(100% + 20px);
+    height: 38px;
+    margin: 0 -10px;
+    padding: 0 10px;
+    text-align: inherit;
+    cursor: pointer;
+  }
+  .touch:hover {
+    text-decoration: underline;
+  }
+  .cells > li {
+    border-top: 1px solid var(--rule);
+  }
+  .cells > li > * {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s3);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--s1) var(--s4);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .cells .isMarked {
+    background: var(--brand-soft);
+  }
+  @keyframes going {
+    to {
+      opacity: 0.6;
+    }
+  }
+  @media (max-width: 899px) {
+    .question,
+    .result,
+    .column,
+    .two {
+      gap: var(--s3);
+    }
+    .ask {
+      font-size: var(--t22);
+      line-height: var(--l28);
+    }
+    .options,
+    .changes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s2);
+    }
+    .option {
+      min-height: var(--h56);
+      padding-block: var(--s2);
+    }
+    .option.isMoney {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .changes > li {
+      padding-block: var(--s2);
+    }
+    .outs > button {
+      flex: 1;
+    }
+    .outsNote {
+      flex: 1 0 100%;
+      order: 2;
+      text-align: center;
+    }
+    .outs > .another {
+      flex: 1 0 100%;
+      order: 3;
+    }
+    .figures {
+      grid-template-columns: 1fr 1fr;
+    }
+    .figures > :last-child {
+      grid-column: 1 / -1;
+    }
+    .pointHint,
+    .chosen {
+      padding-inline: var(--s4);
+    }
+  }
+}

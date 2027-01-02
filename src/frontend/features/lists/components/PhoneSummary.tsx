@@ -6,7 +6,7 @@ import { changeText } from "@shared/lists/changeText";
 import type { ImportSummary } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import { RiseLines } from "./RiseLines";
-import { WaitAsk } from "./WaitAsk";
+import { ReceivedCard } from "./ReceivedCard";
 import styles from "./ListsPhone.module.css";
 
 const Total = ({ note }: { note: string }): JSX.Element => {
@@ -54,7 +54,7 @@ const NoLists = (): JSX.Element => (
   </Empty>
 );
 
-const summaries = { summary: Last, wait: WaitAsk, first: First, empty: NoLists };
+const summaries = { summary: Last, received: ReceivedCard, first: First, empty: NoLists };
 
 export const PhoneSummary = (): JSX.Element => {
   const Summary = summaries[useLists().side.value];

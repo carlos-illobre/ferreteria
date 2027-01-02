@@ -1,0 +1,28 @@
+/* The windows of Planillas: the two days of a list older than the one in force, and the VAT. */
+@layer components {
+  .days {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s3);
+    margin-bottom: var(--s4);
+  }
+  .days > div {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    padding: var(--s3) var(--s4);
+    border-radius: 16px;
+    background: var(--sunken);
+    overflow-wrap: anywhere;
+  }
+  .days b {
+    font-family: var(--font-display);
+    font-size: var(--t18);
+    line-height: var(--l24);
+    font-weight: 600;
+  }
+  .vat {
+    display: grid;
+    gap: var(--s4);
+  }
+}

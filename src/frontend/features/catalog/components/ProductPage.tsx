@@ -10,6 +10,7 @@ import { addToOrder } from "@domain/OrderAdd/addToOrder";
 import { ProductMore } from "@domain/ProductDetail/ProductMore";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
 import { ProductHead } from "@domain/ProductHead/ProductHead";
+import { SupplierRow } from "@domain/ProductRow/SupplierRow";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
@@ -80,6 +81,7 @@ const Body = ({ product }: { product: Product }): JSX.Element => {
         label="Cómo sale"
         isGeneric
       />
+      <SupplierRow product={product} isInCard={false} />
       <ProductMore product={product} isInCard={false} />
       <Button variant="plain" icon="external-link" onClick={openFile}>
         Ver la ficha completa

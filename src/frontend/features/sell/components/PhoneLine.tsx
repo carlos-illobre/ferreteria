@@ -4,6 +4,7 @@ import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { ListItem, Stepper, Thumb, useFlash } from "@modules/ui-kit/client/ui/index";
+import { DoubtPill } from "@domain/ProductRow/DoubtPill";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -31,7 +32,10 @@ const PhoneLineText = ({ line }: { line: SaleLine }): JSX.Element => {
   const price = sell.unitPrice(line);
   return (
     <>
-      <span class={text.row}>{sell.productOf(line).name}</span>
+      <span class={text.row}>
+        {sell.productOf(line).name}
+        <DoubtPill product={sell.productOf(line)} />
+      </span>
       <span class={text.quieter}>
         <OldPrice value={sell.oldPrices.value[line.productId]} />
         <span

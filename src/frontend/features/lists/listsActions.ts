@@ -7,13 +7,14 @@ import type { ListsData, SupplierList } from "@shared/lists/types";
 import { getSheetFile } from "./api";
 import { leaveSheet } from "./leaveSheet";
 import type { Lists } from "./createLists";
+import { pathChoices, type PathChoices } from "./pathChoices";
 import { applyListsData, runImport, sheetImport } from "./runImport";
 import { tellState } from "./tellState";
 
-export interface ListsActions {
+export interface ListsActions extends PathChoices {
   startImport: (file: File) => void;
   // RF-LP-21: a sheet that is not imported yet leaves Planillas.
-  discard: (sheet: UnfinishedSheet) => void;
+  discard: (sheet: Pick<UnfinishedSheet, "sheetId" | "file">) => void;
   // RF-LP-21: a sheet on its way moved on.
   refresh: (data: ListsData) => void;
   tellState: (list: SupplierList) => void;
@@ -28,23 +29,24 @@ const failed = {
 };
 
 // The file is read in the background: closing the window does not stop it (CU-04).
-const startImport = (lists: Lists, file: File): void => {
+const startImport = (lists: Lists, file: File, go: (address: string) => void): void => {
   if (lists.importStep.value !== null) return void (lists.isImportShown.value = true);
-  const sheet = sheetImport(file);
+  const sheet = sheetImport(file, go);
   void runImport(lists, sheet).then(
     (isAnswered) => isAnswered || showFailure({ ...failed, onRetry: () => runImport(lists, sheet) }),
   );
 };
 
-// openAnomalies: the toast of a file no reader takes offers to see it in Anomalías.
-export const listsActions = (lists: Lists, openAnomalies: () => void): ListsActions => ({
-  startImport: (file) => startImport(lists, file),
+// go: to another screen (Anomalías, a sheet's question).
+export const listsActions = (lists: Lists, go: (address: string) => void): ListsActions => ({
+  ...pathChoices(lists, go),
+  startImport: (file) => startImport(lists, file, go),
   discard: (sheet) => leaveSheet(lists, sheet),
   // While an import is being shown, its own answer changes the lists.
   refresh: (data) => {
     if (lists.importStep.value === null) applyListsData(lists, data);
   },
-  tellState: (list) => tellState(list, openAnomalies),
+  tellState: (list) => tellState(list, () => go("/anomalies")),
   download: (list) => {
     void getSheetFile(list);
     showToast({ text: `Se descargó «${list.file}»`, icon: "download" });

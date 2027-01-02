@@ -15,6 +15,10 @@
     align-items: flex-end;
     gap: var(--s1);
   }
+  .buttons {
+    display: flex;
+    gap: var(--s2);
+  }
   /* Tall enough for a finger. */
   .why {
     min-height: var(--h32);

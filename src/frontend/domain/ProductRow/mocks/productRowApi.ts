@@ -46,6 +46,9 @@ const rowOf = (productId: string): ProductRow => ({
 
 export const getProductRow = async (productId: string): Promise<ProductRow> => rowOf(productId);
 
+// The mocks keep no files.
+export const getRowFile: (url: string, name: string) => void = () => undefined;
+
 export const reportPrice: (report: ReportPrice, key: string) => Promise<PriceDoubt> = async ({
   productId,
   note = null,
