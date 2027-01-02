@@ -1,12 +1,16 @@
 // What a charge leaves in the audit (RF-AU-05, RF-AU-10; ADR-0050 §1, §1.2 and §3): one entry with the sale as it
 // was written, the sale and its customer as targets (the customer without its name, RF-AU-14), the products whose
 // stock moved, and a charge a rule refuses kept as not done.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { monday, tuesday } from "@backend/app/cashAloneFixtures";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { AuditEntrySummary } from "@modules/audit/shared/types";
+import { leftOpen, saleIdOf } from "./cashShopFixtures";
 import { addCustomers, customerIds, ids, line, sale } from "./sellFixtures";
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("the audit of a charge", () => {
   it("RF-AU-05: the sale written, the sale and its customer as targets, and the products whose stock moved", async () => {
@@ -25,7 +29,9 @@ describe("the audit of a charge", () => {
       group: "Vender",
       outcome: "done",
       counts: { products: 2 },
+      // RF-VE-13: and the cash register it opened.
       changes: [
+        { table: "cash_register", key: { day: "2026-12-16" }, kind: "insert" },
         {
           table: "sale",
           key: { id: saleId },
@@ -62,5 +68,26 @@ describe("the audit of a charge", () => {
     const app = await seededApp();
     await app.request("/api/sell/checkPrices", postJson({ lines: [line(ids.wrench)] }));
     expect(await entriesOf(app.db)).toEqual([]);
+  });
+
+  it("RF-AU-05: Actividad keeps, in the sale, when it was really done", async () => {
+    const { app, at, sell } = await leftOpen();
+    at(tuesday, "09:12");
+    const saleId = await saleIdOf(await sell(2000));
+    const entry = (await entriesOf(app.db)).at(-1);
+    expect(entry).toMatchObject({ type: "sell.charged", at: "2026-12-22T12:12:00.000Z" });
+    expect(entry?.changes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ...{ table: "cash_register", key: { day: monday }, kind: "update" },
+          fields: expect.objectContaining({
+            auto_closed_at: [null, "2026-12-21T21:42:00.000Z"],
+            auto_written_at: [null, "2026-12-22T12:12:00.000Z"],
+            auto_closing_sale_id: [null, saleId],
+          }),
+        }),
+        expect.objectContaining({ table: "cash_register", key: { day: tuesday }, kind: "insert" }),
+      ]),
+    );
   });
 });

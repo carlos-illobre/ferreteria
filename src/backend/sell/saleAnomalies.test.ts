@@ -10,9 +10,12 @@ import { ids, line, sale } from "./sellFixtures";
 const anomalies = ({ db }: TestApp) =>
   db
     .selectFrom("anomaly")
+    // The cash register the sale opened is told apart: cashAlone.test.ts.
+    .where("type", "!=", "cashAutoOpened")
     .select(["type", "subject", "data", "origin_id", "user_id"])
     .orderBy("type")
     .execute();
+const shownOfSale = async (app: TestApp) => (await shownAnomalies(app)).filter(({ kind }) => kind !== "cash");
 const chargeLines = async (app: TestApp, lines: ChargeLine[]): Promise<string> => {
   const response = await app.request("/api/sell/charge", postJson(sale(lines)));
   expect(response.status).toBe(200);
@@ -45,7 +48,7 @@ describe("anomalies of a sale", () => {
       },
     ]);
     // RF-AN-01: as Anomalías shows it.
-    expect((await shownAnomalies(app))[0]).toMatchObject({
+    expect((await shownOfSale(app))[0]).toMatchObject({
       title: "Precio manual muy por encima del sugerido",
       detail: { expected: ["Sugerido", "$ 17.097"], found: ["Cobrado", "$ 30.000"] },
     });
@@ -74,7 +77,7 @@ describe("anomalies of a sale", () => {
       },
     ]);
     // RF-AN-01: as Anomalías shows it.
-    expect((await shownAnomalies(app))[0]?.detail).toMatchObject({
+    expect((await shownOfSale(app))[0]?.detail).toMatchObject({
       expected: ["Costo", "$ 11.398"],
       found: ["Cobrado", "$ 11.000"],
     });
@@ -92,7 +95,7 @@ describe("anomalies of a sale", () => {
     await chargeLines(app, [line(ids.wrench, { quantity: 4 })]);
     expect((await anomalies(app)).map(({ type }) => type)).toEqual(["negativeStock"]);
     // RF-AN-01: Anomalías says how much is left and opens the product.
-    expect((await shownAnomalies(app))[0]).toMatchObject({
+    expect((await shownOfSale(app))[0]).toMatchObject({
       title: "Quedó stock en negativo",
       origin: `/product/${ids.wrench}`,
     });

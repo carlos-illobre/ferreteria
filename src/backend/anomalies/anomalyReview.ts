@@ -15,6 +15,7 @@ export interface ReviewFacts {
 const closedTexts: Partial<Record<string, (on: string) => string>> = {
   sheetWithoutParser: (on) => `El lector nuevo importó la planilla el ${on}.`,
   keyExpiring: (on) => `Dejó de valer el ${on}: cambió la clave, o hay un aviso más nuevo.`,
+  cashAutoClosed: (on) => `Se contó la plata y se cerró la caja el ${on}.`,
   lateOrder: (on) => `El pedido se recibió o se canceló el ${on}.`,
 };
 

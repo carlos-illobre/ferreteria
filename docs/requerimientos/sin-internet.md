@@ -63,8 +63,8 @@ llegó al servidor.
   texto propio al apagar, así que el aviso está a la vista todo el corte. **Hasta que salgan, esas ventas están solo en
   esa computadora:** no van en la copia de seguridad de ese día.
 - **RF-SC-34** `[OK]` **Al otro día,** la entrada dice «Hay ventas de ayer sin mandar en esta compu. Salen cuando entre
-  quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías del negocio»». Al entrar esa persona salen primero, antes de vender, con su día y su hora. La caja de ayer se cierra
-  después. Al terminar dice cuántas fueron y por cuánto, con la lista a un toque, y queda **una** anomalía con todas
+  quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías del negocio»». Al entrar esa persona salen primero, antes de vender, con su día y su hora. La caja de ayer, si quedó abierta, se cierra
+  sola con la primera venta de hoy, después de ellas (RF-VE-09). Al terminar dice cuántas fueron y por cuánto, con la lista a un toque, y queda **una** anomalía con todas
   juntas: son ventas que entran en otro día.
 
 - **RF-SC-35** `[SI]` **Para leer códigos en un corte, la cámara de la computadora.** El celular no se enlaza para esto.

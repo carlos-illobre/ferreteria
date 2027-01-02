@@ -4,6 +4,7 @@ import type { Kysely } from "kysely";
 import { vi } from "vitest";
 import type { Database } from "@backend/db/schema";
 import { machineUptime } from "./machineUptime";
+import type { TestApp } from "./testApp";
 
 export const knownClock = async (db: Pick<Kysely<Database>, "insertInto">, now: string): Promise<void> => {
   const row = {
@@ -29,5 +30,17 @@ export const realTime = (): { pass: (hours: number) => void; restartMachine: () 
       boots += 1;
       seconds = 60;
     },
+  };
+};
+
+// Days that really go by: the clock of the app moves and the machine's seconds with it, so it never jumps (RNF-33).
+// vi.restoreAllMocks gives the real ones back.
+export const daysGoBy = (app: Pick<TestApp, "setNow">, start: string): ((instant: string) => void) => {
+  const day = 24 * 60 * 60;
+  let seconds = day;
+  vi.spyOn(machineUptime, "seconds").mockImplementation(() => seconds);
+  return (instant) => {
+    seconds = day + (Date.parse(instant) - Date.parse(start)) / 1000;
+    app.setNow(instant);
   };
 };

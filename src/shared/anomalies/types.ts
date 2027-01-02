@@ -26,7 +26,14 @@ export type ComparedValue = [label: string, value: string | number];
 // means in words, its facts and, for an error, where in the code it failed, for whoever fixes the app.
 export type AnomalyDetail =
   | { type: "compare"; expected: ComparedValue; found: ComparedValue; note?: string }
-  | { type: "facts"; note: string; facts: [string, string][]; code?: string[] }
+  | {
+      type: "facts";
+      note: string;
+      facts: [string, string][];
+      code?: string[];
+      // Another operation it speaks of, besides its origin: a path of Ventas del día.
+      saleLink?: { label: string; path: string };
+    }
   | { type: "parser"; note: string; facts: [string, string][]; request?: ParserRequest }
   | { type: "match"; note: string; name: string; detail: string };
 

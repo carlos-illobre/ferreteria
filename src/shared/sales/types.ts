@@ -5,6 +5,7 @@ import type { AccountPaymentMethod } from "../customers/types";
 import type { AiSpend } from "../reading/types";
 import type { Customer, InvoiceType, PaymentMethodId, SaleUnit } from "../sell/types";
 import type {
+  changeOpeningSchema,
   closeCashSchema,
   openCashSchema,
   paperSalesSchema,
@@ -61,6 +62,8 @@ export interface CashOpening {
   time: string;
   by: string;
   change: number;
+  // It opened by itself, with the first sale.
+  isAutomatic?: boolean;
 }
 
 // What the count found different from what was expected (negative: missing).
@@ -76,6 +79,24 @@ export interface CashClose {
   differences: CashDifference[];
   // CU-25: what was sold before it was closed and arrived later, so what was counted could not have it; null: nothing.
   late: LateSales | null;
+}
+
+// RF-VE-09: the day closed by itself and nobody counted the money, so nobody knows whether it matched.
+export interface CashUncounted {
+  // When: the last sale of the day; without one, when it was opened.
+  time: string;
+  // «paper»: its sales were all loaded from paper on another day, without a time.
+  closedWith: "sale" | "paper" | "none";
+  // What there should have been then, in all.
+  expected: number;
+  late: LateSales | null;
+}
+
+// How the cash register of a day is: what correcting its change answers, since what there should be moves with it.
+export interface DayCash {
+  opening: CashOpening | null;
+  close: CashClose | null;
+  uncounted: CashUncounted | null;
 }
 
 export interface MethodAmount {
@@ -110,6 +131,8 @@ export interface SalesDay {
   moves: CashMoves;
   opening: CashOpening | null;
   close: CashClose | null;
+  // null: open, or closed by whoever counted it.
+  uncounted: CashUncounted | null;
   hours: HourSales[];
   // The stretch with the most movement («16 a 19 h»).
   busiest: string;
@@ -185,6 +208,7 @@ export type ReadNotebook = NotebookPage & { readingId: string | null };
 
 export type VoidSale = InferOutput<typeof voidSaleSchema>;
 export type ReturnSale = InferOutput<typeof returnSaleSchema>;
+export type ChangeOpening = InferOutput<typeof changeOpeningSchema>;
 export type OpenCash = InferOutput<typeof openCashSchema>;
 export type CloseCash = InferOutput<typeof closeCashSchema>;
 export type PaperSales = InferOutput<typeof paperSalesSchema>;

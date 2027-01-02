@@ -15,6 +15,8 @@ export interface ServerEvents {
   userAccessChanged: Record<string, never>;
   // ADR-0029 §3: product rows changed; a visible screen with a finder asks for what changed since its version.
   catalogChanged: { version: number };
+  // CU-10 RF-VE-13: a sale was recorded, which may have opened or closed a cash register; Ventas del día asks for its day again.
+  saleRecorded: Record<string, never>;
   // RF-US-06, ADR-0030 §2: a code the user's phone read, for the screen open on their computer.
   scan: { code: string };
   // RF-US-06, ADR-0030 §2: the computer asks the user's phone to open its camera for it, or to close it.

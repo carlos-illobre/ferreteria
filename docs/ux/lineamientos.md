@@ -352,6 +352,8 @@
 - **[SI]** «Abrir la caja» también es principal, mientras no se abrió. `[OK]` «Cerrar» y «Ver el cierre» van con marco; los tres, a lo
   ancho en la tarjeta de la caja; en el celular, en la del resumen. Para quien no puede cargar ventas en papel, «Abrir la caja» y «Cerrar la caja» son el principal, y en el celular el
   de la caja va en la barra.
+- **[OK]** (revisar) La caja que se abrió sola lo dice en gris, debajo de «Caja abierta», con «Corregir el cambio» como enlace. La que se cerró sola
+  va en un aviso neutro con un reloj: ni verde ni rojo, porque nadie contó la plata.
 - **[OK]** (revisar) Los filtros van solos en su renglón, con su «?», pegados a la lista.
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).

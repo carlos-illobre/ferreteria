@@ -26,13 +26,16 @@ const closedFine: CashClose = { time: "19:05", by: "Usuario de prueba", differen
 
 // Today: the cash register open since 08:30, with sales.
 export const todayNormal: SalesDay = {
-  ...{ date: today, pastLabel: null, sales: todaySales, opening, close: null },
+  ...{ date: today, pastLabel: null, sales: todaySales, opening, close: null, uncounted: null },
   moves: { paid: [], givenBack: [] },
   ...{ hours, busiest: "16 a 19 h" },
 };
 
+// RF-VE-13, RF-VE-09: a day nobody opened nor closed: both happened by themselves, and the money was not counted.
+export const leftAlone = "2026-12-07";
+
 // «Un día anterior»: the same day without the last two sales, none voided, closed.
-export const pastDay = (date: string, pastLabel: string): SalesDay => ({
+const closedDay = (date: string, pastLabel: string): SalesDay => ({
   ...todayNormal,
   close: {
     ...closedFine,
@@ -55,3 +58,14 @@ export const pastDay = (date: string, pastLabel: string): SalesDay => ({
     .slice(2)
     .map((sale) => ({ ...sale, voidNote: null, inCash: sale.paymentMethod === "account" ? 0 : sale.total })),
 });
+
+export const pastDay = (date: string, pastLabel: string): SalesDay => {
+  const day = closedDay(date, pastLabel);
+  if (date !== leftAlone) return day;
+  return {
+    ...day,
+    opening: { ...opening, time: "09:12", isAutomatic: true },
+    close: null,
+    uncounted: { time: "18:42", closedWith: "sale", expected: 214_000, late: null },
+  };
+};

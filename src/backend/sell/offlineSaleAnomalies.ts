@@ -12,14 +12,16 @@ import { totalMismatch, type OfflineCharge } from "./totalMismatch";
 
 type Trx = Transaction<Database>;
 
-// Closed after the sale: what the close expected did not count it.
+// Closed after the sale, by a person or by itself: what the close expected did not count it.
 const isCashClosed = async (trx: Trx, { doneAt }: Arrived): Promise<boolean> =>
   Boolean(
     await trx
       .selectFrom("cash_register")
       .select("day")
       .where("day", "=", businessDay(doneAt))
-      .where("closed_at", ">", doneAt.toISOString())
+      .where((eb) =>
+        eb.or([eb("closed_at", ">", doneAt.toISOString()), eb("auto_closed_at", "is not", null)]),
+      )
       .executeTakeFirst(),
   );
 

@@ -31,6 +31,8 @@ export interface AppTables {
     boot_id: string;
     uptime_s: number;
     steady_s: number;
+    // When it last jumped; null: never, as far as this database knows.
+    jumped_at: string | null;
   };
   // One row per key of a service whose day of expiry is known (RF-CF-27, app/secretExpiry.ts), never the key.
   secret_expiry: {

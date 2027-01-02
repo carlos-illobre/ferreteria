@@ -9,6 +9,7 @@ import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
 import { auditSummary } from "@backend/app/audit";
 import { businessDay } from "@backend/app/businessDay";
+import { cashForSale } from "@backend/app/cashForSale";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
@@ -58,7 +59,10 @@ const writeLines = async (
 
 const writeSale = async (trx: Transaction<Database>, sale: PaperSaleInput, origin: Origin): Promise<void> => {
   const totalCents = toCents(sumBy(sale.lines, ({ quantity, price }) => quantity * price));
-  const { saleId, now } = origin;
+  const { saleId, userId, now } = origin;
+  // RF-VE-13: one of today is a sale of today, at the time it is written; one of an earlier day neither opens nor closes.
+  if (origin.day === businessDay(now))
+    await cashForSale(trx, { saleId, userId, total: totalCents / 100, soldAt: now, writtenAt: now });
   await trx
     .insertInto("sale")
     .values({
@@ -94,5 +98,6 @@ export const savePaperSales = async (
   auditSummary({ counts: { sales: saleIds.length, products } });
   await confirmReading(c, paper.reading, () => pageAnswer(db, paper));
   events.sendAll("catalogChanged", { version: await catalogVersion(db) });
+  events.sendAll("saleRecorded", {});
   return { saleIds };
 };

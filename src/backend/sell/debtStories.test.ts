@@ -1,12 +1,16 @@
 // RF-CC-04, RF-CC-05, RF-VE-08: the life of a customer's account, at random: purchases of every kind, lists, orders,
 // payments, returns and voids. After each step the server owes, and keeps of what was paid by each means, what a book
-// kept by hand says, to the peso; and so the cash of each day, with what is sold at the counter. A seed that fails
+// kept by hand says, to the peso; and so the cash of each day, with what is sold at the counter, and its cash register, left
+// open, opened and closed by itself or by a person (RF-VE-13). A seed that fails
 // fails again: the message has it, with its last steps.
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { daysGoBy } from "@backend/app/sureClockFixtures";
+import { seededAt } from "@backend/app/seededApp";
 import type { Means } from "./cashBookFixtures";
 import { DebtBook, type BookLine } from "./debtBookFixtures";
 import { debtShop, type DebtShop } from "./debtShopFixtures";
 import { counterSteps } from "./counterStepsFixtures";
+import { registerSteps, sameRegisters } from "./registerStepsFixtures";
 import { ids, line } from "./sellFixtures";
 
 const lists = { [ids.wrench]: 9420.1, [ids.superglue]: 7399.9 };
@@ -56,6 +60,7 @@ const steps: ((story: Story) => Promise<string>)[] = [
     const bought = story
       .pick([[true], [false], [true, false, true]])
       .map((byHand) => boughtLine(story, byHand));
+    story.book.cash.registers.sale(story.now);
     const id = await story.shop.buy(bought.map((each) => chargeLineOf(story, each)));
     story.book.buy(id, bought);
     return `buys ${JSON.stringify(bought)}`;
@@ -63,6 +68,7 @@ const steps: ((story: Story) => Promise<string>)[] = [
   async (story) => {
     const bought = boughtLine(story, true);
     const { productId, left: quantity, price } = bought;
+    story.book.cash.registers.sale(story.now);
     story.book.buy(
       await story.shop.buyOnPaper({ productId, quantity, price: price as number }, story.now.slice(0, 10)),
       [bought],
@@ -75,6 +81,7 @@ const steps: ((story: Story) => Promise<string>)[] = [
     const sent = chargeLineOf(story, bought);
     const madeAt = new Date(Date.parse(story.now) - 30_000).toISOString();
     const list = await (steps[3] as (typeof steps)[number])(story);
+    story.book.cash.registers.sale(madeAt);
     story.book.buy(await story.shop.buyOffline(sent, madeAt), [bought]);
     return `offline ${JSON.stringify(bought)}, after ${list}`;
   },
@@ -117,12 +124,14 @@ const steps: ((story: Story) => Promise<string>)[] = [
   // One of three times, so the account is not left empty.
   async ({ shop, book, pick }) => {
     if (!book.purchases.length || pick([true, true, false])) return "nothing to void";
-    const purchase = pick(book.purchases);
+    // Now and then one voided before, which is refused.
+    const voided = book.purchases.filter(({ isVoided }) => isVoided);
+    const purchase = pick(pick([book.purchases, voided.length ? voided : book.purchases]));
     const response = await shop.voidSale(purchase.id);
     expect(response.status).toBe(book.void(purchase) ? 200 : 409);
     return `voids ${purchase.id}: ${response.status}`;
   },
-  ...counterSteps.map(
+  ...[...counterSteps, ...registerSteps].map(
     (step) =>
       ({ shop, book, pick }: Story) =>
         step({ shop, cash: book.cash, pick }),
@@ -143,7 +152,10 @@ const agree = async ({ shop, book }: Story, told: string): Promise<void> => {
   };
   sameMeans(await shop.kept(), book.kept, "payments");
   for (const [day, held] of Object.entries(book.cash.holds())) sameMeans(await shop.holds(day), held, day);
+  await sameRegisters({ shop, cash: book.cash }, told);
 };
+
+afterEach(() => vi.restoreAllMocks());
 
 const seeds = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -151,11 +163,13 @@ it.each(seeds)("RF-CC-04, RF-CC-05, RF-VE-08, RF-VE-09: story %i", { timeout: 60
   const random = randomOf(seed);
   const pick = <T>(from: readonly T[]): T => from[Math.floor(random() * from.length)] as T;
   const story: Story = { shop: await debtShop(), book: new DebtBook(lists), pick, now: "" };
+  const go = daysGoBy(story.shop.app, seededAt);
   const told: string[] = [];
   for (let step = 1; step <= 30; step += 1) {
     story.now = at(step);
     story.book.cash.today = story.now.slice(0, 10);
-    story.shop.app.setNow(story.now);
+    story.book.cash.now = story.now;
+    go(story.now);
     told.push(await pick(steps)(story));
     await agree(story, `seed ${seed}: ${told.slice(-6).join("\n")}`);
   }

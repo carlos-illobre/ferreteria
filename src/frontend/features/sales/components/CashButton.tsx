@@ -5,6 +5,7 @@ import { Button, useViewport, type IconName } from "@modules/ui-kit/client/ui/in
 import type { SalesDay } from "@shared/sales/types";
 import { hasMoves } from "../hasMoves";
 import { hasCashButton } from "../hasCashButton";
+import { cashState } from "../cashState";
 import type { SalesStore } from "../SalesContext";
 import { useSales } from "../useSales";
 import styles from "./CashButton.module.css";
@@ -16,21 +17,22 @@ interface Look {
   onClick: () => void;
 }
 
+const nothingYet = "Todavía no hubo ventas ni movimientos de plata.";
+const hasSomething = (day: SalesDay): boolean => day.sales.length > 0 || hasMoves(day);
+
 const lookOf = (sales: SalesStore, day: SalesDay): Look => {
-  const { opening, close } = day;
-  if (!opening)
+  const state = cashState(day);
+  if (state === "unopened")
     return {
       label: "Abrir la caja",
       icon: "lock-open",
       onClick: () => (sales.layer.value = { kind: "open" }),
     };
-  if (close) return { label: "Ver el cierre", icon: "rotate-ccw", onClick: sales.showClose };
-  return {
-    label: "Cerrar la caja",
-    icon: "lock",
-    offWhy: day.sales.length || hasMoves(day) ? null : "Todavía no hubo ventas ni movimientos de plata.",
-    onClick: () => (sales.layer.value = { kind: "close" }),
-  };
+  if (state === "closed") return { label: "Ver el cierre", icon: "rotate-ccw", onClick: sales.showClose };
+  const count = { icon: "lock", onClick: () => (sales.layer.value = { kind: "close" }) } as const;
+  // Also without any sale: it has its change.
+  if (state === "uncounted") return { label: "Contar y cerrar la caja", ...count };
+  return { label: "Cerrar la caja", offWhy: hasSomething(day) ? null : nothingYet, ...count };
 };
 
 interface Frame {
