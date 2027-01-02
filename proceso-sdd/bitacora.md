@@ -1041,3 +1041,11 @@ Las entradas no hablan del producto, solo del proceso.
 - **Las palabras importan.** «Vas a ver la clave» quiso decir «el renglón de la clave», y se alarmó con razón. Con las claves hay que ser literal.
 - **La revisión de otro agente encontró lo que las pruebas del autor no:** productos parecidos elegidos mal, un gasto anotado en cero y ventas que podían perderse entre dos hojas. La tabla de pruebas la había escrito el mismo que hizo la función.
 - **Lo que costó tiempo:** pruebas que dependían de la velocidad de la máquina frenaron tres veces la publicación. Dos explicaciones del agente sobre una de ellas eran falsas: reproducir la falla antes de arreglarla habría ahorrado una vuelta.
+
+## Entrada 80 — Una tanda grande con varios agentes a la vez
+
+- **Lo que pidió el dueño probando:** el IVA a la vista y configurable, los descuentos en cadena tal como los escribe («10+5+3»), otro orden del menú, que la compu pregunte con qué cámara, y reemplazar un precio a mano como en la barra de direcciones de un navegador. Casi todo salió de usar la aplicación, no de leer la especificación.
+- **Correcciones del dueño:** una pantalla puede tener más de un botón principal; las copias de seguridad «no son parámetros» y van en su propia pestaña; restaurar es solo del SuperAdministrador.
+- **Lo que le sirvió:** una pregunta por vez con recomendación. «Construir así» y «Preguntarlo una vez» alcanzaron para diseños enteros.
+- **Lo que salió mal en el proceso:** un agente subió, sin darse cuenta, versiones viejas de archivos que otro ya había cambiado, y borró pruebas y documentación. Se vio recién al mirar la diferencia después de unir. Desde entonces se les pide revisar qué archivos suben, y al unir se compara contra lo que ya estaba.
+- **Lo que salió bien:** la revisión de otro agente encontró fallas en los puntos donde se juntaban dos trabajos, no dentro de cada uno: el remito nuevo con el proveedor del anterior, el precio de antes del descuento que se perdía, dos registros con el mismo ícono que no dejaban arrancar el servidor.
