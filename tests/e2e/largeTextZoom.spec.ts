@@ -1,5 +1,6 @@
 // RF-CF-28: «Letra grande» with the browser's zoom, in what a screen only shows after a tap: nothing cut, and everything reached.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { byComputer } from "./byComputer";
 import { go } from "./keyboardScreens";
 import { expectReadable, inLargeText } from "./largeTextMeasure";
 import { expectReachable } from "./largeTextReach";
@@ -89,6 +90,8 @@ test("RF-CF-28, RF-GE-19: al sacar una foto o escanear, la cámara y el disparad
     .getByRole("button", { name: /^Sacarle una foto a/ })
     .first()
     .click();
+  await atEveryZoom(page, () => expectReachable(page));
+  await byComputer(page);
   const [camera, shutter] = [page.locator("video"), page.getByRole("button", { name: "Sacar la foto" })];
   await atEveryZoom(page, async () => {
     await expect(camera).toBeInViewport({ ratio: 1 });
@@ -98,6 +101,7 @@ test("RF-CF-28, RF-GE-19: al sacar una foto o escanear, la cámara y el disparad
   });
   await page.getByRole("button", { name: "Cancelar" }).click();
   await page.getByRole("button", { name: "Escanear" }).first().click();
+  await byComputer(page);
   await atEveryZoom(page, () => expect(camera).toBeInViewport({ ratio: 1 }));
 });
 

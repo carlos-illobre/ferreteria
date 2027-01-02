@@ -2,8 +2,8 @@
 import type { JSX } from "preact";
 import { Button, Icon } from "@modules/ui-kit/client/ui/index";
 import { isOwnCamera } from "./isOwnCamera";
+import { LinkedMark } from "./LinkedMark";
 import type { ScanVia } from "./scanVia";
-import styles from "./BarcodeScanner.module.css";
 
 export interface ScanViaButtonProps {
   via: ScanVia;
@@ -19,17 +19,14 @@ export interface ScanViaButtonProps {
 
 const LinkedButton = ({
   phoneOwner,
-  phoneLabel = "Escanear con el celular",
+  phoneLabel = "Usar el celular",
   phoneVariant = "primary",
   onSwitch,
 }: Omit<ScanViaButtonProps, "via" | "computerLabel">): JSX.Element => (
   <Button variant={phoneVariant} tip={`Celular de ${phoneOwner} · conectado`} onClick={onSwitch}>
     <Icon name="smartphone" size="s" />
     {phoneLabel}
-    <span class={styles.linked}>
-      <span class={styles.dot} />
-      Conectado
-    </span>
+    <LinkedMark />
   </Button>
 );
 

@@ -39,11 +39,13 @@ interface Frame {
   size: "md" | "lg";
 }
 
-// The main one only for who has no «Cargar ventas en papel», one strong button on the screen; for the rest, framed (smaller on
-// the phone, inside the summary).
+const isMain = ({ opening, close }: SalesDay): boolean => !opening || !(canDo("sales.paper") || close);
+
+// Opening it is a main button, as «Cargar ventas en papel» is: with the cash register to open there are two. Closing it, only for
+// who has no paper sales; for the rest, framed (smaller on the phone, inside the summary).
 const frameOf = (day: SalesDay, isPhone: boolean): Frame => {
-  if (canDo("sales.paper")) return { class: styles.framed, size: isPhone ? "md" : "lg" };
-  return day.close ? { class: styles.framed, size: "lg" } : { variant: "primary", size: "lg" };
+  const size = isPhone && canDo("sales.paper") ? "md" : "lg";
+  return isMain(day) ? { variant: "primary", size } : { class: styles.framed, size };
 };
 
 // The cash register's button: open it, close it (once there are sales or money moved) or see how it was closed.

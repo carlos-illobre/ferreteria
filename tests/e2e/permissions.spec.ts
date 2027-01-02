@@ -55,7 +55,7 @@ test("RF-US-22: «Mostrador» ve Vender y Productos, sin cambiar productos ni su
 }) => {
   const phone = await (await phoneContext(browser)).newPage();
   await signedIn(phone, "/catalog", e2eBarePhoneToken);
-  await expect(menu(phone).getByRole("button")).toHaveText(["Vender", "Listas", "Más"]);
+  await expect(menu(phone).getByRole("button")).toHaveText(["Listas", "Vender", "Más"]);
   await phone
     .getByText(/^Cable unipolar/)
     .first()

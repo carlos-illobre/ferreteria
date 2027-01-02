@@ -14,9 +14,9 @@
 ## Navegación
 | Celular: barra inferior | Laptop: menú lateral |
 |---|---|
-| **Vender** · **Listas** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas de precios", "Mercadería" y "Más" desplegados |
+| **Listas** · **Vender** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas de precios", "Mercadería" y "Más" desplegados |
 
-- **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
+- **Listas de precios:** Productos · Planillas · Historial, `[SI]` en ese orden. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
 - **Más** (por cuánto se usa): Clientes · Costos · RRHH · Reportes · Procesos · Sugerencias ·
   Administración · Configuración.

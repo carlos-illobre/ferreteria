@@ -48,14 +48,14 @@ test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) =>
 });
 
 test("Planillas: an earlier import opens in Historial", async ({ page }) => {
-  await goTo(page, { letter: "l", path: "/lists" });
+  await goTo(page, { letter: "l", path: "/lists", tabs: 1 });
   await markRow(page, /\d+ productos? ·/);
   await press(page, "Enter");
   await expect(page).toHaveURL(/\/price-history/);
 });
 
 test("Productos: one opens beside the list, and its other things", async ({ page }) => {
-  await goTo(page, { letter: "l", path: "/catalog", tabs: 1 });
+  await goTo(page, { letter: "l", path: "/catalog" });
   await markRow(page, "Silicona acética");
   await press(page, "Enter");
   await expect(

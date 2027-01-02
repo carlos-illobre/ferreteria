@@ -27,7 +27,7 @@ test("the computer sees the phone again and what changed meanwhile, without touc
   const phone = await (await phoneContext(browser)).newPage();
   await signedIn(phone, `${server.origin}/sell`, e2ePhoneToken);
   await page.getByRole("button", { name: "Escanear" }).first().click();
-  const byPhone = page.getByRole("button", { name: /Escanear con el celular/ });
+  const byPhone = page.getByRole("button", { name: /Usar el celular/ });
   await expect(byPhone).toBeVisible();
 
   server.goDown();
