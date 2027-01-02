@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { paramGroups } from "@shared/admin/paramGroups";
 import { otherWords, sectionIcons } from "./paramLooks";
-import { blockIdOf, foundBlocks, isPublicDataFound } from "./paramSearch";
+import { blockIdOf, foundBlocks, isPublicDataFound, isShopHoursFound } from "./paramSearch";
 
 const found = (query: string): string[] =>
   paramGroups.flatMap((group) => foundBlocks(group, query).map((block) => `${group.id}/${blockIdOf(block)}`));
@@ -47,4 +47,8 @@ describe("paramSearch", () => {
     const ids = paramGroups.flatMap(({ blocks }) => blocks.map(blockIdOf));
     expect(Object.keys(otherWords).sort()).toEqual([...ids, "hours", "public"].sort());
   });
+});
+
+it("RF-CF-04: the shop's hours are found as they are called", () => {
+  expect([isShopHoursFound("horario"), isShopHoursFound("tornillo")]).toEqual([true, false]);
 });

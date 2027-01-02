@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
-- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, CU-20,
+- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, RF-CF-33, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
   ADR-0050 (auditoría)
@@ -433,14 +433,14 @@
           los cambios sin copiar, la última prueba, la próxima anual que se borra y la última mensual o anual para
           resguardar.
         - Sin datos del negocio ni secretos en el texto.
-    11. **Procedimiento escrito y separación de funciones:** la restauración es solo por SSH, por el responsable,
-        con la guía (§12); ninguna pantalla restaura, ni con el permiso de las copias. Quien administra las copias en
+    11. **Procedimiento escrito y separación de funciones:** la restauración es por SSH, por el responsable,
+        con la guía (§12), o desde la pantalla con un permiso exclusivo (§20). Quien administra las copias en
         la aplicación no puede pisar la base.
     12. **Cifrado:** en tránsito, siempre HTTPS con certificado verificado. **En reposo, sin cifrar en el MVP**
         (decisión del responsable): Google cifra sus discos, pero quien entra a la cuenta ve los datos. Brecha
         conocida; el plan está en «Se revisa si».
 
-12. **Restaurar: solo por SSH** (guía nueva «Restaurar una copia de Drive» en
+12. **Restaurar por SSH** (guía nueva «Restaurar una copia de Drive» en
     [`deploy/oracle/README.md`](../../deploy/oracle/README.md)). `deploy/backup-restore.sh` corre, dentro del
     contenedor, `APP_RESTORE_COMMAND` (clave nueva de `deploy/app.conf`; Ferrebress:
     `node /app/dist/backend/backupRestore.js`):
@@ -546,12 +546,27 @@
     un dato suprimido puede quedar en ellas hasta que venzan (texto en CU-20).
     Una foto de un documento que iba en una copia anual queda en Drive lo mismo que esa copia, hasta 10 años: la pantalla avisa, al lado de su interruptor,
     que puede tener datos de personas. Cambiarlo es una tarea de construcción.
+20. **Recuperar desde la pantalla** (RF-CF-33; permiso exclusivo `backups.restore`, con huella en cada paso y una palabra escrita para el último):
+    - **Preparar** usa lo mismo que la terminal (`prepareRestore`: suma de control, `integrity_check`, claves foráneas, migraciones, espacio libre, cuentas sacadas, archivos) y deja
+      la base en `data/.recover/ready.db`. Qué se pierde sale de comparar las dos bases por id.
+    - **Poner en lugar:** el proceso no puede cambiar la base que tiene abierta. Al confirmar se rechazan los cambios (`maintenance`, 503 `recovering`), se hace una copia frecuente
+      (nunca a mano: sacaría una de las pocas que se guardan de ese tipo), se pasa lo que es de este servidor (`carryOver`: los Drive conectados, el cliente de Gmail, las llaves de
+      lo cobrado sin internet), se deja la orden `data/.recover/order.json` y el proceso **termina con error 75**. El servicio lo vuelve a arrancar (`Restart=on-failure` en
+      `deploy/app.container`): no hace falta ningún permiso nuevo para el contenedor.
+    - **Al arrancar, antes de abrir la base** (`databaseOrder`): la de ahora pasa a `<base>.before-<fecha>` con sus `-wal` y `-shm`, como en §12, y la preparada toma su nombre.
+      Cada paso es un renombre en el mismo disco y la orden dice en qué está, así un corte en cualquiera sigue bien: se probó matando el proceso antes de cada uno.
+    - **Si no arranca** o tarda más de 2 minutos, el proceso termina y el arranque siguiente vuelve solo a la de antes: queda en las operaciones, con una anomalía.
+    - **Volver atrás** es recuperar una `<base>.before-…`: se toma como una copia (sin sesiones ni llaves) y sigue el mismo camino. Ninguna se borra sola, como en §12.
+    - **Auditoría:** la base que se va guarda quién lo pidió; la recuperada suma «Recuperó una copia de seguridad» al arrancar. El aviso es el de §11.9.
+    - **Las ventas sin internet** no se pierden ni se repiten: las llaves dadas después de la copia pasan, y una entrada que vuelve a llegar se registra una vez. Lo que ya había
+      entrado después de la copia se pierde con ella, y está en los números. Quien se dio de alta después de la copia no existe en ella: lo suyo sin mandar va a revisar.
+    - **Si coincide con un despliegue:** la orden la cumple la versión que arranque; si esa versión falla, `switch.sh` vuelve a la base de antes del despliegue.
 
 ## Justificación
 - **Seguridad y resguardo (1):** copias consistentes, comprobadas y probadas fuera de Oracle, varias por día, con
   RPO y RTO declarados; 3-2-1 con un resguardo que la aplicación no puede borrar; `drive.file` limita un token robado
   a su ambiente; solo la cuenta de `OWNER_EMAIL`; todo cambio con permiso exclusivo, confirmación, aviso y auditoría;
-  límites que no dejan quedarse sin copias; restaurar solo por SSH.
+  límites que no dejan quedarse sin copias; restaurar, solo el SuperAdministrador o por SSH.
 - **Batería y datos (2):** nada pasa por los dispositivos.
 - **Velocidad (3):** segundos por copia; ninguna pantalla espera a Google.
 - **Agentes (4):** un módulo con una frontera angosta; un archivo por copia; sin SDK de Google ni librerías nuevas.

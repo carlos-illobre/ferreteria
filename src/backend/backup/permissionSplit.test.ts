@@ -14,8 +14,13 @@ const routes = [
   ["POST", "/api/backup/drive/connect", "backups.drives"],
   ["GET", "/api/backup/drive/callback", "backups.drives"],
   ["POST", "/api/backup/drive/disconnect", "backups.drives"],
+  ["GET", "/api/backup/recover", "backups.restore"],
+  ["GET", "/api/backup/recover/copies", "backups.restore"],
+  ["POST", "/api/backup/recover/prepare", "backups.restore"],
+  ["POST", "/api/backup/recover/leave", "backups.restore"],
+  ["POST", "/api/backup/recover/confirm", "backups.restore"],
 ] as const;
-// «Conectar Google Drive» belongs to no role: the SuperAdministrador's alone.
+// «Conectar Google Drive» and «Recuperar una copia» belong to no role: the SuperAdministrador's alone.
 const ids = ["backups.view", "backups.copy", "backups.settings"] as const;
 
 // The codes of the guard alone: what a route answers once let through is its own test's.
@@ -50,10 +55,10 @@ describe("the permissions of the copies", () => {
   it("RF-US-29: every action asks to confirm who acts; looking does not", async () => {
     const app = await testApp();
     await holdOnlySuperAdmin(app);
-    for (const [method, path, needed] of routes.filter(([, path]) => !path.endsWith("callback")))
+    for (const [method, path] of routes.filter(([, path]) => !path.endsWith("callback")))
       expect([path, await refusalOf(app, method, path)]).toEqual([
         path,
-        needed === "backups.view" ? null : "confirm_needed",
+        method === "GET" ? null : "confirm_needed",
       ]);
   });
 });

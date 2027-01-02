@@ -38,4 +38,14 @@ export const permissions: PermissionDeclaration[] = [
     exclusive: true,
     confirm: true,
   },
+  // RF-CF-33: it changes every datum for everybody: only the SuperAdministrador, and it cannot be given.
+  {
+    id: "backups.restore",
+    group: common.group,
+    name: "Recuperar una copia",
+    explanation: "Volver todo el sistema a como estaba en una copia de seguridad, y deshacerlo.",
+    needs: [],
+    exclusive: true,
+    confirm: true,
+  },
 ];

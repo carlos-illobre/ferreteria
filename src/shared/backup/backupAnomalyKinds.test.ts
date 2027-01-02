@@ -64,6 +64,8 @@ describe("the anomalies of the copies", () => {
       "fileUnreadable",
       // Said in a test that went well.
       "testFilesUnchecked",
+      // In the record of the operations (RF-CF-33); its anomaly is «Error inesperado en el servidor».
+      "recoverWentBack",
     ];
     expect(covered.sort()).toEqual(Object.keys(backupReasons).sort());
   });

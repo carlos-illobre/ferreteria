@@ -17,6 +17,7 @@ import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
 import { commonRoutes } from "./commonRoutes";
 import type { FeatureModules } from "./featureModules";
+import { maintenance } from "./maintenance";
 import type { ServerMetrics } from "./metrics";
 import { onceDatabaseIsBack } from "./onceDatabaseIsBack";
 import { sameAccount } from "./sameAccount";
@@ -53,11 +54,21 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
     c.set("filesDir", deps.filesDir);
     await next();
   });
-  app.get("/api/health", (c) => c.json({ version: deps.version }));
+  // recovering: the screens wait for the server to come back with the copy (RF-CF-33).
+  app.get("/api/health", (c) =>
+    c.json({ version: deps.version, ...(maintenance.isOn() && { isRecovering: true }) }),
+  );
   app.get("*", staticFrontend(deps.staticDir));
   // Around everything else: whoever sees an action being done goes through every check, and its answer is the same.
   app.use("/api/*", liveAnswer(app));
-  app.use("/api/*", deps.metrics.middleware, bodyLimit, apiVersionCheck, originCheck);
+  app.use(
+    "/api/*",
+    deps.metrics.middleware,
+    bodyLimit,
+    apiVersionCheck,
+    originCheck,
+    maintenance.refuseWrites,
+  );
   app.route("/api", commonRoutes);
   app.use("/api/*", noStore);
   for (const [path, module] of Object.entries(deps.modules.publicRoutes))

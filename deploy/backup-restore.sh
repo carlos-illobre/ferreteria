@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Restores a copy of Google Drive, by SSH only (ADR-0048 §12, RF-CF-14), and brings one from production to
-# preproduction (ADR-0057 §5, RF-CF-24): no screen restores. Generic: the app's own part runs inside its running
+# preproduction (ADR-0057 §5, RF-CF-24): the screen has its own way, §20. Generic: the app's own part runs inside its running
 # container as APP_RESTORE_COMMAND (app.conf), which takes the orders `lista`, `probar <copia>`, `probar-archivo
 # <archivo>`, `bajar <copia> <carpeta>`, `preparar <copia> <destino> <antes>` and `preparar-archivo <archivo> <destino>
 # <antes>` (paths inside the container) and answers with its exit status; it says which copies this installation takes

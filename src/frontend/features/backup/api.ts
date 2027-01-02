@@ -2,7 +2,15 @@
 // confirm who acts first (RF-US-29): the request layer does it.
 import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
-import type { BackupData, CopyNowAnswer, SaveBackupSettings } from "@shared/backup/types";
+import type { ServerEvents } from "@shared/events/types";
+import { recoverWord } from "@shared/backup/recoverWord";
+import type {
+  BackupData,
+  CopyNowAnswer,
+  RecoverCopy,
+  RecoverState,
+  SaveBackupSettings,
+} from "@shared/backup/types";
 
 export const getBackupData = (): Promise<BackupData> => http.get("/api/backup/backups");
 
@@ -31,4 +39,26 @@ export const listenBackupChanged = (listener: (data: BackupData) => void): (() =
   // Without an answer the screen keeps what it had.
   const ask = (): void => void getBackupData().then(listener, () => undefined);
   return listenServerEvent("backupChanged", ask, { onMissed: ask });
+};
+
+// RF-CF-33: recovering a copy, each step confirmed by who acts; the server goes on by itself and tells each change (backupChanged).
+export const getRecoverState = (): Promise<RecoverState> => http.get("/api/backup/recover");
+export const getRecoverCopies = (): Promise<RecoverCopy[]> => http.get("/api/backup/recover/copies");
+export const saveRecoverPrepare = (id: string, key: string): Promise<RecoverState> =>
+  http.post("/api/backup/recover/prepare", { id }, key);
+export const saveRecoverLeave = (key: string): Promise<RecoverState> =>
+  http.post("/api/backup/recover/leave", {}, key);
+export const saveRecoverConfirm = (id: string, key: string): Promise<RecoverState> =>
+  http.post("/api/backup/recover/confirm", { id, word: recoverWord }, key);
+
+// RF-CF-33: whether the server is putting a copy in place; without an answer, it is starting.
+export const getIsRecovering = async (): Promise<boolean> =>
+  Boolean((await http.get<{ isRecovering?: boolean }>("/api/health")).isRecovering);
+
+// Every open screen hears it; one that missed it asks.
+export const listenRecovering = (listener: (isOn: boolean) => void): (() => void) => {
+  const ask = (): void => void getIsRecovering().then(listener, () => undefined);
+  return listenServerEvent("recovering", ({ isOn }: ServerEvents["recovering"]) => listener(isOn), {
+    onMissed: ask,
+  });
 };

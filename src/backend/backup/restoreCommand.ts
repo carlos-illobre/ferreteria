@@ -1,5 +1,5 @@
 // The app's restore command (RF-CF-14, ADR-0048 §12), APP_RESTORE_COMMAND in deploy/app.conf: what
-// deploy/backup-restore.sh runs inside the container, by SSH only; no screen restores (§11.11). It answers in plain
+// deploy/backup-restore.sh runs inside the container, by SSH only; the screen has its own way (§20). It answers in plain
 // words on the terminal and with its exit status: 0 done, 1 refused or failed (nothing was touched), 2 not an order.
 // A Drive error says it as the copies say it; anything else, the server's log has the detail. Preproduction has no
 // Drive (ADR-0057 §5): what needs it says to bring the copy from production with `bajar`.

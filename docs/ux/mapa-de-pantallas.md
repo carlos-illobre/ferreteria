@@ -328,6 +328,7 @@
     cuándo (nunca el correo), y «Mové la carpeta…» hasta su primera copia buena. Sin ninguno conectado, esta tarjeta va primera;
   - las copias guardadas de cada tipo y lo que ocupan, la próxima anual que se borra y la copia para resguardar;
   - «Qué se copia y cuánto ocupa» (con «Ajustes de las copias», RF-CF-32): a la izquierda lo que se elige, a la derecha lo que ocuparía, en vivo; abajo, «Más ajustes» plegados y la barra que guarda;
+  - «Recuperar una copia» (RF-CF-33, solo el SuperAdministrador): elegir, preparar, qué se pierde y la palabra para seguir;
   - al costado (en el celular, los avisos arriba y lo demás abajo), los avisos de las copias y las últimas operaciones.
 - **Acciones,** cada una con su permiso (RF-CF-30): «Hacer una copia ahora» · cambiar los ajustes de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, y guardarlos juntos · «Conectar Google Drive» y
   «Conectar otro» (hasta tres, RF-CF-31) · «Desconectar» cada uno, que pregunta antes.
@@ -523,7 +524,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16 | Parámetros por sección; el horario del local |
 | RF-CF-29 | P-23 | El modelo de IA, la clave de su proveedor y cada cuánto falla la lectura |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
-| RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20, RF-CF-30 a RF-CF-32 | P-31 | Conexión, estado, avisos, registro y ajustes de las copias; cada cosa con su permiso |
+| RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20, RF-CF-30 a RF-CF-33 | P-31 | Conexión, estado, avisos, registro y ajustes de las copias; cada cosa con su permiso |
 | RF-EM-01 a RF-EM-08 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes, sus comentarios y su edición |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
 | RNF-07 | Todas | Nada se imprime |

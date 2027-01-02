@@ -106,6 +106,11 @@ const texts: Readonly<Record<string, string>> = {
   // Copies and secrets.
   backups_unconfigured: "Las copias no estaban configuradas en el servidor.",
   environment_without_copies: "Este ambiente no hace copias.",
+  recover_busy: "Ya se estaba recuperando otra copia.",
+  recover_copy_running: "Se estaba haciendo una copia en ese momento.",
+  recover_not_here: "Esta instalación no recupera copias desde la pantalla.",
+  recover_not_ready: "Esa copia ya no estaba lista: había que prepararla otra vez.",
+  recovering: "Se estaba recuperando una copia de seguridad.",
   copy_already_running: "Ya se estaba haciendo una copia.",
   not_connected: "Google Drive no estaba conectado.",
   drives_full: "Ya había tres Google Drive conectados.",

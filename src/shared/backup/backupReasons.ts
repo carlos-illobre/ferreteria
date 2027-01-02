@@ -58,6 +58,8 @@ export const backupReasons = {
   testFilesUnchecked: fixed("No se miraron los archivos de las copias: todavía faltan subir algunos."),
   // Anything else that stopped a restore test halfway (the server logs the detail).
   testFailed: fixed("La prueba de restauración no se pudo terminar."),
+  // RF-CF-33: the server did not start with the copy; the next start went back by itself.
+  recoverWentBack: fixed("El sistema no arrancó con esa copia: quedó como estaba antes."),
   // Alerts: nothing failed, but something should not have happened (ADR-0048 §11.10).
   testSlow: reason(
     v.object({ minutes: count }),

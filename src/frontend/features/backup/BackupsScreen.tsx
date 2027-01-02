@@ -1,6 +1,6 @@
 // P-31 CU-20 RF-GE-13 RF-CF-08 RF-CF-12 RF-CF-13 RF-CF-20 ADR-0048 §3: Copias de seguridad: what asks for something now, the
 // state with «Hacer una copia ahora», Google Drive and what is kept there; beside them (under, on the phone) the notices
-// and the last operations. Then the settings, with what they would take in Drive.
+// and the last operations. Then the settings, with what they would take in Drive, and recovering a copy (RF-CF-33).
 import type { ComponentChildren, JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { useUnsaved } from "@lib/router/useUnsaved";
@@ -16,6 +16,7 @@ import { DisconnectDialog } from "./components/DisconnectDialog";
 import { DriveCard } from "./components/DriveCard";
 import { KeptCard } from "./components/KeptCard";
 import { NoCopiesCard } from "./components/NoCopiesCard";
+import { RecoverCard } from "./components/RecoverCard";
 import { RunList } from "./components/RunList";
 import { SettingsCard } from "./components/SettingsCard";
 import { StateCard } from "./components/StateCard";
@@ -46,6 +47,7 @@ const Parts = (): JSX.Element => {
       {isConnected && <DriveCard />}
       <KeptCard />
       {canDo("backups.settings") && <SettingsCard />}
+      {canDo("backups.restore") && <RecoverCard />}
     </>
   );
 };

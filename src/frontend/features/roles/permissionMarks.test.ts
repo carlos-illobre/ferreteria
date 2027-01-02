@@ -54,7 +54,7 @@ describe("the permissions of a role", () => {
       "Copias de seguridad",
       "Procesos",
     ]);
-    expect(marks.all).toHaveLength(46);
+    expect(marks.all).toHaveLength(47);
   });
 
   it("RF-US-17: a screen with only exclusive permissions is not offered", () => {

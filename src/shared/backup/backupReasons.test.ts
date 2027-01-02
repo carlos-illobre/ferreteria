@@ -21,6 +21,7 @@ const texts: [BackupReason, object, string][] = [
   ["driveMissed", {}, "Las copias no están llegando a Google Drive."],
   ["copyMissing", { name: "x", drive: 3 }, "Falta en Google Drive 3 la copia x, y el sistema no la sacó."],
   ["copyFailed", {}, "La copia no se pudo terminar."],
+  ["recoverWentBack", {}, "El sistema no arrancó con esa copia: quedó como estaba antes."],
   ["fileUnreadable", {}, "El servidor no puede leer alguno de los archivos."],
   ["interrupted", {}, "El servidor se apagó antes de que terminara."],
   ["testDownloadChanged", copy, "La copia anual de 2027 no bajó igual de Google Drive."],

@@ -67,6 +67,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `backups.copy` | Hacer una copia | Hacer una copia de seguridad en el momento. | `backups.view` | SuperAdministrador; confirma | CU-20 |
 | | `backups.settings` | Ajustes de las copias | Cambiar cada cuánto se copia, qué se copia, cuántas copias se guardan, la prueba de restauración y cuándo avisa, y marcar revisadas las anomalías de las copias. | `backups.view` | SuperAdministrador; confirma | CU-20 |
 | | `backups.drives` | Conectar Google Drive | Conectar y desconectar el Google Drive donde se guardan las copias. | — | exclusivo | CU-20 |
+| | `backups.restore` | Recuperar una copia | Volver todo el sistema a como estaba en una copia de seguridad, y deshacerlo. | — | exclusivo | CU-20 |
 | Procesos (P-24) | `processes.view` | Ver procesos | Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o imagen. | — | Encargado, Gerente | CU-22 |
 | | `processes.edit` | Cambiar procesos | Crear diagramas, cambiarlos, traerlos de un archivo, cambiarles el nombre y volver a una versión anterior. | `processes.view` | Encargado, Gerente | CU-22 |
 | | `processes.delete` | Borrar procesos | Borrar diagramas con todas sus versiones. | `processes.view` | Encargado, Gerente | CU-22 |

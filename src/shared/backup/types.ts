@@ -104,6 +104,39 @@ export interface BackupData {
   notices: PermissionNotice[];
 }
 
+// RF-CF-33: what may be recovered: a good copy of Google Drive, or the database of before an earlier recovery.
+export interface RecoverCopy {
+  // The copy's file name, or the database's of before.
+  id: string;
+  // «Mar 12/01, 15:00».
+  when: string;
+  // null: the database of before.
+  kind: BackupCopyKind | null;
+  sizeBytes: number;
+  // The Google Drives that have it; none, this server.
+  drives: number[];
+}
+
+// A copy brought, checked and up to date apart, with what going back to it would lose.
+export interface RecoverPlan {
+  id: string;
+  when: string;
+  kind: BackupCopyKind | null;
+  // «14 ventas por $ 120.000», «2 recepciones»…
+  lost: string[];
+  // Who stays out and which roles change, as the terminal says it.
+  notes: string[];
+  // Files it names that are nowhere.
+  missingFiles: number;
+}
+
+// idle: nothing asked. failed: why, in plain words; nothing was touched.
+export interface RecoverState {
+  stage: "idle" | "preparing" | "ready" | "failed" | "recovering";
+  plan: RecoverPlan | null;
+  problem: string | null;
+}
+
 // «Hacer una copia ahora»: started, or another copy was already running («Ya se está haciendo una copia»).
 export interface CopyNowAnswer {
   isAlreadyRunning: boolean;

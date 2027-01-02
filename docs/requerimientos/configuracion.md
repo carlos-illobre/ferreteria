@@ -102,11 +102,11 @@ Diseño técnico:
     `noticeDays` días: N días antes de borrar una copia anual, cuando hay una copia mensual o anual nueva para
     copiar al resguardo, al cambiar un ajuste, al conectar o desconectar Drive a mano y después de una restauración
     por la terminal.
-- **RF-CF-14** `[SI]` **Restaurar solo por la terminal:** una copia se restaura solo por SSH, con un script y la
+- **RF-CF-14** `[SI]` **Restaurar por la terminal:** además de la pantalla (RF-CF-33), una copia se restaura por SSH, con un script y la
   guía de operación, que comprueban la copia antes de usarla y dejan la base anterior al lado. Una copia más vieja
   que la aplicación se pone al día con las migraciones al arrancar; una más nueva se rechaza. Después de restaurar,
-  la guía pide volver a borrar a mano a quienes pidieron la supresión de sus datos después de la fecha de la copia. Ninguna pantalla
-  ofrece restaurar. El simulacro de restauración también es por SSH. En preproducción, con una copia de producción
+  la guía pide volver a borrar a mano a quienes pidieron la supresión de sus datos después de la fecha de la copia. Sirve
+  cuando la aplicación no arranca. El simulacro de restauración también es por SSH. En preproducción, con una copia de producción
   (RF-CF-24).
 - **RF-CF-15** `[SI]` **Sin cifrar** (decisión del responsable: las cuentas de Google están protegidas con la verificación en dos pasos): quien entre a
   la cuenta ve los datos del negocio. Mitigaciones: verificación en dos pasos en la cuenta, la carpeta sin compartir y el aviso en
@@ -138,6 +138,16 @@ Diseño técnico:
     restauración mira que estén.
   - **Cuánto ocuparía** en cada Google Drive, hoy y en un año, calculado con los tamaños reales mientras se cambian los ajustes, antes de guardar: la base
     por cuántas copias se guardan, y cada clase de archivo. `[OK]` Lo compara con el lugar de cada cuenta y dice cuando hay poca historia para saber cuánto crece.
+- **RF-CF-33** `[SI]` **Recuperar una copia desde la pantalla,** solo el SuperAdministrador (un permiso que no se puede dar) y con la huella:
+  - Ofrece las copias de cada Google Drive, de la más nueva a la más vieja, y la base que había antes de cada recuperación («volver atrás»).
+  - **Preparar:** se baja y se comprueba aparte, sin tocar nada, y dice qué se perdería, con números: «14 ventas por $ …, 2 recepciones». También quién cambia de rol y cuántos
+    archivos no están en ningún lado. `[OK]` Vale 30 minutos.
+  - **Recuperar:** hay que escribir una palabra. Se manda una copia de lo que hay a Google Drive si responde, y la base de ahora queda siempre entera en el servidor.
+    Mientras, todas las pantallas dicen «Se está recuperando una copia» y nadie guarda nada. Uno o dos minutos después anda con la copia; si no arranca, vuelve sola a
+    como estaba y lo dice.
+  - **Después:** todos entran de nuevo y registran la huella; a quien se sacó después de la copia, sigue afuera; Google Drive y las claves siguen conectados; lo que un
+    dispositivo cobró sin internet entra una sola vez. Lo borrado o cambiado después hay que revisarlo a mano.
+  - Queda en Actividad quién lo hizo, y el aviso para quienes ven las copias. Una a la vez, y no mientras se hace una copia. En preproducción, no (RF-CF-24).
 - **RF-CF-18** `[SI]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30),
   después del cierre, el sistema prueba dos copias: la última buena y la más vieja que se guarda (una sola vez si
   son la misma). A cada una la baja de Drive, comprueba su suma de control, que esté sana y que tenga las filas que

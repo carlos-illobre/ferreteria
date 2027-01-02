@@ -6,7 +6,7 @@ responsable, probadas solas, que se configuran y se miran desde Administración.
 **Actores:** quien tiene los permisos de las copias (`backups.*`, de fábrica solo el SuperAdministrador); el
 sistema, en el horario del local y al cierre; el responsable, por SSH, para restaurar.
 **Requisitos:** RF-CF-05, RF-CF-06, RF-CF-07, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-11, RF-CF-12, RF-CF-13, RF-CF-14,
-RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32; los ajustes en RF-CF-04; diseño en
+RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, RF-CF-33; los ajustes en RF-CF-04; diseño en
 [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
 **Dependencias:** CU-19 (dura: permiso exclusivo y confirmación, RF-US-29); CU-02 (blanda: parámetros).
 
@@ -71,6 +71,16 @@ De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora»
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
    quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría
    ([CU-21](CU-21-auditoria.md)).
+
+## Flujo — recuperar una copia (RF-CF-33)
+1. El SuperAdministrador toca «Elegir una copia» en «Recuperar una copia» y ve las copias con su día, tipo, tamaño y en qué Google Drive están.
+2. Toca «Preparar» en una y confirma que es él. Ve «Bajando y revisando la copia. No se tocó nada»; todos siguen trabajando.
+3. Ve «Volvés a como estaba el sistema: Martes, 17:15», qué se pierde y qué cambia. «Dejar todo como está» la descarta.
+4. Escribe RECUPERAR, toca «Recuperar esta copia» y confirma que es él. Todas las pantallas dicen «Se está recuperando una copia».
+5. En uno o dos minutos la aplicación se abre sola y pide entrar. En las copias, el aviso «Se restauró la copia…».
+
+**Si algo falla:** una copia dañada, sin lugar en el disco o un Google Drive que no responde se dicen antes de tocar nada; una que no arranca vuelve sola a como estaba.
+**Volver atrás:** la misma lista ofrece «Como estaba antes de recuperar», con los mismos pasos.
 
 ## Flujo — desconectar
 1. Toca «Desconectar» en el Drive que quiere sacar, confirma la pregunta (dice si es el único o si los otros siguen igual; las copias

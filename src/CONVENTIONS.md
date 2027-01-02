@@ -538,6 +538,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Aviso por permiso / Tipo de aviso / Días que se muestra | `PermissionNotice` (`permission_notice`, `openNotice`, `noticesOf`) / `noticeKinds` / `noticeDays` |
 | Copia de seguridad / Tipo de copia (frecuente, diaria… hecha a mano) / Ambiente | backup / `BackupCopyKind` / `BackupEnvironment` (`BACKUP_ENVIRONMENT`) |
 | Google Drive de las copias (primero, segundo…) / En qué Drive está una copia, o por qué no llegó | `driveSlots`, `driveName`, `drives.ts` (`backup_drive`, `backup_drive_more`) / `backup_drive_copy` (`copyPlaces`, `keptCopies`) |
+| Recuperar una copia / preparar / volver atrás | `recovery` (`prepareRecover`, `confirmRecover`), `databaseOrder` / `RecoverPlan` / `prepareBefore` |
 | Lo máximo que se puede perder (RPO) / En cuánto hay que volver a andar (RTO) / Archivos que van con las copias / Cuánto ocuparía | `backupEveryHours` / `backupTestSlowMinutes` / `backupFileKinds` (`sendFiles`, `backup_drive_file`) / `estimateSpace` |
 | Ambiente de una instalación (también preproducción) / De cuál restaura / «Este ambiente no hace copias» / Bajar una copia | `InstallEnvironment` (`installEnvironmentOf`) / `restoredEnvironmentOf` / `noCopies` (`BackupConnection`) / `bajar` (`downloadCopy`) |
 | Qué instalación es, para la pantalla (la del negocio o pruebas, preproducción, desconocida) / Quién puede hacer qué ahora, para restaurar | `installation` (`usual`, `preproduction`, `unknown`; `installationNow`) / `accessNow` (`readAccessNow`) |
