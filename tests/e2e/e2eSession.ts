@@ -72,6 +72,8 @@ export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);
 // RF-CF-21: the server of preproduction's tests, next to it.
 export const e2ePreproductionPort = e2ePort + 1;
+// RF-CF-33: the server that recovers a copy, which starts again (recoverServer.mjs).
+export const e2eRecoverPort = e2ePort + 4;
 // Where a test tells the invented AI of that installation to go on writing (aiPace.ts).
 export const e2eAiPacePort = e2ePort + 3;
 // RF-RS-68: the token of the first receipt sent by mail (server.mjs).

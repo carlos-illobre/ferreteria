@@ -18,7 +18,7 @@ import { drivesLeft } from "./drivesLeft";
 import { copyNameOf } from "./driveCopies";
 import { prepareBefore } from "./prepareBefore";
 import { prepareRestore } from "./prepareRestore";
-import { beforeAt, beforeName } from "./recoverCopies";
+import { beforeAt, beforeName } from "./befores";
 import { recoverLost } from "./recoverLost";
 import { recoverRun } from "./recoverRun";
 import { recovery } from "./recovery";

@@ -12,6 +12,7 @@ const others = [
   "app/deleteFile.ts",
   "app/secretFiles.ts",
   "app/startServer.ts",
+  "backup/befores.ts",
   "backup/drillRestore.ts",
   "backup/prepareBefore.ts",
   "backup/prepareCopy.ts",

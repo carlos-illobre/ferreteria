@@ -1,6 +1,7 @@
 // RF-CF-33, RF-US-29: recovering through the routes, as the screen does, on a server whose database is a file: «Volver atrás» to the database of
 // before, without any Google Drive.
-import { join } from "node:path";
+import { readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { nameAsLogo, nameAsProductPhoto } from "@backend/app/fileOwnerFixtures";
@@ -9,11 +10,12 @@ import { holdOnlySuperAdmin } from "@backend/app/roleFixtures";
 import { serverRestart } from "@backend/app/serverRestart";
 import { tempFolder } from "@backend/app/tempFolder";
 import { testApp, type TestApp } from "@backend/app/testApp";
-import { vacuumInto } from "@backend/db/dialect";
+import { databaseStorage, vacuumInto } from "@backend/db/dialect";
 import { seed } from "@backend/db/seed/common";
-import type { RecoverState } from "@shared/backup/types";
+import type { RecoverData, RecoverState } from "@shared/backup/types";
 import { copyEnv } from "./copyFixtures";
 import { endRecovering } from "./recoverFixtures";
+import { recovery } from "./recovery";
 
 afterEach(endRecovering);
 
@@ -47,7 +49,10 @@ it("RF-CF-33: it lists, prepares, asks for the word and ends the process", async
   const exit = vi.fn();
   const ended = new Promise<number>((done) => exit.mockImplementation(done));
   serverRestart.use({ close: () => app.db.destroy(), exit });
-  expect((await ask<{ id: string }[]>(app, "/copies"))[1].map((copy) => copy.id)).toEqual([id]);
+  expect((await ask(app, "/copies"))[1]).toEqual([]);
+  expect((await ask<RecoverData>(app, ""))[1].befores).toEqual([
+    { id, when: "Jueves, 12:00", kind: null, drives: [], sizeBytes: expect.any(Number) },
+  ]);
   expect((await ask<RecoverState>(app, "/prepare", { id }))[1].stage).toBe("preparing");
   await vi.waitFor(async () => expect((await ask<RecoverState>(app, ""))[1].stage).toBe("ready"));
   expect((await ask<RecoverState>(app, ""))[1].plan).toMatchObject({ id, missingFiles: 1 });
@@ -80,9 +85,27 @@ it("RF-CF-33: «Dejar todo como está» leaves nothing prepared", async () => {
   const app = await server();
   await ask(app, "/prepare", { id });
   await vi.waitFor(async () => expect((await ask<RecoverState>(app, ""))[1].stage).toBe("ready"));
-  expect((await ask<RecoverState>(app, "/leave", {}))[1]).toEqual({
+  expect((await ask<RecoverState>(app, "/leave", {}))[1]).toMatchObject({
     stage: "idle",
     plan: null,
     problem: null,
   });
+});
+
+it("RF-CF-33: a database of before is deleted whole, only one of those, and not while one is being read", async () => {
+  const app = await server();
+  const dbFolder = dirname((await databaseStorage(app.db)).file);
+  writeFileSync(join(dbFolder, `${id}-wal`), "x");
+  const older = "tienda.db.before-20261201T150000Z";
+  writeFileSync(join(dbFolder, older), "x");
+  expect((await ask<RecoverData>(app, ""))[1].befores.map((one) => one.id)).toEqual([id, older]);
+  expect((await ask(app, "/deleteBefore", { id: older }))[0]).toBe(200);
+  for (const other of ["tienda.db", "tienda.db.before-20200101T000000Z", "otra.db.before-20261210T150000Z"])
+    expect([other, (await ask(app, "/deleteBefore", { id: other }))[0]]).toEqual([other, 409]);
+  recovery.begin();
+  expect((await ask<{ code: string }>(app, "/deleteBefore", { id }))[1].code).toBe("recover_busy");
+  recovery.failed("");
+  expect((await ask<RecoverData>(app, "/deleteBefore", { id }))[1].befores).toEqual([]);
+  expect(readdirSync(dbFolder).filter((name) => name.includes("before"))).toEqual([]);
+  expect(readdirSync(dbFolder)).toContain("tienda.db");
 });

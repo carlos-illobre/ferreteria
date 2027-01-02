@@ -8,6 +8,7 @@ import { validBody } from "@modules/request-guard/server/validBody";
 import {
   confirmRecoverSchema,
   disconnectDriveSchema,
+  deleteBeforeSchema,
   prepareRecoverSchema,
   saveBackupSettingsSchema,
 } from "@shared/backup/schemas";
@@ -21,6 +22,7 @@ import { driveConnect } from "./driveConnect";
 import { ownConfirmation } from "./ownConfirmation";
 import { leaveRecover, prepareRecover } from "./prepareRecover";
 import { recoverCopies } from "./recoverCopies";
+import { recoverData, removeBefore } from "./recoverData";
 import { recoverRun } from "./recoverRun";
 import { recovery } from "./recovery";
 import { saveBackupSettings } from "./saveBackupSettings";
@@ -42,15 +44,19 @@ export const routes = new Hono<AppEnv>()
     c.json(await driveConnect.disconnect(c, (await validBody(c, disconnectDriveSchema)).drive)),
   )
   // RF-CF-33: every one of these, only the SuperAdministrador.
-  .get("/recover", allow("backups.restore"), (c) => c.json(recovery.state()))
+  .get("/recover", allow("backups.restore"), async (c) => c.json(await recoverData(c)))
   .get("/recover/copies", allow("backups.restore"), async (c) => c.json(await recoverCopies(recoverRun(c))))
   .post("/recover/prepare", allow("backups.restore"), audit("backup.recoverPrepared"), async (c) => {
     await prepareRecover(c, (await validBody(c, prepareRecoverSchema)).id);
-    return c.json(recovery.state());
+    return c.json(await recoverData(c));
   })
   .post("/recover/leave", allow("backups.restore"), audit("backup.recoverLeft"), async (c) => {
     await leaveRecover(c);
-    return c.json(recovery.state());
+    return c.json(await recoverData(c));
+  })
+  .post("/recover/deleteBefore", allow("backups.restore"), audit("backup.beforeDeleted"), async (c) => {
+    await removeBefore(c, (await validBody(c, deleteBeforeSchema)).id);
+    return c.json(await recoverData(c));
   })
   // It asks for a confirmation of its own (ownConfirmation), not the one of a moment ago.
   .post(
@@ -61,6 +67,6 @@ export const routes = new Hono<AppEnv>()
       await ownConfirmation(c);
       await confirmRecover(c, (await validBody(c, confirmRecoverSchema)).id);
       if (recovery.state().stage !== "recovering") auditSummary({ rejected: "recover_changed" });
-      return c.json(recovery.state());
+      return c.json(await recoverData(c));
     },
   );

@@ -17,6 +17,7 @@ import {
   startAgain,
   type RecoverBench,
 } from "./recoverFixtures";
+import { beforesOf } from "./befores";
 import { recoverCopies } from "./recoverCopies";
 import { recoverRun } from "./recoverRun";
 import { recovery } from "./recovery";
@@ -93,7 +94,7 @@ describe("recovering a copy", () => {
     await sell(db, "venta-del-medio", 10);
     bench.setNow("2026-12-16T19:00:00.000Z");
     const before = "ferrebress.db.before-20261216T180000Z";
-    const offered = await recoverCopies(recoverRun(again.c));
+    const offered = await beforesOf(bench.dbFile, bench.context.clock());
     expect(offered.find(({ id }) => id === before)).toMatchObject({
       when: "Hoy, 15:00",
       kind: null,

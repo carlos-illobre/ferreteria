@@ -49,4 +49,11 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
     icon: "clock",
     tone: "destructive",
   },
+  {
+    id: "backup.beforeDeleted",
+    text: () => "Borró una base de antes de recuperar una copia",
+    group,
+    icon: "hash",
+    tone: "destructive",
+  },
 ];

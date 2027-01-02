@@ -139,6 +139,11 @@ export interface RecoverState {
   problem: string | null;
 }
 
+// The screen of it: with the databases of before kept on this server, each as big as the one in use, until they are deleted.
+export interface RecoverData extends RecoverState {
+  befores: RecoverCopy[];
+}
+
 // «Hacer una copia ahora»: started, or another copy was already running («Ya se está haciendo una copia»).
 export interface CopyNowAnswer {
   isAlreadyRunning: boolean;

@@ -31,6 +31,7 @@ import {
   e2ePort,
   e2eAiPacePort,
   e2ePreproductionPort,
+  e2eRecoverPort,
   e2eProcessesEditToken,
   e2ePayrollToken,
   e2eAccountantToken,
@@ -153,6 +154,20 @@ export default defineConfig({
         E2E_AI_PACE_PORT: String(e2eAiPacePort),
         BACKUP_ENVIRONMENT: "preproduccion",
         AI_READER: "",
+      },
+    },
+    // RF-CF-33: one that ends and starts again; only recover.spec.ts opens it.
+    {
+      ...server,
+      command: "node tests/e2e/recoverServer.mjs",
+      url: `http://localhost:${e2eRecoverPort}/api/health`,
+      env: {
+        ...server.env,
+        E2E_PORT: String(e2eRecoverPort),
+        BACKUP_APP: "ferrebress",
+        // Invented: with them the copies are configured, and no Google Drive is ever connected.
+        GOOGLE_CLIENT_ID: "cliente-inventado",
+        GOOGLE_CLIENT_SECRET: "secreto-inventado",
       },
     },
   ],

@@ -24,6 +24,7 @@ export const saveBackupSettingsSchema = v.object({
 // RF-CF-33: the copy to recover, by its file name; and, to put it in place, the word written by hand.
 const recoverId = v.pipe(v.string(), v.maxLength(200), v.regex(/^[\w.-]+$/));
 export const prepareRecoverSchema = v.object({ id: recoverId });
+export const deleteBeforeSchema = v.object({ id: recoverId });
 export const confirmRecoverSchema = v.object({ id: recoverId, word: v.literal(recoverWord) });
 
 // RF-CF-31: which Google Drive; none, the first one (a screen of before several).

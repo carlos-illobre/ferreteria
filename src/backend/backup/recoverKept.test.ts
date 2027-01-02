@@ -9,6 +9,7 @@ import { dailyTask as unusedImages } from "@backend/daily/unusedImages";
 import { migrate } from "@backend/db/migrate";
 import { migrationFiles } from "@backend/db/migrationFiles";
 import { openDatabase } from "@backend/db/dialect";
+import { deleteBefore } from "./befores";
 import { fileOf, nameSheet } from "./copyFilesFixtures";
 import {
   confirm,
@@ -105,5 +106,24 @@ describe("the files of the database of before", () => {
     rmSync(broken);
     await deleteFile(bench.context.filesDir, name);
     expect(existsSync(join(bench.context.filesDir, name))).toBe(false);
+  });
+
+  it("RF-CF-33: deleting it takes the files it alone kept, and no other", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { bench, files } = await withFiles();
+    const photo = `${fileOf(bench, "de nadie")}.webp`;
+    await prepare(bench);
+    await confirm(bench);
+    const db = await startAgain(bench);
+    const { filesDir } = bench.context;
+    const deleting = { db, filesDir, dbFile: bench.dbFile };
+    const broken = "ferrebress.db.before-20261201T150000Z";
+    writeFileSync(join(bench.dataDir, broken), "no es una base");
+    expect(await deleteBefore(deleting, broken)).toBe(true);
+    expect(files.map((file) => existsSync(file))).toEqual([true, true]);
+    expect(await deleteBefore(deleting, "ferrebress.db.before-20261216T180000Z")).toBe(true);
+    expect(files.map((file) => existsSync(file))).toEqual([false, false]);
+    expect(existsSync(join(filesDir, photo))).toBe(true);
+    await db.destroy();
   });
 });

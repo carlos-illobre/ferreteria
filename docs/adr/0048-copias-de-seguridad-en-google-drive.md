@@ -559,7 +559,8 @@
     - **Al arrancar, antes de abrir la base** (`databaseOrder`): la de ahora pasa a `<base>.before-<fecha>` con sus `-wal` y `-shm`, como en §12, y la preparada toma su nombre.
       Cada paso es un renombre en el mismo disco y la orden dice en qué está, así un corte en cualquiera sigue bien: se probó matando el proceso antes de cada uno.
     - **Si no arranca** o tarda más de 2 minutos, el proceso termina y el arranque siguiente vuelve solo a la de antes: queda en las operaciones, con una anomalía.
-    - **Volver atrás** es recuperar una `<base>.before-…`: se toma como una copia (sin sesiones ni llaves) y sigue el mismo camino. Ninguna se borra sola, como en §12.
+    - **Volver atrás** es recuperar una `<base>.before-…`: se toma como una copia (sin sesiones ni llaves) y sigue el mismo camino. Ninguna se borra sola, como en §12: la
+      pantalla dice cuánto ocupan y el SuperAdministrador las borra, con huella; con la base se van los archivos que solo ella guardaba.
     - **Los archivos de una base de antes no los borra nadie** (`keptByBefore`, en `deleteFile`, la única forma de borrar uno): ni el arranque, ni la limpieza del día, ni quien
       cambia una foto, mientras esa base esté, venga de la pantalla o de la terminal; tampoco los de la que se está preparando. Si una no se puede leer, no se borra ninguno. Por eso la
       foto de un documento ya confirmado puede quedar en el servidor hasta que se borre la base de antes que la nombra.

@@ -8,7 +8,7 @@ import type {
   BackupData,
   CopyNowAnswer,
   RecoverCopy,
-  RecoverState,
+  RecoverData,
   SaveBackupSettings,
 } from "@shared/backup/types";
 
@@ -42,13 +42,16 @@ export const listenBackupChanged = (listener: (data: BackupData) => void): (() =
 };
 
 // RF-CF-33: recovering a copy, each step confirmed by who acts; the server goes on by itself and tells each change (backupChanged).
-export const getRecoverState = (): Promise<RecoverState> => http.get("/api/backup/recover");
+export const getRecoverState = (): Promise<RecoverData> => http.get("/api/backup/recover");
 export const getRecoverCopies = (): Promise<RecoverCopy[]> => http.get("/api/backup/recover/copies");
-export const saveRecoverPrepare = (id: string, key: string): Promise<RecoverState> =>
+export const saveRecoverPrepare = (id: string, key: string): Promise<RecoverData> =>
   http.post("/api/backup/recover/prepare", { id }, key);
-export const saveRecoverLeave = (key: string): Promise<RecoverState> =>
+export const saveRecoverLeave = (key: string): Promise<RecoverData> =>
   http.post("/api/backup/recover/leave", {}, key);
-export const saveRecoverConfirm = (id: string, key: string): Promise<RecoverState> =>
+// One of the databases of before: it frees as much disk as it takes, and there is no going back to it.
+export const deleteBefore = (id: string, key: string): Promise<RecoverData> =>
+  http.post("/api/backup/recover/deleteBefore", { id }, key);
+export const saveRecoverConfirm = (id: string, key: string): Promise<RecoverData> =>
   http.post("/api/backup/recover/confirm", { id, word: recoverWord }, key);
 
 // RF-CF-33: whether the server is putting a copy in place; without an answer, it is starting.

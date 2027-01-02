@@ -1,5 +1,5 @@
-// CU-20 RF-CF-33 RF-CF-14: «Recuperar una copia», only for the SuperAdministrador: the copies, newest first, and the database of before an
-// earlier recovery; the one chosen is prepared apart, touching nothing, and says what would be lost; then, writing a
+// CU-20 RF-CF-33 RF-CF-14: «Recuperar una copia», only for the SuperAdministrador: the copies, newest first, and the databases of before
+// earlier recoveries (Befores); the one chosen is prepared apart, touching nothing, and says what would be lost; then, writing a
 // word, it is put in place.
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
@@ -10,22 +10,22 @@ import { sizeText } from "@shared/backup/sizeText";
 import type { RecoverCopy } from "@shared/backup/types";
 import { createRecover, type Recover } from "../createRecover";
 import { useBackup } from "../useBackup";
+import { Befores } from "./Befores";
 import { RecoverPlanView } from "./RecoverPlanView";
 import styles from "./RecoverCard.module.css";
 
 const shownAtFirst = 8;
 
-const placeOf = ({ drives }: RecoverCopy): string =>
-  drives.length > 0 ? drives.map(driveName).join(" y ") : "En el servidor";
-
 const Row = ({ copy, recover }: { copy: RecoverCopy; recover: Recover }): JSX.Element => (
   <li class={styles.row}>
     <span class={styles.text}>
-      <b>{copy.kind ? copy.when : `Como estaba antes de recuperar: ${copy.when}`}</b>
+      <b>{copy.when}</b>
       <span class={styles.detail}>
-        {[copy.kind && `Copia ${copyKindNames[copy.kind].one}`, sizeText(copy.sizeBytes), placeOf(copy)]
-          .filter(Boolean)
-          .join(" · ")}
+        {[
+          copy.kind && `Copia ${copyKindNames[copy.kind].one}`,
+          sizeText(copy.sizeBytes),
+          copy.drives.map(driveName).join(" y "),
+        ].join(" · ")}
       </span>
     </span>
     <Button
@@ -93,6 +93,7 @@ const Body = ({ recover }: { recover: Recover }): JSX.Element => {
         </Notice>
       )}
       <Choosing recover={recover} />
+      <Befores recover={recover} />
     </>
   );
 };

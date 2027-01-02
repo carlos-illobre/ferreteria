@@ -24,9 +24,13 @@ const change = (next: RecoverState, copy: ReadyCopy | null = null): void => {
 
 const isBusy = (): boolean => state.stage === "preparing" || state.stage === "recovering";
 
-// Throws while another is being prepared or put in place.
-const begin = (): void => {
+// Throws while one is being prepared or put in place.
+const mustRest = (): void => {
   if (isBusy()) throw new ApiError(409, "recover_busy", "Another copy is being recovered.");
+};
+
+const begin = (): void => {
+  mustRest();
   change({ ...idle, stage: "preparing" });
 };
 
@@ -52,4 +56,4 @@ const take = (id: string, now: Date): ReadyCopy => {
   return copy;
 };
 
-export const recovery = { state: (): RecoverState => state, begin, isReady, failed, leave, take };
+export const recovery = { state: (): RecoverState => state, mustRest, begin, isReady, failed, leave, take };

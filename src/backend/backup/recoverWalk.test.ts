@@ -1,6 +1,6 @@
 // RF-CF-33, ADR-0048 §20: whatever happens, and in any order, with copies recovered and gone back from: every file that the database in
 // use or one of before names, and that was there, is still there.
-import { existsSync, readdirSync, rmSync, utimesSync } from "node:fs";
+import { existsSync, readdirSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import type { Kysely } from "kysely";
 import { afterEach, expect, it, vi } from "vitest";
@@ -12,6 +12,7 @@ import { dailyTask as unusedImages } from "@backend/daily/unusedImages";
 import { openDatabase } from "@backend/db/dialect";
 import { filesOfDatabase } from "@backend/db/filesOfDatabase";
 import type { Database } from "@backend/db/schema";
+import { deleteBefore } from "./befores";
 import { fileOf, nameSheet } from "./copyFilesFixtures";
 import { randomOf } from "./filesWalkSteps";
 import {
@@ -112,7 +113,8 @@ const steps: Record<string, (walk: Walk) => Promise<unknown>> = {
   },
   "delete one of before": async (walk) => {
     const [id] = befores(walk);
-    if (id) rmSync(join(walk.bench.dataDir, id));
+    const { dbFile, context } = walk.bench;
+    if (id) await deleteBefore({ db: walk.db, dbFile, filesDir: context.filesDir }, id);
   },
 };
 

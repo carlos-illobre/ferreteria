@@ -18,6 +18,7 @@ const routes = [
   ["GET", "/api/backup/recover/copies", "backups.restore"],
   ["POST", "/api/backup/recover/prepare", "backups.restore"],
   ["POST", "/api/backup/recover/leave", "backups.restore"],
+  ["POST", "/api/backup/recover/deleteBefore", "backups.restore"],
   ["POST", "/api/backup/recover/confirm", "backups.restore"],
 ] as const;
 // «Conectar Google Drive» and «Recuperar una copia» belong to no role: the SuperAdministrador's alone.

@@ -12,11 +12,16 @@ export const recoverMockCopies: RecoverCopy[] = [
   copy("c2", "Ayer, 15:00", { kind: "frecuente", drives: [1] }),
   copy("c3", "Ayer, 11:00", { kind: "frecuente" }),
   copy("c4", "Martes, 17:15"),
-  copy("before", "04/12, 08:40", { kind: null, sizeBytes: 52 * MB, drives: [] }),
   copy("c5", "30/11, 17:15", { kind: "mensual", sizeBytes: 11.9 * MB }),
   copy("c6", "31/10, 17:15", { kind: "mensual", sizeBytes: 11.1 * MB }),
   copy("c7", "30/09, 17:15", { kind: "mensual", sizeBytes: 10.4 * MB }),
   copy("c8", "31/12, 17:15", { kind: "anual", sizeBytes: 8.2 * MB }),
+];
+
+// The databases of before, kept on the server.
+export const recoverMockBefores: RecoverCopy[] = [
+  copy("b1", "04/12, 08:40", { kind: null, sizeBytes: 52 * MB, drives: [] }),
+  copy("b2", "18/10, 09:05", { kind: null, sizeBytes: 47 * MB, drives: [] }),
 ];
 
 export const recoverMockPlan: RecoverPlan = {

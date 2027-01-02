@@ -734,7 +734,8 @@ falla. Los datos, el ambiente `pruebas` y sus secretos no cambian.
 
 ### Restaurar una copia de Drive
 
-Solo por SSH y con esta guía a mano (ADR-0048 §12, RF-CF-14): ninguna pantalla restaura. Hace falta Drive conectado
+Por SSH y con esta guía a mano (ADR-0048 §12, RF-CF-14). Con la aplicación andando, lo mismo se hace desde la pantalla, sin SSH: «Recuperar
+una copia», en Copias de seguridad ([probarlo en pruebas](#probar-en-pruebas-recuperar-una-copia-desde-la-pantalla)). Hace falta Drive conectado
 en Copias de seguridad (en una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la
 cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta).
 
@@ -794,6 +795,29 @@ servidor de pruebas no restaura nunca copias de producción; se prueban y se res
 **Recomendación al responsable** (el sistema solo lo recuerda con un aviso): cada mes, copiar en Drive la copia
 mensual a `copias-de-seguridad/ferrebress/resguardo-produccion/` con «Hacer una copia». Esa copia no la puede borrar
 la aplicación ni quien le robe el acceso.
+
+### Probar en pruebas: recuperar una copia desde la pantalla
+
+La primera vez, en la instalación de **pruebas** y antes de usarlo en producción: la aplicación se apaga con un error a propósito y es el servicio el que la
+vuelve a arrancar (ADR-0048 §20), y eso solo se comprueba en un servidor de verdad. Son unos 10 minutos.
+
+1. **En el servidor**, comprobar que el servicio la vuelve a arrancar (tiene que decir `Restart=on-failure`):
+   ```sh
+   sudo grep Restart /home/ferrebress/.config/containers/systemd/ferrebress.container
+   ```
+   Si no lo dice, no seguir: falta correr otra vez el instalador.
+2. En la aplicación, con la cuenta del SuperAdministrador: Administración → **Copias de seguridad** → «Hacer una copia ahora». Esperar que diga que salió bien.
+3. Cargar algo que se note: un cliente nuevo de nombre inventado y una venta. Dejar la aplicación abierta también en otro dispositivo.
+4. En **Recuperar una copia** tocar «Elegir una copia» y «Preparar» en la que se hizo recién. Tiene que decir que se pierden esa venta y ese cliente. Hasta acá no cambió nada.
+5. Hacer otra venta en el otro dispositivo. Escribir RECUPERAR, tocar «Recuperar esta copia» y poner la huella: tiene que **frenar** y mostrar las dos ventas.
+6. Escribir la palabra y poner la huella otra vez. Los dos dispositivos tienen que decir «Se está recuperando una copia» y, en menos de dos minutos, abrir el ingreso solos.
+7. Entrar con Google, registrar la huella y mirar: el cliente y las ventas no están; Copias de seguridad muestra el aviso «Se restauró la copia…» y Google Drive sigue conectado.
+8. **Volver atrás:** en «Cómo estaba antes de recuperar», «Volver a esta», con los mismos pasos. El cliente y las ventas tienen que volver, con sus fotos.
+9. Al terminar, «Borrar» las bases de antes: el número de lo que ocupan tiene que bajar.
+
+**Si en el paso 6 no vuelve sola en 5 minutos:** mirar `fb systemctl --user status ferrebress --no-pager` y arrancarla con
+`fb systemctl --user start ferrebress` (el prefijo `fb`, en [Operar](#operar)). Arranca con la copia o, si no puede, vuelve a la base de antes. No borrar
+nada de `/home/ferrebress/data/`: ahí está la base de antes (`ferrebress.db.before-…`). Anotar qué pasó y no usarlo en producción todavía.
 
 ### Mudar los datos a otra máquina
 

@@ -15,8 +15,13 @@ import { commonIds } from "@backend/db/seed/commonIds";
 import { examplePhoto, examplesDir } from "@backend/reading/examplePhoto";
 import { onStart } from "./onStart";
 
-export const started = (app: TestApp): Promise<unknown> =>
-  onStart({ db: app.db, clock: () => new Date("2026-12-17T15:00:00.000Z"), filesDir: app.filesDir });
+// And what is left for once it listens.
+export const started = async (app: TestApp): Promise<void> => {
+  const clock = (): Date => new Date("2026-12-17T15:00:00.000Z");
+  await (
+    await onStart({ db: app.db, clock, filesDir: app.filesDir })
+  )();
+};
 
 // The file of a row, gone: the database came to a machine without it.
 export const lose = (app: TestApp, hash: string, kind = "webp"): void => {

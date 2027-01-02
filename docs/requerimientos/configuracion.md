@@ -145,6 +145,7 @@ Diseño técnico:
   - **Recuperar:** hay que escribir una palabra y poner otra vez la huella. Si mientras tanto se vendió o se guardó algo, no sigue: lo muestra de nuevo. Se manda una copia de lo que hay a Google Drive si responde, y la base de ahora queda siempre entera en el servidor, con sus fotos y planillas.
     Mientras, todas las pantallas dicen «Se está recuperando una copia» y nadie guarda nada. Uno o dos minutos después anda con la copia; si no arranca, vuelve sola a
     como estaba y lo dice.
+  - **Las bases de antes** quedan en el servidor, cada una tan grande como la de ahora, hasta que el SuperAdministrador las borre: la pantalla dice cuánto ocupan.
   - **Después:** todos entran de nuevo y registran la huella; a quien se sacó después de la copia, sigue afuera; Google Drive y las claves siguen conectados; lo que un
     dispositivo cobró sin internet entra una sola vez. Lo borrado o cambiado después hay que revisarlo a mano.
   - Queda en Actividad quién lo hizo, y el aviso para quienes ven las copias. Una a la vez, y no mientras se hace una copia. En preproducción, no (RF-CF-24).

@@ -21,6 +21,7 @@ export const requestActions: Record<string, string> = {
   "backup/drive/disconnect": "desconectar Google Drive",
   "backup/recover/prepare": "preparar una copia para recuperarla",
   "backup/recover/leave": "dejar de recuperar una copia",
+  "backup/recover/deleteBefore": "borrar una base de antes de recuperar una copia",
   "backup/recover/confirm": "recuperar una copia de seguridad",
   "catalog/barcode": "asociar un código de barras",
   "catalog/removeBarcode": "quitar un código de barras",

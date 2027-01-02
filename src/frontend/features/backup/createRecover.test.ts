@@ -35,3 +35,12 @@ it("RF-CF-33: without an answer the screen stays as it was", async () => {
   await recover.refresh();
   expect(recover.state.value.stage).toBe("idle");
 });
+
+it("RF-CF-33: a database of before is deleted once it is confirmed", async () => {
+  const recover = createRecover();
+  await recover.refresh();
+  const [first, second] = recover.state.value.befores;
+  recover.asking.value = first ?? null;
+  await recover.remove();
+  expect([recover.asking.value, recover.state.value.befores]).toEqual([null, [second]]);
+});

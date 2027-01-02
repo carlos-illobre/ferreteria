@@ -80,7 +80,8 @@ De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora»
 5. En uno o dos minutos la aplicación se abre sola y pide entrar. En las copias, el aviso «Se restauró la copia…».
 
 **Si algo falla:** una copia dañada, sin lugar en el disco o un Google Drive que no responde se dicen antes de tocar nada; una que no arranca vuelve sola a como estaba.
-**Volver atrás:** la misma lista ofrece «Como estaba antes de recuperar», con los mismos pasos.
+**Volver atrás:** «Cómo estaba antes de recuperar» lista las bases de antes, con lo que ocupan en el servidor. «Volver a esta» sigue los mismos pasos; «Borrar»
+pregunta y pide la huella: libera ese lugar, y a esa ya no se puede volver. Las copias de Google Drive quedan.
 
 ## Flujo — desconectar
 1. Toca «Desconectar» en el Drive que quiere sacar, confirma la pregunta (dice si es el único o si los otros siguen igual; las copias
