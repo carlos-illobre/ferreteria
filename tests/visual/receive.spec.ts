@@ -1,5 +1,6 @@
 // CU-13 Recepción (/receive): the approved look of the screen, its steps, its layers and its states.
 import { test, type Page } from "@playwright/test";
+import { byComputer } from "../e2e/byComputer";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -12,6 +13,7 @@ const shoot = async (page: Page): Promise<void> => {
   await page.getByRole("button", { name: "Sacar la foto" }).click();
   if (!isPhone()) {
     const camera = page.getByRole("dialog", { name: "Sacarle una foto al remito" });
+    await byComputer(camera);
     await camera.getByRole("button", { name: "Sacar la foto" }).click();
     await camera.getByRole("button", { name: "Usar esta foto" }).click();
   }

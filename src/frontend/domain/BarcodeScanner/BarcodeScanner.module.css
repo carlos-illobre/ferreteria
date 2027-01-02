@@ -14,6 +14,9 @@
     border-radius: var(--radius-card);
     background: var(--sunken);
   }
+  .ask > button {
+    width: min(100%, 360px);
+  }
   .wait .tile {
     width: 64px;
     height: 64px;

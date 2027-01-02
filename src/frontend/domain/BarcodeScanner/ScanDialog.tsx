@@ -35,7 +35,7 @@ interface ScanFootProps {
 const ScanFoot = ({ choice, isRead, onSearch, onClose }: ScanFootProps): JSX.Element => {
   const start = (
     <span>
-      {choice.hasOther && !isRead && (
+      {choice.hasOther && !isRead && choice.via !== "ask" && (
         <ScanViaButton via={choice.via} phoneOwner={choice.phoneOwner} onSwitch={choice.toOther} />
       )}
       {onSearch && (
@@ -54,14 +54,14 @@ const ScanFoot = ({ choice, isRead, onSearch, onClose }: ScanFootProps): JSX.Ele
   );
 };
 
-// Escanear (RF-VE-01): the computer opens its own camera, and the same window switches to the linked phone, or shows how
-// to connect one (useScanVia), until the code is read; the phone uses only its own. The code is read and the window
+// Escanear (RF-VE-01): the computer asks which camera, and the same window switches to the other one, or shows how
+// to connect a phone (useScanVia), until the code is read; the phone uses only its own. The code is read and the window
 // moves on by itself. The camera is on only while it is in sight (ADR-0035 §2).
 export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
   const { sample, onRead, onClose, ahead, after, onSearch } = props;
   const isPhone = useViewport().isPhone.value;
   const choice = useScanVia(isPhone);
-  const { via, phoneOwner } = choice;
+  const { via } = choice;
   const camera = useCamera(sample, isOwnCamera(via) && !after);
   const isRead = useScanRead({
     via,
@@ -82,15 +82,7 @@ export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
     <Overlay title="Escanear" icon="scan-barcode" isIconDesktopOnly foot={foot} onClose={onClose}>
       <div class={styles.stack}>
         {ahead}
-        {after ?? (
-          <ScanSource
-            via={via}
-            camera={camera}
-            isRead={isRead}
-            isLinked={phoneOwner !== null}
-            onLinked={choice.toPhone}
-          />
-        )}
+        {after ?? <ScanSource choice={choice} camera={camera} isRead={isRead} />}
       </div>
     </Overlay>
   );

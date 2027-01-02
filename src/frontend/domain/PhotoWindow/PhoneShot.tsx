@@ -2,6 +2,7 @@
 // the wait for its photo, and what to do if its camera was closed without one. A saved image still works.
 import type { JSX } from "preact";
 import { Button, FilePick, Icon } from "@modules/ui-kit/client/ui/index";
+import { AskCamera } from "../BarcodeScanner/AskCamera";
 import { PhoneWait } from "../BarcodeScanner/PhoneWait";
 import type { ScanChoice } from "../BarcodeScanner/useScanVia";
 import { phoneConnect } from "../LinkedPhone/phoneConnect";
@@ -41,15 +42,19 @@ const Wait = ({ step, askAgain }: PhonePhoto): JSX.Element => {
   );
 };
 
-export const PhoneShot = ({ name, choice, phone, onFile }: PhoneShotProps): JSX.Element => {
+// Which camera, how to connect the phone, or the wait for it.
+const PhoneSide = ({ choice, phone }: Pick<PhoneShotProps, "choice" | "phone">): JSX.Element => {
   const Connect = phoneConnect.View;
+  if (choice.via === "ask") return <AskCamera choice={choice} />;
+  if (choice.via === "connect" && Connect)
+    return <Connect todo="sacá la foto" isLinked={choice.phoneOwner !== null} onLinked={choice.toPhone} />;
+  return <Wait {...phone} />;
+};
+
+export const PhoneShot = ({ name, choice, phone, onFile }: PhoneShotProps): JSX.Element => {
   return (
     <>
-      {choice.via === "connect" && Connect ? (
-        <Connect todo="sacá la foto" isLinked={choice.phoneOwner !== null} onLinked={choice.toPhone} />
-      ) : (
-        <Wait {...phone} />
-      )}
+      <PhoneSide choice={choice} phone={phone} />
       <div class={styles.fileRow}>
         <span class={styles.name}>{name}</span>
         <FilePick accept="image/*" variant="plain" onFile={onFile}>

@@ -1,5 +1,6 @@
 // CU-10 Ventas del día y caja (/sales): the approved look of the screen, its layers and its states.
 import { expect, test, type Page } from "@playwright/test";
+import { byComputer } from "../e2e/byComputer";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -116,6 +117,7 @@ test.describe("states", () => {
       await chooser
     )?.setFiles({ name: "page.jpg", mimeType: "image/jpeg", buffer: Buffer.from("page") });
     if (!isPhone()) {
+      await byComputer(page);
       await page.getByRole("button", { name: "Sacar la foto" }).click();
       await page.getByRole("button", { name: "Usar esta foto" }).click();
     }

@@ -25,7 +25,7 @@ const askPhone = async (page: Page): Promise<void> => {
   await signedIn(page, "/catalog");
   await page.getByRole("button", { name: "Escanear" }).first().click();
   const window = page.getByRole("dialog", { name: "Escanear" });
-  await window.getByRole("button", { name: /Escanear con el celular/ }).click();
+  await window.getByRole("button", { name: /Usar el celular/ }).click();
   await expect(window.getByText("Escaneá con el celular")).toBeVisible();
 };
 
@@ -70,7 +70,7 @@ test("RF-US-06 RF-GE-02 (S11 S-3): si la respuesta se pierde, «Reintentar» en 
       .first()
       .click();
     const window = page.getByRole("dialog", { name: "Escanear" });
-    await window.getByRole("button", { name: /Escanear con el celular/ }).click();
+    await window.getByRole("button", { name: /Usar el celular/ }).click();
     await expect(phone.getByRole("dialog", { name: "Escanear" })).toBeVisible();
   };
   // The code reaches the computer, but its answer never reaches the phone.
@@ -108,7 +108,7 @@ test("RF-US-06 RF-US-02: sin celular conectado, «Escanear» lo conecta en el mo
   await page.getByRole("button", { name: "Escanear" }).first().click();
   const window = page.getByRole("dialog", { name: "Escanear" });
   const code = nextCode(page, "/api/login/connect/code");
-  await window.getByRole("button", { name: "Conectar el celular" }).click();
+  await window.getByRole("button", { name: "Usar el celular" }).click();
   await expect(window.getByText("No hay ningún celular conectado")).toBeVisible();
   await expect(window.getByRole("img", { name: "Código para conectar el celular" })).toBeVisible();
   // The computer goes on with the session it had, and the phone never says that a computer came in.
