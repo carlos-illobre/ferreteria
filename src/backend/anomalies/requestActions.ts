@@ -53,6 +53,7 @@ export const requestActions: Record<string, string> = {
   "lists/sheet": "subir una planilla",
   "lists/answer": "contestar una pregunta de una planilla",
   "lists/decide": "decidir qué hacer con una planilla",
+  "lists/undoAnswer": "deshacer una respuesta sobre una planilla",
   "lists/redoRecipe": "aprender de nuevo a leer una lista",
   "lists/vat": "corregir el IVA de una lista",
   "lists/priceDoubt": "avisar que un precio está mal",
