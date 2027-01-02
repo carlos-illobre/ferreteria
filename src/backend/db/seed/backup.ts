@@ -14,6 +14,7 @@ const hoursBefore = (clock: Date, hours: number): string =>
 
 const unknown = {
   drive_file_id: null,
+  base_name: null,
   raw_bytes: null,
   sha256: null,
   raw_sha256: null,

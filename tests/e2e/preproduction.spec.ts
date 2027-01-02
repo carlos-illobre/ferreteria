@@ -1,6 +1,6 @@
 // RF-CF-21 RF-CF-23 CU-23: a whole walk through preproduction against the real backend: the server of these tests
 // started with BACKUP_ENVIRONMENT=preproduccion (playwright.config.ts) shows its band on every screen, and «Copias de
-// seguridad» says it makes no copies, with only «Ver todo»; the usual server (tests) shows no band.
+// seguridad» says it makes no copies, without buttons; the usual server (tests) shows no band.
 import { expect, test, type Page } from "@playwright/test";
 import { e2ePhoneToken, e2ePreproductionPort } from "./e2eSession";
 import { signedIn } from "./signedIn";
@@ -14,20 +14,17 @@ const pageErrors = (page: Page): string[] => {
   return errors;
 };
 
-// Vender, then Administración: the band on both; the copies' card and «Ver todo» say there are none.
+// Vender, then Copias de seguridad: the band on both, and that there are none.
 const walk = async (page: Page, token?: string): Promise<void> => {
   const errors = pageErrors(page);
   await signedIn(page, "/sell", token);
   await expect(page.getByText(BAND)).toBeVisible();
-  await page.goto("/admin");
+  await page.goto("/backups");
   await expect(page.getByText(BAND)).toBeVisible();
   await expect(page.getByText(NO_COPIES)).toBeVisible();
-  await expect(page.getByText("Sin copias", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Conectar Google Drive" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Hacer una copia ahora" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Ver todo" }).click();
-  const all = page.getByRole("dialog", { name: "Copias de seguridad" });
-  await expect(all.getByText(NO_COPIES)).toBeVisible();
+  await expect(page.getByText("Qué se copia y cuánto ocupa")).toHaveCount(0);
   expect(errors).toEqual([]);
 };
 

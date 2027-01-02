@@ -151,10 +151,9 @@
   copia para probar.».
 - **[OK]** En preproducción la pestaña se llama «Preproducción · Ferrebress», con su ícono (el de siempre sobre lila,
   con un círculo violeta de advertencia), y se instala como «Ferrebress Preproducción».
-- **[OK]** «Copias de seguridad» en preproducción (RF-CF-23): la pastilla «Sin copias», «Este ambiente no hace copias:
-  sus datos se descartan.» con «Se reemplazan con la próxima copia de producción.» debajo, y solo «Ver todo», con sus
-  avisos y ese mismo estado. Su ayuda «?» dice que es una copia para probar, que no guarda copias y que sus datos se
-  reemplazan con la próxima copia de producción; una vuelta de Google en la dirección no muestra ningún cartel.
+- **[OK]** «Copias de seguridad» en preproducción (RF-CF-23): «Este ambiente no hace copias:
+  sus datos se descartan.» con «Se reemplazan con la próxima copia de producción, que se trae solo por la terminal del servidor.»
+  debajo, sus avisos y ningún botón; una vuelta de Google en la dirección no muestra ningún cartel.
 
 ## Datos de prueba
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».
@@ -376,7 +375,7 @@
 
 ## Administración
 - **[OK]** Parámetros es una sola pantalla: una tarjeta con un buscador arriba y una sección plegable por módulo (Precios, Ventas, Stock,
-  Compras, Avisos, Costos fijos, Procesos, Datos públicos). Cada sección es un renglón con su ícono, su nombre y, plegada, **cuánto vale
+  Compras, Avisos, Costos fijos, Horario del local, Procesos, Datos públicos). Cada sección es un renglón con su ícono, su nombre y, plegada, **cuánto vale
   hoy** cada cosa: no hay que abrirla para saberlo. Las palabras del resumen se entienden sin conocer la pantalla. Sin pestañas adentro.
 - **[OK]** Al entrar están todas plegadas, siempre: así entran todas a la vista. Un enlace puede traer una abierta («Actualizar las
   categorías», en Costos fijos).
@@ -384,15 +383,17 @@
   inválido, «1 para revisar». «Guardar cambios» abre la sección de lo inválido.
 - **[OK]** El buscador filtra mientras se escribe, sin mirar tildes ni mayúsculas, por la sección, el nombre, la explicación y otras
   palabras («interés» encuentra los recargos). Abre lo que coincide y esconde lo demás; si no hay nada, lo dice. Lo que está en otra
-  parte de Administración («horario», «copias», «actividad») se ofrece en un renglón que lleva ahí, solo a quien puede abrirlo.
+  pestaña de Administración («copias», «actividad») se ofrece en un renglón que lleva ahí, solo a quien puede abrirlo.
 - **[OK]** Abierta, cada valor o grupo va en su panel gris, con cajas angostas. Los porcentajes de ganancia, los cinco en una fila (de a
   tres en el celular); los medios de pago, con su color de siempre y la caja a la derecha, en dos columnas (una en el celular); los pasos
   por unidad, de a tres. Un valor suelto: nombre y explicación a la izquierda, la caja a la derecha.
 - **[SI]** El valor inicial se dice solo cuando el valor es otro; lo recién cambiado se resalta y ofrece «Volver a» él.
 - **[SI]** Una sola barra, siempre a la vista, guarda o descarta todo: «Sin cambios» o cuántos hay. Con algo inválido,
   «Guardar cambios» dice cuál es y en qué sección, y lleva a su caja (RF-GE-14).
-- **[SI]** Al costado (en el celular, abajo), una sola tarjeta con Copias de seguridad y Actividad, con una raya entre las dos.
-- **[SI]** El Horario del local y Usuarios son pestañas aparte; el Horario se guarda con su propia barra.
+- **[SI]** El Horario del local es una sección más de Parámetros. **[OK]** Plegado dice cuándo abre; se guarda con la barra de todos.
+- **[SI]** Las copias de seguridad no son parámetros: tienen su pestaña. **[OK]** Primero cómo andan y «Hacer una copia ahora», después
+  Drive y lo guardado; al costado, los avisos y las operaciones. Después lo que se elige y, al lado, lo que ocuparía; los ajustes que se tocan muy poco, plegados.
+- **[OK]** Cuánto se guarda la actividad se elige en Actividad.
 - **[SI]** Claves de servicios dice solo lo que ayuda a decidir o a hacer algo: una idea por renglón, nada repetido ni obvio, ninguna
   opción que no cambie nada, y a la vista solo el proveedor de IA que se usa (RF-CF-29).
 
@@ -619,7 +620,7 @@
   de un dato no son un nivel.
 - **[SI]** Una sección nueva dice cada cuánto se usa antes de tener una opción en el menú.
 - **[SI]** «Administración» es la del sistema informático, no la de las personas. Sus pestañas: Anomalías · Parámetros ·
-  Horario del local · Usuarios · Roles · Actividad · Claves de servicios. Procesos y Sugerencias no son tareas de quien
+  Usuarios · Roles · Actividad · Copias de seguridad · Claves de servicios. Procesos y Sugerencias no son tareas de quien
   administra: van en «Más».
 - **[SI]** Anomalías es una pestaña de Administración: le interesa a quien administra. Cuántas hay abiertas se ve en la
   pestaña y en «Administración», en el menú. **[OK]** Va primera: es la única que espera que alguien haga algo.
@@ -743,7 +744,7 @@ cálculo.
 - **[SI]** **«Deshacer» solo donde tiene sentido:** lo ofrecen, en el aviso que las confirma y durante unos
   segundos, las acciones que no se revierten con el mismo control. Los cambios que se vuelven atrás con el mismo
   control (cantidad, porcentaje, precio a mano, animaciones, paleta) no llevan Deshacer. Lo ofrecen:
-  guardar en Parámetros o en Horario del local (vuelven los valores de antes), autorizar un correo, cerrar la caja, guardar ventas en
+  guardar en Parámetros (con el horario del local) (vuelven los valores de antes), autorizar un correo, cerrar la caja, guardar ventas en
   papel, cobrar (la venta vuelve a la pantalla), confirmar una recepción (vuelve a revisión), sumar los sugeridos
   de un pedido, agregar a un pedido, dar de baja (vuelven las unidades), guardar ubicación y mínimo, guardar un
   cliente, guardar o borrar la foto de un producto y quitarle un código de barras. Borrar la foto y quitar el

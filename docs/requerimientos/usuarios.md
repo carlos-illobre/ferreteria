@@ -99,7 +99,7 @@
 - **RF-US-17** `[SI]` **Dos roles protegidos,** que no se borran ni se renombran:
   - **SuperAdministrador:** todo lo que hace un Administrador y, además, el sistema por dentro: las claves de servicios, el
     Drive, el Gmail del negocio, las copias, la actividad y los números de seguridad. Tiene los permisos **exclusivos** del
-    catálogo ([permisos.md](permisos.md)), que ningún otro rol puede tener. Nadie lo puede cambiar.
+    catálogo ([permisos.md](permisos.md)), que ningún otro rol puede tener, y los de ver y hacer las copias, que sí se le pueden dar a otro (RF-CF-30). Nadie lo puede cambiar.
   - **Administrador:** las cuentas, los roles, las anomalías del negocio y las administrativas, las sugerencias y los
     parámetros del sistema. No vende, no lleva la caja ni ve sueldos: para eso se le da otro rol (los permisos se suman).
     Sus permisos solo los cambia quien tiene «Cambiar el rol Administrador».
@@ -172,7 +172,7 @@
 - **RF-US-29** `[SI]` **Confirmar antes de los cambios de poder.** Todo lo que pide un permiso exclusivo (dar o
   quitar Administrador o SuperAdministrador, cambiar el rol Administrador,
   todo lo de los roles que administran personas o roles y quitar la cuenta de quien tiene uno de esos,
-  [permisos.md](permisos.md)), y **dar permisos de sueldos** (dar un rol que tiene alguno, a otro o a uno mismo, o sumárselo a un rol
+  [permisos.md](permisos.md)), y **dar permisos de sueldos o de las copias** (dar un rol que tiene alguno, a otro o a uno mismo, o sumárselo a un rol
   que alguien ya tiene; quitarlos, no), pide confirmar justo antes, **siempre con la huella de su celular**:
   - **En el celular**, la huella otra vez.
   - **En la compu**, la pantalla muestra un código QR; la persona lo lee con cualquier cámara de su celular

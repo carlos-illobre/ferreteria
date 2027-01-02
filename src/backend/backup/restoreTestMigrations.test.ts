@@ -61,19 +61,19 @@ describe("runRestoreTest, bringing an old copy up to date", () => {
   it("RF-CF-13: both copies together slower than the setting leave the alert, with the minutes", async () => {
     const bench = await benchWithCopies({ older: true });
     const migrations = withMigration(async () => {
-      bench.setNow("2026-12-21T04:31:00.000Z");
+      bench.setNow("2026-12-21T06:01:00.000Z");
     });
     expect(await runRestoreTest(bench.context, migrations)).toBe("done");
     expect(await testRuns(bench)).toMatchObject([
-      { operation: "test", status: "done", finished_at: "2026-12-21T04:31:00.000Z" },
-      { operation: "alert", reason: "testSlow", reason_params: JSON.stringify({ minutes: 31 }) },
+      { operation: "test", status: "done", finished_at: "2026-12-21T06:01:00.000Z" },
+      { operation: "alert", reason: "testSlow", reason_params: JSON.stringify({ minutes: 121 }) },
     ]);
   });
 
   it("RF-CF-13: as long as the setting, it leaves no alert", async () => {
     const bench = await benchWithCopies();
     const migrations = withMigration(async () => {
-      bench.setNow("2026-12-21T04:30:59.000Z");
+      bench.setNow("2026-12-21T06:00:59.000Z");
     });
     expect(await runRestoreTest(bench.context, migrations)).toBe("done");
     expect(await testRuns(bench)).toHaveLength(1);

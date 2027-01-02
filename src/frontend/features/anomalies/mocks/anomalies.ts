@@ -207,7 +207,7 @@ const groups: Group[] = [
     isExclusive: true,
     list: securityAnomalies,
   },
-  { seeWith: "backups.manage", reviewWith: "backups.manage", isExclusive: true, list: backupAnomalies },
+  { seeWith: "backups.view", reviewWith: "backups.settings", isExclusive: true, list: backupAnomalies },
 ];
 
 const modeOf = ({ reviewWith, isExclusive }: Group): Pick<Anomaly, "reviewMode"> => {

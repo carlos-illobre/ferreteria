@@ -3,6 +3,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Stack } from "@modules/ui-kit/client/ui/index";
+import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useActivity } from "../useActivity";
 import { ActivityList } from "./ActivityList";
 import { ActivityPage } from "./ActivityPage";
@@ -31,6 +32,7 @@ const FiltersButton = (): JSX.Element => {
 
 export const AuditPhone = (): JSX.Element => (
   <Stack>
+    <PermissionNotices notices={useActivity().notices} place="activity" />
     <OutcomeFilter isBlock />
     <FiltersButton />
     <ActivityList />

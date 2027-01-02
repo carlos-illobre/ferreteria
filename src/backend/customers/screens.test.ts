@@ -16,8 +16,8 @@ describe("the list (GET /api/customers/customers)", () => {
       ["Constructora Los Álamos", "CL", 0, false, "Todavía no compró", null],
       ["Electricidad Don Tito", "ED", 22797, false, "Hace 33 días", 33],
       ["Herrería Hermanos Gómez", "HH", 0, false, "Todavía no compró", null],
-      // 30 m × $ 2.153,80 − $ 20.000 paid, + 4 × $ 4.787,79 + 2 × $ 7.590,57: paid a week ago, after buying.
-      ["Plomería Ruiz", "PR", 78946, false, "Hace 35 días", 7],
+      // 30 m × $ 2.153,80 − $ 20.000 paid, + 4 × $ 4.684,33 + 2 × $ 7.696,81: paid a week ago, after buying.
+      ["Plomería Ruiz", "PR", 78745, false, "Hace 35 días", 7],
       ["Vecino de la esquina", "VD", 12493, true, "Hace 41 días", 41],
     ]);
     expect(customers[0]).toMatchObject({ invoiceType: "A", cuit: "30-00000000-0", canUseAccount: false });
@@ -49,8 +49,8 @@ describe("one account (GET /api/customers/customer/<id>)", () => {
         markup,
       ]),
     ).toEqual([
-      ["11/11", 4, 4787.7885, 80],
-      ["11/11", 2, 7590.572, 100],
+      ["11/11", 4, 4684.3335, 80],
+      ["11/11", 2, 7696.81, 100],
       ["01/11", 30, 2153.8, 100],
     ]);
     expect(data?.account.paidInPart).toEqual({ "01/11": 20000 });
@@ -111,7 +111,7 @@ describe("the debts for Vender (GET /api/customers/debts)", () => {
     const debts = await (await (await customersApp()).request("/api/customers/debts")).json();
     expect(debts).toEqual({
       [customerIds.losAlamos]: 0,
-      [customerIds.ruiz]: 78946,
+      [customerIds.ruiz]: 78745,
       [customerIds.donTito]: 22797,
       [customerIds.neighbour]: 12493,
       [customerIds.gomez]: 0,

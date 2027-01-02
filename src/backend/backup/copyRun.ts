@@ -28,7 +28,18 @@ export interface CopyRun extends CopyContext {
 type RunColumns = Database["backup_run"];
 
 export type RunEnd = { status: Extract<BackupRunStatus, "done" | "unchanged"> } & Partial<
-  Pick<RunColumns, "file_name" | "drive_file_id" | "size_bytes" | "sha256" | "keep_count" | "keep_until">
+  Pick<
+    RunColumns,
+    | "file_name"
+    | "drive_file_id"
+    | "size_bytes"
+    | "sha256"
+    | "base_name"
+    | "reason"
+    | "reason_params"
+    | "keep_count"
+    | "keep_until"
+  >
 >;
 
 export const endRun = async (run: CopyRun, end: RunEnd): Promise<void> => {

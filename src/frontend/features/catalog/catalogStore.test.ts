@@ -42,7 +42,7 @@ describe("the list and its filters (CU-06, RF-VE-01, RF-IN-14)", () => {
     const store = await loaded();
     store.query.value = "CINTA 3m";
     expect(idsOf(store.shown.value)).toEqual(["p2"]);
-    store.query.value = "pza aj";
+    store.query.value = "llv aj";
     expect(idsOf(store.shown.value)).toEqual(["p3"]);
     store.query.value = "";
     expect(store.shown.value).toHaveLength(8);
@@ -95,7 +95,7 @@ describe("the markup (RF-PR-02, RF-PR-03)", () => {
     const store = await loaded();
     const [cement, glue] = ["p1", "p4"].map((id) => productOf(store, id)) as [Product, Product];
     const first = runHook(() => useMarkup(cement), provided(store));
-    expect([first.markup, first.price, first.markups]).toEqual([100, 6677.8448, [300, 200, 100, 50, 25]]);
+    expect([first.markup, first.price, first.markups]).toEqual([100, 6812.784, [300, 200, 100, 50, 25]]);
     first.pick(50);
     expect(runHook(() => useMarkup(cement), provided(store)).markup).toBe(50);
     expect(runHook(() => useMarkup(glue), provided(store))).toMatchObject({ markup: null, price: null });

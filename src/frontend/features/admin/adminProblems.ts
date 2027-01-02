@@ -28,15 +28,15 @@ export const adminProblems = (store: Admin): FormProblem[] => {
       name: `«${cell.name}» (${sectionOf(cell)})`,
       wrong: paramProblemText(cell, store.typed.value[cell.id]),
     })),
+    ...store.invalidDays.value.map((day) => ({
+      id: boxIds.day(day),
+      name: `el ${dayNames[day]?.toLowerCase()} (Horario del local)`,
+      wrong: HOURS_PROBLEM,
+    })),
     ...store.invalidPublic.value.map((id) => ({
       id: boxIds.publicData(id),
       name: "«Correo de Privacidad» (Datos públicos)",
       wrong: PUBLIC_PROBLEM,
-    })),
-    ...store.invalidDays.value.map((day) => ({
-      id: boxIds.day(day),
-      name: `el ${dayNames[day]?.toLowerCase()}`,
-      wrong: HOURS_PROBLEM,
     })),
   ];
   const [first, ...others] = problems;

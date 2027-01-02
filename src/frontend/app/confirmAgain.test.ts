@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http } from "@lib/http/http";
 import { httpSettings } from "@lib/http/httpSettings";
-import { answerConfirm, confirmAgain } from "./confirmAgain";
+import { answerConfirm, confirmAgain, confirmStep } from "./confirmAgain";
 import { frameAlerts } from "./frame/frameAlerts";
 
 const fakeFetch = vi.fn<typeof fetch>();
@@ -42,6 +42,22 @@ describe("confirming a change of power", () => {
     answerConfirm(false);
     await expect(saving).rejects.toMatchObject({ kind: "cancelled", code: "confirm_needed" });
     expect(fakeFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("RF-US-29, RF-CF-33: the confirmation is for the step the server names; for any other change, for none", async () => {
+    fakeFetch.mockReset();
+    json({ code: "confirm_needed", message: "Confirm.", step: "paso-1" }, 403);
+    json({ isDone: true });
+    const saving = http.post("/api/backup/recover/confirm", {});
+    await asked();
+    expect(confirmStep.value).toBe("paso-1");
+    // One that joins does not change it.
+    const joined = confirmAgain("paso-2");
+    expect(confirmStep.value).toBe("paso-1");
+    answerConfirm(true);
+    expect([await saving, await joined]).toEqual([{ isDone: true }, true]);
+    void confirmAgain();
+    expect(confirmStep.value).toBeUndefined();
   });
 
   it.each([true, false])(

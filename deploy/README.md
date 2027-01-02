@@ -394,7 +394,8 @@ falta.
 
 `backup-restore.sh` no lee ninguna copia: con la orden lista, como el usuario de la aplicación y con el candado de
 `switch.sh`, para el servicio, pasa la base y sus `-wal` y `-shm` a `<base>.before-<fecha UTC>`, pone la restaurada,
-arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Sus órdenes:
+arranca y espera la salud. `data/secrets/` no se toca. Los archivos tampoco, salvo que la copia se haya hecho con ellos: entonces
+`preparar` suma a `data/files/` los que faltan, sin pisar ninguno (ADR-0048 §17). Sus órdenes:
 
 | Orden (`sudo <clon>/deploy/backup-restore.sh …`) | Qué hace |
 | --- | --- |

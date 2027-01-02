@@ -14,6 +14,8 @@ export interface HttpErrorProps {
   message: string;
   // It never left this device: there was no network when it was sent.
   isUnsent?: boolean;
+  // RF-US-29: the step the confirmation has to be for, when the server asks for one of it only.
+  step?: string | undefined;
 }
 
 export class HttpError extends Error {
@@ -21,13 +23,15 @@ export class HttpError extends Error {
   readonly status: number;
   readonly code: string | null;
   readonly isUnsent: boolean;
+  readonly step: string | undefined;
 
-  constructor({ kind, status, code, message, isUnsent = false }: HttpErrorProps) {
+  constructor({ kind, status, code, message, isUnsent = false, step }: HttpErrorProps) {
     super(message);
     this.name = "HttpError";
     this.kind = kind;
     this.status = status;
     this.code = code;
     this.isUnsent = isUnsent;
+    this.step = step;
   }
 }

@@ -22,9 +22,11 @@ const sectionOf = (id: string): string | undefined =>
     ?.id;
 
 // The first value not valid: its section and its box.
-const firstWrong = ({ invalid, invalidPublic }: Admin): [string | undefined, string] | null => {
+const firstWrong = ({ invalid, invalidDays, invalidPublic }: Admin): [string | undefined, string] | null => {
   const [cell] = invalid.value;
   if (cell) return [sectionOf(cell.id), boxIds.param(cell.id)];
+  const [day] = invalidDays.value;
+  if (day !== undefined) return ["hours", boxIds.day(day)];
   const [id] = invalidPublic.value;
   return id ? ["public", boxIds.publicData(id)] : null;
 };

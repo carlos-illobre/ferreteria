@@ -11,7 +11,7 @@ const product = (id: string, name: string, more: Partial<SupplierProduct> = {}):
 
 const products = [
   product("wrench6", 'Llave ajustable profesional 6" serie 700', {
-    code: "PZA AJ P6",
+    code: "LLV AJ P6",
     brand: "Bulit",
     barcodes: ["7798456777991"],
   }),
@@ -34,7 +34,7 @@ const sure = (id: string) => ({ id, isGuess: false, options: [] });
 
 describe("productMatch", () => {
   it.each([
-    ["by the supplier's code, without spaces nor case", "pza aj p6", "Tornillo fix 8x50", "wrench6"],
+    ["by the supplier's code, without spaces nor case", "llv aj p6", "Tornillo fix 8x50", "wrench6"],
     ["by barcode", "7798456777991", "Tornillo fix 8x50", "wrench6"],
     ["by its whole name", null, "LLAVE DE PASO 1/2", "valve"],
     ["an unknown code goes on to the name", "X-1", "Llave de paso 1/2", "valve"],

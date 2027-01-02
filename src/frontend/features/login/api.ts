@@ -62,15 +62,17 @@ export const saveFingerprintSignIn = async (): Promise<string> => {
 
 // RF-US-29 (ADR-0047 §8): the fingerprint again before a change of power confirms this session; throws if it was
 // cancelled or refused (409 no_fingerprint: this phone has none registered).
-export const saveFingerprintConfirm = async (): Promise<void> => {
-  const options = await http.post<Parameters<typeof signWithPasskey>[0]>("/api/login/confirm/options", {});
+export const saveFingerprintConfirm = async (step?: string): Promise<void> => {
+  const options = await http.post<Parameters<typeof signWithPasskey>[0]>("/api/login/confirm/options", {
+    step,
+  });
   await http.post("/api/login/confirm/fingerprint", await signWithPasskey(options));
 };
 
 // RF-US-29 on the computer (ADR-0047 §8): this session's code for the phone to confirm who acts, drawn as its QR; its
 // steps come through waitComputerCode. Approved, the server has already confirmed this session.
-export const saveConfirmCode = async (): Promise<ConfirmQr> => {
-  const answer = await http.post<ConfirmCode>("/api/login/confirm/code", {});
+export const saveConfirmCode = async (step?: string): Promise<ConfirmQr> => {
+  const answer = await http.post<ConfirmCode>("/api/login/confirm/code", { step });
   const { code, secret, seconds, hasFingerprint } = answer;
   return { ...(await qrPath(computerLink.of(code))), secret, seconds, hasFingerprint };
 };

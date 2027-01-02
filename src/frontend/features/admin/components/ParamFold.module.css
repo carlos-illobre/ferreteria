@@ -13,8 +13,9 @@
     position: relative;
     display: flex;
     gap: var(--s3);
-    min-height: var(--h52);
-    padding: 6px var(--edge);
+    /* The nine of them in sight at once in 768 px of height. */
+    min-height: var(--h48);
+    padding: 5px var(--edge);
     border-radius: 0;
     font-family: var(--font);
     color: var(--ink);
@@ -98,6 +99,10 @@
       --edge: 14px;
       /* Opened, clear of the title and the tabs above and of the bar that saves below. */
       scroll-margin-block: 206px 180px;
+    }
+    .fold.fold > summary {
+      min-height: var(--h52);
+      padding-block: 6px;
     }
   }
 }

@@ -1,10 +1,10 @@
-// Tests only (plan C8): a test app whose person holds backups.manage and confirmed who acts (RF-US-29), named
+// Tests only (plan C8): a test app whose person holds backups.view and confirmed who acts (RF-US-29), named
 // «Usuario de prueba», with Google and the server's env invented, and where its secrets are kept (the app's own
 // data/secrets/, so tests never share a token).
 import type { Kysely } from "kysely";
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { noticesOf } from "@backend/app/noticesOf";
-import { readSecret, secretsDirOf } from "@backend/app/secretFiles";
+import { deleteSecret, readSecret, secretsDirOf } from "@backend/app/secretFiles";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { Database } from "@backend/db/schema";
 import { useFakeGoogle, type FakeGoogle, type GoogleConsent } from "./driveConnectFixtures";
@@ -29,11 +29,14 @@ export const connectTestApp = async (
 export const savedToken = (secretsDir: string): Promise<string | undefined> =>
   readSecret(secretsDir, "drive-token", {});
 
-// What everyone with backups.manage sees above «Copias de seguridad».
+// Google cut it, or somebody disconnected it: it can be connected again (§3.5).
+export const forgetToken = (secretsDir: string): Promise<void> => deleteSecret(secretsDir, "drive-token");
+
+// What everyone with backups.view sees above «Copias de seguridad».
 export const backupNotices = async (
   db: Kysely<Database>,
   now = new Date("2026-12-16T15:00:00Z"),
 ): Promise<string[]> =>
-  (await noticesOf(db, { permissions: new Set(["backups.manage"]), now, places: ["backups"] })).map(
+  (await noticesOf(db, { permissions: new Set(["backups.view"]), now, places: ["backups"] })).map(
     ({ text }) => text,
   );

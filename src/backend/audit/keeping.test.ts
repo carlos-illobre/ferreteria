@@ -1,4 +1,4 @@
-// How long the activity is kept, from Administración (RF-AU-15, RF-AU-16, RF-US-29; ADR-0050 §7): only with
+// How long the activity is kept, from Actividad (RF-AU-15, RF-AU-16, RF-US-29; ADR-0050 §7): only with
 // «Actividad» and confirmed; within the security file's range; lowering waits a week and is noticed to everyone with
 // the permission; raising applies at once; the change itself is recorded.
 import { describe, expect, it } from "vitest";
@@ -6,7 +6,7 @@ import { confirmedNow } from "@backend/app/confirmFixtures";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { shownEntries } from "@backend/app/shownEntryFixtures";
 import type { AuditKeeping } from "@shared/audit/keepingTypes";
-import { activityApp } from "./activityFixtures";
+import { activityApp, pageOf } from "./activityFixtures";
 import { confirmedApp, keepingOf, noticesFor, save } from "./keepingFixtures";
 
 describe("how long the activity is kept (/api/audit/keeping)", () => {
@@ -106,5 +106,12 @@ describe("how long the activity is kept (/api/audit/keeping)", () => {
         },
       ],
     });
+  });
+
+  it("RF-AU-15: lowered, its notice comes with the first page of Actividad, to show on top", async () => {
+    const app = await confirmedApp();
+    await save(app, { years: 3 });
+    const { notices } = await pageOf(app, "?choices=1");
+    expect(notices?.map(({ place }) => place)).toEqual(["activity"]);
   });
 });

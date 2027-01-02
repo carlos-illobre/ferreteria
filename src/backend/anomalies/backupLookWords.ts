@@ -8,7 +8,7 @@ import { copyKindNames } from "@shared/backup/copyKindNames";
 import { businessDay } from "@backend/app/businessDay";
 import { whenText } from "@backend/app/whenText";
 
-export const toCopies = { kind: "backup", alt: "Ver las copias", origin: "/admin" } as const;
+export const toCopies = { kind: "backup", alt: "Ver las copias", origin: "/backups" } as const;
 
 export type Stopped = Pick<AnomalyData<"backupCopyFailed">, "reason" | "room">;
 

@@ -1,9 +1,9 @@
 // CU-20 «conectar», RF-CF-08, ADR-0048 §3 (plan C8): connecting Google Drive with the owner's account keeps the
 // refresh token in data/secrets/, makes the folder with its description and mark once, reuses it on reconnecting and
-// tells everyone with backups.manage.
+// tells everyone with backups.view.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { noticesOf } from "@backend/app/noticesOf";
-import { connectTestApp, backupNotices, savedToken } from "./connectTestApp";
+import { connectTestApp, backupNotices, forgetToken, savedToken } from "./connectTestApp";
 import { connectThroughGoogle } from "./driveConnectFixtures";
 import { fakeDriveDeps, fakeRefreshToken } from "./drive/driveFixtures";
 import { openDrive } from "./drive/openDrive";
@@ -25,7 +25,7 @@ describe("connecting Google Drive", () => {
       redirect_uri: "http://localhost/api/backup/drive/callback",
       scope: "openid email https://www.googleapis.com/auth/drive.file",
       access_type: "offline",
-      prompt: "consent",
+      prompt: "select_account consent",
       code_challenge: expect.any(String),
       code_challenge_method: "S256",
       state: expect.any(String),
@@ -47,7 +47,7 @@ describe("connecting Google Drive", () => {
     const { test, google, secretsDir } = await connectTestApp();
     const { callback } = await connectThroughGoogle(test, google);
     expect(callback.status).toBe(302);
-    expect(callback.headers.get("Location")).toBe("/admin?drive=connected");
+    expect(callback.headers.get("Location")).toBe("/backups?drive=connected");
     expect(google.traded.map((body) => body.get("code_verifier"))).toEqual([expect.any(String)]);
     expect(await savedToken(secretsDir)).toBe(fakeRefreshToken);
     const env = {
@@ -86,7 +86,7 @@ describe("connecting Google Drive", () => {
     });
   });
 
-  it("RF-CF-13: everyone with backups.manage sees who connected it, and nobody else", async () => {
+  it("RF-CF-13: everyone with backups.view sees who connected it, and nobody else", async () => {
     const { test, google } = await connectTestApp();
     await connectThroughGoogle(test, google);
     expect(await backupNotices(test.db)).toEqual(["Usuario de prueba conectó Google Drive para las copias."]);
@@ -104,11 +104,12 @@ describe("connecting Google Drive", () => {
   });
 
   it("ADR-0048 §3.5: reconnecting uses the saved folder while Drive shows it with its mark", async () => {
-    const { test, google } = await connectTestApp();
+    const { test, google, secretsDir } = await connectTestApp();
     await connectThroughGoogle(test, google);
     const first = await test.db.selectFrom("backup_drive").selectAll().execute();
+    await forgetToken(secretsDir);
     const again = await connectThroughGoogle(test, google);
-    expect(again.callback.headers.get("Location")).toBe("/admin?drive=connected");
+    expect(again.callback.headers.get("Location")).toBe("/backups?drive=connected");
     expect(await test.db.selectFrom("backup_drive").selectAll().execute()).toEqual(first);
     expect(google.drive.files.size).toBe(2);
   });
@@ -119,8 +120,9 @@ describe("connecting Google Drive", () => {
   ])(
     "ADR-0048 §3.5: when the saved folder %s, reconnecting makes a new one, same installId",
     async (_, name, change) => {
-      const { test, google } = await connectTestApp();
+      const { test, google, secretsDir } = await connectTestApp();
       await connectThroughGoogle(test, google);
+      await forgetToken(secretsDir);
       const first = await test.db.selectFrom("backup_drive").selectAll().executeTakeFirstOrThrow();
       Object.assign([...google.drive.files.values()].find((file) => file.name === name) as object, change);
       await connectThroughGoogle(test, google);
@@ -130,4 +132,20 @@ describe("connecting Google Drive", () => {
       expect([...google.drive.files.values()].filter(({ name }) => name === "pruebas")).toHaveLength(2);
     },
   );
+
+  it("ADR-0048 §12: on a new server, whose database is empty, it goes on with the folder that account has, not with another's", async () => {
+    const { test, google, secretsDir } = await connectTestApp();
+    await connectThroughGoogle(test, google);
+    const first = await test.db.selectFrom("backup_drive").select("folder_id").executeTakeFirst();
+    const mark = [...google.drive.files.values()].find(({ name }) => name.startsWith("marca-"));
+    google.drive.files.set("otra", {
+      ...(mark as NonNullable<typeof mark>),
+      id: "otra",
+      parents: ["borrada"],
+    });
+    await forgetToken(secretsDir);
+    await test.db.deleteFrom("backup_drive").execute();
+    await connectThroughGoogle(test, google);
+    expect(await test.db.selectFrom("backup_drive").select("folder_id").executeTakeFirst()).toEqual(first);
+  });
 });

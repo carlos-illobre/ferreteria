@@ -42,14 +42,15 @@ describe("the state of the copies", () => {
     const data = await screenData(test);
     expect(data).toMatchObject({
       connection: "disconnected",
-      folderToMove: null,
+      drives: [],
+      hasDrivePlace: true,
       kept: [],
       nextCopy: null,
       nextTest: null,
       toSafekeep: null,
       lastCopy: { copyKind: "diaria", status: "done", when: "Ayer, 17:15", sizeBytes: 1_000_000 },
     });
-    expect(data.settings).toHaveLength(17);
+    expect(data.settings).toHaveLength(22);
     expect(data.settings).toContainEqual({
       id: "backupEveryHours",
       unit: "hours",
@@ -66,10 +67,16 @@ describe("the state of the copies", () => {
     const data = await screenData(test);
     expect(data).toMatchObject({
       connection: "connected",
-      folderToMove: {
-        name: "pruebas",
-        url: `https://drive.google.com/drive/folders/${String(folder?.folder_id)}`,
-      },
+      drives: [
+        {
+          ...{ slot: 1, isConnected: true, since: "Hoy, 12:00", lastGood: null, copies: 0, bytes: 0 },
+          ...{ freeBytes: null, problem: null },
+          ...{ filesPending: 0, filesProblem: null },
+          foldersToMove: [
+            { name: "pruebas", url: `https://drive.google.com/drive/folders/${folder?.folder_id}` },
+          ],
+        },
+      ],
       lastCopy: null,
       nextCopy: "Hoy, 17:15",
       nextTest: "Hoy, 18:00",
@@ -122,7 +129,7 @@ describe("the state of the copies", () => {
       name: "mensual-de-prueba.db.gz",
       url: "https://drive.google.com/file/d/id-mensual/view",
     });
-    expect(data.folderToMove).toBeNull();
+    expect(data.drives.map(({ foldersToMove }) => foldersToMove)).toEqual([[]]);
   });
 
   it("RF-CF-09: a copy whose time passed (the server was down) is due now", async () => {

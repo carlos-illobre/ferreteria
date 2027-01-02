@@ -41,7 +41,7 @@ describe("the import open (RF-LP-07)", () => {
   it("RF-LP-07: the newest one, compared with the supplier's previous one; what rose first", async () => {
     const store = await loaded();
     expect([store.open.value?.id, store.previous.value?.id]).toEqual(["e12", "e11"]);
-    expect(codes(store)).toEqual(["PZA AJ P6", "PZA UN 8", "SBD TR PR 100 E", "DST PH2 150", "3MELAIUH0464"]);
+    expect(codes(store)).toEqual(["LLV AJ P6", "PZA UN 8", "ADH TR PR 100 E", "DST PH2 150", "3MAISLAZ0020"]);
     expect(runHook(useHistory, (inner) => h(HistoryContext.Provider, { value: store }, inner))).toBe(store);
   });
 
@@ -57,7 +57,7 @@ describe("the import open (RF-LP-07)", () => {
     expect(codes(store)).toEqual(["LLF 10"]);
     store.pickKind("up");
     store.query.value = "adhesivo";
-    expect(codes(store)).toEqual(["SBD TR PR 100 E"]);
+    expect(codes(store)).toEqual(["ADH TR PR 100 E"]);
   });
 
   it("P-12b: an import changes thousands of prices; only the first ones are shown", async () => {
@@ -79,7 +79,7 @@ describe("choosing another import (P-12b)", () => {
   it("RF-LP-07: its changes are asked for once, then kept", async () => {
     const store = await loaded();
     store.pickImport("e11");
-    await vi.waitFor(() => expect(codes(store)).toEqual(["PZA AJ P6", "PZA UN 8"]));
+    await vi.waitFor(() => expect(codes(store)).toEqual(["LLV AJ P6", "PZA UN 8"]));
     store.pickImport("e12");
     store.pickImport("e11");
     expect(api.listChanges).toHaveBeenCalledTimes(1);
@@ -117,7 +117,7 @@ describe("a product's screen (RF-LP-08, RF-US-22)", () => {
 
   it("RF-LP-08: a product of the catalog opens its screen; one without it does nothing", () => {
     const open = runHook(useOpenProduct);
-    open({ name: "Llave", code: "PZA AJ P6", before: 1, now: 2, productId: "p3" })?.();
+    open({ name: "Llave", code: "LLV AJ P6", before: 1, now: 2, productId: "p3" })?.();
     expect(open({ name: "Pinza", code: "PZA UN 8", before: 1, now: 2 })).toBeNull();
     expect(navigate.mock.calls).toEqual([["/product/p3"]]);
   });
@@ -125,6 +125,6 @@ describe("a product's screen (RF-LP-08, RF-US-22)", () => {
   it("RF-US-22: without seeing the products, no product opens", () => {
     myPermissions.value = new Set(["lists.import"]);
     const open = runHook(useOpenProduct);
-    expect(open({ name: "Llave", code: "PZA AJ P6", before: 1, now: 2, productId: "p3" })).toBeNull();
+    expect(open({ name: "Llave", code: "LLV AJ P6", before: 1, now: 2, productId: "p3" })).toBeNull();
   });
 });

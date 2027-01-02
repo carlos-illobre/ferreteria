@@ -31,7 +31,7 @@ export const copyWithPeople = async (bench: CopyBench): Promise<void> => {
   await bench.db.insertInto("role").values(role).execute();
   await bench.db
     .insertInto("role_permission")
-    .values({ role_id: role.id, permission: "backups.manage" })
+    .values({ role_id: role.id, permission: "backups.view" })
     .execute();
   await addPerson(bench, "b");
   await addPerson(bench, "c");

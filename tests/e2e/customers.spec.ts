@@ -10,7 +10,7 @@ import { chooseMarkup } from "./markupSteps";
 const charged = (page: Page): Promise<unknown> =>
   page.waitForResponse((response) => response.url().endsWith("/api/customers/charge") && response.ok());
 
-// «debe $ 78.946» as Vender writes it beside the chosen customer, without the space it keeps together.
+// «debe $ 78.745» as Vender writes it beside the chosen customer, without the space it keeps together.
 const debtInSell = async (page: Page): Promise<string> => {
   await signedIn(page, "/sell");
   await page.getByRole("button", { name: /Sin cliente/ }).click();

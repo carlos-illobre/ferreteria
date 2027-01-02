@@ -50,6 +50,11 @@ export const codeWaitSchema = v.object({
   after: v.picklist(["new", "read"]),
 });
 
+// RF-US-29: what the confirmation is for, when the server asked for one of a step only.
+export const confirmStepSchema = v.object({
+  step: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(64))), null),
+});
+
 // RF-US-02, RF-US-29 (ADR-0031 §4): the fingerprint that approves the computer's code, answering the challenge kept
 // with it.
 // CU-01: «Salir» names the session it closes, when the device knows it (S11 NEW-8).

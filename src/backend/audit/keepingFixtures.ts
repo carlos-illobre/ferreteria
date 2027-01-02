@@ -1,5 +1,5 @@
-// Tests only (ADR-0046): how long the activity is kept, read and saved as the card of Administración does, from what it
-// shows (S4 UI-6, UI-7), and the notices of Administración's place for whoever holds a permission.
+// Tests only (ADR-0046): how long the activity is kept, read and saved as the window of Actividad does, from what it
+// shows (S4 UI-6, UI-7), and the notices of Actividad for whoever holds a permission.
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { noticesOf } from "@backend/app/noticesOf";
 import { postJson } from "@backend/app/postJson";

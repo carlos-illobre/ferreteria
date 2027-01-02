@@ -170,7 +170,7 @@ export const securityLimits = {
   offlineKeptDays: 180,
 
   // ADR-0048 §8: the backup settings of Administración may only move within these bounds, so a stolen session
-  // with backups.manage cannot leave the system without copies. One entry per setting, each { min, max }.
+  // with backups.settings cannot leave the system without copies. One entry per setting, each { min, max }.
   backupSettings: {
     // Hours between copies within the shop's hours (the most data that can be lost).
     everyHours: { min: 1, max: 8 },
@@ -194,20 +194,31 @@ export const securityLimits = {
     restoreTestDays: { min: 1, max: 30 },
     // Minutes after closing for the restore test (after the closing copy).
     restoreTestMinutes: { min: 15, max: 600 },
-    // Minutes the restore test may take before it warns.
+    // Minutes to be working again (RTO): the restore test warns past them.
     restoreTestWarnMinutes: { min: 5, max: 240 },
+    // Days between two full copies with the incremental ones on: with the full one lost, as many are lost.
+    fullEveryDays: { min: 1, max: 30 },
     // Free space on the server needed to build a copy, in %.
     freeSpacePct: { min: 5, max: 50 },
     // Change of a copy's size that warns, in %.
     sizeChangePct: { min: 10, max: 500 },
-    // Hours of changes without a copy that warn.
-    uncopiedHours: { min: 1, max: 24 },
   },
   // ADR-0048 §10, §12: bytes a copy may decompress to when it is tested or restored, so a bad .db.gz cannot fill the
   // server's disk (the database at 10 years is ~1.4 GB).
   restoreDatabaseBytes: 4096 * mib,
+  // RF-CF-32 ADR-0048 §17: minutes each copy may spend sending the files that go with it; the rest go with the next one.
+  backupFilesMinutes: 30,
+  // RF-CF-33 ADR-0048 §20: minutes a copy ready to recover waits for its confirmation; what it says would be lost gets old.
+  recoverReadyMinutes: 30,
+  // RF-CF-33: seconds nothing can be saved while it is put in place: what was being saved ends, and the copy of now goes to
+  // the Google Drives; past them it goes on, since the database of now stays on the server.
+  recoverRestSeconds: 15,
+  recoverCopySeconds: 60,
   // ADR-0048 §3.1: minutes the state of «Conectar Google Drive» lasts; one alive longer is easier to reuse.
   driveConnectStateMinutes: 10,
+  // RF-CF-31 ADR-0048 §16: Google Drives the copies go to at most; each one more is another account with every datum of
+  // the business. One more needs its secret file too (backend/app/secretFiles.ts).
+  backupDrives: 3,
   // ADR-0062 §2: the same for «Conectar el Gmail del negocio».
   mailConnectStateMinutes: 10,
   // RF-CR-11: mails a day, under Gmail's own limit (500): it stops a mistake or a stolen session.

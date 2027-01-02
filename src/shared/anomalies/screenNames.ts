@@ -14,6 +14,7 @@ export const screenNames: Readonly<Record<string, string>> = {
   "/payslip/:id": "Recibo de sueldo",
   "/employees": "Empleados",
   "/employee/:id": "Empleado",
+  "/backups": "Copias de seguridad",
   "/business": "Comercio",
   "/pay-scale": "Escala",
   "/pay-missing": "Lo que falta completar",

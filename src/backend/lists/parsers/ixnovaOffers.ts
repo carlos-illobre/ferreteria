@@ -1,5 +1,5 @@
 // CU-05 RF-LP-16: IXNOVA's «Ofertas vigentes» sheet, by product code: the offer price of the presentation
-// («1 u. o más: $ 1.002,99 c/u») and its last day («1/9/2026»). One that asks for more («24 a 9999999 u.: …») is not the price of
+// («1 u. o más: $ 1.049,92 c/u») and its last day («1/9/2026»). One that asks for more («24 a 9999999 u.: …») is not the price of
 // one: it is a quantity discount, said as written (RF-LP-13).
 import type { SheetBook } from "@backend/app/readBook";
 import { cellText } from "./cellText";

@@ -86,14 +86,14 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
     entrada vence. Una supresión de una cuenta del personal no borra lo que esa persona hizo: se conserva para proteger
     derechos e intereses legítimos de terceros (art. 16 inc. 5);
   - Privacidad lo dice (RF-US-13; texto aprobado en CU-21).
-- **RF-AU-15** `[SI]` **Cuánto se guarda:** en Administración, en años. **Inicial 10; entre 2 y 10**: el piso y el techo
+- **RF-AU-15** `[SI]` **Cuánto se guarda:** en Actividad, en años. **Inicial 10; entre 2 y 10**: el piso y el techo
   viven en el archivo de configuración de seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17); el ajuste,
   con permiso exclusivo y confirmación. Bajarlo **rige a los 7 días** y abre un
   aviso por permiso para quien tiene «Actividad» (ADR-0047 §9), para que un cambio no esperado se pueda deshacer antes
   de que se borre nada. La tarea del día borra lo vencido. Orientación, no asesoramiento legal: el Código Civil y
   Comercial (art. 328) pide conservar 10 años los registros de quien lleva contabilidad; la Ley 25.326 no fija un
   máximo en años: pide borrar los datos cuando dejan de ser necesarios (art. 4 inc. 7).
-- **RF-AU-16** `[OK]` **Números del registro en Administración** (RF-CF-03), con permiso exclusivo `audit.manage` y
+- **RF-AU-16** `[OK]` **Números del registro, en Actividad** (RF-CF-03), con permiso exclusivo `audit.manage` y
   confirmación; su mínimo y su máximo de seguridad viven en `src/shared/security/securityLimits.ts` (RF-CF-17), cada
   uno con su nombre y una línea de para qué sirve:
 

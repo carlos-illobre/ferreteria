@@ -1,7 +1,7 @@
 // CU-20 «cambiar los ajustes» (RF-CF-04, ADR-0048 §8 and §11.10): the settings of the copies, saved for everyone in
 // param (only what differs from the initial value of this server's environment stays), each checked against its
 // range here. Every real change leaves the notice with who, the value before and after, for whoever holds
-// backups.manage; once saved, the copies' timer arms again with them. Only the settings with a field here.
+// backups.view; once saved, the copies' timer arms again with them. Only the settings with a field here.
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";

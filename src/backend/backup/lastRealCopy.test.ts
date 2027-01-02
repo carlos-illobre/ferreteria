@@ -17,7 +17,7 @@ it("CLK-6: the first copy after the return, and then none while nothing changes"
   bench.setNow(ahead);
   await runCopy(bench.context, "closing");
   const last = async (now: string) => {
-    const [tested] = await testedCopies(bench.db, new Date(now));
+    const [tested] = await testedCopies(bench.db, { now: new Date(now), slots: [1] });
     return [(await lastGoodCopy(bench.db, new Date(now)))?.finishedAt, tested?.startedAt];
   };
   expect(await last(ahead)).toEqual([ahead, ahead]);
@@ -40,5 +40,7 @@ it("RNF-33: with only copies dated ahead, the last of them is the last good one"
   await runCopy(bench.context, "closing");
   const now = new Date("2026-12-22T10:00:00.000Z");
   expect((await lastGoodCopy(bench.db, now))?.finishedAt).toBe(ahead);
-  expect((await testedCopies(bench.db, now)).map(({ startedAt }) => startedAt)).toEqual([ahead]);
+  expect((await testedCopies(bench.db, { now, slots: [1] })).map(({ startedAt }) => startedAt)).toEqual([
+    ahead,
+  ]);
 });

@@ -13,9 +13,11 @@ import type {
   ActivityEntry,
   ActivityFilters,
   ActivityItem,
+  ActivityOpening,
   ActivityPage,
   ActivityTarget,
 } from "@shared/audit/types";
+import { auditKeepingNotices } from "./auditKeepingMocks";
 import { mockEntries, mockPeople } from "./activityEntries";
 import { longEntries } from "./longEntries";
 
@@ -93,10 +95,11 @@ const choices = (): ActivityChoices => {
   return { today: TODAY, people: all().length ? mockPeople : [], targets: [...targets.values()] };
 };
 
-// The screen's first page, with what the filters offer.
-export const openActivity = async (): Promise<ActivityPage & { choices: ActivityChoices }> => ({
+// The screen's first page, with what the filters offer and its notices.
+export const openActivity = async (): Promise<ActivityOpening> => ({
   ...(await listActivity(noFilters)),
   choices: choices(),
+  notices: auditKeepingNotices(),
 });
 
 // RF-AU-13: the chain walked; it takes a moment.
@@ -115,3 +118,5 @@ export const checkActivity = async (): Promise<ActivityCheck> => {
         : { isWhole: true, checked: 12345, since: "3 de enero" },
   );
 };
+
+export { getAuditKeeping, saveAuditKeeping } from "./auditKeepingMocks";

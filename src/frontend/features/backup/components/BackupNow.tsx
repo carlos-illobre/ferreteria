@@ -2,16 +2,15 @@
 import type { JSX } from "preact";
 import { Button } from "@modules/ui-kit/client/ui/index";
 import { useBackup } from "../useBackup";
-import styles from "./BackupCard.module.css";
 
 export const BackupNow = (): JSX.Element => {
   const store = useBackup();
   const isRunning = store.data.value.lastCopy?.status === "running";
   return (
     <Button
-      variant="soft"
+      variant="primary"
       icon={isRunning ? "hourglass" : "upload"}
-      class={styles.grow}
+      data-shortcut="backups.now"
       isBusy={store.isStarting.value}
       isDisabled={isRunning}
       onClick={() => void store.copyNow()}

@@ -29,6 +29,11 @@ export const tableKinds: Record<TableName, TableKind> = {
   authorized_user: "business",
   // The connection with Drive comes back with the copy: a new machine reconnects to the same folder (ADR-0048 §3.5).
   backup_drive: "business",
+  backup_drive_copy: "technical",
+  backup_drive_file: "technical",
+  backup_drive_more: "business",
+  backup_drive_noted: "technical",
+  backup_drive_space: "technical",
   backup_run: "technical",
   backup_turn: "technical",
   // RF-PN-15: the diagrams and their versions are the store's own data.
@@ -115,3 +120,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   user_role: "business",
   user_shortcut: "business",
 };
+
+export const technicalTables: readonly string[] = Object.entries(tableKinds)
+  .filter(([, kind]) => kind === "technical")
+  .map(([table]) => table);

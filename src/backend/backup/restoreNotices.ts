@@ -1,5 +1,5 @@
 // At start (RF-CF-20, ADR-0048 §11.9 and §11.10): a restore from the terminal cannot tell anyone live, so the app,
-// starting on the restored database, opens «Se restauró la copia…» for everyone with backups.manage, with how many
+// starting on the restored database, opens «Se restauró la copia…» for everyone with backups.view, with how many
 // changes of roles and permissions it left as the copy has them (ADR-0048 §12), and marks the row told, once: reading, marking and the notice go in one transaction (BEGIN IMMEDIATE), so two instances
 // starting at once cannot both tell it.
 import type { StartContext } from "@backend/app/featureModules";

@@ -40,6 +40,6 @@ it("RF-GE-14: more than three are counted, and the first one still gets the curs
 it("RF-CF-04: a day that closes before it opens", async () => {
   const store = await loadAdmin();
   for (let tap = 0; tap < 16; tap++) store.stepDayTime(0, "opens", 1);
-  expect(said(store)).toBe("Revisá el lunes.");
+  expect(said(store)).toBe("Revisá el lunes (Horario del local).");
   expect(adminProblems(store)).toMatchObject([{ id: "day-0", wrong: "Tiene que cerrar después de abrir" }]);
 });

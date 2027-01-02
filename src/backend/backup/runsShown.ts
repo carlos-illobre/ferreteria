@@ -5,10 +5,12 @@ import type { Kysely } from "kysely";
 import * as v from "valibot";
 import { backupReasons } from "@shared/backup/backupReasons";
 import type { BackupData, BackupOperation, BackupRunShown } from "@shared/backup/types";
+import { driveName } from "@shared/backup/driveSlots";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { businessDay } from "@backend/app/businessDay";
 import { shopClock } from "@backend/app/shopClock";
 import { whenText } from "@backend/app/whenText";
+import { missedCopies } from "./copyPlaces";
 import type { Database } from "@backend/db/schema";
 
 // RF-CF-20: the last operations the screen lists.
@@ -58,9 +60,18 @@ const unchangedText = async (db: Kysely<Database>, run: RunRow): Promise<string>
   return `Sin cambios desde la copia ${when} ${shopClock(at)}`;
 };
 
+// RF-CF-31: a good copy says in which Drives it is not.
+const missedText = async (db: Kysely<Database>, run: RunRow): Promise<string | null> => {
+  const missed = (await missedCopies(db))
+    .filter(({ runId }) => runId === run.id)
+    .map(({ slot }) => driveName(slot));
+  return missed.length > 0 ? `No llegó a ${missed.join(" ni a ")}` : null;
+};
+
 const textOf = (db: Kysely<Database>, run: RunRow): Promise<string | null> | string | null => {
   if (run.reason !== null) return reasonText(run.reason, run.reason_params);
-  return run.status === "unchanged" ? unchangedText(db, run) : null;
+  if (run.status === "unchanged") return unchangedText(db, run);
+  return run.operation === "copy" && run.status === "done" ? missedText(db, run) : null;
 };
 
 const shown = async (db: Kysely<Database>, run: RunRow, now: Date): Promise<BackupRunShown> => ({

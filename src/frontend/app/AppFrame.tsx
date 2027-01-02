@@ -40,6 +40,8 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   useEffect(() => {
     frameAlerts.isFrameless.value = isFrameless;
     if (!isFrameless) session.ensureLoaded();
+    // RF-CF-33: apart, since it almost never shows.
+    if (!isFrameless) void import("./recovering").then((m) => m.watchRecovering(document));
   }, [isFrameless]);
   const framed = (
     <>

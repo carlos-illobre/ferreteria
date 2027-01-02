@@ -116,7 +116,7 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
   await other.context().close();
 });
 
-test("RF-US-22: con «Parámetros del negocio» solo, Administración tiene los parámetros y el horario, sin las copias, la actividad ni las personas", async ({
+test("RF-US-22: con «Parámetros del negocio» solo, Administración tiene los parámetros con el horario, sin las copias, la actividad ni las personas", async ({
   page,
   browser,
 }) => {
@@ -128,12 +128,12 @@ test("RF-US-22: con «Parámetros del negocio» solo, Administración tiene los 
   await signedIn(other, "/admin", e2eNoRolesToken);
   await expect(sectionOf(other, "Precios")).toBeVisible();
   await expect(sectionOf(other, "Datos públicos")).toHaveCount(0);
-  await expect(other.getByRole("tab")).toHaveText(["Parámetros", "Horario del local"]);
+  await expect(sectionOf(other, "Horario del local")).toBeVisible();
+  // The only tab of its section: none is drawn.
+  await expect(other.getByRole("tab")).toHaveCount(0);
   await expect(other.getByText("Correo de Privacidad")).toHaveCount(0);
   await expect(other.getByText("Versiones anteriores que se guardan")).toHaveCount(0);
-  await expect(other.getByRole("heading", { name: "Copias de seguridad" })).toHaveCount(0);
-  await expect(other.getByRole("heading", { name: "Actividad" })).toHaveCount(0);
-  for (const path of ["/users", "/roles", "/audit", "/secrets", "/processes"]) {
+  for (const path of ["/users", "/roles", "/audit", "/backups", "/secrets", "/processes"]) {
     await other.goto(path);
     await expect(other.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
   }

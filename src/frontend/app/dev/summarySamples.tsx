@@ -87,7 +87,7 @@ export const GroupHeadSample = (): JSX.Element => <GroupHead class={text.flush}>
 
 const changes = [
   ['Llave ajustable 6" serie 700 Cr-V Bulit', "$ 8.990", "$ 9.420"],
-  ["Adhesivo Suprabond transparente 100 ml", "$ 6.980", "$ 7.400"],
+  ["Adhesivo Suprabond transparente 100 ml", "$ 6.980", "$ 7.250"],
   ['Pinza universal 8" mango bimaterial', "$ 12.400", "$ 13.150"],
   ["Destornillador Phillips PH2 x 150 mm", "$ 3.210", "$ 3.380"],
 ];

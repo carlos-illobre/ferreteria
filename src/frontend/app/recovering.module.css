@@ -1,0 +1,26 @@
+/* Over everything, also the dialogs: nothing can be done until the server is back. */
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: var(--s5);
+  background: var(--surface);
+}
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  max-width: 420px;
+  text-align: center;
+  color: var(--text);
+}
+.title {
+  margin: 0;
+  font: 600 var(--t24) / 1.2 var(--font-display);
+}
+.text {
+  margin: 0;
+  color: var(--text-2);
+}

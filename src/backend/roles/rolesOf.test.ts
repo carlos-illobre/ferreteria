@@ -5,7 +5,7 @@ import { holdOnly } from "@backend/app/permissionFixtures";
 import { testApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { accessSetup } from "@backend/app/access";
-import { administratorPermissions } from "@shared/roles/factoryRoles";
+import { superAdministratorPermissions } from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
 import { roleLimits } from "@shared/roles/roleLimits";
@@ -35,7 +35,7 @@ describe("GET /api/roles/roles", () => {
     expect(roles[0]).toMatchObject({ description: fixedRoleTexts.superAdmin, version: 1 });
     // Everything an Administrador comes with, and what is only its.
     expect(new Set(roles[0]?.permissions)).toEqual(
-      new Set([...administratorPermissions, ...permissionCatalog.exclusive]),
+      new Set([...superAdministratorPermissions, ...permissionCatalog.exclusive]),
     );
     expect(roles[1]?.description).toBe(fixedRoleTexts.admin);
     expect(roles[5]).toMatchObject({ description: "", permissions: ["sell.charge", "products.view"] });

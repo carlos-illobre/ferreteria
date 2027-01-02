@@ -1,6 +1,6 @@
 // Google's side of «Conectar Google Drive» (ADR-0048 §3.1 and §3.2, RF-CF-08; ADR-0031 §1): the sign-in module's
 // OpenID Connect code flow (PKCE, state and nonce) with the sign-in's client, asking for openid, email and drive.file
-// with a refresh token (access_type=offline, prompt=consent; no login_hint, which would tell the browser the owner's
+// with a refresh token (access_type=offline; prompt=select_account consent, so another Drive goes with another account; no login_hint, which would tell the browser the owner's
 // account). The server trades the code straight with Google, so nobody sees the refresh token; the ID token comes
 // from Google's token endpoint over TLS. Revoking is how what was received is given back. Tokens never reach a log,
 // an error nor an answer.
@@ -18,7 +18,11 @@ const consentUrl = async (
   client: Client,
   redirectUri: string,
 ): Promise<{ url: string; checks: DriveConnectChecks }> => {
-  const params = { scope: `openid email ${driveFileScope}`, access_type: "offline", prompt: "consent" };
+  const params = {
+    scope: `openid email ${driveFileScope}`,
+    access_type: "offline",
+    prompt: "select_account consent",
+  };
   const { url, checks } = await google.start(client, redirectUri, params);
   return { url: url.href, checks };
 };

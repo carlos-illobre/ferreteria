@@ -2,6 +2,7 @@
 // the right.
 import type { JSX } from "preact";
 import { Button, Columns, Help } from "@modules/ui-kit/client/ui/index";
+import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useActivity } from "../useActivity";
 import { ActivityList } from "./ActivityList";
 import { ActivitySide } from "./ActivitySide";
@@ -40,17 +41,25 @@ const Clear = (): JSX.Element | null => {
   );
 };
 
-export const AuditDesktop = (): JSX.Element => (
-  <Columns side={<ActivitySide />} sideWidth="440px" mainRows="auto auto minmax(0, 1fr)">
-    <div class={styles.tools}>
-      <OutcomeFilter />
-      <WhatHelp />
-      <DatesFilter />
-      <Clear />
-    </div>
-    <div class={styles.tools}>
-      <FilterChips />
-    </div>
-    <ActivityList />
-  </Columns>
-);
+export const AuditDesktop = (): JSX.Element => {
+  const { notices } = useActivity();
+  return (
+    <Columns
+      side={<ActivitySide />}
+      sideWidth="440px"
+      mainRows={`${notices.length ? "auto " : ""}auto auto minmax(0, 1fr)`}
+    >
+      <PermissionNotices notices={notices} place="activity" />
+      <div class={styles.tools}>
+        <OutcomeFilter />
+        <WhatHelp />
+        <DatesFilter />
+        <Clear />
+      </div>
+      <div class={styles.tools}>
+        <FilterChips />
+      </div>
+      <ActivityList />
+    </Columns>
+  );
+};

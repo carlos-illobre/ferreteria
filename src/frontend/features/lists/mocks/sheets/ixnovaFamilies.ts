@@ -83,8 +83,8 @@ export const families: Family[] = [
   ],
 ];
 export const knownProducts: Record<string, [code: string, name: string, price: number, id: string]> = {
-  "0-0-0": ["0020250/1", "CEMENTO DE CONTACTO FIXNOVA 250 CC. (Dcto. 10 x 6 Unds.)", 2759.44, "p1"],
-  "1-0-0": ["0010280/1", "SILICONA ACETICA FIXNOVA A300 280 ML. TRANSPARENTE", 4980.5, "p6"],
+  "0-0-0": ["0096250/1", "CEMENTO DE CONTACTO FIXNOVA 250 CC. (Dcto. 10 x 6 Unds.)", 2815.2, "p1"],
+  "1-0-0": ["0080280/1", "SILICONA ACETICA FIXNOVA A300 280 ML. TRANSPARENTE", 4980.5, "p6"],
   "2-0-0": ["00NDC115", "DISCO DE CORTE NORTON 115 x 1 MM METAL", 1387.2, "p5"],
   "3-0-0": ["00TA812", 'TORNILLO AUTOPERFORANTE PUNTA MECHA 8 x 1/2"', 21.4, "p8"],
 };

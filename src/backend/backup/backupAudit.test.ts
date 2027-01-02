@@ -35,7 +35,7 @@ describe("what a person does with the copies", () => {
     expect(entry).toMatchObject({
       ...{ type: "backup.settingsSaved", group: "Copias de seguridad", userId: test.userId, outcome: "done" },
       changes: [{ table: "param", key: { id: "backupEveryHours" }, fields: { value_e4: [null, 40_000] } }],
-      reasons: [{ permission: "backups.manage" }],
+      reasons: [{ permission: "backups.settings" }],
     });
     expect(entry && phraseOf(entry)).toBe("Cambió los ajustes de las copias");
   });
@@ -43,8 +43,8 @@ describe("what a person does with the copies", () => {
   it("RF-AU-05: connecting Drive is one entry, where it ends, and disconnecting another; no secret in them", async () => {
     const { test, google } = await connectTestApp();
     await connectThroughGoogle(test, google);
-    await test.request("/api/backup/drive/disconnect", post);
-    await test.request("/api/backup/drive/disconnect", post);
+    await test.request("/api/backup/drive/disconnect", postJson({}));
+    await test.request("/api/backup/drive/disconnect", postJson({}));
     expect(await summary(test)).toEqual([
       ["backup.driveConnected", "done", null],
       ["backup.driveDisconnected", "done", null],
@@ -120,6 +120,6 @@ describe("what is no action of a person in the app", () => {
 it("S4 SRV-13: a link to Google's return that this session never asked for leaves nothing in their name", async () => {
   const { test } = await connectTestApp();
   const response = await test.request("/api/backup/drive/callback?state=x&code=y");
-  expect(response.headers.get("Location")).toBe("/admin?drive=notConnected");
+  expect(response.headers.get("Location")).toBe("/backups?drive=notConnected");
   expect(await entriesOf(test.db)).toEqual([]);
 });

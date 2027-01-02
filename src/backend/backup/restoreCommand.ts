@@ -1,5 +1,5 @@
 // The app's restore command (RF-CF-14, ADR-0048 §12), APP_RESTORE_COMMAND in deploy/app.conf: what
-// deploy/backup-restore.sh runs inside the container, by SSH only; no screen restores (§11.11). It answers in plain
+// deploy/backup-restore.sh runs inside the container, by SSH only; the screen has its own way (§20). It answers in plain
 // words on the terminal and with its exit status: 0 done, 1 refused or failed (nothing was touched), 2 not an order.
 // A Drive error says it as the copies say it; anything else, the server's log has the detail. Preproduction has no
 // Drive (ADR-0057 §5): what needs it says to bring the copy from production with `bajar`.
@@ -11,6 +11,7 @@ import { drillRestore } from "./drillRestore";
 import { prepareRestore } from "./prepareRestore";
 import { copyLines } from "./restoreCopies";
 import { restoreOrderOf, restoreUsage, usesDrive, type RestoreOrder } from "./restoreOrder";
+import { wholeDirOf } from "./wholeCopy";
 import { driveCopiesOf, refuse, type RestoreContext, type RestoreRun } from "./restoreRun";
 
 const list = async (run: RestoreRun): Promise<boolean> => {
@@ -54,7 +55,7 @@ export const restoreCommand = async (args: readonly string[], context: RestoreCo
     );
     return 1;
   }
-  const run = { ...context, target };
+  const run = { ...context, target, wholeDir: wholeDirOf(context.filesDir, "terminal") };
   const isDone = await runOrder(run, order).catch((error: unknown) => failed(run, error));
   return isDone ? 0 : 1;
 };

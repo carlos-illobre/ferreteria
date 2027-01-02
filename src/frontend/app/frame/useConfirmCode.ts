@@ -4,7 +4,7 @@
 import { useState } from "preact/hooks";
 import { saveConfirmCode } from "@features/login/api";
 import { useComputerCode, type ComputerCode } from "@features/login/components/useComputerCode";
-import { answerConfirm } from "../confirmAgain";
+import { answerConfirm, confirmStep } from "../confirmAgain";
 
 // As long as «Listo» shows before the change goes on, like coming in (SignInCard).
 const DONE_MS = 900;
@@ -19,7 +19,7 @@ export const useConfirmCode = (): ConfirmCodeShown => {
   const [isApproved, setIsApproved] = useState(false);
   const code = useComputerCode({
     ask: async () => {
-      const qr = await saveConfirmCode();
+      const qr = await saveConfirmCode(confirmStep.value);
       setHasFingerprint(qr.hasFingerprint);
       return qr;
     },

@@ -2,6 +2,7 @@
 // layer does it (a person not confirming cancels it, and the screen stays as it was).
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { driveName } from "@shared/backup/driveSlots";
 import type { BackupSettingShown } from "@shared/backup/types";
 import { deleteDrive, getBackupData, getDriveConnect, saveBackupSettings, saveCopyNow } from "./api";
 import { textsOf, typedValue, type Backup } from "./createBackup";
@@ -9,6 +10,8 @@ import { textsOf, typedValue, type Backup } from "./createBackup";
 export interface BackupActions {
   type: (setting: BackupSettingShown, text: string) => void;
   backToInitial: (setting: BackupSettingShown) => void;
+  // Every setting, in the form only: «Guardar cambios» saves them, «Descartar» leaves them as they were.
+  toRecommended: () => void;
   discard: () => void;
   save: () => Promise<void>;
   copyNow: () => Promise<void>;
@@ -17,6 +20,12 @@ export interface BackupActions {
 }
 
 const SAVED = "Listo: se guardó el cambio.";
+
+const toRecommendedOf = (store: Backup) => (): void => {
+  const initials = store.data.value.settings.map(({ id, initial }) => [id, String(initial)]);
+  store.typed.value = { ...store.typed.value, ...Object.fromEntries(initials) };
+  store.isAskingRecommended.value = false;
+};
 
 const saveActions = (store: Backup): Pick<BackupActions, "type" | "backToInitial" | "discard" | "save"> => {
   const type = (setting: BackupSettingShown, text: string): void => {
@@ -51,21 +60,25 @@ const copyNowOf = (store: Backup) => async (): Promise<void> => {
   store.isStarting.value = false;
 };
 
+// RF-CF-31: the one asked about.
 const disconnectOf = (store: Backup) => async (): Promise<void> => {
+  const slot = Number(store.asking.value);
+  const done = `${driveName(slot)} desconectado.`;
   store.isDisconnecting.value = true;
   await saveOrRetry(
     async (key) => {
-      store.data.value = await deleteDrive(key);
-      store.isAsking.value = false;
-      showToast({ text: "Google Drive desconectado.", isOk: true, icon: "circle-check" });
+      store.data.value = await deleteDrive(slot, key);
+      store.asking.value = null;
+      showToast({ text: done, isOk: true, icon: "circle-check" });
     },
-    { text: "No se pudo desconectar Google Drive", retriedText: "Google Drive desconectado." },
+    { text: `No se pudo desconectar ${driveName(slot)}`, retriedText: done },
   );
   store.isDisconnecting.value = false;
 };
 
 export const backupActions = (store: Backup): BackupActions => ({
   ...saveActions(store),
+  toRecommended: toRecommendedOf(store),
   copyNow: copyNowOf(store),
   connect: getDriveConnect,
   disconnect: disconnectOf(store),

@@ -9,6 +9,7 @@ import type { ConfirmCode } from "../shared/types";
 import { checkedApproval, phoneSessionIfAny, type CodeApprovalBody } from "./approveComputerCode";
 import { clientNetwork } from "./clientNetwork";
 import { codeGone, type CodeSession } from "./codeEntry";
+import { confirmedStep } from "./confirmedStep";
 import { confirmSession } from "./confirmSession";
 import { lastPasskeyAt } from "./lastPasskeyAt";
 import { limitedAttempt } from "./limitedAttempt";
@@ -19,6 +20,7 @@ import { tokenHashOf } from "./tokenHashOf";
 export const newConfirmCode = <E extends SigninEnv>(
   { setup, attempts, codes }: SigninState<E>,
   c: Context<E>,
+  step: string | null,
 ): Promise<ConfirmCode> =>
   limitedAttempt(attempts, c, async () => {
     const { userId } = c.var.session;
@@ -26,7 +28,7 @@ export const newConfirmCode = <E extends SigninEnv>(
       network: clientNetwork(setup.clientIpOf(c)),
       userAgent: c.req.header("User-Agent") ?? "",
       purpose: "confirm" as const,
-      confirms: { tokenHash: tokenHashOf(c), userId },
+      confirms: { tokenHash: tokenHashOf(c), userId, step },
     };
     const hasFingerprint = (await lastPasskeyAt(setup.dbOf(c), userId)) !== null;
     const code = codes.issue(setup.clockOf(c), asker);
@@ -42,10 +44,11 @@ export const approveConfirmCode = <E extends SigninEnv>(
     const { setup, codes } = state;
     const { at, userId, confirms } = await checkedApproval({ state, c }, body, "confirm");
     // The purpose was checked: a code to confirm always names its session.
-    const { tokenHash, userId: isIn } = confirms as CodeSession;
+    const { tokenHash, userId: isIn, step } = confirms as CodeSession;
     if (isIn !== userId) throw codes.ofOtherAccount(at);
     const confirmed = { tokenHash, now: at.now, method: "phone" } as const;
     if (!(await confirmSession(setup.dbOf(c), setup.limits, confirmed))) throw codeGone();
+    confirmedStep.given(state.challenges, confirmed, step);
     codes.approve(at, userId);
     return { isApproved: true as const };
   });

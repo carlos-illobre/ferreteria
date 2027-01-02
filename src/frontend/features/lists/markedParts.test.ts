@@ -26,7 +26,7 @@ describe("what is marked", () => {
 
   it("RF-VP-15: with the eye closed, nothing in a price nor in a text with «$» or «%»", () => {
     const cell = { at: 0, span: 1, text: "Silicona", isNumber: false };
-    const price = { ...cell, text: "11.906,44", isNumber: true };
+    const price = { ...cell, text: "11.665,92", isNumber: true };
     expect(isMarkable(price, false)).toBe(true);
     expect(isMarkable(cell, true)).toBe(true);
     for (const hidden of [price, { ...cell, text: "Oferta $ 12,50" }, { ...cell, text: "Dto. 10 %" }])

@@ -8,21 +8,26 @@
 // file and deletes it.
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { Readable, Transform } from "node:stream";
+import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { isDeepStrictEqual } from "node:util";
 import { createGunzip } from "node:zlib";
 import type { Migration } from "kysely/migration";
 import * as v from "valibot";
 import type { BackupReason } from "@shared/backup/backupReasons";
+import { backupFileKinds, type BackupFileKind } from "@shared/backup/backupFileKinds";
 import { snapshotFacts, type SnapshotFacts } from "@backend/db/backupSnapshot";
 import { openDatabase } from "@backend/db/dialect";
 import { migrate } from "@backend/db/migrate";
+import { capped } from "./capped";
 import type { CopyTarget } from "./copyTarget";
 
 // otherTarget: its .json says another app or environment.
 export type CopyCheckFailure =
-  | Extract<BackupReason, "testDownloadChanged" | "testDamaged" | "testRowsChanged" | "testNotUpToDate">
+  | Extract<
+      BackupReason,
+      "testDownloadChanged" | "testDamaged" | "testRowsChanged" | "testNotUpToDate" | "testBaseMissing"
+    >
   | "otherTarget";
 
 // Only what the check reads of the .json sendCopy writes (ADR-0048 §4). Table names go to the query quoted, and
@@ -34,6 +39,8 @@ const manifestSchema = v.object({
   rawBytes: v.pipe(v.number(), v.integer(), v.minValue(1)),
   sha256: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
   migration: v.pipe(v.string(), v.maxLength(200)),
+  // RF-CF-32: an older one has none.
+  files: v.optional(v.array(v.picklist(backupFileKinds)), []),
   rows: v.pipe(
     v.record(
       v.pipe(v.string(), v.regex(/^[a-z][a-z0-9_]{0,62}$/)),
@@ -67,17 +74,6 @@ const manifestOf = (bytes: Buffer): Manifest | null => {
   } catch {
     return null;
   }
-};
-
-// Fails the decompression once it passes the limit, so no more than that reaches the disk.
-const capped = (limit: number): Transform => {
-  let total = 0;
-  return new Transform({
-    transform(chunk: Buffer, _, done): void {
-      total += chunk.length;
-      done(total > limit ? new Error("The copy decompresses past its size.") : null, chunk);
-    },
-  });
 };
 
 // null: it does not decompress (or past its size), it is not a database, it is not sound or it lacks a table of its
@@ -127,6 +123,9 @@ const checkedManifest = (copy: DownloadedCopy): Manifest | CopyCheckFailure => {
   if (!manifest) return "testDamaged";
   return foreignOrChanged(copy, manifest) ?? manifest;
 };
+
+// What goes with it besides the database (RF-CF-32).
+export const fileKindsOf = (manifest: Buffer): BackupFileKind[] => manifestOf(manifest)?.files ?? [];
 
 // null: its .json is this app's and environment's and it came down as it was copied (`bajar`, ADR-0057 §5).
 export const checkDownload = (copy: DownloadedCopy): CopyCheckFailure | null => {

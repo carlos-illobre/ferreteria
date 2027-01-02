@@ -5,8 +5,9 @@ import type { JSX } from "preact";
 import { Button, ErrorText, Input, Switch } from "@modules/ui-kit/client/ui/index";
 import { backupSettingNames, type NamedBackupSettingId } from "@shared/backup/backupSettingNames";
 import type { BackupSettingShown } from "@shared/backup/types";
-import { backupSettingWhy, backupUnitTexts } from "../backupSettingLooks";
+import { backupSettingWhy, backupUnitTexts, settingInitials } from "../backupSettingLooks";
 import { typedValue } from "../createBackup";
+import { settingValueText } from "../settingValueText";
 import { useBackup } from "../useBackup";
 import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./BackupSettingField.module.css";
@@ -20,10 +21,6 @@ const nameOf = (setting: BackupSettingShown): string =>
 
 const unitOf = (setting: BackupSettingShown): string =>
   setting.unit === "switch" ? "" : backupUnitTexts[setting.unit];
-
-// «2 horas», «10 %».
-const withUnit = (setting: BackupSettingShown, value: number): string =>
-  setting.unit === "percent" ? `${value} %` : `${value} ${unitOf(setting)}`;
 
 // Under the field: the range and the initial value, or, once changed, the way back to it.
 const Foot = ({ setting }: SettingProps): JSX.Element => {
@@ -42,7 +39,7 @@ const Foot = ({ setting }: SettingProps): JSX.Element => {
       class={styles.back}
       onClick={() => store.backToInitial(setting)}
     >
-      {`Volver a ${withUnit(setting, setting.initial)}`}
+      {`Volver a ${settingValueText(setting, String(setting.initial))}`}
     </Button>
   );
 };
@@ -83,10 +80,14 @@ const SwitchField = ({ setting }: SettingProps): JSX.Element => {
 
 export const BackupSettingField = ({ setting }: SettingProps): JSX.Element => {
   const isChanged = useBackup().changed.value.includes(setting);
+  const initials = settingInitials[setting.id as NamedBackupSettingId];
   const why = backupSettingWhy[setting.id as NamedBackupSettingId];
   return (
     <div class={`${styles.cell} ${isChanged ? styles.isChanged : ""}`}>
-      <span class={styles.name}>{nameOf(setting)}</span>
+      <span class={styles.name}>
+        {nameOf(setting)}
+        {initials && <span class={styles.initials}>{initials}</span>}
+      </span>
       {why && <span class={styles.why}>{why}</span>}
       {setting.unit === "switch" ? <SwitchField setting={setting} /> : <NumberField setting={setting} />}
     </div>

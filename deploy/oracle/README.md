@@ -798,6 +798,10 @@ git. Después de cualquier migración, la versión vieja no arranca con la base 
 (ADR-0041 §4) y vuelve sola la que corría: para eso está `--volver --con-copia`. En producción la versión puesta a mano queda, hasta
 que se apruebe otra.
 
+**Con copias incrementales elegidas** (Copias de seguridad), antes de volver a una versión que no las conoce: «Hacer una copia ahora», que es
+siempre completa. Esa versión no sabe restaurar las incrementales y su retención puede sacar la completa que necesitan; las completas siguen
+sirviendo. Al poner de nuevo una que las conoce, las que quedaron sin su completa van solas a la papelera de Drive.
+
 ### Copias de la base
 
 Antes de cada cambio de versión, `switch.sh` deja una copia consistente en
@@ -952,15 +956,18 @@ falla. Los datos, el ambiente `pruebas` y sus secretos no cambian.
 
 ### Restaurar una copia de Drive
 
-Solo por SSH y con esta guía a mano (ADR-0048 §12, RF-CF-14): ninguna pantalla restaura. Hace falta Drive conectado
-en Administración (en una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la
+Por SSH y con esta guía a mano (ADR-0048 §12, RF-CF-14). Con la aplicación andando, lo mismo se hace desde la pantalla, sin SSH: «Recuperar
+una copia», en Copias de seguridad ([probarlo en pruebas](#probar-en-pruebas-recuperar-una-copia-desde-la-pantalla)). Hace falta Drive conectado
+en Copias de seguridad (en una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la
 cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta).
 
 1. **Elegir la copia:**
    ```sh
    sudo <clon>/deploy/backup-restore.sh lista
    ```
-   Muestra las copias de Ferrebress de este ambiente en Drive, de la más nueva a la más vieja, con su tamaño. El
+   Muestra las copias de Ferrebress de este ambiente en Drive, de la más nueva a la más vieja, con su tamaño. Con varios
+   Google Drive conectados las junta: cada una sale una vez, y al restaurarla la trae del primero que conteste y la tenga
+   sana. Si uno no contesta, lo dice y sigue con los otros. El
    nombre dice la fecha y la hora (UTC) y el tipo: `ferrebress-<ambiente>-2026-12-20T0600Z-diaria.db.gz`.
 2. **Restaurarla**, con el nombre de la instalación (el que dice «Instalación:» al empezar, `ferrebress`):
    ```sh
@@ -986,15 +993,15 @@ cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta)
    - Revisar los pedidos de supresión de datos que llegaron después de la fecha de la copia (al correo de
      Privacidad) y volver a borrar desde la aplicación a esas personas. La copia no lleva una lista de supresiones:
      si no se hace, sus datos vuelven a estar en el sistema.
-4. Todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves no viajan en la copia). En
-   Administración, «Copias de seguridad» muestra el aviso «Se restauró la copia…» a quienes tienen ese permiso.
+4. Todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves no viajan en la copia). En la
+   aplicación, «Copias de seguridad» muestra el aviso «Se restauró la copia…» a quienes tienen ese permiso.
    La restauración no queda en la auditoría: no la hizo nadie desde la aplicación.
 
 **El simulacro**, recomendado cada 6 meses: `sudo <clon>/deploy/backup-restore.sh probar <copia>` hace las mismas
 comprobaciones en una carpeta aparte, sin tocar la base en uso, y dice cuánto tardó.
 
 **Una copia bajada a mano** (por ejemplo, de `resguardo-produccion/`): bajar de Drive los **dos** archivos de la copia
-(`.db.gz` y `.json`), pasarlos al servidor con `scp` a una carpeta tuya (no de `/home/ferrebress`; los archivos
+(`.db.gz` y `.json`; una `.inc.gz` es incremental y sola no sirve: traerla con `bajar`, que la arma entera), pasarlos al servidor con `scp` a una carpeta tuya (no de `/home/ferrebress`; los archivos
 mismos, no enlaces) y:
 
 ```sh
@@ -1010,6 +1017,29 @@ servidor de pruebas no restaura nunca copias de producción; se prueban y se res
 **Recomendación al responsable** (el sistema solo lo recuerda con un aviso): cada mes, copiar en Drive la copia
 mensual a `copias-de-seguridad/ferrebress/resguardo-produccion/` con «Hacer una copia». Esa copia no la puede borrar
 la aplicación ni quien le robe el acceso.
+
+### Probar en pruebas: recuperar una copia desde la pantalla
+
+La primera vez, en la instalación de **pruebas** y antes de usarlo en producción: la aplicación se apaga con un error a propósito y es el servicio el que la
+vuelve a arrancar (ADR-0048 §20), y eso solo se comprueba en un servidor de verdad. Son unos 10 minutos.
+
+1. **En el servidor**, comprobar que el servicio la vuelve a arrancar (tiene que decir `Restart=on-failure`):
+   ```sh
+   sudo grep Restart /home/ferrebress/.config/containers/systemd/ferrebress.container
+   ```
+   Si no lo dice, no seguir: falta correr otra vez el instalador.
+2. En la aplicación, con la cuenta del SuperAdministrador: Administración → **Copias de seguridad** → «Hacer una copia ahora». Esperar que diga que salió bien.
+3. Cargar algo que se note: un cliente nuevo de nombre inventado y una venta. Dejar la aplicación abierta también en otro dispositivo.
+4. En **Recuperar una copia** tocar «Elegir una copia» y «Preparar» en la que se hizo recién. Tiene que decir que se pierden esa venta y ese cliente. Hasta acá no cambió nada.
+5. Hacer otra venta en el otro dispositivo. Escribir RECUPERAR, tocar «Recuperar esta copia» y poner la huella: tiene que **frenar** y mostrar las dos ventas.
+6. Escribir la palabra y poner la huella otra vez. Los dos dispositivos tienen que decir «Se está recuperando una copia» y, en menos de dos minutos, abrir el ingreso solos.
+7. Entrar con Google, registrar la huella y mirar: el cliente y las ventas no están; Copias de seguridad muestra el aviso «Se restauró la copia…» y Google Drive sigue conectado.
+8. **Volver atrás:** en «Cómo estaba antes de recuperar», «Volver a esta», con los mismos pasos. El cliente y las ventas tienen que volver, con sus fotos.
+9. Al terminar, «Borrar» las bases de antes: el número de lo que ocupan tiene que bajar.
+
+**Si en el paso 6 no vuelve sola en 5 minutos:** mirar `fb systemctl --user status ferrebress --no-pager` y arrancarla con
+`fb systemctl --user start ferrebress` (el prefijo `fb`, en [Operar](#operar)). Arranca con la copia o, si no puede, vuelve a la base de antes. No borrar
+nada de `/home/ferrebress/data/`: ahí está la base de antes (`ferrebress.db.before-…`). Anotar qué pasó y no usarlo en producción todavía.
 
 ### Mudar los datos a otra máquina
 

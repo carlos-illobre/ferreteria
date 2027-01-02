@@ -6,10 +6,16 @@
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { accessNowOf, type AccessNow } from "./accessNow";
-import { copyNameOf } from "./driveCopies";
-import { manifestNameOf } from "./restoreCopies";
+import { checkDownload, type CopyCheckFailure } from "./checkCopy";
+import { DriveError } from "./drive/driveError";
+import { copyNameOf } from "./copyNames";
+import type { OpenedFolder } from "./driveFolders";
+import { keptCopies } from "./keptCopies";
+import { manifestNameOf } from "./copyNames";
+import { failureText } from "./restoreProblem";
 import type { RestoreSource } from "./restoreOrder";
 import { driveCopiesOf, type RestoreRun } from "./restoreRun";
+import { emptyWholeDir, wholeCopy } from "./wholeCopy";
 
 export interface FetchedCopy {
   name: string;
@@ -21,28 +27,54 @@ export interface FetchedCopy {
   accessNow: AccessNow | null;
 }
 
-const recordedSha256 = async (
-  run: RestoreRun,
-  [column, value]: ["drive_file_id" | "file_name", string],
-): Promise<string | null> => {
+const recorded = async (run: RestoreRun, name: string): Promise<string | null> => {
   const copy = await run.db
     .selectFrom("backup_run")
     .select("sha256")
     .where("operation", "=", "copy")
     .where("status", "=", "done")
-    .where(column, "=", value)
+    .where("file_name", "=", name)
     .orderBy("started_at", "desc")
     .executeTakeFirst();
   return copy?.sha256 ?? null;
 };
 
+// Of the very file, when this server knows it there; otherwise, by its name.
+const recordedIn = async (run: RestoreRun, name: string, fileId: string): Promise<string | null> => {
+  const known = (await keptCopies(run.db)).find(({ driveFileId }) => driveFileId === fileId);
+  return known ? known.sha256 : recorded(run, name);
+};
+
+// From the first Drive where it comes down as it was copied; if in none, as the first one gave it, for the checks to say
+// what is wrong.
 const fromDrive = async (run: RestoreRun, name: string): Promise<FetchedCopy | string> => {
-  const { drive, copies } = await driveCopiesOf(run);
+  const { folders, copies } = await driveCopiesOf(run);
   const found = copies.find((copy) => copy.name === name);
   if (!found) return `No está en Google Drive la copia ${name}: elegila de las que muestra «lista».`;
-  const [bytes, manifest] = [await drive.download(found.copy.id), await drive.download(found.manifest.id)];
-  const sha256 = await recordedSha256(run, ["drive_file_id", found.copy.id]);
-  return { name, bytes, manifest, driveFileId: found.copy.id, sha256, accessNow: null };
+  const spoilt: FetchedCopy[] = [];
+  let broken: CopyCheckFailure | null = null;
+  const take = async ({ drive, files }: OpenedFolder, place: (typeof found.places)[number]) => {
+    const { copy, manifest } = place;
+    const taking = { drive, files, copy, manifest, sha256: await recordedIn(run, copy.name, copy.id) };
+    const workDir = run.wholeDir;
+    await emptyWholeDir(workDir);
+    const whole = await wholeCopy({ ...taking, workDir, maxBytes: run.restoreBytes });
+    if (typeof whole === "string") {
+      broken ??= whole;
+      throw new DriveError("uploadChanged");
+    }
+    const fetched = { name, ...whole, driveFileId: copy.id, accessNow: null };
+    if (!checkDownload({ ...fetched, target: run.target })) return fetched;
+    spoilt.push(fetched);
+    // Another Drive may have it well.
+    throw new DriveError("uploadChanged");
+  };
+  return folders.fromAny(found.places, take).catch((error: unknown) => {
+    const [first] = spoilt;
+    if (first) return first;
+    if (broken) return failureText(name, broken, run.target);
+    throw error;
+  });
 };
 
 const readOrNull = (path: string): Promise<Buffer | null> => readFile(path).catch(() => null);
@@ -63,7 +95,7 @@ const fromFile = async (run: RestoreRun, path: string): Promise<FetchedCopy | st
     return `Falta ${manifestNameOf(name)} al lado de ${name}: copiá los dos archivos de la copia.`;
   const accessNow = productionAccess(run, manifest);
   if (accessNow === "missing") return withoutAccess(name);
-  const sha256 = await recordedSha256(run, ["file_name", name]);
+  const sha256 = await recorded(run, name);
   return { name, bytes, manifest, driveFileId: null, sha256, accessNow };
 };
 

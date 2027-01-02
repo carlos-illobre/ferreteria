@@ -6,15 +6,16 @@ import { fakeBarcodeCamera } from "./fakeBarcodeCamera";
 export interface PhoneOptions {
   // Only for what the service worker does (ADR-0036): elsewhere it would answer instead of the server under test.
   serviceWorkers?: "allow" | "block";
+  // Another server than the tests' (recover.spec.ts).
+  baseURL?: string;
 }
 
 export const phoneContext = async (
   browser: Browser,
-  { serviceWorkers = "block" }: PhoneOptions = {},
+  { serviceWorkers = "block", baseURL = String(test.info().project.use.baseURL) }: PhoneOptions = {},
 ): Promise<BrowserContext> => {
-  const { baseURL } = test.info().project.use;
   const context = await browser.newContext({
-    baseURL: String(baseURL),
+    baseURL,
     serviceWorkers,
     viewport: { width: 390, height: 844 },
     locale: "es-AR",

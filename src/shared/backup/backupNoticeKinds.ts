@@ -1,12 +1,13 @@
 // Avisos por permiso of Copias de seguridad (ADR-0048 §11.10, RF-CF-13, ADR-0047 §9, ADR-0056 §2): the kinds of notice
-// this area leaves, for everyone who holds backups.manage, shown at the place «backups», joined with the other areas'
+// this area leaves, for everyone who holds backups.view, shown at the place «backups», joined with the other areas'
 // in @shared/notices/noticeKinds. Their parameters are plain text, never an email nor a datum of the business.
 import * as v from "valibot";
 import { declareNoticeKind } from "@modules/notices/shared/declareNoticeKind";
 import type { NoticePlace } from "@shared/notices/types";
 import { backupEnvironments } from "./backupEnvironment";
+import { driveName, driveSlots } from "./driveSlots";
 
-const shown = { permission: "backups.manage", place: "backups" } as const satisfies {
+const shown = { permission: "backups.view", place: "backups" } as const satisfies {
   permission: string;
   place: NoticePlace;
 };
@@ -17,7 +18,8 @@ const plain = v.pipe(
   v.maxLength(100),
   v.check((text) => !text.includes("@"), "never an email"),
 );
-const who = v.object({ who: plain });
+// RF-CF-31: which Drive; an older notice has none, and it was the first.
+const driveOf = v.object({ who: plain, drive: v.optional(v.picklist(driveSlots)) });
 // The shop's hours in words: up to seven runs of days («lunes a viernes de 9 a 17, sábado de 9 a 13…»).
 const hoursText = v.pipe(v.string(), v.maxLength(200));
 const year = v.pipe(v.number(), v.integer(), v.minValue(2000), v.maxValue(9999));
@@ -61,14 +63,14 @@ export const backupNoticeKinds = {
   // ADR-0048 §3: Drive connected or disconnected by a person (Google cutting it is an anomaly instead).
   backupDriveConnected: declareNoticeKind({
     ...shown,
-    params: who,
-    text: ({ who }) => `${who} conectó Google Drive para las copias.`,
+    params: driveOf,
+    text: ({ who, drive = 1 }) => `${who} conectó ${driveName(drive)} para las copias.`,
   }),
   backupDriveDisconnected: declareNoticeKind({
     ...shown,
-    params: who,
-    text: ({ who }) =>
-      `${who} desconectó Google Drive: se dejan de hacer copias. Las que están en Drive quedan.`,
+    params: driveOf,
+    text: ({ who, drive = 1 }) =>
+      `${who} desconectó ${driveName(drive)}: ahí no se guardan más copias. Las que están quedan.`,
   }),
   // ADR-0048 §11.9, §12: a restore made from the server's terminal, told when the app starts again, with how many
   // changes of roles and permissions made after the copy it left as the copy has them.

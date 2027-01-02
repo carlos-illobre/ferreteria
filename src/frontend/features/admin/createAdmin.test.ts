@@ -16,7 +16,6 @@ const partsFor = async (permissions: string[]): Promise<ReturnType<typeof create
 describe("the parts of Administración", () => {
   it("ADR-0047 §3: with every permission, the parameters, who may sign in and the roles", async () => {
     const admin = createAdmin(await api.getAdminData());
-    expect(admin.hasParams).toBe(true);
     expect(admin.hasUsers).toBe(true);
     expect(admin.roles?.map(({ name }) => name)).toEqual([
       "SuperAdministrador",
@@ -28,7 +27,6 @@ describe("the parts of Administración", () => {
 
   it("ADR-0047 §3 RF-US-17: the SuperAdministrador's permissions, who may sign in and the roles, no parameters", async () => {
     const admin = await partsFor(["fixed.giveAdmin", "fixed.giveSuperAdmin", "fixed.removeAccount"]);
-    expect(admin.hasParams).toBe(false);
     expect(admin.categories.value).toEqual([]);
     expect(admin.hasUsers).toBe(true);
     expect(admin.roles).not.toBeNull();
@@ -38,7 +36,6 @@ describe("the parts of Administración", () => {
 
   it("ADR-0047 §3: only «Parámetros del negocio», its parameters alone, and nothing public", async () => {
     const admin = await partsFor(["params.business"]);
-    expect(admin.hasParams).toBe(true);
     expect(admin.hasPublic).toBe(false);
     expect(admin.cells.map(({ id }) => id)).not.toContain("diagramVersions");
     expect(admin.cells.map(({ id }) => id)).toContain("pcts0");
@@ -50,7 +47,6 @@ describe("the parts of Administración", () => {
 
   it("ADR-0047 §3 RF-US-18: only «Autorizar correos», who may sign in without the roles to give", async () => {
     const admin = await partsFor(["users.manage"]);
-    expect(admin.hasParams).toBe(false);
     expect(admin.hasUsers).toBe(true);
     expect(admin.roles).toBeNull();
   });

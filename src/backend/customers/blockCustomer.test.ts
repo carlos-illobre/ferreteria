@@ -10,7 +10,7 @@ describe("blocking a customer (POST /api/customers/block)", () => {
     expect([blocked.customer.isBlocked, blocked.blockedSince, blocked.customer.debt]).toEqual([
       true,
       "16/12",
-      78946,
+      78745,
     ]);
     const unblocked = await answer(
       await post(app, "block", { customerId: customerIds.ruiz, isBlocked: false }),

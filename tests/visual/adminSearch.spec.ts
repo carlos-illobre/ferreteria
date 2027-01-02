@@ -5,7 +5,7 @@ import { shot } from "./shot";
 
 for (const [name, query] of [
   ["found", "recargo"],
-  ["elsewhere", "horario"],
+  ["elsewhere", "copias"],
   ["none", "zapato"],
 ] as const)
   test(name, async ({ page }) => {

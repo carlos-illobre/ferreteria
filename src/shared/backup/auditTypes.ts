@@ -28,4 +28,32 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
     icon: "cloud-off",
     tone: "destructive",
   },
+  {
+    id: "backup.recoverPrepared",
+    text: () => "Preparó una copia para recuperarla",
+    group,
+    icon: "download",
+    tone: "plain",
+  },
+  {
+    id: "backup.recoverLeft",
+    text: () => "Dejó de recuperar una copia",
+    group,
+    icon: "redo-2",
+    tone: "plain",
+  },
+  {
+    id: "backup.recovered",
+    text: () => "Recuperó una copia de seguridad",
+    group,
+    icon: "clock",
+    tone: "destructive",
+  },
+  {
+    id: "backup.beforeDeleted",
+    text: () => "Borró una base de antes de recuperar una copia",
+    group,
+    icon: "hash",
+    tone: "destructive",
+  },
 ];

@@ -53,6 +53,7 @@ const metadataOf = (drive: FakeDrive, file: FakeDriveFile): object => ({
   name: file.name,
   mimeType: file.mimeType,
   trashed: file.trashed,
+  parents: file.parents,
   size: String(file.bytes.length),
   md5Checksum: hex("md5", file.bytes),
   ...(drive.reportsSha256 && { sha256Checksum: hex("sha256", file.bytes) }),
@@ -75,13 +76,31 @@ const createFolder = (fake: Fake, init: RequestInit): Response => {
   return reply(200, { id: add(fake, folder).id });
 };
 
-const list = ({ drive }: Fake, url: URL): Response => {
-  const parent = String(/'([\w-]+)' in parents/.exec(String(url.searchParams.get("q")))?.[1]);
-  const inFolder = [...drive.files.values()].filter((file) => file.parents.includes(parent) && !file.trashed);
+// «name = …», of everything the app made, the newest first.
+const named = ({ drive }: Fake, q: string, name: string): Response => {
+  const isOfKind = ({ mimeType }: FakeDriveFile): boolean =>
+    !q.includes("mimeType") || mimeType.endsWith("folder");
+  const files = [...drive.files.values()].filter((file) => file.name === name && !file.trashed);
+  return reply(200, {
+    files: files
+      .filter(isOfKind)
+      .reverse()
+      .map(({ id, parents }) => ({ id, parents })),
+  });
+};
+
+const inFolder = ({ drive }: Fake, parent: string, url: URL): Response => {
+  const found = [...drive.files.values()].filter((file) => file.parents.includes(parent) && !file.trashed);
   const start = Number(url.searchParams.get("pageToken") ?? 0);
-  const next = start + pageSize < inFolder.length ? String(start + pageSize) : undefined;
-  const files = inFolder.slice(start, start + pageSize).map((file) => metadataOf(drive, file));
+  const next = start + pageSize < found.length ? String(start + pageSize) : undefined;
+  const files = found.slice(start, start + pageSize).map((file) => metadataOf(drive, file));
   return reply(200, { files, nextPageToken: next });
+};
+
+const list = (fake: Fake, url: URL): Response => {
+  const q = String(url.searchParams.get("q"));
+  const name = /^name = '([^']+)'/.exec(q)?.[1];
+  return name ? named(fake, q, name) : inFolder(fake, String(/'([\w-]+)' in parents/.exec(q)?.[1]), url);
 };
 
 const startUpload = (fake: Fake, init: RequestInit): Response => {
@@ -123,7 +142,9 @@ const oneFile = ({ drive }: Fake, url: URL, init: RequestInit): Response => {
 
 const usage = ({ drive }: Fake): Response => {
   const usedBytes = [...drive.files.values()].reduce((sum, file) => sum + file.bytes.length, 0);
-  return reply(200, { storageQuota: { usage: String(usedBytes), limit: "15000000000" } });
+  return reply(200, {
+    storageQuota: { usage: String(usedBytes), ...(!drive.isUnlimited && { limit: "15000000000" }) },
+  });
 };
 
 const routes: Record<string, (fake: Fake, url: URL, init: RequestInit) => Response> = {

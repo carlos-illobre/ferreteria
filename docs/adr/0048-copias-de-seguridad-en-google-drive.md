@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
-- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, CU-20,
+- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, RF-CF-33, RF-CF-34, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
   ADR-0050 (auditoría)
@@ -10,11 +10,11 @@
 ## Contexto
 - Hoy todo vive en el disco de la VPS (RNF-01): si se pierden la máquina, su disco o la cuenta de Oracle, se
   pierden los datos. Las copias de `switch.sh` (ADR-0032 §5) nunca salen de la máquina y no son respaldos.
-- **Qué se copia (decisión del responsable): solo la base.** Lo que no se puede recuperar son los datos propios de
+- **Qué se copia (decisión del responsable): siempre la base y, si se elige, los archivos (§17).** Lo que no se puede recuperar son los datos propios de
   el negocio: ventas, caja, cuentas corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios,
   roles y demás datos operativos. Las fotos (productos, logos, documentos), las planillas y las capturas de
-  Sugerencias quedan afuera: se vuelven a sacar o se vuelven a pedir a los proveedores.
-- **Sin cifrado en el MVP** (decisión del responsable). Fuera de eso, la copia sigue las prácticas de una empresa
+  Sugerencias quedan afuera al principio: se vuelven a sacar o se vuelven a pedir a los proveedores.
+- **Sin cifrado** (decisión del responsable: las cuentas están protegidas con la verificación en dos pasos). Fuera de eso, la copia sigue las prácticas de una empresa
   grande que depende de su software para operar y tiene obligaciones legales; cada una tiene su decisión en §11.
 - El destino es el Google Drive del responsable, configurado desde Administración. **Condición:** la cuenta tiene que
   tener
@@ -133,26 +133,26 @@
       base). **Antes de cada copia** la lee; si falta o no coincide la aplicación o el ambiente, no sube nada y abre una anomalía.
       Otro `installId` con la misma aplicación y ambiente (una restauración en otra máquina) se acepta y se registra
       en la fila de la copia (`backup_run.mark_install_id`).
-   4. **Capa 4 — el nombre:** `<app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz`, con la hora UTC del comienzo y el
+   4. **Capa 4 — el nombre:** `<app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz` (`.inc.gz` una incremental, §18), con la hora UTC del comienzo y el
       tipo (`frecuente`, `diaria`, `semanal`, `mensual`, `anual`, `manual`), y su `.json` al lado. Uno que termina en
       otro lado sigue diciendo de dónde es; el script de restauración lo comprueba.
 
-3. **Conectar Google Drive** (Administración, permiso exclusivo «Copias de seguridad», `backups.manage`, con
+3. **Conectar Google Drive** (pestaña Copias de seguridad, permiso `backups.drives`, con
    confirmación, ADR-0047 §8):
    1. «Conectar Google Drive» lleva al consentimiento de Google con el cliente del ingreso, `openid`, `email` y
-      `drive.file`, `access_type=offline` y `prompt=consent`. El estado de la ida queda atado a la sesión, sirve una
+      `drive.file`, `access_type=offline` y `prompt=select_account consent`. El estado de la ida queda atado a la sesión, sirve una
       vez y vence en pocos minutos. Google vuelve a `/api/backup/drive/callback`, otra dirección de vuelta del mismo
-      cliente, y la vuelta termina en Administración con `?drive=connected`, `otherAccount` o `notConnected`.
+      cliente, y la vuelta termina en `/backups` con `?drive=connected`, `otherAccount`, `sameAccount`, `noPlace` o `notConnected`.
    2. El **servidor** canjea el código directo con Google: nadie ve ni escribe el token de refresco. Solo acepta si
-      el correo verificado del token de identidad es `OWNER_EMAIL`; si no, revoca lo recibido, no guarda nada y
-      muestra «Esa cuenta de Google no es la de las copias. Entrá con la del SuperAdministrador
-      que se eligió al instalar Ferrebress.», sin decir cuál es. Una sesión robada no puede mandar las copias a otro Drive.
-   3. El token se guarda en `data/secrets/drive-token` (600, fuera de la base, ADR-0049): nunca entra en una copia.
+      el correo verificado del token de identidad es `OWNER_EMAIL` o el de otro SuperAdministrador (§16); si no, revoca lo recibido, no guarda nada y
+      muestra «Esa cuenta de Google no puede guardar las copias: tiene que ser la de un SuperAdministrador de Ferrebress.», sin decir cuál. Una sesión robada no puede mandar las copias a otro Drive.
+   3. El token se guarda en `data/secrets/drive-token` (600, fuera de la base, ADR-0049; los de otros Drives, §16): nunca entra en una copia.
    4. Sin carpeta, la crea en la raíz de Mi unidad como `<ambiente>`, con la descripción «Copias de `<app>`
-      `<ambiente>`: moverla a copias-de-seguridad/`<app>`/», escribe la marca y guarda el id. Administración pide
+      `<ambiente>`: moverla a copias-de-seguridad/`<app>`/», escribe la marca y guarda el id. La pestaña pide
       «Mové la carpeta `<ambiente>` a copias-de-seguridad/`<app>`/ en tu Drive», con un enlace, hasta la primera
       copia buena. Moverla no le quita el acceso: `drive.file` es por archivo, no por lugar (la sonda lo comprobó, §13).
-   5. Reconectar usa la carpeta guardada si la ve con su marca correcta; no crea otra.
+   5. Reconectar usa la carpeta guardada si la ve con su marca correcta; si no, la que esa cuenta ya tiene con esa marca (un servidor nuevo, con la base
+      vacía, §12); crea otra solo si no hay ninguna.
    - **Desconectar** (mismo permiso, con confirmación) revoca el token, borra el archivo y deja de copiar; lo que
      está en Drive queda. Si Google responde `invalid_grant` (el responsable sacó el acceso), hace lo mismo. Desconectar a
      mano deja un aviso; el corte de Google abre una anomalía (§11.10).
@@ -169,8 +169,7 @@
    - **No lleva**, con su motivo:
      | Qué | Por qué |
      |---|---|
-     | Fotos de productos, logos de clientes, fotos de documentos, capturas de Sugerencias | Se vuelven a sacar (decisión del responsable) |
-     | Planillas de proveedores | Se vuelven a pedir a los proveedores |
+     | Fotos de productos, logos, documentos, planillas y capturas | Van aparte y solo si se eligen (§17); sin eso, se vuelven a sacar o a pedir |
      | Fotos de ejemplo de la prueba de IA | Nunca salen del servidor, salvo hacia los proveedores que se prueban |
      | Secretos (`env`, `data/secrets/`, los del despliegue) y configuración del servidor | `env` lo vuelve a cargar el instalador; los de `data/secrets/` se cargan de nuevo desde Administración o se reconecta Drive (ADR-0049). Los ajustes públicos (`CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`) están en la base y vuelven con ella |
      | Código y parsers | Están en GitHub |
@@ -282,7 +281,7 @@
      a pedir la misma, el doble cada vez, hasta un día, y queda en Anomalías como un error inesperado.
    - **Aviso antes de borrar una anual:** en cada copia programada (también en las que se saltean por no tener
      cambios) la aplicación mira si alguna anual vence dentro de N días (§8, inicial 30). Si es así, abre una sola vez
-     un aviso de «Avisos por permiso», arriba de «Copias de seguridad» y para todos los que tienen `backups.manage`:
+     un aviso de «Avisos por permiso», en la pestaña Copias de seguridad y para todos los que tienen `backups.view`:
      «Dentro de N días se borra la copia anual de `<año>`. Si la necesitás, guardala a mano.» Aunque el aviso
      desaparezca antes (`noticeDays`), el estado de la pantalla muestra la próxima anual que se borra y cuándo.
    - **Qué se pierde al borrar una anual:** poco. La base viva guarda toda la historia (ventas, movimientos y precios
@@ -292,17 +291,19 @@
    - **Pruebas también hace copias,** con retención corta y sin anuales: así se prueba el camino de producción sin
      juntar años de datos inventados.
 
-8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y un aviso de «Avisos por
+8. **Ajustes en Administración** (RF-CF-04): permiso `backups.settings`, confirmación y un aviso de «Avisos por
    permiso» en cada cambio (§11.10). Los mínimos y máximos son de seguridad: viven en el archivo de configuración de
    seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17, ADR-0049 §6), cada uno con su nombre y una línea de
    para qué sirve, y se cambian por PR. Cada servidor tiene su base; el inicial
    depende de `BACKUP_ENVIRONMENT`.
    | Ajuste | Inicial producción | Inicial pruebas | Mínimo | Máximo |
    |---|---|---|---|---|
-   | Cada cuántas horas se hace una copia en el horario del local (la pérdida máxima, RPO) | 2 | 8 | 1 | 8 |
+   | Lo máximo que se puede perder (RPO): cada cuántas horas se hace una copia en el horario del local | 2 | 8 | 1 | 8 |
    | Hacer la copia de cierre | Sí | Sí | — | — |
    | Minutos después del cierre para la copia de cierre | 15 | 15 | 0 | 120 |
    | Saltear una copia programada si no hubo cambios | Sí | Sí | — | — |
+   | Copias incrementales entre una completa y otra (§18) | No | No | — | — |
+   | Cada cuántos días se hace una copia completa, con las incrementales | 7 | 7 | 1 | 30 |
    | Copias frecuentes que se guardan | 8 | 0 | 0 | 48 |
    | Copias diarias que se guardan | 7 | 3 | 1 | 60 |
    | Copias semanales que se guardan | 4 | 1 | 0 | 52 |
@@ -312,12 +313,13 @@
    | Copias hechas a mano que se guardan | 3 | 1 | 0 | 20 |
    | Cada cuántos días se hace la prueba de restauración | 7 | 7 | 1 | 30 |
    | Minutos después del cierre para la prueba de restauración (después de la copia de cierre) | 60 | 60 | 15 | 600 |
-   | Aviso si la prueba de restauración (las dos copias juntas) tarda más de (minutos) | 30 | 30 | 5 | 240 |
+   | En cuánto tiempo hay que volver a andar (RTO), en minutos: avisa si la prueba de restauración (las dos copias juntas) tarda más | 120 | 120 | 5 | 240 |
+   | Copiar las fotos de productos y los logos; los documentos leídos; las planillas; las capturas (uno cada uno, §17) | No | No | — | — |
    | Espacio libre mínimo en el servidor para armar una copia | 10 % | 10 % | 5 % | 50 % |
    | Aviso si una copia cambia de tamaño más que | 50 % | 50 % | 10 % | 500 % |
-   | Aviso si hay cambios sin copiar hace más de (horas) | 4 | 24 | 1 | 24 |
+   - «Hay cambios sin copiar» avisa al doble del RPO (`uncopiedAlertHours`): sin ajuste propio.
    - El horario del local se cambia en su propio ajuste (RF-CF-04) y su cambio también deja aviso a quienes tienen
-     `backups.manage`. La prueba de restauración siempre queda después de la copia de cierre.
+     `backups.view`. La prueba de restauración siempre queda después de la copia de cierre.
    - Los máximos y mínimos de seguridad: con cambios, al menos una copia cada 8 horas dentro del horario y una cada
      día (la de cierre corre todos los días aunque el horario quede vacío o se apague la copia de cierre: entonces
      corre a las 23:00), al menos una diaria, anuales al menos 10
@@ -353,7 +355,7 @@
     después de todos los cambios de esquema desde que se hizo, y una migración que falla con datos viejos se ve
     antes de una restauración real. Mide cuánto tardaron las dos juntas (el umbral de §8 es para las dos) y borra lo
     bajado. Si una falla, abre una anomalía para quienes tienen
-    `backups.manage` que dice cuál y por qué en palabras simples («La copia anual de 2027 no se pudo poner al día con
+    `backups.view` que dice cuál y por qué en palabras simples («La copia anual de 2027 no se pudo poner al día con
     la versión de hoy»); si tardan más que el umbral, otra (§11.10). El resultado se ve en Administración. Es la prueba
     de que una copia sirve: una copia nunca restaurada no es una copia.
 
@@ -412,10 +414,10 @@
        - **La restauración por SSH** no pasa por un pedido de la aplicación y no se audita (ADR-0050 §12): el script
          deja en `backup_run` una fila de restauración marcada «sin avisar» (qué copia, la base de antes, cuándo y que
          fue por la terminal del servidor). Al arrancar, la aplicación abre el aviso de §11.10 y la marca avisada.
-    10. **Monitoreo: anomalías y avisos dentro de la aplicación**, para **todos** los que tienen `backups.manage`,
+    10. **Monitoreo: anomalías y avisos dentro de la aplicación**, para **todos** los que tienen `backups.view`,
         no solo para quien hizo algo: así los demás ven lo que hace una sesión robada.
         - **Anomalías** (lo que falló o no debió pasar), tipos de «Anomalías por permiso» ([ADR-0052](0052-anomalias-por-permiso.md)) que se ven con
-          `backups.manage`: una copia que falla (también por la marca o por falta de espacio); cambios sin copiar hace
+          `backups.view`: una copia que falla (también por la marca o por falta de espacio); cambios sin copiar hace
           más que el umbral (§8); el tamaño de una copia que salta, sobre todo si **achica** (datos perdidos o
           cifrados por un ataque); una copia que desapareció de Drive sin que la aplicación la sacara; Drive
           desconectado por Google (`invalid_grant`); la prueba de restauración que falla o tarda. Una anomalía queda
@@ -425,8 +427,7 @@
             registro de operaciones.
           - Abrir la anomalía nunca frena ni cambia el resultado de la copia.
         - **«Avisos por permiso»** (lo informativo; ADR-0047 §9, tabla `permission_notice`, tipos en
-          `src/shared/notices/noticeKinds.ts` con el permiso `backups.manage` y la parte «Copias de seguridad» de
-          Administración, abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
+          `src/shared/notices/noticeKinds.ts` con el permiso `backups.view`, abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
           `resguardo-produccion/`; un ajuste cambiado (con quién y el valor anterior y el nuevo, también del horario
           del local); Drive conectado o desconectado por una persona; la restauración hecha por SSH. Aparecen arriba
           de esa pantalla y desaparecen solos a los `noticeDays` días (inicial 7, entre 1 y 60), sin botón.
@@ -434,14 +435,14 @@
           los cambios sin copiar, la última prueba, la próxima anual que se borra y la última mensual o anual para
           resguardar.
         - Sin datos del negocio ni secretos en el texto.
-    11. **Procedimiento escrito y separación de funciones:** la restauración es solo por SSH, por el responsable,
-        con la guía (§12); ninguna pantalla restaura, ni con el permiso de las copias. Quien administra las copias en
+    11. **Procedimiento escrito y separación de funciones:** la restauración es por SSH, por el responsable,
+        con la guía (§12), o desde la pantalla con un permiso exclusivo (§20). Quien administra las copias en
         la aplicación no puede pisar la base.
     12. **Cifrado:** en tránsito, siempre HTTPS con certificado verificado. **En reposo, sin cifrar en el MVP**
         (decisión del responsable): Google cifra sus discos, pero quien entra a la cuenta ve los datos. Brecha
         conocida; el plan está en «Se revisa si».
 
-12. **Restaurar: solo por SSH** (guía nueva «Restaurar una copia de Drive» en
+12. **Restaurar por SSH** (guía nueva «Restaurar una copia de Drive» en
     [`deploy/oracle/README.md`](../../deploy/oracle/README.md)). `deploy/backup-restore.sh` corre, dentro del
     contenedor, `APP_RESTORE_COMMAND` (clave nueva de `deploy/app.conf`; Ferrebress:
     `node /app/dist/backend/backupRestore.js`):
@@ -462,7 +463,7 @@
       al lado (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en
       `backup_run` «sin avisar» (§11.9), arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Por
       SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso «Se restauró la copia `<nombre>`» (con
-      cuántos cambios de roles y permisos quedaron como en la copia) para quienes tienen `backups.manage`.
+      cuántos cambios de roles y permisos quedaron como en la copia) para quienes tienen `backups.view`.
     - `--instalacion <nombre> desde-archivo <archivo.db.gz>`: lo mismo con una copia bajada a mano (por ejemplo,
       desde `resguardo-…/`), pasada por `scp` con su `.json` al lado, o traída con `bajar` (ADR-0057 §5).
     - **Si cambió el esquema:** las migraciones son solo hacia adelante (ADR-0021 §3).
@@ -490,14 +491,103 @@
     `drive.file`; copiar `src/backend/backup/`, poner `APP_RESTORE_COMMAND` e instalar con `--ambiente`; conectar Drive
     en la aplicación y mover la carpeta del ambiente; crear `resguardo-<ambiente>/` a mano.
 
-15. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
-    un dato suprimido puede quedar en ellas hasta que venzan (texto aprobado en CU-20). Cambiarlo es una tarea de construcción.
+15. **Un permiso por cada cosa** (RF-CF-30): `backups.view` (estado, lista, avisos y anomalías), `backups.copy`, `backups.settings` (también marcar
+    revisadas las anomalías) y `backups.drives`. Los de copiar y ajustar necesitan el de ver y llevan `confirm`; los tres, `provenGiving`: ponerlos en
+    un rol que alguien tiene, o dar un rol que los tiene, pide la huella. No son exclusivos, así se le puede dar «Ver las copias» a otra persona,
+    pero de fábrica los tiene solo el SuperAdministrador, por código (`superAdministratorPermissions`). `backups.drives` sí es exclusivo: quien
+    conecta un Drive decide quién recibe todos los datos del negocio, y un Administrador puede darse cualquier permiso que no lo sea (ADR-0064 §3).
+    El permiso de antes (`backups.manage`) era exclusivo, sin filas en la base: partirlo no necesita migración, y volver a la versión anterior,
+    tampoco (ignora los que no conoce).
+16. **Varios Google Drive** (RF-CF-31). Cada copia va a todos los conectados, hasta `securityLimits.backupDrives` (3).
+    - **De quién:** el primero, solo de `OWNER_EMAIL`, como siempre; los otros, de quien tiene `backups.drives` (exclusivo: un
+      SuperAdministrador), que ya puede ver todo lo que hay en una copia. Así una sesión robada sigue sin poder mandarlas a cualquier Drive, y no
+      hace falta la terminal para sumar uno. Antes de cada copia se vuelve a mirar: quien dejó de serlo no recibe más. Descartado: cualquier
+      cuenta (todos los datos, a quien sea) y una lista en `env` (un paso por SSH por cada uno).
+    - **Dónde se guarda cada cosa:** el primero, donde estaba (`backup_drive`, `data/secrets/drive-token`, las columnas de `backup_run`), así sigue andando sin
+      reconectar y la versión anterior lo lee igual; los otros, en `backup_drive_more`, `drive-token-2` y `drive-token-3`, con su carpeta, su marca y
+      su `installId`. En qué Drive está cada copia, o por qué no llegó, en `backup_drive_copy` (técnica: se rearma de cada Drive). La migración solo agrega.
+      Al volver a la versión anterior se copia solo al primero. Lo que ve una cuenta (carpeta, marca, `.json`) no nombra a las otras.
+    - **Una copia:** se abre cada Drive con su marca; los que fallan se anotan y se sigue. La misma toma se sube a los demás. Es buena si llegó a uno.
+      Si ninguno la toma, falla con el motivo del primero. Sin cambios desde la última buena, se sube esa misma, con su nombre, a los Drives
+      que no la tienen; si el `.db.gz` no sale igual (otra versión de Node), se hace una nueva para todos.
+    - **Anomalías:** la de una copia que falta y la de Drive cortado dicen en cuál; una nueva, «Las copias no llegan a un Google Drive», una sola
+      hasta que le llegue una.
+    - **Retención, lo que falta y el orden de la carpeta**, por Drive, y solo en los que recibieron la copia. Uno recién conectado empieza con las
+      copias de ahí en adelante: no se le pasan las viejas.
+    - **Restaurar, probar y bajar:** de cualquiera que conteste; una que bajó distinta se busca en otro antes de rechazarla. La prueba de
+      restauración empieza cada vez por otro Drive, así con el tiempo se prueban todos.
+17. **Los archivos, si se eligen** (RF-CF-32; `backupFileKinds`): fotos y logos, documentos mientras se guardan, planillas y capturas.
+    - **Incrementales por naturaleza:** se llaman por el hash de su contenido (ADR-0026 §6), así uno no cambia nunca y se sube una vez a cada Drive. Van en otra
+      carpeta, `<app>-<ambiente>-archivos` (también se mueve a mano, una vez): adentro de la de las copias, la versión anterior no sabría leerla.
+    - **Qué necesita cada copia lo dice su base** (las columnas que nombran archivos), y su `.json`, qué clases iban: no hace falta otra lista.
+    - **Cuándo:** terminada la copia, también si no hubo cambios, hasta `securityLimits.backupFilesMinutes` (30 min); lo que falta sigue con la próxima. Una falla queda
+      con su motivo en el renglón del Drive y no cambia cómo salió la copia.
+    - **Cuándo se borra uno** (`freeFiles`): solo si se sabe que nadie lo necesita; lo que no se sabe, queda. Al hacer cada copia, antes de subir nada, se anota en cada
+      Drive que esa copia está anotada (`backup_drive_noted`) y qué archivos necesita, de la primera a la última (`backup_drive_file`); las dos son técnicas. Va a la papelera si
+      **todas** las copias que hay en la carpeta de ese Drive están anotadas y ninguna lo necesita, ni la última anotada. Con una sola copia de la que no se sabe (de antes
+      de una restauración o de otro servidor), no se borra nada hasta que esa copia se vaya: después de restaurar puede quedar de más, nunca de menos. Las copias de antes de
+      esta versión que la base conoce se anotan al migrar como que no necesitan ninguno: ningún archivo iba con ellas. Uno que una copia guardada
+      necesita sube aunque el producto ya no lo tenga. Lo prueba una caminata al azar (`filesWalk.test.ts`): copias, fallas, restauraciones, y nunca falta nada.
+    - **Qué hay en cada Drive lo dice su carpeta,** que se lista antes de subir: uno borrado o cambiado a mano se vuelve a subir, uno que la lista
+      todavía no muestra se pregunta por su id (también una copia, antes de darla por perdida), y de uno repetido queda uno. Cada Drive tiene su propio tiempo.
+    - **Límite conocido:** si un archivo se borra del servidor antes de haber podido subir, la copia queda sin él; la prueba de restauración lo dice.
+    - **Restaurar** trae a `data/files/` los que no están en el servidor, del primer Drive que los tenga, cada uno comprobado por su nombre y solo si al disco le queda su lugar mínimo; uno que no está no frena la
+      restauración. La **prueba de restauración** compara la lista de la carpeta con lo que la base nombra, sin bajarlos. Si faltan subir, no los mira y lo dice.
+    - **El cálculo** (`estimateSpace`, la misma función pura en la pantalla y en sus pruebas): la última copia buena × las que se guardan, más los archivos una vez; a un año,
+      con lo que crecieron las copias hechas (con menos de 14 días de historia, lo dice y no supone crecimiento).
+18. **La base, entera en cada copia.** Se midió una copia incremental contra la última completa, por páginas de la base, con datos inventados en el esquema real:
+    | Base | Completa (gzip) | Incremental a las 2 h | a los 7 días | a los 30 días |
+    |---|---|---|---|---|
+    | 20.000 productos, 15.000 ventas (52 MB) | 14,1 MB | 1,7 MB | 2,5 MB | 4,1 MB |
+    | 50.000 productos, 54.000 ventas (179 MB) | 48,9 MB | 5,5 MB | 6,5 MB | 8,7 MB |
+
+    Ahorra unos 190 MB el primer año, y unos 650 MB con la base grande, de 15 GB de una cuenta gratis: por eso **lo recomendado, y lo inicial, es todas completas**. A cambio,
+    restaurar depende de dos archivos sanos. El responsable decidió que se pueda elegir.
+    - **Qué es** (`pageDelta`): las páginas de 4096 bytes de la toma que no están en la última completa, y de dónde sale cada una; comprimido. Siempre contra una completa, nunca contra
+      otra incremental: para restaurar hacen falta dos archivos, no una cadena. Se llama `<nombre>.inc.gz`, con su `.json` de formato 2 que nombra a su completa y la suma de control de
+      la toma; `appProperties` lleva `base` y `baseSha256`, y `backup_run.base_name` su nombre. Si se vuelve a una versión anterior de la aplicación, no las sabe restaurar ni probar, y su retención puede sacar la completa que necesitan: antes de volver, «Hacer una copia ahora» deja una completa (`deploy/oracle/README.md`, «Volver atrás»).
+    - **Cuándo** (`baseFor`): solo una frecuente o una diaria, con una completa de menos de N días que esté igual a como se mandó en todos los Drive a los que va (se pregunta a cada uno)
+      y en el servidor (`data/backup-base/`, una sola, solo con las incrementales elegidas; si no se puede guardar, la copia es buena igual, se avisa y la que sigue es completa). Un Drive que no contesta al preguntarle se pierde esa copia y los otros la reciben. Si no, es completa; también si ocupa más de la mitad.
+    - **Antes de subirla** se arma con su completa y se compara la suma de control con la de la toma: si no da igual, no sale y va una completa.
+    - **Si su completa falta, está en la papelera o cambió** en un Drive (se mira después de cada copia, `checkFulls`, y antes de hacer otra): las que la necesitan dejan de contar como
+      guardadas ahí, con una anomalía, y la que sigue es completa y dice por qué. Sus archivos van a la papelera de Drive ahí mismo, así no quedan para siempre con las fotos que necesitan: durante 30 días se pueden traer de vuelta junto con su completa.
+    - **Retención** (`trimCopies`): una completa que sobra se queda mientras la necesite una incremental que se queda, mirando también lo que dice la lista de Drive.
+    - **Restaurar, probar, bajar y recuperar** pasan por `wholeCopy`: baja las dos, comprueba cada una (en `data/backup-whole/`, que se vacía al arrancar y antes de cada una; la terminal, en la suya) y entrega una `.db.gz` completa con su `.json`. De ahí en más nadie distingue una de
+      otra, y se nombran siempre `.db.gz`. Solo se listan las que tienen su completa al lado.
+    - **El cálculo:** las completas del ciclo, una más que las últimas todavía necesitan, y el resto con el promedio de las incrementales hechas; antes de la primera, 15 % de una completa, y lo dice.
+    - **Lo prueba** el mismo paseo al azar de los archivos (`filesWalk`): con cualquier orden de fallas, cambios de una forma a la otra y completas borradas a mano, lo que se ofrece se arma igual.
+19. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
+    un dato suprimido puede quedar en ellas hasta que venzan (texto en CU-20).
+    Una foto de un documento que iba en una copia anual queda en Drive lo mismo que esa copia, hasta 10 años: la pantalla avisa, al lado de su interruptor,
+    que puede tener datos de personas. Cambiarlo es una tarea de construcción.
+20. **Recuperar desde la pantalla** (RF-CF-33; permiso exclusivo `backups.restore`, con huella en cada paso y una palabra escrita para el último):
+    - **Preparar** usa lo mismo que la terminal (`prepareRestore`: suma de control, `integrity_check`, claves foráneas, migraciones, espacio libre, cuentas sacadas, archivos) y deja
+      la base en `data/.recover/ready.db`. Qué se pierde sale de comparar las dos bases por id.
+    - **El último paso pide una huella propia** (`ownConfirmation`): la de hace un momento, para preparar o para cualquier otro cambio, no sirve, ni una puesta después pero para otra cosa: cada pedido lleva un paso propio (ADR-0047 §8) y solo vale la huella dada para ese; una vez y solo para esa copia.
+    - **Lo que pasa mientras tanto:** al confirmar se dejan de aceptar cambios, también los GET que escriben (`/api/offline/key`, las vueltas de Google); se espera a los que ya habían
+      entrado (hasta 15 s) y se vuelve a contar qué se pierde. Si cambió, no se recupera: se muestra de nuevo. La copia a Google Drive tiene 60 s en total; si no llega, sigue.
+    - **Poner en lugar:** el proceso no puede cambiar la base que tiene abierta. Al confirmar se rechazan los cambios (`maintenance`, 503 `recovering`), se hace una copia frecuente
+      (nunca a mano: sacaría una de las pocas que se guardan de ese tipo), se pasa lo que es de este servidor (`carryOver`: los Drive conectados, el cliente de Gmail, las llaves de
+      lo cobrado sin internet; un Google Drive de alguien que la copia no conoce se avisa antes y se desconecta después), se deja la orden `data/.recover/order.json` y el proceso **termina con error 75**. El servicio lo vuelve a arrancar (`Restart=on-failure` en
+      `deploy/app.container`): no hace falta ningún permiso nuevo para el contenedor.
+    - **Al arrancar, antes de abrir la base** (`databaseOrder`): la de ahora pasa a `<base>.before-<fecha>` con sus `-wal` y `-shm`, como en §12, y la preparada toma su nombre.
+      Cada paso es un renombre en el mismo disco y la orden dice en qué está, así un corte en cualquiera sigue bien: se probó matando el proceso antes de cada uno.
+    - **Si no arranca** o tarda más de 2 minutos, el proceso termina y el arranque siguiente vuelve solo a la de antes: queda en las operaciones, con una anomalía.
+    - **Volver atrás** es recuperar una `<base>.before-…`: se toma como una copia (sin sesiones ni llaves) y sigue el mismo camino. Ninguna se borra sola, como en §12: la
+      pantalla dice cuánto ocupan y el SuperAdministrador las borra, con huella; con la base se van los archivos que solo ella guardaba.
+    - **Los archivos de una base de antes no los borra nadie** (`keptByBefore`, en `deleteFile`, la única forma de borrar uno): ni el arranque, ni la limpieza del día, ni quien
+      cambia una foto, mientras esa base esté, venga de la pantalla o de la terminal; tampoco los de la que se está preparando. Si una no se puede leer, no se borra ninguno. Por eso la
+      foto de un documento ya confirmado puede quedar en el servidor hasta que se borre la base de antes que la nombra.
+    - **Auditoría:** la base que se va guarda quién lo pidió; la recuperada suma «Recuperó una copia de seguridad» al arrancar. El aviso es el de §11.9.
+    - **Las ventas sin internet** no se pierden ni se repiten: las llaves dadas después de la copia pasan, y una entrada que vuelve a llegar se registra una vez. Lo que ya había
+      entrado después de la copia se pierde con ella, y está en los números. Quien se dio de alta después de la copia no existe en ella: lo suyo sin mandar va a revisar.
+    - **Si coincide con un despliegue:** la orden la cumple la versión que arranque; si esa versión falla, `switch.sh` vuelve a la base de antes del despliegue.
 
 ## Justificación
 - **Seguridad y resguardo (1):** copias consistentes, comprobadas y probadas fuera de Oracle, varias por día, con
   RPO y RTO declarados; 3-2-1 con un resguardo que la aplicación no puede borrar; `drive.file` limita un token robado
   a su ambiente; solo la cuenta de `OWNER_EMAIL`; todo cambio con permiso exclusivo, confirmación, aviso y auditoría;
-  límites que no dejan quedarse sin copias; restaurar solo por SSH.
+  límites que no dejan quedarse sin copias; restaurar, solo el SuperAdministrador o por SSH.
 - **Batería y datos (2):** nada pasa por los dispositivos.
 - **Velocidad (3):** segundos por copia; ninguna pantalla espera a Google.
 - **Agentes (4):** un módulo con una frontera angosta; un archivo por copia; sin SDK de Google ni librerías nuevas.

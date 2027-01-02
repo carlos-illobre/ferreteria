@@ -75,7 +75,7 @@ const afterRead = (): Promise<CodeStep> => {
   if (confirming() === "expired") return new Promise(() => undefined);
   return mockDelay<CodeStep>(1600, confirming() === "refused" ? "refused" : "approved");
 };
-export const saveConfirmCode = async (): Promise<ConfirmQr> => ({
+export const saveConfirmCode: (step?: string) => Promise<ConfirmQr> = async () => ({
   ...(await qrPath(sampleLink())),
   secret: "sample",
   seconds: securityLimits.computerCodeSeconds,
@@ -115,7 +115,7 @@ const fingerprint = async (): Promise<void> => {
 
 // RF-US-29: the fingerprint again before a change of power (/?fingerprint=… shows its failures too), or none
 // registered on this phone (?confirmar=noFingerprint).
-export const saveFingerprintConfirm: () => Promise<void> = async () => {
+export const saveFingerprintConfirm: (step?: string) => Promise<void> = async () => {
   await fingerprint();
   if (confirming() === "noFingerprint")
     throw new HttpError({ kind: "saveFailed", status: 409, code: "no_fingerprint", message: "none" });

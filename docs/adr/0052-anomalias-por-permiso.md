@@ -20,8 +20,8 @@
   `reportsScreen.ts`, que cuenta todas para quien tiene `reports.view`). «Marcar revisada» pide `anomalies.resolve`
   para cualquier tipo. Las fotos de los ejemplos de IA (`GET /api/reading/example/:id`) piden `anomalies.view`.
 - **El SuperAdministrador** tiene solo los permisos exclusivos (`isExclusiveOnly`, ADR-0047 §1) y ningún rol puede
-  sumarle uno común: no puede tener `anomalies.view`. Las copias de seguridad (`backups.manage`, ADR-0048) y la
-  auditoría (`audit.manage`, ADR-0050) son exclusivas.
+  sumarle uno común: no puede tener `anomalies.view`. La auditoría (`audit.manage`, ADR-0050) es
+  exclusiva; las copias de seguridad (`backups.view`, ADR-0048 §15) vienen solo con él.
 - **Errores inesperados:** `answerError.ts` escribe en el registro del servicio todo lo que no es `ApiError` ni
   `AccessError` y responde 500; las tareas del día (`runDailyTasks.ts`), la lectura de documentos, las métricas y el
   canal de eventos también escriben `console.error`. Nadie los lee salvo entrando al servidor. En el navegador no hay
@@ -73,7 +73,7 @@
   `anomalies.security` («Anomalías de seguridad»), que tiene sin filas guardadas como todo lo exclusivo (ADR-0047 §1).
   Ver no pide confirmar; **revisar sí** (es una acción con un permiso exclusivo, RF-US-29): el control de `reviewWith`
   usa el de `access`, que responde 403 `confirm_needed` y la pantalla confirma y repite, como en Roles. Lo mismo con
-  los tipos de las copias (`backups.manage`, exclusivo).
+  los tipos de las copias (`backups.view`).
 - **Permisos** (`src/shared/anomalies/permissions.ts`, permisos.md):
   | Id | Nombre | Qué deja hacer | Necesita | Rol fijo |
   |---|---|---|---|---|
@@ -86,7 +86,7 @@
 
 ### 2. Los tipos y quién los ve
 La lista de RF-AN-03 con su permiso: los del negocio con `anomalies.view` / `anomalies.resolve` (uno para todos, no
-uno por área); los de las copias con `backups.manage` (ADR-0048 §11.10); los de seguridad con `anomalies.security`; los
+uno por área); los de las copias con `backups.view` (ADR-0048 §11.10); los de seguridad con `anomalies.security`; los
 errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tres dejan de abrirse como anomalía:
 - `saleVoided` y `paperSale`: anular, devolver y cargar ventas del cuaderno son acciones del flujo normal; quedan en la
   auditoría (ADR-0050) y en Ventas del día. Se borran sus declaraciones, sus `*Looks` y quien las abre

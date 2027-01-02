@@ -13,7 +13,7 @@ import { counterSteps } from "./counterStepsFixtures";
 import { registerSteps, sameRegisters } from "./registerStepsFixtures";
 import { ids, line } from "./sellFixtures";
 
-const lists = { [ids.wrench]: 9420.1, [ids.superglue]: 7399.9 };
+const lists = { [ids.wrench]: 9420.1, [ids.superglue]: 7250.4 };
 const products = Object.keys(lists);
 
 // Mulberry32: the same numbers for the same seed.

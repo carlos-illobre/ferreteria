@@ -20,7 +20,7 @@ const stored = ({ db }: TestApp): Promise<unknown[]> =>
 const notices = async ({ db }: TestApp): Promise<string[]> =>
   (
     await noticesOf(db, {
-      permissions: new Set(["backups.manage"]),
+      permissions: new Set(["backups.view"]),
       now: new Date("2026-12-16T16:00:00.000Z"),
       places: ["backups"],
     })

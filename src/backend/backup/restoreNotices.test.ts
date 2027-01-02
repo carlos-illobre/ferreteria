@@ -1,5 +1,5 @@
 // RF-CF-20, ADR-0048 §11.9 and §11.10 (plan C14): the app, starting on a restored database, opens «Se restauró la
-// copia…» for whoever has backups.manage, once, and nothing of the restore goes to the audit (ADR-0050 §12).
+// copia…» for whoever has backups.view, once, and nothing of the restore goes to the audit (ADR-0050 §12).
 import { describe, expect, it } from "vitest";
 import { noticesOf } from "@backend/app/noticesOf";
 import { before, openReady, readyFile, restoreWith } from "./restoreFixtures";
@@ -10,7 +10,7 @@ const dailyName = "ferrebress-pruebas-2026-12-20T0600Z-manual.db.gz";
 const now = new Date("2026-12-21T04:05:00.000Z");
 
 describe("restoreNotices", () => {
-  it("RF-CF-20: the restore from the terminal is told at start to backups.manage, once, and is not audited", async () => {
+  it("RF-CF-20: the restore from the terminal is told at start to backups.view, once, and is not audited", async () => {
     const bench = await benchWithCopies();
     const audited = Number(
       (
@@ -29,7 +29,7 @@ describe("restoreNotices", () => {
       (await noticesOf(ready, { permissions: new Set([permission]), now, places: ["backups"] })).map(
         ({ text }) => text,
       );
-    expect(await shown("backups.manage")).toEqual([
+    expect(await shown("backups.view")).toEqual([
       `Se restauró la copia ${dailyName} desde la terminal del servidor.`,
     ]);
     expect(await shown("sales.sell")).toEqual([]);

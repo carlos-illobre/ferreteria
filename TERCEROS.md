@@ -17,7 +17,6 @@ Ferrebress. **No cubre** el material de terceros de esta lista, que mantiene su 
 | Dependencias de las anteriores (asn1js, @peculiar/*, pvtsutils, tslib, reflect-metadata y otras) | `pnpm-lock.yaml` | MIT, BSD-3, 0BSD, Apache 2.0 | Incluir su aviso de copyright |
 | Íconos Lucide 0.460 | `src/modules/ui-kit/client/ui/` (`Icon/`, `Calendar/DateField.tsx`, `PalettePicker/PalettePicker.tsx`) | ISC (aviso en `src/modules/ui-kit/THIRD-PARTY.md`) | Incluir su aviso de copyright |
 | Fuentes Kanit, Manrope y Caveat | `src/modules/ui-kit/client/theme/fonts/`, `src/frontend/features/login/assets/` (Caveat), `src/modules/payslip/server/fonts/` (Manrope en TTF, para los PDF), `.claude/skills/pancake-mockup/assets/kit/fonts/` | SIL OFL 1.1 (texto en `OFL.txt` de cada carpeta) | Incluir la licencia; no venderlas solas |
-| Listas de precios de proveedores | `docs/analisis/muestras/*.xlsx` | De cada proveedor | Listas viejas, ya sin vigencia, publicadas como muestras de formato |
 
 El logo (`src/frontend/domain/Brand/`, `src/frontend/features/login/assets/isotipo.svg`) y las fotos del
 local (`src/frontend/features/login/assets/local.jpg` y `tienda.webp`) los generó una IA con

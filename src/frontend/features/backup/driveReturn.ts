@@ -1,8 +1,14 @@
-// ADR-0048 §3, CU-20 «conectar Google Drive»: back from Google, the server sends the browser to Administración with
+// ADR-0048 §3, CU-20 «conectar Google Drive»: back from Google, the server sends the browser to /backups with
 // ?drive=<result>. The screen says it once; the result leaves the address, so «Actualizar» does not repeat it.
 import type { BackupConnection, DriveConnectResult } from "@shared/backup/types";
 
-const results: readonly DriveConnectResult[] = ["connected", "otherAccount", "notConnected"];
+const results: readonly DriveConnectResult[] = [
+  "connected",
+  "otherAccount",
+  "sameAccount",
+  "noPlace",
+  "notConnected",
+];
 
 export const readDriveReturn = (): DriveConnectResult | null => {
   const url = new URL(location.href);
@@ -20,5 +26,5 @@ export const shownDriveReturn = (
   connection: BackupConnection,
 ): DriveConnectResult | null => {
   if (connection === "noCopies" || connection === "unconfigured") return null;
-  return (result === "connected") === (connection === "connected") ? result : null;
+  return result === "connected" && connection !== "connected" ? null : result;
 };

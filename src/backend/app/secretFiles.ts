@@ -10,7 +10,10 @@ import { dirname, join } from "node:path";
 // Each known secret, with the env variable it falls back to (§3.6: an old install's value keeps working until it is
 // loaded from Administración); null when it only ever comes from the application.
 const fallbackEnv = {
+  // ADR-0048 §3.3, §16: one of each Google Drive of the copies (backup/drives.ts).
   "drive-token": null,
+  "drive-token-2": null,
+  "drive-token-3": null,
   "github-issues-token": "GITHUB_ISSUES_TOKEN",
   // ADR-0034 §1: the keys of the AI that may read the photos.
   "photo-gemini-key": null,

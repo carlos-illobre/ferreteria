@@ -119,19 +119,21 @@ describe("Google Drive", () => {
   it("CU-20: «Desconectar», once asked, leaves it disconnected and says «Google Drive desconectado.»", async () => {
     vi.mocked(api.deleteDrive).mockResolvedValueOnce(backupMockData.disconnected());
     const store = loaded();
-    store.isAsking.value = true;
+    store.asking.value = 1;
     await store.disconnect();
     expect(store.data.value.connection).toBe("disconnected");
-    expect(store.isAsking.value).toBe(false);
+    expect(store.asking.value).toBeNull();
     expect(lastToast()).toMatchObject({ text: "Google Drive desconectado.", isOk: true });
   });
 
   it.each(failures)("RF-GE-02: a disconnection that fails (%s) keeps it connected", async (kind) => {
     vi.mocked(api.deleteDrive).mockRejectedValueOnce(httpFailure(kind));
     const store = loaded();
+    store.asking.value = 2;
     await store.disconnect();
     expect(store.data.value.connection).toBe("connected");
-    expect(lastToast()).toMatchObject({ text: "No se pudo desconectar Google Drive" });
+    expect(api.deleteDrive).toHaveBeenCalledWith(2, expect.any(String));
+    expect(lastToast()).toMatchObject({ text: "No se pudo desconectar Google Drive 2" });
   });
 
   it("ADR-0048 §3.4 §11.6: a folder or a copy opens in Drive, in another tab", () => {

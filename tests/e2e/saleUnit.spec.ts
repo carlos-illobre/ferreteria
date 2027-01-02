@@ -37,7 +37,7 @@ test("RF-VE-18: en la computadora, por kilo: 25, el precio, 0,3 kg, cobrar y el 
   await question(page).getByRole("button", { name: "Aceptar" }).click();
   await expect(question(page).getByText(/^Escribí un número mayor que cero/)).toBeVisible();
   await box(page).fill("25");
-  await expect(question(page).getByText("$ 2.759 ÷ 25 kg = $ 110 por kilo")).toBeVisible();
+  await expect(question(page).getByText("$ 2.815 ÷ 25 kg = $ 113 por kilo")).toBeVisible();
   await expect(question(page).getByText("7 un. → 175 kg")).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(unitButton(page)).toHaveText("Kilos");
@@ -81,7 +81,7 @@ test("RF-VE-18: en el celular, desde la hoja del renglón; otra pantalla abierta
   await phone.getByText(name).first().click();
   await pick(phone, "Litros");
   await box(phone).fill("0,25");
-  await expect(question(phone).getByText("$ 2.759 ÷ 0,25 l = $ 11.038 por litro")).toBeVisible();
+  await expect(question(phone).getByText("$ 2.815 ÷ 0,25 l = $ 11.261 por litro")).toBeVisible();
   await question(phone).getByRole("button", { name: "Aceptar" }).click();
   await expect(unitButton(phone)).toHaveText("Litros");
   await expect(phone.getByText("÷ 0,25 l", { exact: true })).toBeVisible();

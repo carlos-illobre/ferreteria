@@ -37,10 +37,10 @@ describe("shownMenu", () => {
     expect(shown()).toEqual(["feedback", "administration:users", "settings"]);
   });
 
-  const parts = ["anomalies", "admin", "shop-hours", "users", "roles", "audit", "secrets"];
+  const parts = ["anomalies", "admin", "users", "roles", "audit", "backups", "secrets"];
 
   it.each([
-    ["params.business", ["admin", "shop-hours"]],
+    ["params.business", ["admin"]],
     ["params.edit", ["admin"]],
     ["users.manage", ["users"]],
     ["users.roles", ["users"]],
@@ -56,12 +56,11 @@ describe("shownMenu", () => {
     expect(parts.filter(opensAt)).toEqual(tabs);
   });
 
-  // Exclusive ones, always together in the SuperAdministrador: the copies and how long the activity is kept are in
-  // Parámetros.
+  // Exclusive ones, always together in the SuperAdministrador.
   it.each([
-    ["backups.manage", ["anomalies", "admin"]],
-    ["audit.manage", ["admin", "audit"]],
-  ] as const)("RF-US-22: con «%s», Parámetros se abre, y no el Horario ni Usuarios", (one, tabs) => {
+    ["backups.view", ["anomalies", "backups"]],
+    ["audit.manage", ["audit"]],
+  ] as const)("RF-US-22: con «%s», se abre %j, y no Parámetros ni Usuarios", (one, tabs) => {
     myPermissions.value = new Set([one]);
     expect(parts.filter(opensAt)).toEqual(tabs);
   });

@@ -36,7 +36,7 @@ describe("Pedidos (GET /api/orders/orders)", () => {
             name: "Adhesivo de contacto Suprabond transparente 100 ml",
             missing: 12,
             unit: null,
-            listPrice: 7399.9,
+            listPrice: 7250.4,
             listIncludesVat: false,
             vatRate: 21,
             isOut: true,

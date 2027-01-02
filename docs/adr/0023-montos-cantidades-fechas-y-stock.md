@@ -5,7 +5,7 @@
 - **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-VE-18, RF-VE-19, RF-IN-01, RF-LP-12, RF-RE-04, RF-CO-05; RNF-25; RF-AU-01, RF-AU-12
 
 ## Contexto
-Las listas traen precios con hasta 4 decimales (7.399,9021). El total se redondea hacia arriba a un
+Las listas traen precios con hasta 4 decimales (7.250,4183). El total se redondea hacia arriba a un
 múltiplo ($1000, RF-PR-06): en coma flotante, un total de exactamente 1000 puede dar 1000,0000000001 y
 redondearse a 2000. Los fraccionables se venden en pasos (100 g, 0,5 m): 0,1 + 0,2 da
 0,30000000000000004. La auditoría (ADR-0050) se suma sin rehacer nada.

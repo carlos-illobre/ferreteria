@@ -1,4 +1,4 @@
-// CU-21 RF-AU-15 RF-AU-16 ADR-0050 §7: the numbers of the activity record in Administración, with the range the
+// CU-21 RF-AU-15 RF-AU-16 ADR-0050 §7: the numbers of the activity record in Actividad, with the range the
 // security file sets (securityLimits.ts) and their initial value; years lowered take a week to apply.
 export interface AuditKeepingNumber {
   value: number;
@@ -17,8 +17,8 @@ export interface AuditKeeping {
   lowering?: { years: number; from: string };
 }
 
-// seen: the numbers the person changed from, as the card had them; if they are no longer those, nothing is saved
-// (409 keeping_changed), so an old card or an old «Reintentar» never undoes what someone saved since (S4 UI-6, UI-7).
+// seen: the numbers the person changed from, as the window had them; if they are no longer those, nothing is saved
+// (409 keeping_changed), so an old window or an old «Reintentar» never undoes what someone saved since (S4 UI-6, UI-7).
 export type AuditKeepingChange = {
   years?: number | undefined;
   checkDays?: number | undefined;

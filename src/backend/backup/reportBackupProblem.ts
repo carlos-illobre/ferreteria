@@ -1,7 +1,7 @@
 // The seam of the backup problems (ADR-0048 §11.10, RF-CF-13; plan C5): a run that failed ends with its reason, and an
 // alert with no run (changes not copied, a size that jumps, a copy missing from Drive, Drive cut by Google) is a
 // row of its own. Both stay in backup_run, where the state and the record of «Copias de seguridad» show them, and
-// open their anomaly for whoever holds backups.manage (ADR-0052 §2).
+// open their anomaly for whoever holds backups.view (ADR-0052 §2).
 import type { Kysely } from "kysely";
 import * as v from "valibot";
 import { backupReasons, type BackupReason, type BackupReasonParams } from "@shared/backup/backupReasons";

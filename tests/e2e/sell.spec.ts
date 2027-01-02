@@ -18,7 +18,7 @@ test("CU-09: vender y cobrar; el % elegido queda para la próxima venta", async 
   await expect(page.getByRole("button", { name: /^Cobrar \$/ })).toHaveCount(0);
   await chooseMarkup(page, 100);
   const charged = page.waitForResponse((response) => response.url().endsWith("/api/sell/charge"));
-  // 3 136,60 × 2 × 1,21 = 7 590,57, rounded up to $ 1000 (RF-PR-06).
+  // 3 180,50 × 2 × 1,21 = 7 696,81, rounded up to $ 1000 (RF-PR-06).
   await chargeSale(page, "Cobrar $ 8.000 · Efectivo");
   await expect(page.getByText("Cobrado · $ 8.000")).toBeVisible();
   expect((await charged).ok()).toBe(true);

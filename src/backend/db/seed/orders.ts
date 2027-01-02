@@ -32,16 +32,16 @@ const orders: SeedOrder[] = [
     ...{ number: 42, supplierId: suppliers.ixnova, status: "sent", discountE2: 500 },
     days: [-2, -2, 2, null],
     lines: [
-      [products.silicone, 31_366_000, 6],
+      [products.silicone, 31_805_000, 6],
       [products.cuttingDisc, 14_205_500, 25],
     ],
-    sentTotalCents: 5_161_668,
+    sentTotalCents: 5_186_691,
   },
   {
     ...{ number: 43, supplierId: suppliers.erpa, status: "draft", discountE2: 1000 },
     days: [0, null, 3, null],
     lines: [
-      [products.tape, 21_982_500, 10],
+      [products.tape, 21_507_500, 10],
       [products.wrench, 94_201_000, 3],
     ],
     sentTotalCents: null,
@@ -50,13 +50,13 @@ const orders: SeedOrder[] = [
     ...{ number: 40, supplierId: suppliers.ixnova, status: "received", discountE2: 500 },
     ...{
       days: [-12, -12, -8, -7],
-      lines: [[products.contactCement, 27_594_400, 12]],
-      sentTotalCents: 3_145_762,
+      lines: [[products.contactCement, 28_152_000, 12]],
+      sentTotalCents: 3_209_328,
     },
   },
   {
     ...{ number: 39, supplierId: suppliers.erpa, status: "cancelled", discountE2: 1000 },
-    ...{ days: [-15, null, -12, -14], lines: [[products.superglue, 73_999_000, 6]], sentTotalCents: null },
+    ...{ days: [-15, null, -12, -14], lines: [[products.superglue, 72_504_000, 6]], sentTotalCents: null },
   },
 ];
 

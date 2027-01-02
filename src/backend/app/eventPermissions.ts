@@ -23,7 +23,8 @@ const eventPermissions: { [K in keyof ServerEvents]: Needed<ServerEvents[K]> } =
   phonePhoto: photoPermission,
   saleRecorded: ["sales.view"],
   userAccessChanged: ["users.access"],
-  backupChanged: ["backups.manage"],
+  backupChanged: ["backups.view"],
+  recovering: [],
   employeePhone: ["payroll.issue"],
   processesChanged: ["processes.view"],
 };

@@ -24,14 +24,14 @@ const changes = [
   [id(401), products.tape, null, 2098],
   [id(401), products.wrench, null, 8990],
   [id(401), products.superglue, null, 6980],
-  [id(402), products.contactCement, null, 2759.44],
+  [id(402), products.contactCement, null, 2815.2],
   [id(402), products.cuttingDisc, null, 1420.55],
-  [id(402), products.silicone, null, 3136.6],
+  [id(402), products.silicone, null, 3180.5],
   [id(402), products.screw, null, 41.3],
   [id(403), products.cable, null, 890],
-  [id(404), products.tape, 2098, 2198.25],
+  [id(404), products.tape, 2098, 2150.75],
   [id(404), products.wrench, 8990, 9420.1],
-  [id(404), products.superglue, 6980, 7399.9],
+  [id(404), products.superglue, 6980, 7250.4],
 ] as const;
 
 const importRows = (clock: Date): Database["list_import"][] =>

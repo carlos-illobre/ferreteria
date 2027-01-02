@@ -2,6 +2,7 @@
 // names tables, fields, records and roles, and forms amounts and quantities): the screen knows no table. The type's phrase, group, icon and tone
 // come from @shared/audit/auditTypeCatalog with the entry's summary.
 import type { AuditEntrySummary } from "@modules/audit/shared/types";
+import type { PermissionNotice } from "../notices/types";
 
 // The account that acted, with its name and email of today (RF-AU-04).
 export interface ActivityPerson {
@@ -87,12 +88,16 @@ export interface ActivityFilters {
   outcome: ActivityOutcome;
 }
 
-// A page of the list, the newest first; hasMore: there are older ones. The first page the screen asks for also
-// brings what the filters offer.
+// A page of the list, the newest first; hasMore: there are older ones.
 export interface ActivityPage {
   items: readonly ActivityItem[];
   hasMore: boolean;
-  choices?: ActivityChoices;
+}
+
+// The first page the screen asks for, with what the filters offer and the notices on top (RF-AU-15).
+export interface ActivityOpening extends ActivityPage {
+  choices: ActivityChoices;
+  notices: readonly PermissionNotice[];
 }
 
 // What the filters offer: the people who acted and what was touched; today, the business day (ISO) the dates count

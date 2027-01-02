@@ -3,7 +3,7 @@
 import { sealEntry } from "@modules/audit/server/sealEntry";
 import type { NotedChange } from "@modules/audit/server/actionContext";
 import type { AuditReason, AuditTarget } from "@modules/audit/shared/types";
-import type { ActivityCheck, ActivityEntry, ActivityPage } from "@shared/audit/types";
+import type { ActivityCheck, ActivityEntry, ActivityOpening, ActivityPage } from "@shared/audit/types";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
 
@@ -61,8 +61,10 @@ export const activityApp = async (entries: readonly SealedActivity[] = []): Prom
   return app;
 };
 
-export const pageOf = async (app: TestApp, query = ""): Promise<ActivityPage> =>
-  (await app.request(`/api/audit/entries${query}`)).json() as Promise<ActivityPage>;
+export const pageOf = async (app: TestApp, query = ""): Promise<ActivityPage & Partial<ActivityOpening>> =>
+  (await app.request(`/api/audit/entries${query}`)).json() as Promise<
+    ActivityPage & Partial<ActivityOpening>
+  >;
 
 export const entryOf = async (app: TestApp, id: string): Promise<ActivityEntry> =>
   (await app.request(`/api/audit/entry/${id}`)).json() as Promise<ActivityEntry>;

@@ -26,6 +26,7 @@ import { createAttempts } from "./attempts";
 import { createChallenges } from "./challenges";
 import { newComputerCode, newConnectCode, readComputerCode, waitComputerCode } from "./computerCodeSteps";
 import { createComputerCodes } from "./computerCodes";
+import { confirmedStep } from "./confirmedStep";
 import { approveConfirmCode, newConfirmCode, refuseConfirmCode } from "./confirmCode";
 import { confirmByFingerprint, confirmOptions } from "./confirmFingerprint";
 import { endUserSessions } from "./endUserSessions";
@@ -55,7 +56,8 @@ export interface Signin<E extends SigninEnv> {
   startGoogle: (c: Context<E>) => Promise<Response>;
   finishGoogle: (c: Context<E>) => Promise<Response>;
   // Confirming this session (RF-US-29) with the fingerprint again, on the phone itself.
-  confirmOptions: (c: Context<E>) => Promise<PublicKeyCredentialRequestOptionsJSON>;
+  // step: what it is for, when only a confirmation given for it will do.
+  confirmOptions: (c: Context<E>, step?: string | null) => Promise<PublicKeyCredentialRequestOptionsJSON>;
   confirmByFingerprint: (
     c: Context<E>,
     response: AuthenticationResponseJSON,
@@ -76,9 +78,11 @@ export interface Signin<E extends SigninEnv> {
   approveConnectCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<ComputerApproved>;
   // Confirming a computer's session (RF-US-29) with the fingerprint on the phone: the computer asks with its session
   // and waits with waitComputerCode; the phone reads it as any code and approves or refuses it.
-  newConfirmCode: (c: Context<E>) => Promise<ConfirmCode>;
+  newConfirmCode: (c: Context<E>, step?: string | null) => Promise<ConfirmCode>;
   approveConfirmCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<{ isApproved: true }>;
   refuseConfirmCode: (c: Context<E>, code: string) => Promise<{ isRefused: true }>;
+  // The step this session last confirmed who acts for, once; null: none in particular.
+  takeConfirmedStep: (c: Context<E>) => string | null;
   // Only that session, when it is named; another one stays (S11 NEW-8).
   signOut: (c: Context<E>, ref?: string | null) => Promise<{ isSignedOut: true }>;
   endUserSessions: typeof endUserSessions;
@@ -100,7 +104,7 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     startSession: (c, session) => startSession(setup, c, session),
     startGoogle: (c) => startGoogle(state, c),
     finishGoogle: (c) => finishGoogle(state, c),
-    confirmOptions: (c) => confirmOptions(state, c),
+    confirmOptions: (c, step = null) => confirmOptions(state, c, step),
     confirmByFingerprint: (c, response) => confirmByFingerprint(state, c, response),
     fingerprintOptions: (c) => fingerprintOptions(state, c),
     saveFingerprint: (c, response) => saveFingerprint(state, c, response),
@@ -114,9 +118,11 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     approveComputerCode: (c, approval) => approveComputerCode(state, c, approval),
     newConnectCode: (c) => newConnectCode(state, c),
     approveConnectCode: (c, approval) => approveConnectCode(state, c, approval),
-    newConfirmCode: (c) => newConfirmCode(state, c),
+    newConfirmCode: (c, step = null) => newConfirmCode(state, c, step),
     approveConfirmCode: (c, approval) => approveConfirmCode(state, c, approval),
     refuseConfirmCode: (c, code) => refuseConfirmCode(state, c, code),
+    takeConfirmedStep: (c) =>
+      confirmedStep.take(state.challenges, { tokenHash: tokenHashOf(c), now: setup.clockOf(c) }),
     signOut: (c, ref) => signOut(setup, c, ref),
     endUserSessions,
     lastPasskeyAt,

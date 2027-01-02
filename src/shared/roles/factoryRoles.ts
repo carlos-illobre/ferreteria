@@ -15,6 +15,15 @@ export const administratorPermissions: readonly PermissionId[] = [
   "roles.manage",
 ];
 
+// What the SuperAdministrador always has besides the exclusive ones: seeing and making the copies, which may be given to a role but come
+// with no other (RF-CF-30).
+export const superAdministratorPermissions: readonly PermissionId[] = [
+  ...administratorPermissions,
+  "backups.view",
+  "backups.copy",
+  "backups.settings",
+];
+
 export interface FactoryRole {
   name: string;
   description: string;

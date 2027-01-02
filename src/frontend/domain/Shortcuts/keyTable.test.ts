@@ -70,10 +70,9 @@ describe("keyTable", () => {
     expect(actions.filter(({ isToButton }) => isToButton).map(({ id }) => id)).toEqual([
       "app.signOut",
       "admin.discard",
-      "admin.discardBackup",
-      "shop-hours.discard",
       "roles.save",
       "roles.discard",
+      "backups.discard",
       "processes.seeOutcome",
     ]);
   });
