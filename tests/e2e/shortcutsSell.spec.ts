@@ -30,7 +30,7 @@ test("RF-TE-22: the letters show while Alt is held, of what can be used, and go 
   await open(page, "/sell");
   await page.keyboard.down("Alt");
   // Nothing to charge yet: «Cobrar» is off.
-  await expect(letters(page)).toHaveText(["I", "B", "S", "C", "G"], { useInnerText: true });
+  await expect(letters(page)).toHaveText(["I", "H", "B", "S", "C", "G"], { useInnerText: true });
   await page.keyboard.up("Alt");
   await expect(letters(page)).toHaveCount(0);
 });

@@ -11,8 +11,14 @@
 #   merge it missed); the request never chooses the image. Before :main exists, the last commit of main (git
 #   ls-remote). If GHCR (and GitHub) cannot be reached, the current version stays and it ends without error.
 #   sudo deploy/switch.sh --instalacion <nombre> <commit>: going back (or forward) by hand, only the admin over SSH,
-#   naming the installation (RF-CF-24): another name, or none, stops before anything; also signed. In preproduction,
-#   the only way (ADR-0057 §4): without a commit it stops.
+#   naming the installation (RF-CF-24): another name, or none, stops before anything; also signed. In
+#   preproduction, the only way (ADR-0057 §4): without a commit it stops.
+#   In production, no arguments means the version the owner approved (RNF-18): the tag :estable, which counts only with a
+#   second signature, publicar.yml's, newer than the last change of version here, whoever made it. So neither the machine
+#   starting, nor a notice sent again, nor someone moving the tag changes the version.
+#   sudo deploy/switch.sh --instalacion <nombre> --volver [--con-copia]: to the version before the last change. If the
+#   database has the same shape, with today's data; if the version that runs changed it, the one before cannot open it
+#   (ADR-0041 §4): it says so, and only --con-copia goes back, with the copy made before that change.
 #   --construida <digest> <image before>: build-here.sh's last step (ADR-0032 §11), the image it built on this machine,
 #   without a signature but noted by root in built/ next to this file; only if the version that runs is still the one it
 #   saw. While one of those runs, the deploy of main takes a newer signed image or its same commit, never an older one.
@@ -37,6 +43,8 @@ DB=${APP_DB_FILE:+$HOME/data/$APP_DB_FILE}
 BACKUPS=$HOME/backups
 # Root's note of the images built here, next to this copy.
 BUILT_HERE=$(dirname "$0")/built
+# When the last change of version was approved or, if by hand, made: an older approval changes nothing.
+APPROVED=$STATE/approved
 MIN_GAP=60
 KEPT_BACKUPS=5
 
@@ -109,6 +117,20 @@ prune_images() {
   done
 }
 
+# Production, also one installed with app.conf's name alone.
+is_production() { [[ ${CLONE_ENVIRONMENT:-$(installed_environment)} == produccion ]]; }
+
+note_change() { ! is_production || echo "${1:-$(date +%s)}" >"$APPROVED"; }
+
+# The version the owner approved for production, into TARGET_COMMIT, TARGET_DIGEST and TARGET_APPROVED.
+approved_image() {
+  podman pull -q "$REPO:estable" >/dev/null || keep_current "No hay una versión aprobada en GitHub, o no llego a GHCR"
+  TARGET_COMMIT=$(podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$REPO:estable")
+  [[ $TARGET_COMMIT =~ ^[0-9a-f]{40}$ ]] || fail "La imagen :estable no dice su commit: no cambio nada."
+  TARGET_DIGEST=$(digest_of "$REPO:estable")
+  TARGET_APPROVED=$("$(dirname "$0")/signature.sh" approval "$REPO@$TARGET_DIGEST" "$TARGET_COMMIT") || exit 1
+}
+
 # A stolen secret can only redeploy the image of main, and at most once a minute.
 check_gap() {
   local last=$STATE/last-switch
@@ -162,13 +184,19 @@ roll_back() {
   wait_for "" || fail "Tampoco responde la versión anterior: podman logs $APP_NAME."
 }
 
+# With $3, a copy of the database that takes its place. $4: when it was approved.
 switch_to() {
-  local commit=$1 image=$2 current backup
+  local commit=$1 image=$2 copy=${3:-} current backup
   current=$(sed -n 's/^Image=//p' "$QUADLET")
   backup=$(backup_db "$(running_version)")
   touch "$STATE/last-switch"
+  note_change "${4:-}"
   echo "Desplegando $commit (${image#*@})…"
   set_image "$image"
+  if [[ -n $copy ]]; then
+    systemctl --user stop "$APP_NAME.service"
+    restore_db "$copy"
+  fi
   if systemctl --user restart "$APP_NAME.service" && wait_for "$commit"; then
     prune_images "${image#*@}" "${current#*@}"
     echo "Desplegado $commit."
@@ -220,21 +248,71 @@ switch_to_built() {
   switch_to "$commit" "$image"
 }
 
+# Whether two databases have the same tables and the same migrations run: then the version of one opens the other.
+same_shape() {
+  python3 -I -c 'import sqlite3, sys
+def shape(path):
+    db = sqlite3.connect("file:" + path + "?mode=ro", uri=True, timeout=30)
+    rows = sorted(map(str, db.execute("select type, name, sql from sqlite_master")))
+    if any("kysely_migration" in row for row in rows):
+        rows += sorted(map(str, db.execute("select name from kysely_migration")))
+    return rows
+sys.exit(shape(sys.argv[1]) != shape(sys.argv[2]))' "$1" "$2"
+}
+
+# To the version before the last change: the one its newest copy of the database is named after.
+go_back() {
+  local running file copy="" commit="" digest when kept=$BACKUPS/.volver
+  [[ -n $DB ]] || fail "$APP_NAME no tiene base: volvé con el commit de la versión (switch.sh --instalacion $APP_NAME <commit>)."
+  wait_for "" || true
+  running=$(running_version)
+  shopt -s nullglob
+  for file in "$BACKUPS"/*.db; do
+    [[ $(basename "$file") =~ ^([0-9]{8})T([0-9]{2})([0-9]{2})([0-9]{2})Z-([0-9a-f]{40})\.db$ && ${BASH_REMATCH[5]} != "$running" ]] || continue
+    copy=$file commit=${BASH_REMATCH[5]}
+    when=$(TZ=America/Argentina/Buenos_Aires date -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}:${BASH_REMATCH[3]}:${BASH_REMATCH[4]} UTC" '+%d/%m/%Y a las %H:%M')
+  done
+  [[ -n $copy ]] || fail "No hay una versión anterior con su copia de la base en $BACKUPS. No cambió nada."
+  echo "Corre ${running:-una versión que no responde}. La anterior es $commit, del $when (hora de Argentina)."
+  if same_shape "$DB" "$copy"; then
+    echo "Las dos usan la misma base: se vuelve con los datos de ahora, sin perder nada."
+    copy=""
+  elif [[ $1 != yes ]]; then
+    fail "La versión que corre cambió la base y la anterior no la puede abrir. Solo se vuelve con la copia de ese momento: SE PIERDE TODO LO HECHO DESPUÉS del $when. Si es lo que querés, agregá --con-copia. No cambió nada."
+  fi
+  check_gap
+  digest=$(pull_commit "$commit")
+  signed "$REPO@$digest" "$commit"
+  rm -f -- "${kept:?}"
+  if [[ -n $copy ]]; then
+    # Out of the reach of the cleaning of old copies.
+    install -m 600 "$copy" "$kept"
+    copy=$kept
+  fi
+  switch_to "$commit" "$REPO@$digest" "$copy"
+  rm -f -- "${kept:?}"
+  [[ -z $copy ]] || echo "Volvió con la base del $when. La de antes de volver quedó en $BACKUPS, la más nueva."
+}
+
 main() {
-  local built=()
+  local built=() back="" approved=""
   say_installation
   [[ $(id -un) == "$APP_NAME" ]] || fail "Correlo con sudo."
   if [[ ${1:-} == --construida ]]; then
     [[ $# -eq 3 ]] || fail "--construida la usa deploy/build-here.sh: corré ese."
-    [[ -z $CLONE_ENVIRONMENT ]] || fail "Preproducción solo acepta imágenes firmadas (RF-CF-25)."
+    [[ $CLONE_ENVIRONMENT != preproduccion ]] || fail "Preproducción solo acepta imágenes firmadas (RF-CF-25)."
     built=("$2" "$3")
     set --
   fi
   installation_option "$@"
   set -- "${ARGS[@]}"
-  [[ $# -le 1 ]] || fail "Uso: sudo $0 [--instalacion <nombre> <commit>]"
-  [[ $# -eq 1 || $CLONE_ENVIRONMENT != preproduccion ]] ||
-    fail "Preproducción no sigue main: pedí la versión con su commit, sudo <clon>/deploy/switch.sh --instalacion $APP_NAME <commit>."
+  case $* in
+    --volver) back=no ;;
+    "--volver --con-copia") back=yes ;;
+  esac
+  [[ $# -le 1 || -n $back ]] || fail "Uso: sudo $0 [--instalacion <nombre> <commit> | --instalacion <nombre> --volver [--con-copia]]"
+  [[ $# -ge 1 || $CLONE_ENVIRONMENT != preproduccion ]] ||
+    fail "$APP_NAME no cambia sola: pedí la versión con su commit, sudo <clon>/deploy/switch.sh --instalacion $APP_NAME <commit>."
   # A version by hand changes the database (its migrations): it names the installation (RF-CF-24). The deploy of main
   # (no arguments, the deploy unit's) does not.
   [[ $# -eq 0 ]] || named_installation
@@ -252,6 +330,10 @@ main() {
     switch_to_built "${built[@]}"
     return 0
   fi
+  if [[ -n $back ]]; then
+    go_back "$back"
+    return 0
+  fi
   if [[ $# -eq 1 ]]; then
     commit=$1
     [[ $commit =~ ^[0-9a-f]{40}$ ]] || fail "El commit va completo, con sus 40 caracteres."
@@ -264,11 +346,15 @@ main() {
     check_gap
     digest=$(pull_commit "$commit")
   else
-    main_image
-    commit=$TARGET_COMMIT digest=$TARGET_DIGEST
+    if is_production; then approved_image; else main_image; fi
+    commit=$TARGET_COMMIT digest=$TARGET_DIGEST approved=${TARGET_APPROVED:-}
     # The same image that runs: a merge that changed no image file, or the machine starting.
     if [[ ${running#*@} == "$digest" ]]; then
       echo "Ya está desplegado $commit."
+      return 0
+    fi
+    if [[ -n $approved ]] && ((approved <= $(cat "$APPROVED" 2>/dev/null || echo 0))); then
+      echo "La aprobación de $commit es de antes del último cambio de versión: sigue la que corre. Para volver a ponerla, aprobala de nuevo en GitHub."
       return 0
     fi
     if older_than_built "$running" "$commit"; then
@@ -280,7 +366,7 @@ main() {
   fi
   # Anyone who can push to the repository can push to GHCR and move a tag; only deploy.yml on main signs.
   signed "$REPO@$digest" "$commit"
-  switch_to "$commit" "$REPO@$digest"
+  switch_to "$commit" "$REPO@$digest" "" "$approved"
 }
 
 main "$@"

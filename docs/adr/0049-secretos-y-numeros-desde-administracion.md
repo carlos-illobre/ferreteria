@@ -53,6 +53,8 @@
    - El aislamiento de `drive.file` depende de que el cliente de Drive sea el del mismo proyecto de Google Cloud que
      el del ingreso (ADR-0048 §2): cambiar el cliente del ingreso cambia qué copias ve la aplicación.
    - El contenedor nunca escribe `env`.
+   - Se cargan con `deploy/google-keys.sh`, sin editor: pide el secreto sin mostrarlo, lo prueba con Google antes de guardarlo y
+     lo pasa por la entrada, nunca por la línea de comandos.
 3. **Grupo 2: secretos desde Administración.** Resguardos:
    1. **Solo de escritura:** nunca se muestran de vuelta, ni enteros ni en parte. La pantalla dice «Cargada el
       `<fecha>`» con «Reemplazar» y «Borrar». Única excepción: de las claves de leer fotos, los últimos 4 caracteres, si tienen 20 o más

@@ -71,6 +71,10 @@ const WhoSeesIt = ({ contact }: PrivacyTextProps): JSX.Element => (
           ? "Con Google, para entrar y para llevar los correos con los recibos de sueldo."
           : "Con Google, para entrar."}
       </li>
+      <li>
+        También con Google, si tocás el micrófono para buscar un producto por voz: Chrome le manda lo que
+        decís para pasarlo a texto. El sistema no recibe ni guarda ese audio.
+      </li>
       <PhotosRead contact={contact} />
       <li>
         Si no se puede leer la lista de precios de un proveedor y se pide un lector nuevo, se publica una

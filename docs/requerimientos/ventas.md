@@ -171,6 +171,26 @@
   producto se actualiza en su lugar y los que aparecen van al final. `[OK]` Los dispositivos reciben los más vendidos como una lista de productos ordenada, **sin cantidades ni
   importes**. El orden solo ya deja ver cuáles se venden más: lo ve cualquiera que use el buscador, aunque no pueda ver
   Reportes. Se acepta.
+- **RF-VE-21** `[SI]` **Buscar productos por voz.** En la caja de cada buscador de productos hay **un solo micrófono**, a la derecha; escanear
+  sigue a la izquierda. Se toca, se habla, y termina solo al callarse, o con otro toque. **Nunca escucha de corrido ni se prende solo.** Lo
+  dicho aparece en la caja mientras se dice, y al final se busca **igual que si se hubiera escrito**: no suma ni abre nada, y el texto queda
+  para corregirlo.
+  - `[OK]` **Dónde:** Vender, Productos, Inventario, Pedido, Recepción a mano, y las ventanas que buscan un producto (dar de baja, código
+    desconocido, elegir otro en Anomalías). En la computadora y en el celular. No está en «Cargar ventas en papel», que tiene una caja por renglón.
+  - `[OK]` **Mientras escucha,** el micrófono toma el color de la marca y la caja dice «Te escucho…». Escribir, Esc o cualquier ventana
+    que se abre (también la de escanear) lo apagan en el momento, igual que irse de la pantalla o esconderla. Como mucho, 20 s.
+    Terminar nunca lo prende: un Enter que llega tarde no hace nada. Un lector de códigos con el cursor en el micrófono lo apaga, y el código
+    va a la caja.
+  - `[OK]` **Lo dicho se busca como lo escriben las listas:** «ocho por cincuenta» es «8 x 50»; «media pulgada», «1/2»; «seis pulgadas», «6"»;
+    «dos y medio milímetros», «2,5 mm»; «doscientos ochenta mililitros», «280 ml»; «eme ocho», «M8»; «pe ve ce», «PVC»;
+    «número ocho», «Nº 8»; «1.500 watts», «1500 w». Salen «de», los
+    artículos y «buscá». Si así no encuentra, prueba otras formas de escribirlo («2.5», «6 pulg», sin la unidad, tal cual se dijo) y las
+    otras formas en que el dictado lo entendió, y usa la primera que encuentra algo.
+  - `[OK]` **Si no se puede,** siempre se sigue escribiendo: sin dictado en el navegador, o si el servidor no deja usarlo, no hay micrófono; sin internet, está apagado y dice
+    por qué; bloqueado o sin micrófono, una ventana dice qué hacer, como la de la cámara (RF-GE-06); si no oyó nada, «No te escuché», y la
+    caja queda como estaba; si falla, lo dice.
+  - `[OK]` Su tecla es Alt + H en toda la aplicación (RF-TE-20), y se cambia en «Atajos de teclado».
+  - `[OK]` El audio lo pasa a texto Chrome, con Google: Ferrebress no lo recibe ni lo guarda (ADR-0066).
 - **RF-VE-15** `[SI]` **Confirmar antes de cobrar:** «Cobrar» muestra antes una ventana, «¿Cobrar $ 95.000?», con lo que es
   fácil equivocar: cómo paga, la factura, el cliente y cuántos productos lleva. «Volver» deja la venta como estaba;
   «Cobrar» la cobra, con su «Deshacer». Vale en la computadora y en el celular, en cuenta corriente y en un corte.

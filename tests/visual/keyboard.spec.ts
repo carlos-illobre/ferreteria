@@ -75,14 +75,14 @@ for (const mode of ["light", "dark"] as const) {
     await openWithKeyboard(page, "/sell", { mode, ready: "Lo que lleva" });
     await press(page, "ArrowDown", "ArrowDown");
     await page.keyboard.down("Alt");
-    await expect(page.locator("[data-shortcut-letter]")).toHaveCount(10);
+    await expect(page.locator("[data-shortcut-letter]")).toHaveCount(11);
     await shot(page, "keyboard-letters-sell");
   });
 
   test(`the letters of Inventario, ${mode}`, async ({ page }) => {
     await openWithKeyboard(page, "/count", { mode, ready: "¿Cuántos hay?" });
     await page.keyboard.down("Alt");
-    await expect(page.locator("[data-shortcut-letter]")).toHaveCount(10);
+    await expect(page.locator("[data-shortcut-letter]")).toHaveCount(11);
     await shot(page, "keyboard-letters-count");
   });
 }

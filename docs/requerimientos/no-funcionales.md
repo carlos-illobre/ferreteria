@@ -72,18 +72,22 @@ depende de él.
   una alternativa orientada a eventos, y su ADR lo justifica mostrando por qué no existe.
 - **RNF-17** `[OK]` Se despliega al aprobar un PR. En los dispositivos, la versión nueva se toma **al
   abrir la aplicación**, nunca a mitad de una venta. En el ambiente de pruebas actual, un despliegue
-  corta el servicio unos segundos. **En producción (después del MVP):** dentro de la ventana de
-  servicio (RNF-16), **sin corte**, y los cambios grandes de base de datos, fuera de la ventana
-  (ADR-0021).
-- **RNF-18** `[SI]` Hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
-  (Constitución 8.1). `[SI]` Cuando haya producción, en su máquina va también **preproducción**, una instalación
-  aparte con las copias de producción y sin copias propias (RF-CF-21 a RF-CF-26, RNF-32, ADR-0057). Si va en la misma
-  máquina que pruebas o en otra queda abierto. La redacción de Constitución 8.1 se ajusta, con la aprobación explícita
-  del responsable, cuando exista producción. `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
-  empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos: antes hay que sumar las
-  reglas de producción (dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana,
-  respaldos). Al armar producción se deciden también, con el dueño: cómo pasa una versión de pruebas a
-  producción (un paso del dueño), si va en la misma máquina o en otra, la protección de `main`, la
+  corta el servicio unos segundos. `[SI]` **En producción, solo cuando el responsable aprueba la versión** (RNF-18). `[OK]` Se hace
+  con el local cerrado, porque también corta unos segundos. Lo que esté abierto sigue: una pantalla toma la versión nueva al
+  volver a abrirla, y una venta hecha en esos segundos queda en la computadora y sale sola (con «Seguir vendiendo sin
+  internet»; sin eso, se reintenta). Sin corte, con dos instancias (ADR-0021), queda para cuando haga falta cambiar de versión con el
+  local abierto.
+- **RNF-18** `[SI]` `main` va al ambiente de **pruebas**; producción es otro ambiente y todavía no se
+  instaló (Constitución 8.1). `[SI]` Cuando haya producción, en su máquina va también **preproducción**, una instalación
+  aparte con las copias de producción y sin copias propias (RF-CF-21 a RF-CF-26, RNF-32, ADR-0057). `[SI]` **Por ahora
+  producción va en el servidor de pruebas, como instalaciones del todo independientes** (RNF-34), con su propia dirección de
+  DuckDNS; cuando haya un servidor pago, pasa ahí y se compra el dominio. `[SI]` **Producción empieza vacía,** sin ningún dato de
+  pruebas. `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
+  empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos. `[SI]` **Una versión pasa a producción solo
+  cuando el responsable la aprueba:** es la que ya corre en pruebas, la misma imagen, y antes de aprobarla ve en palabras qué trae y si
+  cambia la base. Ni un merge, ni un reinicio, ni volver a instalar la cambian. Antes del cambio se copia la base; si la nueva no
+  arranca, vuelve sola. Volver a la anterior es un comando, que avisa si se perderían datos (ADR-0041 §4 y §6). Al armar
+  producción se deciden también, con el dueño: la protección de `main`, la
   verificación de la marca en Google, y cómo se automatiza armar un ambiente: un script que corre el agente de
   la máquina (instala, DuckDNS, ambiente y secretos de GitHub sin mostrarlos), con una llave de GitHub
   temporal (un día, solo ese repositorio, solo ambientes y secretos) o con el ambiente de GitHub creado a mano.
@@ -185,6 +189,12 @@ depende de él.
   - **No cierra la caja de hoy ni abre la de otro día:** después de un salto, las cajas no se mueven solas (RF-VE-13) hasta que el reloj pasa un
     día sin otro (`app/isClockTrusted.ts`). Una base nueva o restaurada no espera.
   - **No frena ni repite las copias** (ADR-0048 §6), y nunca saca la más reciente.
+- **RNF-34** `[SI]` **Varias instalaciones en un servidor no se tocan** (ADR-0032 §12): cada una con su nombre, su usuario, su carpeta,
+  su base, sus claves, su contenedor, sus copias y su dirección; comparten la máquina y Caddy. Instalar, actualizar, reiniciar,
+  volver atrás o sacar una no cambia nada de otra. `[OK]` Producción tiene prioridad: pesa más en el procesador, es la última que se
+  corta si falta memoria y su disco está reservado. Antes de instalar se comprueba que haya lugar para todas.
+- **RNF-35** `[OK]` **La dirección se puede cambiar** (ADR-0032 §13) sin perder nada sin mandar: un tiempo andan las dos y después la
+  vieja dice cuál es la nueva. Cada persona entra otra vez y registra su huella.
 - **RNF-32** `[SI]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
   contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del
   contenedor ni nada que corra por reloj; una sola base de antes guardada; antes de restaurar comprueba que quede el

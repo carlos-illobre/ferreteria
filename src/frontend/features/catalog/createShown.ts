@@ -24,6 +24,8 @@ export interface Shown {
   shown: ReadonlySignal<Product[]>;
   total: ReadonlySignal<number>;
   showMore: () => void;
+  // RF-VE-21: whether the list, with its filters, would have something.
+  finds: (query: string) => boolean;
 }
 
 const STEP = 60;
@@ -64,6 +66,7 @@ export const createShown = ({ products, ranks, query, stock, supplier }: ShownOf
     listKey,
     shown: computed(() => list.value.shown),
     total: computed(() => list.value.total),
+    finds: (said) => left.value.some((product) => matches(product, wordsOf(said))),
     showMore: () => (asked.value = { key: listKey.value, count: count.value + STEP }),
   };
 };

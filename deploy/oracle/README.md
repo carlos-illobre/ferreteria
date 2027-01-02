@@ -13,11 +13,12 @@ Nada de la máquina se escribe en el repositorio. En los comandos se reemplaza:
 | `<subdominio>` | El nombre completo del sitio, por ejemplo `mi-negocio.duckdns.org` |
 | `<correo>` | El correo de la cuenta de Google personal del dueño: el primero autorizado a entrar y el que conserva los roles fijos (`OWNER_EMAIL`) |
 | `<carpeta de sitios>` | La carpeta de sitios que importa el Caddyfile principal, si la máquina la usa |
-| `<ambiente>` | `pruebas` o `produccion`: de cuál son las copias de seguridad de este servidor en Google Drive (ADR-0048 §2). Un servidor nunca cambia de ambiente. La tercera, `preproduccion`, tiene su propia sección ([Preproducción](#preproducción)) |
+| `<ambiente>` | `pruebas` o `produccion`: qué instalación es y de cuál son sus copias en Google Drive (ADR-0048 §2). Una instalación nunca cambia de ambiente. Producción al lado de pruebas: [Producción en el servidor de pruebas](#producción-en-el-servidor-de-pruebas). La tercera, `preproduccion`, tiene su propia sección ([Preproducción](#preproducción)) |
 | `<copia>` | El nombre de una copia de Drive, copiado de lo que muestra `backup-restore.sh lista` |
 | `<usuario admin>`, `<host>` | El usuario con el que entrás por SSH y la dirección de la máquina |
 | `<dueño>/<repositorio>` | El repositorio en GitHub, tal como aparece en su dirección |
 | `<clon>` | La carpeta donde está el clon del repositorio en la máquina |
+| `<subdominio de producción>`, `<clon de producción>` | Los de producción cuando comparte la máquina con pruebas |
 | `<subdominio de preproducción>`, `<clon de preproducción>` | Los de la instalación de preproducción: su sitio y su propio clon ([Preproducción](#preproducción)) |
 | `<carpeta>` | Una carpeta tuya en la máquina, de root y cerrada (700), para pasar archivos de una instalación a otra |
 
@@ -144,8 +145,9 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
    inserta cada regla antes del `REJECT` de la imagen de Oracle, en vivo y en `/etc/iptables/rules.v4` (guarda
    `rules.v4.before-ferrebress`). No borra ni reordena ninguna regla.
 2. **Revisa** que todo esté (sudo, `app.conf`, parámetros, el correo dos veces igual, que el comando nombre la
-   instalación que ya hay y que el clon no haya instalado otra, Caddy como servicio `caddy`, el Caddyfile, que
-   `/run/ferrebress-web` no sea de otro usuario) antes de cambiar nada.
+   instalación que ya hay, que el clon no haya instalado otra, que la dirección no sea de otra, Caddy como servicio `caddy`, el
+   Caddyfile, que `/run/ferrebress-web` no sea de otro usuario y, la primera vez, que haya lugar) antes de cambiar nada. Si no hay
+   Caddy, lo instala después.
 3. **Paquetes:** Podman (4.4 o más), `uidmap`, `slirp4netns`, `git`, `openssl`, `curl` y `python3`, si faltan.
    Si instaló Podman, apaga el socket, el servicio y el temporizador de actualización de Podman de root, que no
    se usan (ADR-0045 §1 y §3). Además **cosign** en `/usr/local/lib/ferrebress-deploy/cosign`, propio de esta
@@ -247,6 +249,163 @@ Un servicio que no existe da un aviso y no pasa nada. **Nunca** apagar `iscsid` 
 disco de arranque podría estar conectado así. Con un Caddy anterior a 2.10, un pedido que pasa el tope de tamaño
 responde 502 en vez de 413 (se corta igual).
 
+## Producción en el servidor de pruebas
+
+Dos instalaciones del todo independientes en la misma máquina (ADR-0032 §12). Producción se llama `ferrebress-produccion`:
+donde esta guía dice `ferrebress` en un comando de producción, va ese nombre, y `<clon>` es `<clon de producción>`. Pruebas no cambia
+ni se reinstala. En los ejemplos, `fbr` es el prefijo de producción:
+
+```sh
+alias fbr='sudo runuser -u ferrebress-produccion -- env -C /home/ferrebress-produccion XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress-produccion)'
+```
+
+**Antes:** un subdominio nuevo de DuckDNS con la misma IP, y los proyectos de Google de producción ([A6](#5-ingreso-con-google-a6)), nunca los
+de pruebas. El subdominio, sin el nombre de nadie: los términos de DuckDNS piden que no coincida con el de una persona.
+
+**Con el local cerrado:** Caddy se reinicia una vez y las páginas de la máquina se cortan unos segundos.
+
+```sh
+# 1. Hay lugar: hacen falta 2 GB de memoria disponible y 15 GB de disco, y que quede libre el 10 %. El instalador lo vuelve a mirar.
+free -m; df -h /var/lib
+# 2. Antes, aprobar en GitHub la versión que corre en pruebas («Pasar una versión a producción», abajo).
+# 3. El clon de producción.
+git clone https://github.com/<dueño>/<repositorio>.git <clon de producción>
+# 4. Instalar. Se puede repetir igual si se corta.
+sudo <clon de producción>/deploy/oracle/install.sh --domain <subdominio de producción> --email <correo> --email-again <correo> \
+  --ambiente produccion --caddy-sites-dir <carpeta de sitios>
+# 5. El cliente de Google de producción y el correo del dueño: los pide, los prueba y los guarda.
+sudo <clon de producción>/deploy/google-keys.sh
+# 6. Las dos contestan, cada una en su dirección.
+curl -s https://<subdominio>/api/health; echo; curl -s https://<subdominio de producción>/api/health; echo
+```
+
+**7. Lo último, sin esto las próximas aprobaciones no llegan:** en GitHub, *Settings* → *Environments* → `produccion` → *Environment
+secrets*, los dos de producción: `DEPLOY_URL` (`https://<subdominio de producción>`, sin `/` al final) y `DEPLOY_NTFY_TOPIC`, la línea que
+muestra, en [tu terminal](#tu-terminal-por-ssh), `sudo cat /home/ferrebress-produccion/ntfy-topic` (después, `clear`).
+
+Sin carpeta de sitios, sin `--caddy-sites-dir`. **Si GitHub no da máquinas** no hay botón para aprobar: agregar `--commit <commit>`, el de
+la última versión con imagen firmada, y después `sudo <clon de producción>/deploy/build-here.sh`.
+
+**Para distinguirlas:** la dirección, y el nombre en cada comando. **Todavía ninguna de las dos muestra una franja:** la única que
+existe es la de preproducción.
+
+**Cómo queda:** ni un merge, ni un reinicio de la máquina, ni volver a correr el instalador cambian la versión de producción.
+
+## Pasar una versión a producción
+
+**Una sola vez, en GitHub:** *Settings* → *Environments* → *New environment* → `produccion`:
+1. *Required reviewers*: tildar y poner tu cuenta, sola. *Prevent self-review*: sin tildar (si no, no te podés aprobar a vos).
+2. *Allow administrators to bypass configured protection rules*: sin tildar. *Save protection rules*.
+3. *Deployment branches and tags* → *Selected branches and tags* → `main`.
+4. *Environment secrets*, los dos de [A5](#4-conectar-github-con-el-servidor-a5) con los valores de producción: `DEPLOY_URL`
+   (`https://<subdominio de producción>`) y `DEPLOY_NTFY_TOPIC` (`sudo cat /home/ferrebress-produccion/ntfy-topic`, en tu terminal). Antes de
+   instalar no existen: se cargan al final de la instalación. Hasta entonces, una aprobación termina **en rojo** y dice «Aprobada,
+   pero producción NO cambió»: la primera vez es lo esperado, y el instalador toma esa versión.
+
+**Cada vez**, con el local cerrado:
+1. *Actions* → «Pasar a producción» → *Run workflow* → *Run workflow*.
+2. En un minuto, la página de la corrida dice qué trae, en palabras, y si cambia la base. Es la versión que corre en pruebas.
+3. *Review deployments* → tildar *produccion* → *Approve and deploy*. O *Reject*, y no pasa nada.
+4. Termina en verde: «Producción ya corre esta versión». En rojo, no arrancó y volvió sola a la de antes, con sus datos. Para
+   probar de nuevo, aprobarla otra vez.
+
+Las pantallas abiertas siguen andando; cada una toma la versión nueva al volver a abrirse. Lo vendido en los segundos del corte
+queda en la computadora y sale solo, con «Seguir vendiendo sin internet» prendido.
+Si GitHub no anda: `build-here.sh` ([abajo](#si-github-no-construye-poner-la-versión-a-mano)).
+
+**Volver a la de antes:**
+
+```sh
+sudo <clon de producción>/deploy/switch.sh --instalacion ferrebress-produccion --volver
+```
+
+Dice cuál es y de cuándo. Si la versión nueva **no cambió la base**, vuelve con los datos de ahora. Si la **cambió**, frena y avisa: la
+anterior no la puede abrir, y solo se vuelve con la copia de ese momento, **perdiendo lo hecho después**. Con eso claro, el mismo
+comando con `--con-copia`; la base de ahora queda guardada en `backups/`. Antes, que las
+computadoras manden lo vendido sin internet: con la copia, lo que falte mandar puede quedar esperando en ellas.
+
+## Mudar producción a su propio servidor
+
+Con el local cerrado. En el servidor nuevo se llama igual, `ferrebress-produccion`, así que los comandos son los mismos.
+Servidor y dirección pueden cambiar el mismo día: el paso 5 es para eso.
+
+**Días antes**, en el servidor nuevo: instalar con `--ambiente produccion`, el `--commit` que corre en el viejo y la dirección **nueva** (la que se
+compró; si la dirección no cambia, el certificado recién sale en el paso 4). Cargar en su `env` los mismos valores. En Google,
+sumar las direcciones nuevas sin sacar las viejas ([Cambiar la dirección](#cambiar-la-dirección)).
+
+1. **En cada computadora que vende:** con internet, abrir la aplicación y mirar que no diga «ventas guardadas». Si dice, esperar que salgan. «Salir».
+2. **En el viejo**, sacar los datos y apagarlo, así nadie carga nada que se pierda:
+   ```sh
+   sudo <clon de producción>/deploy/data-copy.sh export ~/mudanza.tar.gz
+   sudo loginctl disable-linger ferrebress-produccion && sudo systemctl stop user@$(id -u ferrebress-produccion)
+   ```
+   El segundo apaga todo lo de producción, también quien escucha los avisos de versión, y no lo prende un reinicio de la máquina ni
+   una aprobación. No alcanza con parar la aplicación: quedarían dos producciones andando.
+3. Pasar el archivo con `scp` y, **en el nuevo**:
+   ```sh
+   sudo <clon de producción>/deploy/data-copy.sh --instalacion ferrebress-produccion import ~/mudanza.tar.gz
+   ```
+4. **Dirección:** en DuckDNS, cambiar la IP del nombre de siempre a la del servidor nuevo.
+5. **Solo si cambia la dirección**, en el nuevo, que también conteste en la vieja:
+   ```sh
+   sudo <clon de producción>/deploy/oracle/install.sh --domain <dirección nueva> --domain-viejo <dirección vieja> \
+     --email <correo> --email-again <correo> --ambiente produccion
+   ```
+6. En la aplicación: conectar Google Drive y el Gmail, y cargar las claves. No viajan en ningún archivo.
+7. **En GitHub**, ambiente `produccion`: `DEPLOY_NTFY_TOPIC` con el tema del servidor **nuevo** (es otro) y, si cambió la
+   dirección, `DEPLOY_URL`. Si no, las aprobaciones le siguen avisando al viejo.
+8. Una venta chica, anularla, y «Hacer una copia ahora». Borrar `mudanza.tar.gz` en los dos: tiene datos de clientes.
+9. Una semana después, en el viejo: `sudo <clon de producción>/deploy/uninstall.sh --instalacion ferrebress-produccion --borrar-datos`.
+
+**Si algo sale mal antes de vender en el nuevo:** volver la IP en DuckDNS y los secretos de GitHub, y en el viejo
+`sudo loginctl enable-linger ferrebress-produccion`, que prende todo otra vez.
+
+| Cómo van los datos | Huellas y sesiones | Fotos de productos | Cuándo |
+| --- | --- | --- | --- |
+| `data-copy.sh` (arriba) | **Siguen**, si la dirección es la misma | Van | El servidor viejo anda |
+| Recuperar una copia de Google Drive | **Se registran de nuevo:** la copia no las lleva, tampoco con la misma dirección | Solo si la copia las incluye | El viejo se perdió |
+
+Recuperar la copia: instalar, entrar, conectar el mismo Google Drive y [restaurarla](#restaurar-una-copia-de-drive) (cuando esté, también
+desde la pantalla). Las fotos de documentos no viajan en ninguno de los dos (ADR-0026 §2).
+
+## Cambiar la dirección
+
+A qué está atada, y qué pasa con cada cosa:
+
+| Qué | Al cambiar |
+| --- | --- |
+| Huellas | Son de la dirección: cada persona registra la suya otra vez, en el celular. En la vieja siguen andando mientras conteste |
+| Sesiones | Se entra de nuevo con Google |
+| Ventas sin mandar | Están en el navegador, bajo la dirección vieja, y **solo salen desde ahí**. Por eso las dos andan un tiempo |
+| Preferencias, catálogo guardado | Vuelven solos del servidor |
+| Aplicación instalada | Es la de la dirección vieja: se borra el ícono y se instala la nueva |
+| Recibos ya mandados | El enlace lleva a la dirección nueva, pero cada empleado vincula otra vez su celular, en persona (ADR-0063 §7) |
+| Google: ingreso, Drive y Gmail | Hay que sumar las direcciones nuevas antes. Lo ya conectado sigue |
+| Certificado | Caddy lo pide solo cuando la dirección apunta al servidor |
+| Cabeceras de seguridad y control de origen | Nada: salen de la dirección con que se entra |
+
+1. **Antes, en Google**, sin borrar lo viejo (`deploy/google.sh … --domain-viejo <vieja>` lo guía). Google dice que puede tardar de 5
+   minutos a unas horas:
+   - proyecto del ingreso: *Branding* → *Authorized domains* (sumar) y las dos páginas (cambiar); *Clients* → el cliente → sumar
+     `https://<nueva>/api/login/google/callback` y `https://<nueva>/api/backup/drive/callback`;
+   - proyecto del Gmail: *Clients* → el cliente → sumar `https://<nueva>/api/mail/callback`.
+2. La dirección nueva apunta al servidor (`dig +short <nueva>`).
+3. **Las dos andan:** el instalador con `--domain <nueva> --domain-viejo <vieja>`.
+4. Avisar. Cada persona abre la vieja una vez con internet, para que salga lo que falte; después entra en la nueva, registra su
+   huella y la instala.
+5. **Un par de semanas después**, `--viejo redirige`: la vieja deja de abrir la aplicación y dice cuál es la nueva, también a quien la tenía
+   instalada. Lo que alguien no haya mandado no se borra: vuelve a salir si se corre con `--viejo sirve`.
+6. Cuando ya no haga falta: `--domain-viejo ninguno`, y sacar las direcciones viejas de Google. **No soltar el nombre de DuckDNS
+   mientras haya enlaces con él:** otra persona podría tomarlo.
+
+**DuckDNS, lo comprobado** (2 de enero de 2027):
+- **Google:** su documentación pide HTTPS y un dominio de la lista pública de sufijos, y no nombra a DuckDNS. `duckdns.org` está en
+  esa lista, así que `<nombre>.duckdns.org` cuenta como un dominio propio. El cliente publicado de pruebas ya funciona así.
+- **Certificados:** por lo mismo, los topes de Let's Encrypt son de cada nombre y no de todo DuckDNS: 50 certificados por semana, 5
+  iguales, y 5 validaciones fallidas por hora. Reinstalar muchas veces el mismo día puede agotar los 5 iguales.
+- **DuckDNS** es gratis, vive de donaciones y no promete nada: sus términos dejan suspender la cuenta sin aviso. No
+  publica un tope de nombres ni un vencimiento. Alcanza para empezar; no para quedarse.
+
 ## 4. Conectar GitHub con el servidor (A5)
 
 Una sola vez, para que cada merge se despliegue solo.
@@ -279,6 +438,35 @@ La app de Google se **publica** («In production»), sin usuarios de prueba, par
 funcione igual que producción (ADR-0031 §1). Quién entra lo decide solo la lista de correos autorizados de
 Ferrebress (el primero lo cargó el instalador; los demás, desde la aplicación).
 
+### Con el script (recomendado)
+
+Google no deja hacer todo por comando: la pantalla de consentimiento y el cliente web se cargan solo en su consola (la única
+interfaz que los creaba, la de IAP, [se apagó el 19 de marzo de 2026](https://docs.cloud.google.com/iap/docs/programmatic-oauth-clients);
+`gcloud iam oauth-clients` es [solo para otro tipo de cuentas](https://docs.cloud.google.com/iam/docs/workforce-manage-oauth-app)). El script hace lo que se puede y, para lo demás, da la página
+exacta y cada valor listo para copiar. Un MCP de Google Cloud no agrega nada: usa el mismo `gcloud`.
+
+1. Con la cuenta del dueño, abrir [shell.cloud.google.com](https://shell.cloud.google.com) (una terminal en el navegador, sin instalar nada):
+   ```sh
+   git clone https://github.com/<dueño>/<repositorio>.git && cd <repositorio>
+   bash deploy/google.sh --parte ingreso --domain <dirección> --ensayo     # solo muestra lo que haría
+   bash deploy/google.sh --parte ingreso --domain <dirección>
+   ```
+   Google pide *Authorize* la primera vez. Crea el proyecto (pregunta antes; no cuesta ni pide tarjeta), prende Google Drive y va
+   página por página. Se puede cortar y repetir: encuentra su proyecto. Para pruebas o preproducción, `--ambiente`.
+2. Con el cuadro del secreto todavía abierto, en [tu terminal](#tu-terminal-por-ssh) del servidor:
+   ```sh
+   sudo <clon>/deploy/google-keys.sh
+   ```
+   Pide el *Client ID* y el *Client secret* (no se ve al pegarlo), los prueba con Google, los guarda en `env`, reinicia y dice si Google
+   tiene las dos direcciones de vuelta. Si `OWNER_EMAIL` está vacío, lo pide dos veces. Enter deja lo que ya estaba.
+3. **El correo**, cuando se quiera, igual, entrando a Cloud Shell **con el Gmail del negocio**: `--parte correo`. Sus claves se cargan en la
+   aplicación.
+4. **Al cambiar la dirección:** `--domain <nueva> --domain-viejo <vieja>`, las dos partes; muestra solo lo que cambia.
+
+El correo de Privacidad (`CONTACT_EMAIL`) se carga en Administración → «Parámetros» → «Datos públicos».
+
+### A mano
+
 En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta de Google del responsable:
 
 1. **Proyecto:** arriba, el selector de proyectos → *New project* → nombre (por ejemplo `Ferrebress`) →
@@ -298,8 +486,8 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    cuadro** que muestra el *Client ID* y el *Client secret* hasta cargarlos en el paso 7: Google puede no volver a
    mostrar el secreto. Si se pierde, en ese mismo cliente → *Add secret* y usar el nuevo.
 6. **Audience** → *Publish app* → *Confirm*. Queda «In production».
-7. **Cargarlos en el servidor**, en [tu terminal](#tu-terminal-por-ssh), con el editor que no deja copias
-   ([por qué](#tu-terminal-por-ssh)):
+7. **Cargarlos en el servidor** con `sudo <clon>/deploy/google-keys.sh` o, en [tu terminal](#tu-terminal-por-ssh), con el editor que
+   no deja copias ([por qué](#tu-terminal-por-ssh)):
    ```sh
    SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress /home/ferrebress/env
    ```
@@ -508,6 +696,32 @@ sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # s
   un despliegue no los cambia. Cuando un merge cambia algo de `deploy/` (lo muestra `git -C <clon> pull`), volver
   a correr el instalador con los mismos parámetros, `--ambiente` y `--domain` incluidos ([Instalar](#3-instalar)).
 
+#### Poner al día el sitio de Caddy de una instalación que ya existe
+
+Hace falta cuando un merge cambia `deploy/site.caddy`. Por ejemplo, **buscar por voz** (ADR-0066) pide que el sitio deje usar el
+micrófono: con el archivo de antes, Chrome lo niega y la aplicación no muestra el botón. Lo demás anda igual.
+
+1. Ver qué deja hoy. Si dice `microphone=(self)`, ya está al día y no hay que hacer nada más; si dice `microphone=()`, seguir:
+   ```sh
+   curl -sI https://<subdominio> | grep -i permissions-policy
+   ```
+2. Con el local cerrado: traer el archivo nuevo, poner la última versión con `switch.sh` (copia la base antes; si ya corre, no hace nada)
+   y correr el instalador **con los mismos parámetros de siempre, sin `--commit`**. El instalador toma la última versión sin copiar la
+   base: por eso va después, cuando ya es la que corre. Reinicia la aplicación: corta unos segundos.
+   ```sh
+   git -C <clon> pull
+   sudo <clon>/deploy/switch.sh
+   sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --email-again <correo> \
+     --ambiente <ambiente> --caddy-sites-dir <carpeta de sitios>
+   ```
+   Sin carpeta de sitios en la primera instalación, sin `--caddy-sites-dir`. Revisa el sitio antes de ponerlo y recarga Caddy sin cortar
+   los otros; si Caddy lo rechaza, todo queda como estaba.
+3. Repetir el paso 1: tiene que decir `camera=(self), microphone=(self)`.
+4. En cada computadora y celular, cerrar Ferrebress y abrirlo de nuevo. La primera vez que se toca el micrófono, Chrome pregunta si lo deja: «Permitir».
+
+Se puede repetir las veces que haga falta: no toca la base, las fotos ni `env`. Preproducción tiene su propio clon y su propio sitio: los
+mismos pasos con los suyos. No editar a mano `ferrebress.caddy`: el instalador lo escribe de nuevo.
+
 ### Si GitHub no construye: poner la versión a mano
 
 Cuando «Despliegue» no corre (GitHub no da máquinas, o está caído), un merge a `main` no llega solo al servidor. Se
@@ -565,6 +779,9 @@ sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --em
 
 ### Volver atrás
 
+A la versión de antes del último cambio, sin buscar su commit: `--volver`
+([cómo anda](#pasar-una-versión-a-producción)). A otra:
+
 Con el commit completo (40 caracteres, copiado de GitHub) de una versión que pasó por `main` y tiene imagen
 ([comprobarlo](#2-esperar-la-imagen)):
 
@@ -577,8 +794,9 @@ de tocar nada. Copia la base (si al disco no le queda lugar para el doble de lo 
 si hubo un despliegue hace menos de un minuto. Una versión [construida en el servidor](#si-github-no-construye-poner-la-versión-a-mano)
 no tiene imagen en GitHub: para volver a ella, `build-here.sh --commit <commit>`. Es transitorio: el próximo merge que publique imagen, el próximo
 arranque de la máquina o un `switch.sh` sin argumentos vuelven a `:main`; para que dure, revertir el cambio en
-git. Después de una migración que borra o cambia columnas, la versión vieja puede no arrancar con la base actual
-(ADR-0041 §4): en ese caso, restaurar la copia de antes de esa migración.
+git. Después de cualquier migración, la versión vieja no arranca con la base actual
+(ADR-0041 §4) y vuelve sola la que corría: para eso está `--volver --con-copia`. En producción la versión puesta a mano queda, hasta
+que se apruebe otra.
 
 ### Copias de la base
 
@@ -950,39 +1168,19 @@ computadora (ADR-0057 §5, RF-CF-24). Preproducción no tiene Drive: en su clon,
 
 ### Sacarla de la máquina
 
-Como [Sacar Ferrebress de la máquina](#sacar-ferrebress-de-la-máquina), con su nombre, sin las unidades del aviso
-y del despliegue (no tiene) y sin tocar nada de producción:
-
 ```sh
-fbp systemctl --user stop ferrebress-preproduccion
-sudo loginctl disable-linger ferrebress-preproduccion
-sudo cat /usr/local/lib/ferrebress-preproduccion-deploy/caddy-site   # dónde está su sitio: borrar ese archivo
-# y, si está junto al Caddyfile principal, su línea «import …/ferrebress-preproduccion.caddy» y el comentario de arriba; después:
-sudo systemctl reload caddy
-sudo rm /etc/systemd/system/user@$(id -u ferrebress-preproduccion).service.d/ferrebress-preproduccion.conf
-sudo rm /etc/tmpfiles.d/ferrebress-preproduccion-web.conf && sudo rm -r /run/ferrebress-preproduccion-web
-sudo gpasswd -d <usuario de Caddy> ferrebress-preproduccion-web && sudo groupdel ferrebress-preproduccion-web
-sudo userdel -r ferrebress-preproduccion     # borra su carpeta: la base y sus copias
-sudo rm -r /usr/local/lib/ferrebress-preproduccion-deploy
+sudo <clon de preproducción>/deploy/uninstall.sh --instalacion ferrebress-preproduccion --borrar-datos
 sudo rm -r <clon de preproducción>
 ```
 
-Después, en duckdns.org, borrar `<subdominio de preproducción>`, y en Google Cloud, su proyecto.
+No toca producción ni pruebas. Después, en duckdns.org, borrar `<subdominio de preproducción>`, y en Google Cloud, su proyecto.
 
 ## Sacar Ferrebress de la máquina
 
+Borra la base, las fotos y las copias locales de esa instalación; las de Google Drive quedan. Las demás de la máquina siguen igual:
+
 ```sh
-fb systemctl --user disable --now ferrebress-listen ferrebress-deploy
-fb systemctl --user stop ferrebress
-sudo loginctl disable-linger ferrebress
-sudo cat /usr/local/lib/ferrebress-deploy/caddy-site   # dónde está el sitio: borrar ese archivo
-# y, si está junto al Caddyfile principal, su línea «import …/ferrebress.caddy» y el comentario de arriba; después:
-sudo systemctl reload caddy
-sudo rm /etc/systemd/system/user@$(id -u ferrebress).service.d/ferrebress.conf
-sudo rm /etc/tmpfiles.d/ferrebress-web.conf && sudo rm -r /run/ferrebress-web
-sudo gpasswd -d <usuario de Caddy> ferrebress-web && sudo groupdel ferrebress-web   # Caddy lo suelta al reiniciarse
-sudo userdel -r ferrebress        # borra su carpeta: la base, las fotos y las copias
-sudo rm -r /usr/local/lib/ferrebress-deploy       # sus scripts y su cosign; un /usr/local/bin/cosign de una instalación anterior queda si otra aplicación lo usa
+sudo <clon>/deploy/uninstall.sh --instalacion ferrebress --borrar-datos     # o ferrebress-produccion, desde su clon
 ```
 
 Las reglas de 80 y 443 quedan: las usa el Caddy compartido.

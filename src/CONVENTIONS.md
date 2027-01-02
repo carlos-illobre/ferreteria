@@ -512,6 +512,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
 | Conectar el celular (desde «Escanear» o una foto) / Quitar el código | `phoneConnect`, `ConnectPhone` / `removeBarcode` |
+| Buscar por voz / Escuchar una vez / De lo dicho a lo que se busca | `createVoiceSearch` (`VoiceField`, `VoiceButton`) / `listen` (`domain/Voice`) / `spokenSearches` (`@shared/voice`) |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
 | Versión del catálogo / «El catálogo cambió» | catalogVersion / `catalogChanged` |
 | Identificador de la base (del catálogo en el dispositivo) | `databaseId` (tabla `database_id`, `renewDatabaseId`) |

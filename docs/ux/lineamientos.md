@@ -185,6 +185,10 @@
   El botón de escanear va pegado a la izquierda
   del buscador, solo con el ícono: las cosas van cerca de donde se usan. Es un botón común (blanco, borde fino,
   ícono en el color de la marca), no uno de color lleno, y lleva el brillo con un reflejo lila suave.
+- **[SI]** **El micrófono** va adentro de la caja del buscador de productos, a la derecha: uno solo, solo el ícono en el color de la marca, sin
+  borde ni brillo. Mientras escucha es un círculo lleno de ese color que late, y la caja dice «Te escucho…» (RF-VE-21). `[OK]` Su lugar está desde
+  el principio: la caja no se mueve cuando llega. Lo que no entra muestra el final, lo último que se dijo. En el celular, al terminar no se
+  abre el teclado, que taparía lo encontrado.
 - **[OK]** En los botones anchos, el ícono y el texto van centrados juntos. Sin indicaciones de teclado («Enter»)
   en botones ni buscadores.
 - **[OK]** Una zona para soltar archivos no parece una tarjeta: borde punteado (los puntos avanzan muy despacio) y fondo en el color de la marca, ícono
