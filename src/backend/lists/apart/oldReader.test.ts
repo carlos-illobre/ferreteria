@@ -77,6 +77,22 @@ describe("the old reader as the second reading (ADR-0067 §6)", () => {
   });
 });
 
+it("RF-LP-21: a line more over the titles does not stop a list its recipe reads: the second reading finds them too", () => {
+  for (const sample of [erpa, threeGe]) {
+    const bytes = changed(sample, (sheet) => {
+      const rows = xlsx.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: null });
+      for (const key of Object.keys(sheet)) if (!key.startsWith("!")) Reflect.deleteProperty(sheet, key);
+      xlsx.utils.sheet_add_aoa(sheet, [["Lista vigente"], ...rows]);
+    });
+    const formatId = sample.name === "ERPA" ? "erpa" : "3ge";
+    const { recipe, rulings } = sample;
+    const recipes = [{ id: "r", formatId, recipe, second: null, rulings }];
+    const own = read(sample, sampleBytes(sample), { recipes });
+    const inForce = { [sample.name]: inForceOfProducts(own.products) };
+    expect(read(sample, bytes, { recipes, inForce })).toMatchObject({ state: "sure", secondBy: "reader" });
+  }
+});
+
 describe("«Importar con el lector de antes» (RF-LP-02)", () => {
   const before = inForceOfProducts(read(threeGe, sampleBytes(threeGe), { isByReader: true }).products);
   const byReader = { isByReader: true, inForce: { "3GE": before } };

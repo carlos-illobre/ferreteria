@@ -24,6 +24,9 @@ const isFar: Doubts = ({ before }, { code, offerPriceE4 }) => {
   return ratio > 1 + importRules.usualChange || ratio < 1 / (1 + importRules.usualChange);
 };
 
+const isOver: Doubts = ({ listDay }, { offerUntilDay }) =>
+  listDay !== null && offerUntilDay !== null && offerUntilDay < listDay;
+
 const offerRow = ({ sheet, place }: Product): CellPlace | undefined =>
   place?.offer?.cells.find(({ tab, row }) => tab !== sheet || row !== place.row);
 
@@ -49,6 +52,7 @@ export const offerCauses = (settling: Settling): void => {
     ["dear", "La oferta no es más barata que el precio de la lista.", isDear],
     ["cheap", "La oferta es menos de la mitad del precio de la lista.", isCheap],
     ["far", "La oferta cambió mucho más de lo usual.", isFar],
+    ["over", "La oferta ya había terminado cuando salió la lista.", isOver],
   ];
   for (const [key, reason, isDoubted] of doubts)
     raise(settling, {

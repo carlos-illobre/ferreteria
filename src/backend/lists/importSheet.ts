@@ -21,7 +21,7 @@ import { listsData } from "./listsData";
 import { movePath } from "./path/movePath";
 import { findPath, readPath } from "./path/pathStore";
 import { newWork, type SheetRow, type ShownStep } from "./path/pathTypes";
-import { sheetLock } from "./path/sheetLock";
+import { sheetLock } from "@backend/app/sheetLock";
 import { shownPath } from "./path/shownPath";
 
 type FileId = Pick<SheetRow, "file_hash" | "file_kind">;

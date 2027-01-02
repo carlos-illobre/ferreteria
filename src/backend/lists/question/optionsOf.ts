@@ -1,10 +1,10 @@
 // CU-04 RF-LP-21: the options of a question: the amounts that are in the product's row, what each reading says, or what is needed and
 // what is not. None is preselected, nor says which one the recipes read.
 import type { QuestionOption } from "@shared/lists/sheetPathTypes";
-import { isAmount } from "../recipe/looksPriced";
 import type { ProductDatum } from "../parsedList";
 import type { Cause, CauseCase, Choice } from "../settle/causeTypes";
-import { amountAt, titleOver } from "../settle/cellChoice";
+import { columnsFor } from "../settle/amountColumns";
+import { titleOver } from "../settle/cellChoice";
 import { moneyText } from "../settle/datumText";
 import type { SeenCell } from "../seen/seenBook";
 import type { Settling } from "../settle/settling";
@@ -21,12 +21,17 @@ const said = (id: string, text: string, choice: Choice): Option => ({
   choice,
 });
 
-const isMoneyDatum = ({ datum, kind }: Cause): boolean =>
-  kind === "newPrice" || datum === "price" || datum === "offer";
+// The datum a question is about, when a cell may be its answer.
+const pointedAt = ({ datum, kind }: Cause): ProductDatum | null => {
+  if (kind === "newPrice") return "price";
+  return datum === "product" ? null : datum;
+};
 
-// «Tornillo 8 mm» is no price; «12 u.» may be how many a pack brings.
-const isNumberFor = (text: string, isMoney: boolean): boolean =>
-  isMoney ? isAmount(text) : /^\d/.test(text);
+// The cells of its row that may be it, from 0.
+export const columnsOfCause = (settling: Settling, cause: Cause, { code }: CauseCase): number[] => {
+  const [datum, product] = [pointedAt(cause), settling.products.get(code ?? "")];
+  return datum && product ? columnsFor(settling, product, datum) : [];
+};
 
 const cellOption = (title: string | null, { column, text }: SeenCell, isMoney: boolean): Option => ({
   option: {
@@ -37,13 +42,13 @@ const cellOption = (title: string | null, { column, text }: SeenCell, isMoney: b
 });
 
 // The cells of its row with one number: as they are seen, with their title.
-const cellOptions: OptionsOf = (settling, cause, { tab, row, code }) => {
-  if (row === null) return [];
-  const isMoney = isMoneyDatum(cause);
-  const cells = settling.seen.rowAt(tab, row) ?? [];
-  return cells
-    .filter(({ text, isNumber }) => text !== code && (isNumber || isNumberFor(text, isMoney)))
-    .filter(({ column }) => amountAt(settling, { tab, row, column }) !== null)
+const cellOptions: OptionsOf = (settling, cause, shown) => {
+  const { tab } = shown;
+  const row = shown.row as number;
+  const columns = new Set(columnsOfCause(settling, cause, shown));
+  const isMoney = ["price", "offer"].includes(pointedAt(cause) as string);
+  return (settling.seen.rowAt(tab, row) ?? [])
+    .filter(({ column }) => columns.has(column))
     .map((cell) => cellOption(titleOver(settling, { tab, row, column: cell.column }), cell, isMoney));
 };
 
@@ -109,8 +114,21 @@ const jumpOptionsOf: Partial<Record<ProductDatum, OptionsOf>> = {
   ],
 };
 
+const stays = "Queda «sin actualizar» hasta la próxima lista";
+
+// Two amounts to choose from say nothing of which one is right; from what to what, they do.
+const jumpedPrice: OptionsOf = (_, __, { beforeE4, nowE4 }) => [
+  said("yes", `Sí, vale ${moneyText(nowE4 as number)}`, { kind: "first" }),
+  {
+    option: {
+      ...{ id: "no", text: `No: que siga con ${moneyText(beforeE4 as number)}`, note: stays, isMoney: false },
+    },
+    choice: { kind: "leave" },
+  },
+];
+
 const jumpOptions: OptionsOf = (settling, cause, shown) =>
-  (jumpOptionsOf[cause.datum as ProductDatum] ?? cellOptions)(settling, cause, shown);
+  (jumpOptionsOf[cause.datum as ProductDatum] ?? jumpedPrice)(settling, cause, shown);
 
 const renamedOptions: OptionsOf = (_, __, { first }) => [
   said("yes", `Sí, antes se llamaba «${first}»`, { kind: "first" }),
@@ -130,7 +148,7 @@ const vatOptions = two(
 );
 
 export const optionsOf: Record<Cause["kind"], OptionsOf> = {
-  ...{ newPrice: cellOptions, odd: cellOptions, unseen: cellOptions, slide: cellOptions },
+  ...{ newPrice: cellOptions, odd: cellOptions, unseen: cellOptions, slide: jumpOptions },
   ...{ newVat: vatOptions, vat: vatOptions, jump: jumpOptions, fault: faultOptions },
   newPack: two(["De cada unidad", { kind: "per", of: "unit" }], ["Del bulto", { kind: "per", of: "pack" }]),
   ...{ difference: differenceOptions, repeated: repeatedOptions },

@@ -72,9 +72,9 @@ describe("against the list in force (RF-LP-20, RF-LP-21)", () => {
     const jumped = listOf(30, (price, at) => (at === 3 ? price * 4 : at === 9 ? price / 4 : price));
     const sheet = readAsking(jumped, { inForce: before });
     expect(sheet.causeKinds).toEqual(["jump", "jump"]);
-    expect(sheet.asked?.variants[0]?.question.changes).toHaveLength(1);
+    expect(sheet.asked?.variants[0]?.question.changes).toEqual([]);
     const price = Number(jumped[4]?.[2]);
-    const answers = ["«Precio»", "leave"];
+    const answers = ["Sí, vale", "No: que siga"];
     const done = talk(jumped, { inForce: before }, answers).sheet;
     expect(done).toMatchObject({ state: "sure", kept: ["A9"] });
     expect(pricesOf(done)["A3"]).toBe(price);
@@ -108,7 +108,7 @@ describe("against the list in force (RF-LP-20, RF-LP-21)", () => {
     const inForce = inForceOfProducts(readAsking(two(1, 1.3), asking).products);
     const swapped = readAsking(two(1.3, 1), { ...asking, inForce });
     expect(swapped.causeKinds[0]).toBe("slide");
-    const { sheet } = talk(two(1.3, 1), { ...asking, inForce }, ["«Sugerido»"]);
+    const { sheet } = talk(two(1.3, 1), { ...asking, inForce }, ["cell Sugerido", "cell Sugerido"]);
     expect(sheet.causeKinds).not.toContain("slide");
     expect(pricesOf(sheet)["A0"]).toBe(100);
   });

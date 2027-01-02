@@ -1,6 +1,8 @@
 // POST /api/lists/vat (RF-LP-06): «¿Incluye IVA?» of the list in force was answered wrong: its products, its sheet, its import and the
 // answer of its format take the right one, as if it had been imported so; Actividad keeps what was before and after.
 import type { Context } from "hono";
+import type { Kysely } from "kysely";
+import type { Database } from "@backend/db/schema";
 import type { AppEnv } from "@backend/app/appEnv";
 import { auditSummary } from "@backend/app/audit";
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
@@ -11,8 +13,8 @@ import type { ListsData } from "@shared/lists/types";
 import { listsData } from "./listsData";
 import { saveVatAnswer } from "./saveVatAnswer";
 
-const sheetInForce = async (c: Context<AppEnv>, sheetId: string) => {
-  const sheet = await c.var.db
+const sheetInForce = async (db: Kysely<Database>, sheetId: string) => {
+  const sheet = await db
     .selectFrom("supplier_sheet")
     .innerJoin("supplier", "supplier.id", "supplier_sheet.supplier_id")
     .select(["supplier.id", "supplier.name", "parser_id", "is_with_vat"])
@@ -31,6 +33,8 @@ const write = (
   { sheetId, isWithVat }: ChangeListVat,
 ): Promise<number> =>
   c.var.db.transaction().execute(async (trx) => {
+    // Another list may have taken its place meanwhile.
+    await sheetInForce(trx, sheetId);
     const is_with_vat = isWithVat ? (1 as const) : (0 as const);
     const rows = await trx
       .updateTable("product")
@@ -66,7 +70,7 @@ const write = (
 
 export const changeListVat = async (c: Context<AppEnv>, sent: ChangeListVat): Promise<ListsData> => {
   const { db, clock } = c.var;
-  const sheet = await sheetInForce(c, sent.sheetId);
+  const sheet = await sheetInForce(db, sent.sheetId);
   auditSummary({ targets: [{ kind: "supplier", id: sheet.id, name: null }] });
   if (sheet.is_with_vat !== (sent.isWithVat ? 1 : 0))
     events.sendAll("catalogChanged", { version: await write(c, sheet, sent) });

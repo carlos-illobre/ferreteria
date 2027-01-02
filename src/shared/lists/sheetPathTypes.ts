@@ -80,6 +80,8 @@ export interface SheetPiece {
   // The row it is about, and the columns in doubt (places in columns).
   onRow: number | null;
   marked: number[];
+  // The ones of its row that may be the answer (places in columns): only those can be pointed at.
+  pointable: number[];
 }
 
 export interface QuestionOption {

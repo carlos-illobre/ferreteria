@@ -6,6 +6,7 @@ import type { ProductDatum } from "../parsedList";
 import { columnKey } from "../recipe/tableColumns";
 import type { RecipeReading } from "../recipe/runRecipe";
 import type { SeenBook } from "../seen/seenBook";
+import type { LooseText } from "./looseTexts";
 import type { Cause, CauseCase, Product, Ruling } from "./causeTypes";
 import type { InForce, InForceProduct } from "./inForce";
 
@@ -18,6 +19,9 @@ export interface Settling {
   others: Record<string, InForce>;
   before: Map<string, InForceProduct>;
   rulings: Ruling[];
+  loose: LooseText[];
+  // The day the list says: in its name or, without one, in its texts.
+  listDay: string | null;
   // By code, as the list has it.
   products: Map<string, Product>;
   kept: Set<string>;

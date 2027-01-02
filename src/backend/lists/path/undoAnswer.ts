@@ -7,7 +7,7 @@ import { ApiError } from "@modules/request-guard/server/apiError";
 import type { SheetPath, UndoAnswer } from "@shared/lists/sheetPathTypes";
 import { endStep } from "./movePath";
 import { readPath } from "./pathStore";
-import { sheetLock } from "./sheetLock";
+import { sheetLock } from "@backend/app/sheetLock";
 import { lastOf, shownPath } from "./shownPath";
 
 export const undoAnswer = (c: Context<AppEnv>, { sheetId, answerId }: UndoAnswer): Promise<SheetPath> =>

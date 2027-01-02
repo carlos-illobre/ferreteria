@@ -26,24 +26,20 @@ describe("another datum that can not be read (RF-LP-21)", () => {
     const offer = ["A1", "Martillo", 100, 21, 12, "consultar", "m"];
     expect(asked(offer)?.ask).toBe("¿Cuál es el precio de oferta de este producto según la planilla?");
     expect(settled(offer, "No tiene").offerPriceE4).toBeNull();
-    expect(settled(offer, "Bulto").offerPriceE4).toBe(120_000);
+    expect(settled(offer, "Precio").offerPriceE4).toBe(1_000_000);
     const unit = ["A1", "Martillo", 100, 21, 12, 80, "ciento"];
     expect(asked(unit)?.ask).toBe("El precio de este producto, ¿es de una sola unidad?");
     expect(settled(unit, "Sí, de una sola").listPriceE4).toBe(1_000_000);
     expect(talk(sheet(unit), { fields, inForce }, ["varias"]).sheet.kept).toEqual(["A1"]);
   });
 
-  it("RF-LP-21: a cell that is no such datum is no answer: it asks again", () => {
-    const ruling = rulingFor(
-      readAsking(sheet(["A1", "Martillo", 100, 12, 21, 80, "m"]), { fields, inForce }),
-      "Oferta",
-    );
-    const { asked: again } = readAsking(
-      sheet(["A1", "Martillo", 100, 12, 21, 80, "m"]),
-      { fields, inForce },
-      [ruling],
-    );
-    expect(again?.key).toContain("(resto)");
+  it("RF-LP-21: only what may be that datum is offered, and a cell that is not is no answer: it asks again", () => {
+    const row = sheet(["A1", "Martillo", 100, 12, 21, 80, "m"]);
+    const first = readAsking(row, { fields, inForce });
+    expect(first.asked?.variants[0]?.question.options.map(({ note }) => note)).toEqual(["Columna «Bulto»"]);
+    const wrong = { kind: "cell" as const, title: "Oferta", column: 5 };
+    const ruling = { ...rulingFor(first, "Bulto"), choice: wrong };
+    expect(readAsking(row, { fields, inForce }, [ruling]).asked?.key).toContain("(resto)");
   });
 
   it("RF-LP-21: a VAT written as a part of one", () => {

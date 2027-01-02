@@ -27,7 +27,7 @@ for (const step of ["processing", "supplier", "price", "vat", "importing", "impo
     await shot(page, `sheet-path-${step}`);
   });
 
-for (const id of ["again", "down", "column", "renamed", "recoded", "note", "mark", "noKey", "failed"])
+for (const id of ["again", "jump", "down", "column", "renamed", "recoded", "note", "mark", "noKey", "failed"])
   test(`another sheet: ${id}`, async ({ page }) => {
     await open(page, `/lists/path/${id}`, { ready: "Planilla" });
     await shot(page, `sheet-path-${id}`);

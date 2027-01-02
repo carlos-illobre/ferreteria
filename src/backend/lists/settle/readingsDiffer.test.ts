@@ -35,7 +35,11 @@ describe("two readings that differ (RF-LP-21)", () => {
       solves: 3,
       hasAnotherProduct: true,
     });
-    expect(pricesOf(talk(rows, asking, ["ninguna", "Contado"]).sheet)).toEqual({ A1: 90, A2: 180, A3: 270 });
+    expect(pricesOf(talk(rows, asking, ["ninguna", "Contado", "Contado"]).sheet)).toEqual({
+      A1: 90,
+      A2: 180,
+      A3: 270,
+    });
   });
 
   const withData = ["Código", "Detalle", "Precio", "IVA", "Bulto", "Oferta", "Unidad", "Nota", "Hasta"];
@@ -75,7 +79,7 @@ describe("two readings that differ (RF-LP-21)", () => {
 
   it("RF-LP-21: a difference a person settled is a difference again in the next sheet: nothing of it is remembered", () => {
     const asking = { inForce: before, second };
-    const { sheet, rulings } = talk(rows, asking, ["ninguna", "Contado"]);
+    const { sheet, rulings } = talk(rows, asking, ["ninguna", "Contado", "Contado"]);
     expect(sheet.state).toBe("sure");
     const kept = rulings.filter(isRemembered);
     expect(kept.map(({ kind }) => kind)).toEqual(["columns"]);

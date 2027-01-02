@@ -16,7 +16,7 @@ import { importTimer } from "./path/importTimer";
 import { movePath } from "./path/movePath";
 import { findPath, type StoredPath } from "./path/pathStore";
 import { newWork, type PathRun, type SheetRow, type ShownStep } from "./path/pathTypes";
-import { sheetLock } from "./path/sheetLock";
+import { sheetLock } from "@backend/app/sheetLock";
 import { writerQueue } from "./path/writerQueue";
 import { rememberShipped } from "./recipeStore";
 import { shippedRecipes } from "./shippedRecipes";
@@ -57,7 +57,7 @@ const goOn = async (start: StartContext, sheet: SheetRow): Promise<AwaitingParse
 
 const goOnOrDrop = (start: StartContext, sheet: SheetRow): Promise<AwaitingParser[]> =>
   sheetLock(sheet.id, () => goOn(start, sheet)).catch(async (error: unknown) => {
-    if (error instanceof ApiError) await dropUnreadable(start, sheet.id);
+    if (error instanceof ApiError) await sheetLock(sheet.id, () => dropUnreadable(start, sheet.id));
     else await recordFailure(start, { where: "planilla en espera", error });
     return [];
   });

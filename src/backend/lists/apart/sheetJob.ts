@@ -3,6 +3,7 @@
 import type { SheetViewTab } from "@backend/app/sheetView";
 import type { CellPlace, ParsedList, ProductDatum, ProductPlace } from "../parsedList";
 import { checkReaders } from "../otherReader/checkReaders";
+import { dayInName } from "../dayInName";
 import { readerList } from "../readerList";
 import type { Recipe } from "../recipe/recipeTypes";
 import type { RecipeReading } from "../recipe/runRecipe";
@@ -111,6 +112,7 @@ const settleRead = (job: SheetJob, tabs: SheetViewTab[], { recipe, reading }: Re
   const settled = settleSheet({
     ...{ book: job.book, reading, seen, second, inForce, others, rulings },
     isNewFormat: job.isDraft || !inForce,
+    day: dayInName(job.fileName),
   });
   return answerOf(job, { settled, recipe, supplier, second, reading, seen, rulings });
 };
@@ -126,6 +128,7 @@ const settleByReader = (job: SheetJob, tabs: SheetViewTab[]): SheetOutcome | nul
   const settled = settleSheet({
     ...{ book: job.book, reading, seen, second, inForce, others, rulings: job.rulings },
     isNewFormat: !inForce,
+    day: dayInName(job.fileName),
   });
   return answerOf(job, {
     rulings: job.rulings,

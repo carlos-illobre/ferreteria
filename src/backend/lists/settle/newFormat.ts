@@ -4,6 +4,8 @@
 import type { AmountPlace, ProductPlace } from "../parsedList";
 import { foldCell } from "../recipe/foldText";
 import type { Cause, CauseKind, Choice, Product, Ruling } from "./causeTypes";
+import { columnsFor } from "./amountColumns";
+import { amountAt } from "./cellChoice";
 import { isByPack, misleading } from "./misleading";
 import { caseOf, groupBy, type Settling } from "./settling";
 
@@ -29,12 +31,15 @@ const isOfPlace = ({ sheet, place: own }: Product, { place }: Ruling): boolean =
 // The ones asked about have a price.
 type PricedPlace = ProductPlace & { price: AmountPlace };
 
-const isPriceCell = ({ products }: Settling, ruling: Ruling): boolean => {
+const isPriceCell = (settling: Settling, ruling: Ruling): boolean => {
   const { choice } = ruling;
   if (choice.kind !== "cell") return false;
-  const asked = [...products.values()].filter((one) => isOfPlace(one, ruling));
+  const asked = [...settling.products.values()].filter((one) => isOfPlace(one, ruling));
   const cells = asked.flatMap(({ place }) => (place as PricedPlace).price.cells);
-  return cells.some(({ column }) => column === choice.column);
+  // Two columns with the same amount in that row: either one is right.
+  const amount = (column: number): number | null =>
+    amountAt(settling, { ...(ruling.place as { tab: string; row: number }), column });
+  return cells.some(({ column }) => column === choice.column || amount(column) === amount(choice.column));
 };
 
 const priceFact = ({ choice }: Ruling): string =>
@@ -53,12 +58,27 @@ const saidTwice = (wrong: Ruling[]): string[] => {
 const isLastOf = (wrong: Ruling[], answers: Ruling[]): boolean =>
   wrong.length > 0 && wrong.at(-1) === answers.at(-1);
 
+// Another column has the same amount as its price: whichever is tapped says nothing.
+const hasTwins = (settling: Settling, product: Product): boolean => {
+  const { sheet: tab, place } = product;
+  const own = place?.price?.cells[0];
+  if (!own || !place) return false;
+  const price = amountAt(settling, own);
+  return columnsFor(settling, product, "price").some(
+    (column) => column !== own.column && amountAt(settling, { tab, row: place.row, column }) === price,
+  );
+};
+
 const askPrice = (settling: Settling): string[] => {
   const answers = said(settling, "newPrice");
   const wrong = answers.filter((ruling) => !isPriceCell(settling, ruling));
   const facts = saidTwice(wrong);
   if (facts.length) return facts;
-  const left = misleading(settling).filter((one) => !answers.some((ruling) => isOfPlace(one, ruling)));
+  const open = misleading(settling).filter((one) => !answers.some((ruling) => isOfPlace(one, ruling)));
+  const left = [
+    ...open.filter((one) => !hasTwins(settling, one)),
+    ...open.filter((one) => hasTwins(settling, one)),
+  ];
   const isAgain = isLastOf(wrong, answers);
   const isPriced = left.some(({ place }) => place?.price);
   if (isPriced && (isAgain || answers.length < pricesAsked)) ask(settling, "newPrice", [left, isAgain]);

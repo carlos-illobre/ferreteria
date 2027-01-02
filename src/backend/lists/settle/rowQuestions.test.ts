@@ -36,7 +36,7 @@ describe("a price that can not be read (RF-LP-21)", () => {
       piece: { tab: "Lista", head: 1, onRow: 2, marked: [3] },
       other: { label: "Ninguno de estos" },
     });
-    const { sheet: done } = talk(broken, { ...both, inForce: before }, ["Contado"]);
+    const { sheet: done } = talk(broken, { ...both, inForce: before }, ["Contado", "Contado"]);
     expect(done.state).toBe("sure");
     expect(pricesOf(done)).toEqual({ A1: 90, A2: 200, A3: 300 });
   });
@@ -55,8 +55,8 @@ describe("a price that can not be read (RF-LP-21)", () => {
       ["A2", "Pinza", "consultar", null],
       ["A3", "Sierra", 300, 270],
     ];
-    const { sheet, asks } = talk(two, { ...both, inForce: before }, ["Contado", "leave"]);
-    expect(asks).toEqual([howMuch, howMuch]);
+    const { sheet, asks } = talk(two, { ...both, inForce: before }, ["Contado", "Contado", "leave"]);
+    expect(asks).toEqual([howMuch, howMuch, howMuch]);
     expect(sheet.kept).toEqual(["A2"]);
     expect(pricesOf(sheet)).toEqual({ A1: 90, A3: 300 });
   });
@@ -65,7 +65,7 @@ describe("a price that can not be read (RF-LP-21)", () => {
     const ruling = rulingFor(readAsking(broken, { ...both, inForce: before }), "Contado");
     expect(isRemembered(ruling)).toBe(false);
     const more: Cells = [...broken.slice(0, 2), ["A2", "Pinza", "consultar", 180], ...rows.slice(3)];
-    const sheet = readAsking(more, { ...both, inForce: before }, [ruling]);
+    const sheet = readAsking(more, { ...both, inForce: before }, [ruling, ruling]);
     expect(sheet).toMatchObject({ state: "asks", asked: { rowKeys: [expect.stringContaining("pinza")] } });
     expect(sheet.products.find(({ code }) => code === "A1")?.listPriceE4).toBe(900_000);
   });
@@ -80,7 +80,8 @@ describe("a price that can not be read (RF-LP-21)", () => {
       kept: [],
       unread: [{ row: more.length, reason: expect.stringContaining("quedó afuera") }],
     });
-    const loaded = readAsking(more, { ...both, inForce: before }, [rulingFor(asked, "Contado")]);
+    const twice = [rulingFor(asked, "Contado"), rulingFor(asked, "Contado")];
+    const loaded = readAsking(more, { ...both, inForce: before }, twice);
     expect(loaded).toMatchObject({ state: "sure", unread: [] });
   });
 
@@ -96,7 +97,11 @@ describe("a price that can not be read (RF-LP-21)", () => {
 
   it("RF-LP-21: a column without a title is taken by its place", () => {
     const nameless: Cells = broken.map((row, at) => (at ? row : ["Código", "Detalle", "Precio"]));
-    const talked = talk(nameless, { inForce: before }, ["ninguna", "Columna sin título"]);
+    const talked = talk(nameless, { inForce: before }, [
+      "ninguna",
+      "Columna sin título",
+      "Columna sin título",
+    ]);
     expect(talked.sheet.state).toBe("sure");
     expect(pricesOf(talked.sheet)["A1"]).toBe(90);
   });

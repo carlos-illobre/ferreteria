@@ -29,7 +29,7 @@ describe("«Deshacer» the last answer (RF-LP-21)", { timeout: 60_000 }, () => {
     const { app, path } = await answered();
     expect(path).toMatchObject({
       step: { kind: "importing", seconds: 10 },
-      undo: { text: "$ 900 (Columna sin título)" },
+      undo: { text: "Sí, vale $ 900,00" },
     });
     app.setNow(at(7));
     expect((await pathNow(app, path.sheetId)).step).toEqual({ kind: "importing", seconds: 3 });

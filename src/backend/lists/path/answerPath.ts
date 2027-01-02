@@ -40,9 +40,9 @@ const isItsRow = ({ place }: AskedVariant, { tab, row }: { tab: string; row: num
 const titleOr = (title: string): string | null => (title === "" ? null : title);
 
 const cellChoice = (variant: AskedVariant, cell: Extract<Answer, { kind: "cell" }>): Choice => {
-  const { canPoint, piece } = variant.question;
-  const column = piece?.columns.find(({ at }) => at === cell.column);
-  if (!canPoint || !column || !isItsRow(variant, cell)) throw invalid();
+  const { piece } = variant.question;
+  const column = piece?.pointable.map((place) => piece.columns[place]).find((one) => one?.at === cell.column);
+  if (!column || !isItsRow(variant, cell)) throw invalid();
   return { kind: "cell", title: titleOr(column.title), column: cell.column };
 };
 

@@ -11,7 +11,7 @@ import { keepLast } from "./importWait";
 import { movePath } from "./movePath";
 import { readPath, savePath, type StoredPath } from "./pathStore";
 import { newWork, type PathRun, type ShownStep } from "./pathTypes";
-import { sheetLock } from "./sheetLock";
+import { sheetLock } from "@backend/app/sheetLock";
 import { shownPath } from "./shownPath";
 
 const runOf = (c: Context<AppEnv>, { sheet, work }: StoredPath): PathRun => {

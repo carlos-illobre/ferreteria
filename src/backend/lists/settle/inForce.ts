@@ -27,5 +27,7 @@ export interface InForce {
   fileHash: string | null;
   // A price of this or less is no price (RF-LP-14), in ten-thousandths.
   symbolicE4: number;
+  // What its sheet said outside its products and titles; null: imported before this was kept.
+  looseTexts: string[] | null;
   products: InForceProduct[];
 }

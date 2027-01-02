@@ -20,7 +20,7 @@ const sheet: SheetToWrite = {
     bytes: csvOf(rows),
     kind: "csv",
     fileName: "lista.csv",
-    sample: { text: "la planilla", tabs: ["Sheet1"] },
+    sample: { text: "la planilla", tabs: ["Sheet1"], titles: [] },
   },
   ...{ told: [], fault: null },
 };

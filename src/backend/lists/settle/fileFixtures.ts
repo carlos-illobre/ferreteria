@@ -94,13 +94,14 @@ export const settleFile = (
     },
     second: second && { by: "reader", list: second.list },
     isNewFormat,
+    day: null,
   });
 };
 
-export const inForceOf = ({ products, isWithVat }: SettledSheet): InForce => ({
+export const inForceOf = ({ products, isWithVat, looseTexts }: SettledSheet): InForce => ({
   ...{ importId: "i", uploadedAt: "2026-12-01T12:00:00.000Z" },
   ...{ day: null, importedAt: "2026-12-01T12:00:00.000Z", isWithVat: isWithVat ?? false },
-  ...{ fileHash: null, symbolicE4: 10_000 },
+  ...{ fileHash: null, symbolicE4: 10_000, looseTexts },
   products: products.map((product) => ({
     ...{ code: product.code, name: product.name, brand: product.brand, priceE4: product.listPriceE4 },
     ...{ barcodes: product.barcodes },

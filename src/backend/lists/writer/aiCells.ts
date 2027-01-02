@@ -3,10 +3,11 @@
 import type { SheetCell } from "@backend/app/readBook";
 import type { SampleInventor } from "@backend/app/sampleInventor";
 import { sampleText } from "@backend/app/sampleText";
+import { dataText, shapeOf, withoutNames, type ColumnUse } from "./aiColumns";
 import { cellText } from "../cellText";
 import { isFilled } from "../recipe/cleanCell";
 import { foldCell } from "../recipe/foldText";
-import { isAmount, looksLikeTitles } from "../recipe/looksPriced";
+import { isAmount } from "../recipe/looksPriced";
 
 type Row = SheetCell[];
 
@@ -36,32 +37,30 @@ export type RowPlace = "product" | "loose";
 
 const cleanText = (text: string, place: RowPlace, inventor: SampleInventor): string => {
   if (isAmount(text) && text.replace(/\D/g, "").length < mostDigits) return text;
-  return place === "product" || sampleText.isListNote(text)
-    ? sampleText.kept(text, inventor)
+  if (place === "product") return sampleText.kept(text, inventor);
+  return sampleText.isListNote(text)
+    ? withoutNames(sampleText.kept(text, inventor), [])
     : sampleText.invented(text, "note", inventor);
+};
+
+const asUsed: Record<ColumnUse, (text: string) => string> = {
+  names: (text) => text,
+  data: dataText,
+  unused: shapeOf,
 };
 
 export const cleanRow = (
   row: Row,
-  { place, people }: { place: RowPlace; people: Set<number> },
+  { place, uses }: { place: RowPlace; uses: ColumnUse[] },
   inventor: SampleInventor,
 ): Row => {
   const isContact = isContactRow(row);
   return row.map((cell, column) => {
     if (typeof cell !== "string") return isLongNumber(cell) ? Number(inventor.digits(String(cell))) : cell;
-    return isContact || people.has(column)
-      ? sampleText.invented(cell, "contact", inventor)
-      : cleanText(cell, place, inventor);
+    if (isContact) return sampleText.invented(cell, "contact", inventor);
+    const text = cleanText(cell, place, inventor);
+    return place === "product" ? asUsed[uses[column] ?? "names"](text) : text;
   });
-};
-
-const personTitle =
-  /^(?:contacto|vendedor|asesor|atencion|atiende|responsable|telefono|tel|cel|celular|mail|e-?mail|correo|cuit|direccion|domicilio)/;
-
-// The columns about people, by their titles.
-export const peopleColumns = (rows: Row[]): Set<number> => {
-  const titles = rows.find(looksLikeTitles) ?? [];
-  return new Set(titles.flatMap((title, column) => (personTitle.test(foldCell(title)) ? [column] : [])));
 };
 
 const usual =

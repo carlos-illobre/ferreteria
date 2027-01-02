@@ -52,26 +52,34 @@ describe("the questions of the path", reading, () => {
 
   it("RF-LP-21: a cell with a title is found by it; «Ninguno de estos» only where it is offered", async () => {
     const app = await withList();
-    const rows = list().map((row, at) => (at < 1 ? [row[0], "55", "consultar"] : row)) as never as TestRow[];
-    const { sheetId } = pathOf(await app.importSheet([...sheetOf("erpa", rows), ["", "Taladro", 500]]));
+    const rows = list().map((row, at) =>
+      at < 1 ? [row[0], row[1], "consultar", "", "", 95] : row,
+    ) as never as TestRow[];
+    const { sheetId } = pathOf(
+      await app.importSheet([
+        ["erpa", "Código", "", "", "", "Contado"],
+        ...sheetOf("erpa", rows).slice(1),
+        ["", "Taladro", 500],
+      ]),
+    );
     const answer = async (said: AnswerSheet["answer"]): Promise<Response> =>
       sayAs(app, { sheetId, questionId: (await questionOf(app, sheetId)).id, answer: said });
     expect((await questionOf(app, sheetId)).ask).toBe("¿Estas filas son productos?");
     expect((await answer({ kind: "other", text: "Mitad y mitad" })).status).toBe(400);
     await say(app, sheetId, "títulos o notas");
-    expect((await answer({ kind: "cell", tab: "Sheet1", row: 2, column: 1 })).status).toBe(200);
+    expect((await answer({ kind: "cell", tab: "Sheet1", row: 2, column: 5 })).status).toBe(200);
     const { work } = await app.db
       .selectFrom("sheet_path")
       .select("work")
       .where("sheet_id", "=", sheetId)
       .executeTakeFirstOrThrow();
-    expect(JSON.parse(work).rulings.at(-1).choice).toEqual({ kind: "cell", title: "Código", column: 1 });
+    expect(JSON.parse(work).rulings.at(-1).choice).toEqual({ kind: "cell", title: "Contado", column: 5 });
   });
 
   it("RF-LP-21: another product of the same question; one that is no number is the first", async () => {
     const app = await withList();
     const rows = list().map((row, at) =>
-      at < 3 ? [row[0], row[1], "consultar", 55] : row,
+      at < 3 ? [row[0], row[1], "consultar", "", "", 95 + at] : row,
     ) as never as TestRow[];
     const { sheetId } = pathOf(await app.importSheet(sheetOf("erpa", rows)));
     const nameOf = async (product: number): Promise<unknown> => (await pathNow(app, sheetId, product)).step;
@@ -86,7 +94,7 @@ describe("the questions of the path", reading, () => {
     expect((await sayAs(app, wrong)).status).toBe(400);
     // Without a title over it, its place.
     const { id: questionId } = await questionOf(app, sheetId);
-    const cell = { kind: "cell" as const, tab: "Sheet1", row: 2, column: 3 };
+    const cell = { kind: "cell" as const, tab: "Sheet1", row: 2, column: 5 };
     expect((await sayAs(app, { sheetId, questionId, answer: cell })).status).toBe(200);
   });
 });

@@ -7,7 +7,7 @@ import { recipeWith } from "../recipe/recipeFixtures";
 import type { Recipe, RecipeFields } from "../recipe/recipeTypes";
 import { sheetJob } from "../apart/sheetJob";
 import type { JobRecipe, ReadSheet, SheetJobInput } from "../apart/jobTypes";
-import type { SheetQuestion } from "@shared/lists/sheetPathTypes";
+import type { SheetPiece, SheetQuestion } from "@shared/lists/sheetPathTypes";
 import type { ProductPlace } from "../parsedList";
 import type { Choice, Product, Ruling } from "./causeTypes";
 import { seenOf } from "../checkSaved";
@@ -50,7 +50,7 @@ const recipeOf = ({ fields = {}, second = fields, recipe = {} }: Asking): JobRec
 export const inForceOfProducts = (products: Product[], more: Partial<InForce> = {}): InForce => ({
   ...{ importId: "i", uploadedAt: "2026-12-01T12:00:00.000Z" },
   ...{ day: null, importedAt: "2026-12-01T12:00:00.000Z", isWithVat: false, fileHash: null },
-  symbolicE4: 10_000,
+  ...{ symbolicE4: 10_000, looseTexts: null },
   products: products.map(({ code, name, brand, sheet, place, ...rest }) => ({
     ...{ code, name, brand, sheet, row: (place as ProductPlace).row, priceE4: rest.listPriceE4 },
     ...{ suggestedE4: rest.supplierPriceE4, vatRateE2: rest.vatRateE2 },
@@ -88,14 +88,23 @@ export const readAsking = (
 
 const textsOf = ({ text, note }: { text: string; note: string | null }): string => `${text} ${note}`;
 
+// «cell Contado»: the cell of that column, pointed at in the sheet.
+const pointed = ({ question: { piece } }: AskedVariant, title: string): Choice => {
+  const place = (piece as SheetPiece).columns.findIndex((column) => column.title === title);
+  expect((piece as SheetPiece).pointable).toContain(place);
+  return { kind: "cell", title, column: place };
+};
+
 // What a person says of the question there is now; «leave» is «Ninguno de estos».
 export const rulingFor = ({ asked }: ReadSheet, said: string): Ruling => {
   const { key, kind, rowKeys, titles, variants } = asked as AskedCause;
   const [variant] = variants as [AskedVariant];
+  const isPointed = said.startsWith("cell ");
   const texts = variant.question.options.map((one) => `${one.id}|${textsOf(one)}`);
   const id = texts.find((text) => text.includes(said))?.split("|")[0];
-  expect([texts, said === "leave" || id !== undefined]).toEqual([texts, true]);
-  const choice: Choice = said === "leave" ? { kind: "leave" } : (variant.choices[String(id)] as Choice);
+  expect([texts, isPointed || said === "leave" || id !== undefined]).toEqual([texts, true]);
+  const option = said === "leave" ? { kind: "leave" as const } : (variant.choices[String(id)] as Choice);
+  const choice: Choice = isPointed ? pointed(variant, said.slice(5)) : option;
   return {
     ...{ key, kind, rowKeys, titles, choice, asked: variant.question.ask, answered: said },
     ...{ userId: null, at: "2026-12-16T15:00:00.000Z", place: variant.place },

@@ -16,7 +16,17 @@ const headOver = ({ reading }: Settling, tab: string, row: number): number | nul
   return heads.length ? Math.max(...heads) : null;
 };
 
-export const pieceOf = (settling: Settling, { tab, row }: CauseCase, marked: number[]): SheetPiece | null => {
+export interface PieceColumns {
+  // As the file counts them, from 0.
+  marked: number[];
+  pointable: number[];
+}
+
+export const pieceOf = (
+  settling: Settling,
+  { tab, row }: CauseCase,
+  { marked, pointable }: PieceColumns,
+): SheetPiece | null => {
   const { seen } = settling;
   const shown = seen.tabs.find(({ name }) => name === tab);
   if (!shown || row === null) return null;
@@ -28,9 +38,12 @@ export const pieceOf = (settling: Settling, { tab, row }: CauseCase, marked: num
     title: titleOver(settling, { tab, row, column: at }) ?? "",
     isNumber: near.some(({ numbers }) => numbers.includes(place)),
   }));
+  const placesOf = (own: number[]): number[] =>
+    columns.flatMap(({ at }, place) => (own.includes(at) ? [place] : []));
   return {
     ...{ tab, columns, head: headOver(settling, tab, row), onRow: row },
     rows: near.map(({ n, cells }) => ({ row: n, cells: columns.map((_, place) => cells[place] ?? "") })),
-    marked: columns.flatMap(({ at }, place) => (marked.includes(at) ? [place] : [])),
+    marked: placesOf(marked),
+    pointable: placesOf(pointable),
   };
 };

@@ -6,7 +6,7 @@ import { ReadingFault } from "@backend/reading/readingFault";
 import { inventedWriter } from "@backend/reading/mocks/inventedWriter";
 import * as samples from "../apart/readApart";
 import { listsApp, postJson, type ListsApp } from "../testLists";
-import { sheetLock } from "./sheetLock";
+import { sheetLock } from "@backend/app/sheetLock";
 import { pathNow, say, sendSheet, unknownRows, until } from "./pathFixtures";
 import { writerQueue } from "./writerQueue";
 

@@ -5,20 +5,24 @@ import type { Cause, CauseCase, CauseKind } from "../settle/causeTypes";
 import { moneyText } from "../settle/datumText";
 import type { Settling } from "../settle/settling";
 import type { AskedCause, AskedVariant } from "./askedCause";
-import { optionsOf } from "./optionsOf";
+import { columnsOfCause, optionsOf, type Option } from "./optionsOf";
 import { pieceOf } from "./pieceOf";
 import { wordsOf } from "./wordsOf";
 
 const mostProducts = 5;
 const mostChanges = 6;
 
+const otherColumn =
+  "Lo que elegiste no es la columna de los precios de esta lista, o queda más lejos del precio de antes. Si es así, elegilo otra vez.";
 const again = "Lo que elegiste antes no es lo que leímos en la planilla. Fijate bien con este otro producto.";
 const unknownNote =
   "Si no sabés, le preguntamos a otra persona que importe listas. Mientras tanto siguen los precios de ahora.";
 
 const comparing = new Set<CauseKind>(["jump", "slide", "down", "vat", "gone"]);
+// Its question says from what to what.
+const isOnePrice = new Set<CauseKind>(["jump", "slide"]);
 const changesOf = ({ kind, cases }: Cause): SheetQuestion["changes"] =>
-  comparing.has(kind)
+  comparing.has(kind) && !(isOnePrice.has(kind) && cases.length === 1)
     ? cases.slice(0, mostChanges).map(({ name, beforeE4, nowE4 }) => ({
         name,
         // They compare with the list in force: it has one.
@@ -33,16 +37,29 @@ const productOf = ({ code, name, row }: CauseCase): SheetQuestion["product"] =>
     ? null
     : { name, note: row === null ? `Código ${code}` : `Código ${code} · fila ${formatThousands(row)}` };
 
+const noticeOf = ({ isAgain, kind }: Cause): string | null => {
+  if (!isAgain) return null;
+  return kind.startsWith("new") ? again : otherColumn;
+};
+
+// The cells its options say or, if they are words, the one its price was read from.
+const markedOf = ({ products }: Settling, { code }: CauseCase, options: Option[]): number[] => {
+  const cells = options.flatMap(({ choice }) => (choice.kind === "cell" ? [choice.column] : []));
+  const own = products.get(code ?? "")?.place?.price?.cells ?? [];
+  return cells.length ? cells : own.map(({ column }) => column);
+};
+
 const variantOf = (settling: Settling, cause: Cause, shown: CauseCase): AskedVariant => {
-  const { ask, hint = null, why, other = null } = wordsOf(cause);
+  const { ask, hint = null, why, other = null } = wordsOf(cause, shown);
   const options = optionsOf[cause.kind](settling, cause, shown);
-  const marked = options.flatMap(({ choice }) => (choice.kind === "cell" ? [choice.column] : []));
+  const pointable = cause.kind === "recoded" ? [] : columnsOfCause(settling, cause, shown);
+  const marked = markedOf(settling, shown, options);
   const question: SheetQuestion = {
     ...{ id: "", turn: null, isBeforeImporting: !cause.kind.startsWith("new"), ask, hint, why },
-    ...{ notice: cause.isAgain ? again : null, solves: cause.cases.length, product: productOf(shown) },
+    ...{ notice: noticeOf(cause), solves: cause.cases.length, product: productOf(shown) },
     ...{ hasAnotherProduct: false, changes: changesOf(cause), options: options.map(({ option }) => option) },
-    ...{ canPoint: marked.length > 0, other, unknownNote, unknownBy: null },
-    piece: pieceOf(settling, shown, marked),
+    ...{ canPoint: pointable.length > 0, other, unknownNote, unknownBy: null },
+    piece: pieceOf(settling, shown, { marked, pointable }),
   };
   const choices = Object.fromEntries(options.map(({ option, choice }) => [option.id, choice]));
   return { question, choices, place: { tab: shown.tab, row: shown.row } };

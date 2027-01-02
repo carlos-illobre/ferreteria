@@ -40,7 +40,7 @@ describe("a format nobody knows (RF-LP-02)", reading, () => {
     await say(app, sheetId, "Sur");
     const price = await questionOf(app, sheetId);
     expect(price).toMatchObject({
-      ...{ ask: "¿Cuánto cuesta este producto según la planilla?", turn: { at: 1, of: 3 }, canPoint: true },
+      ...{ ask: "¿Cuánto cuesta este producto según la planilla?", turn: { at: 1, of: 4 }, canPoint: true },
       options: [
         { note: "Columna «Lista»", isMoney: true },
         { note: "Columna «Gremio»", isMoney: true },

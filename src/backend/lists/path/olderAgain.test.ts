@@ -60,6 +60,18 @@ describe("never over a newer one (RF-LP-20)", { timeout: 60_000 }, () => {
     expect(await priceOf(app)).toBe(102);
   });
 
+  it("RF-LP-20: a later day in its name does not make it newer than one uploaded after it", async () => {
+    const app = await withList();
+    app.setNow(day(17));
+    const { sheetId } = pathOf(
+      await app.importSheet(sheetOf("erpa", odd(1)), { fileName: "ERPA 10-12-2027.csv" }),
+    );
+    app.setNow(day(17, 13));
+    await app.importSheet(sheetOf("erpa", list(2)), { fileName: "ERPA 16-12-2026.csv" });
+    await started(app, day(20));
+    expect((await pathNow(app, sheetId)).step.kind).toBe("older");
+  });
+
   it("RF-LP-20: one that was in force and was replaced is old, though its name says the same day", async () => {
     const app = await withList();
     app.setNow(day(17));

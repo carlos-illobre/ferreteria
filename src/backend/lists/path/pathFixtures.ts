@@ -77,6 +77,9 @@ export const say = async (
 export const sayAll = async (app: ListsApp, sheetId: string, price = "«Gremio»"): Promise<SheetPath> => {
   for (let times = 0; times < 3; times += 1) await say(app, sheetId, price);
   await say(app, sheetId, "sin IVA");
+  // The texts outside its products; not when they are the ones of the list in force.
+  if ((await questionOf(app, sheetId)).ask.includes("estos textos"))
+    await say(app, sheetId, "ya están calculados así");
   // The other column of prices, which nobody reads.
   return say(app, sheetId, "ninguna");
 };

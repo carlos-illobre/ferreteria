@@ -14,6 +14,8 @@ import type { InForce, InForceProduct } from "./inForce";
 import { firstPriceCauses } from "./firstPrices";
 import { nameCauses, recodedCauses, type Recoded } from "./identityCauses";
 import { offerCauses } from "./offerCauses";
+import { listDay } from "../recipe/listDay";
+import { daysIn, looseTexts } from "./looseTexts";
 import { leftCauses } from "./leftCauses";
 import { goneProducts, listCauses } from "./listCauses";
 import { newFormatCauses } from "./newFormat";
@@ -32,6 +34,8 @@ export interface SheetToSettle {
   others: Record<string, InForce>;
   rulings: Ruling[];
   isNewFormat: boolean;
+  // In the name of its file; null: none.
+  day: string | null;
 }
 
 export type SettledState =
@@ -62,6 +66,8 @@ export interface SettledSheet {
   cellCount: number;
   differenceCount: number;
   facts: string[];
+  // What the sheet says outside its products and titles, to know what is new the next month.
+  looseTexts: string[];
   // The first cause, as a question.
   asked: AskedCause | null;
 }
@@ -78,7 +84,7 @@ const settlingOf = ({ book, reading, seen, inForce, others, rulings }: SheetToSe
   const found = [...reading.list.products, ...reading.unread.flatMap(({ product }) => product ?? [])];
   const same = sameCodes(codesOf(before), codesOf(found));
   return {
-    ...{ book, reading, seen, inForce, others, rulings, causes: [] },
+    ...{ book, reading, seen, inForce, others, rulings, causes: [], loose: [], listDay: null },
     before: new Map(before.map((one) => [same(one.code), { ...one, code: same(one.code) }])),
     ...{
       products: new Map(),
@@ -90,6 +96,13 @@ const settlingOf = ({ book, reading, seen, inForce, others, rulings }: SheetToSe
     },
   };
 };
+
+// The last day its texts say, if they say any.
+const dayOf = ({ loose }: Settling): string | null =>
+  daysIn(loose)
+    .flatMap((text) => listDay(text) ?? [])
+    .sort()
+    .at(-1) ?? null;
 
 const askingOf = (causes: Cause[]): SettledState => {
   const isLost = causes.some(({ kind }) => kind === "lost");
@@ -139,6 +152,8 @@ export const settleSheet = (sheet: SheetToSettle): SettledSheet => {
   const { list } = sheet.reading;
   const second = secondOf(sheet);
   const said = [list.isWithVat, ...(second ? [second.list.isWithVat] : [])];
+  settling.loose = looseTexts(settling);
+  settling.listDay = sheet.day ?? dayOf(settling);
   enterProducts(settling);
   const recoded = recodedCauses(settling);
   const asked = sheet.isNewFormat ? newFormatCauses(settling, said) : { facts: [], isWithVat: null };
@@ -150,6 +165,6 @@ export const settleSheet = (sheet: SheetToSettle): SettledSheet => {
     ...{ causes: settling.causes, products: [...settling.products.values()], kept: [...settling.kept] },
     ...{ recoded, leftOut: settling.leftOut, gone: goneProducts(settling) },
     isWithVat: [asked.isWithVat, vatSaid(settling), list.isWithVat].find((one) => one !== null) ?? null,
-    ...{ cellCount, differenceCount },
+    ...{ cellCount, differenceCount, looseTexts: settling.loose.map(({ text }) => text) },
   };
 };

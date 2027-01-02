@@ -5,11 +5,14 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { deleteFile } from "@backend/app/deleteFile";
 import { discardSheet } from "@backend/app/discardSheet";
 import type { ListsData } from "@shared/lists/types";
+import { sheetLock } from "@backend/app/sheetLock";
 import { listsData } from "./listsData";
 
-export const discardWaiting = async (c: Context<AppEnv>, sheetId: string): Promise<ListsData> => {
-  const { db, filesDir, clock } = c.var;
-  const file = await db.transaction().execute((trx) => discardSheet(trx, sheetId));
-  if (file !== null) await deleteFile(filesDir, file);
-  return listsData(db, clock());
-};
+export const discardWaiting = (c: Context<AppEnv>, sheetId: string): Promise<ListsData> =>
+  // Late, when it is imported by then: 409 (discardSheet).
+  sheetLock(sheetId, async () => {
+    const { db, filesDir, clock } = c.var;
+    const file = await db.transaction().execute((trx) => discardSheet(trx, sheetId));
+    if (file !== null) await deleteFile(filesDir, file);
+    return listsData(db, clock());
+  });

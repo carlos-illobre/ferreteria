@@ -6,7 +6,7 @@ import { looksPriced } from "../recipe/looksPriced";
 import { foldCell } from "../recipe/foldText";
 import type { LeftRow } from "../recipe/rowsLeft";
 import type { Cause, CauseCase, CauseKind, Product, Ruling } from "./causeTypes";
-import { noteRows } from "./termCauses";
+import { newTexts } from "./looseTexts";
 import { groupBy, rowKeyOf, type Settling } from "./settling";
 
 const has = (ruling: Ruling, kind: CauseKind): boolean =>
@@ -65,7 +65,7 @@ const reasons = {
   titles: "Hay otro encabezado en medio de la lista: lo que sigue puede tener otras columnas.",
   rows: "Hay filas con algo parecido a un código o a un precio que no se leyeron.",
   currency: "La planilla habla de otra moneda.",
-  note: "Una nota de la planilla puede cambiar los precios.",
+  note: "No estaban en la lista anterior, o es la primera, y podrían cambiar los precios.",
 };
 
 const rowCauses = (settling: Settling, kind: keyof typeof reasons, rows: CauseCase[]): void => {
@@ -93,16 +93,16 @@ const everyProduct = ({ reading: { list, unread } }: Settling): Product[] => [
   ...unread.flatMap(({ product }) => product ?? []),
 ];
 
+// One question for all of them, with their texts: those same ones are not asked again.
 const noteCauses = (settling: Settling): void => {
-  // A row with a product's code is about that product, in any tab: its offer, its last change.
-  const codes = new Set(everyProduct(settling).map(({ code }) => foldCell(code)));
-  const rows = noteRows(settling, codes).map(({ text, ...row }) => rowCase(settling, row, text));
   const unneeded = knownTitles(settling, "sheet");
-  rowCauses(
-    settling,
-    "note",
-    rows.filter(({ tab }) => !unneeded.has(columnKey(tab))),
-  );
+  const texts = settling.loose.filter(({ tab }) => !unneeded.has(columnKey(tab)));
+  const { inForce } = settling;
+  const open = newTexts(texts, inForce ? inForce.looseTexts : [], knownTitles(settling, "note"));
+  askWhole(settling, {
+    ...{ kind: "note", reason: reasons.note, titles: open.map(({ text }) => text) },
+    cases: open.map(({ tab, row, text }) => rowCase(settling, { sheet: tab, row }, text)),
+  });
 };
 
 // Over the products, in a title or as a product's own mark; a product may be called «Dólar». A rate the recipe reads is known.

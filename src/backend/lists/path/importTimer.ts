@@ -2,6 +2,9 @@
 // restart. Each one is read again from its file: what changed meanwhile asks, and nothing is left half way.
 import type { StartContext } from "@backend/app/featureModules";
 import type { Clock } from "@backend/app/clock";
+import { accessSetup } from "@backend/app/access";
+import { permissionsOf } from "@modules/access/server/permissionsOf";
+import { canAny } from "@modules/access/shared/can";
 import { recordFailure } from "@backend/app/recordFailure";
 import { auditLateImport } from "../auditImport";
 import { endStep, movePath } from "./movePath";
@@ -9,7 +12,7 @@ import { findPath, savePath, type StoredPath } from "./pathStore";
 import type { LastSaid, PathRun, ShownStep } from "./pathTypes";
 import { resultOf } from "./resultOf";
 import { queuedSheets } from "./queuedSheets";
-import { sheetLock } from "./sheetLock";
+import { sheetLock } from "@backend/app/sheetLock";
 
 const broken: ShownStep = {
   ...{ kind: "failed", why: "No se pudo importar la planilla." },
@@ -19,6 +22,12 @@ const broken: ShownStep = {
 const importNow = async (start: StartContext, { sheet, work }: StoredPath): Promise<void> => {
   const { userId } = work.last as LastSaid;
   const run: PathRun = { ...start, sheet, work, userId };
+  const permissions = await permissionsOf(start.db, userId, accessSetup);
+  // Taken away meanwhile: what was asked waits for somebody else, as if it had not been answered.
+  if (!canAny(permissions, ["lists.import"])) {
+    const { before, shown } = work.last as LastSaid;
+    return endStep({ ...run, work: before }, shown);
+  }
   try {
     const { kind } = await movePath(run);
     if (kind === "imported") await auditLateImport(run, userId);

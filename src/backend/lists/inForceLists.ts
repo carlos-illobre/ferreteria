@@ -2,6 +2,7 @@
 import type { Kysely } from "kysely";
 import { readParams } from "@backend/app/readParams";
 import type { Database } from "@backend/db/schema";
+import type { CheckedSheet } from "./replaceSheet";
 import { dayInName } from "./dayInName";
 import type { InForce, InForceProduct } from "./settle/inForce";
 
@@ -19,7 +20,7 @@ const lastImports = async (db: Kysely<Database>) => {
     )
     .select(["supplier.id", "supplier.name", "list_import.id as import_id", "list_import.file_name"])
     .select(["list_import.imported_at", "list_import.is_with_vat", "list_import.file_hash", "list_day"])
-    .select("sheet.uploaded_at")
+    .select(["sheet.uploaded_at", "sheet.checked"])
     .orderBy("list_import.imported_at")
     .orderBy("list_import.id")
     .execute();
@@ -35,6 +36,9 @@ const barcodesOf = async (db: Kysely<Database>): Promise<Map<string, string[]>> 
     found.set(product_id, [...(found.get(product_id) ?? []), code]);
   return found;
 };
+
+const textsOf = (checked: string | null): string[] | null =>
+  checked === null ? null : ((JSON.parse(checked) as Partial<CheckedSheet>).looseTexts ?? null);
 
 const listedProducts = async (db: Kysely<Database>): Promise<Listed[]> => {
   const rows = await db
@@ -72,6 +76,7 @@ export const inForceLists = async (db: Kysely<Database>): Promise<Record<string,
         ...{ importId: last.import_id, uploadedAt: last.uploaded_at ?? last.imported_at },
         ...{ day: last.list_day ?? dayInName(last.file_name), importedAt: last.imported_at },
         ...{ isWithVat: last.is_with_vat === 1, fileHash: last.file_hash, symbolicE4: symbolic },
+        looseTexts: textsOf(last.checked),
         products: products.filter(({ supplierId }) => supplierId === id).map(({ product }) => product),
       },
     ]),

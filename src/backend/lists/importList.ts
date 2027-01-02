@@ -107,7 +107,12 @@ const checkedOf = ({ read }: Importing, cellCount: number): CheckedSheet => {
   const names = new Map(read.gone.map(({ code, name }) => [code, name]));
   return {
     ...{ cellCount, secondBy: read.secondBy, differenceCount: read.differenceCount },
-    ...{ unread: read.unread, kept: read.kept, gone: [...names].map(([code, name]) => ({ code, name })) },
+    ...{
+      unread: read.unread,
+      kept: read.kept,
+      looseTexts: read.looseTexts,
+      gone: [...names].map(([code, name]) => ({ code, name })),
+    },
   };
 };
 

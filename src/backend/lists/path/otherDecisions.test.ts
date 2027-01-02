@@ -108,17 +108,23 @@ describe("a product nobody can tell the price of (RF-LP-21)", reading, () => {
   it("RF-LP-21: a cell pointed at is taken as it is; one of another row, or that is not there, is no answer", async () => {
     const app = await withList();
     const rows = list().map((row, at) =>
-      at === 3 ? [row[0], row[1], "consultar", 55] : row,
+      at === 3 ? [row[0], row[1], "consultar", "", "", 55] : row,
     ) as never as TestRow[];
     const { sheetId } = pathOf(await app.importSheet(sheetOf("erpa", rows)));
     const { id: questionId } = await questionOf(app, sheetId);
-    const cell = { kind: "cell" as const, tab: "Sheet1", row: 5, column: 3 };
+    const cell = { kind: "cell" as const, tab: "Sheet1", row: 5, column: 5 };
     for (const wrong of [
       { ...cell, row: 6 },
       { ...cell, column: 9 },
       { ...cell, tab: "Otra" },
+      // Its code.
+      { ...cell, column: 0 },
     ])
       expect((await sayAs(app, { sheetId, questionId, answer: wrong })).status).toBe(400);
+    // Of a column that is not the one of the prices, it is asked again.
+    expect((await say(app, sheetId, cell)).step).toMatchObject({
+      question: { notice: expect.stringContaining("no es la columna") },
+    });
     expect((await say(app, sheetId, cell)).step.kind).toBe("imported");
     expect((await priceOf(app, "L3")).list_price_e4).toBe(550_000);
   });

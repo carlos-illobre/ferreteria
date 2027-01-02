@@ -44,7 +44,7 @@ export const PieceCells = (props: PathPieceProps): JSX.Element => {
         );
         return (
           <li key={place} class={looks.filter(Boolean).join(" ")}>
-            {canPoint ? (
+            {canPoint && piece.pointable.includes(place) ? (
               <button
                 type="button"
                 aria-pressed={pointed.value === place}

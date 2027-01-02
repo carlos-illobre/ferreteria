@@ -6,7 +6,8 @@ import { sampleInventor, type SampleInventor } from "@backend/app/sampleInventor
 import { cellText } from "../cellText";
 import { isFilled } from "../recipe/cleanCell";
 import { isAmount, looksLikeTitles } from "../recipe/looksPriced";
-import { cleanRow, isProductRow, peopleColumns } from "./aiCells";
+import { columnUses } from "./aiColumns";
+import { cleanRow, isProductRow } from "./aiCells";
 import { plainFileName, tabNames } from "./tabNames";
 
 type Row = SheetCell[];
@@ -52,21 +53,30 @@ const written = (cell: SheetCell): string | number | null =>
 // The last row with something like a product: under it there are notes and contacts.
 const lastOf = ({ rows }: Tab): number => rows.findLastIndex(isProductRow);
 
+// Its titles, or a group of its products: neither is a cell of a column.
+const isTable = (cells: Row): boolean => !looksLikeTitles(cells) && cells.filter(isFilled).length > 1;
+
 const tabText = (tab: Tab, alias: string, inventor: SampleInventor): string => {
   const [head, last, from] = [headOf(tab), lastOf(tab), tab.start?.row ?? 0];
-  const people = peopleColumns(tab.rows);
+  const uses = columnUses(tab.rows, tab.rows.filter(isProductRow));
   const lines = chosenRows(tab).map((at) => {
+    const cells = tab.rows[at] as Row;
     const place = at < head || (last >= 0 && at > last) ? "loose" : "product";
-    const row = cleanRow(tab.rows[at] as Row, { place, people }, inventor);
+    const row = cleanRow(cells, { place, uses: isTable(cells) ? uses : [] }, inventor);
     return `${at + 1 + from} ${JSON.stringify(row.map(written))}`;
   });
   return [`## Hoja «${alias}» (${tab.rows.length} filas)`, ...lines].join("\n");
 };
 
+const titlesOf = ({ rows }: Tab): string[] =>
+  (rows.find(looksLikeTitles) ?? []).filter(isFilled).map(cellText);
+
 export interface WriterSample {
   text: string;
   // The names of all its tabs: they stay here (tabNames).
   tabs: string[];
+  // The titles of its tables: their words are nobody's name.
+  titles: string[];
 }
 
 export const writerSample = (book: SheetBook, fileName: string): WriterSample => {
@@ -76,5 +86,9 @@ export const writerSample = (book: SheetBook, fileName: string): WriterSample =>
   const tabs = book.filter(({ rows }) => rows.some((row) => row.some(isFilled)));
   const share = Math.floor(mostLetters / Math.max(1, tabs.length));
   const texts = tabs.map((tab) => tabText(tab, aliasOf(tab.name), inventor).slice(0, share));
-  return { text: [`Archivo: «${plainFileName(fileName)}»`, ...texts].join("\n\n"), tabs: names };
+  return {
+    text: [`Archivo: «${plainFileName(fileName)}»`, ...texts].join("\n\n"),
+    tabs: names,
+    titles: tabs.flatMap(titlesOf),
+  };
 };

@@ -75,7 +75,7 @@ export const PieceTable = ({ piece, canPoint }: PathPieceProps): JSX.Element => 
               <Cell
                 key={column.at}
                 {...{ piece, place, cell: cells[place] ?? "" }}
-                canTouch={canPoint && row === piece.onRow}
+                canTouch={canPoint && row === piece.onRow && piece.pointable.includes(place)}
               />
             ))}
           </tr>

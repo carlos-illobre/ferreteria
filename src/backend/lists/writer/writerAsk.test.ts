@@ -72,6 +72,35 @@ describe("what the AI gets (RNF-22)", () => {
     expect(text).toContain("Archivo: «Lista … … ….xlsx»");
   });
 
+  it("RNF-22: only the columns a recipe reads go as they are; of any other, its title and how its cells look", () => {
+    const other: SheetBook = [
+      {
+        name: "Lista",
+        rows: [
+          ["Código", "Detalle", "Precio", "Viajante", "IVA"],
+          ...Array.from({ length: 20 }, (_, at) => [
+            ...[`A${at}`, `Tornillo ${at} mm`, at === 9 ? "consultar a Dalmacio Ibarra" : 100 + at],
+            ...["Ruperta Maidana", "21%"],
+          ]),
+        ],
+      },
+    ];
+    const answered = "Gumersinda Rojas dice que la de Precio, no la de Bermúdez";
+    const told = [{ asked: "¿Cuál?", userId: null, at: "", answered }];
+    const text = ask({ sample: writerSample(other, "lista.xlsx"), told });
+    for (const name of ["Ruperta", "Maidana", "Dalmacio", "Ibarra", "Gumersinda", "Rojas", "Bermúdez"])
+      expect(text).not.toContain(name);
+    for (const kept of [
+      "Viajante",
+      "Xxxxxxx Xxxxxxx",
+      "consultar a",
+      "Tornillo 3 mm",
+      "21%",
+      "dice que la de Precio",
+    ])
+      expect(text).toContain(kept);
+  });
+
   it("RNF-22: of what failed: the rows left and the reasons go as clean as the sheet", () => {
     const row = { sheet: "Mariela Quintana", row: 3 };
     const text = ask({

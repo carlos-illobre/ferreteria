@@ -11,6 +11,8 @@ export interface Doubt extends Pick<Cause, "key" | "kind" | "reason"> {
   products: Product[];
   // The same product as the other reading has it, or its other row.
   other?: Map<string, Product>;
+  // What was said does not fit: it is asked once more.
+  isAgain?: true;
   shown?: (product: Product) => Pick<CauseCase, "first" | "second">;
 }
 
@@ -72,16 +74,53 @@ const answered = (
   return said[choice.kind] ?? product;
 };
 
-const ask = (settling: Settling, { products, shown, ...doubt }: Doubt): void => {
+const isSame = (one: Choice, other: Choice): boolean => JSON.stringify(one) === JSON.stringify(other);
+
+// Said twice, one after the other, it is so.
+const isInsisted = ({ rulings }: Settling, { key, choice }: Ruling): boolean => {
+  const [last, before] = rulings.filter((one) => one.key === key).reverse();
+  return !!last && !!before && isSame(last.choice, choice) && isSame(before.choice, choice);
+};
+
+const farOf = (priceE4: number, beforeE4: number): number => Math.abs(Math.log(priceE4 / beforeE4));
+
+// A cell of a column no reading took the price from, or a price farther from the one of before than what raised the question: a finger may
+// have slipped. The same amount is no doubt.
+const isOdd = (
+  settling: Settling,
+  { other }: Doubt,
+  [choice, product, said]: [Choice, Product, Said],
+): boolean => {
+  if (choice.kind !== "cell" || said === null || said === "leave") return false;
+  const [nowE4, readE4] = [said.listPriceE4, product.listPriceE4];
+  if (nowE4 === readE4) return false;
+  const beforeE4 = settling.before.get(product.code)?.priceE4 ?? 0;
+  const own = [product, other?.get(product.code)].flatMap((one) => one?.place?.price?.cells ?? []);
+  const isFarther = beforeE4 > 0 && readE4 > 0 && farOf(nowE4, beforeE4) > farOf(readE4, beforeE4);
+  return isFarther || !own.some(({ column }) => column === choice.column);
+};
+
+const ask = (settling: Settling, { products, shown, isAgain, ...doubt }: Doubt): void => {
   for (const { code } of products) settling.waiting.add(code);
   const cases = products.map((product) => ({ ...caseOf(settling, product), ...shown?.(product) }));
   const { key, kind, reason, datum } = doubt;
-  settling.causes.push({ key, kind, reason, datum, cases, titles: [] });
+  const cause = { key, kind, reason, datum, cases, titles: [] };
+  settling.causes.push(isAgain ? { ...cause, isAgain } : cause);
 };
 
 // It is for the rows that person saw and no other: the ones it does not reach are another question.
 const answer = (settling: Settling, doubt: Doubt, ruling: Ruling): void => {
   const seen = new Set(ruling.rowKeys);
+  const isSlip = (product: Product): boolean =>
+    seen.has(caseOf(settling, product).rowKey) &&
+    isOdd(settling, doubt, [ruling.choice, product, answered(settling, doubt, [ruling.choice, product])]);
+  const slips = doubt.datum === "price" && !isInsisted(settling, ruling) ? doubt.products.filter(isSlip) : [];
+  if (slips.length) {
+    // With another product first, if there is one.
+    const [first, ...others] = slips as [Product, ...Product[]];
+    const rest = doubt.products.filter((product) => !slips.includes(product));
+    return ask(settling, { ...doubt, isAgain: true, products: [...others, first, ...rest] });
+  }
   const rest = doubt.products.filter((product) => {
     if (!seen.has(caseOf(settling, product).rowKey)) return true;
     const said = answered(settling, doubt, [ruling.choice, product]);

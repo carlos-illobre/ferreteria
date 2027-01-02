@@ -82,3 +82,23 @@ it("RF-LP-16: the row of the offer says another product; no, and it goes without
     ).state,
   ).toBe("sure");
 });
+
+it("RF-LP-16: an offer that had ended when the list came out is asked about", () => {
+  const until = (day: string): Record<string, Cells> => ({
+    Lista: [["Lista del 14/8/2026"], ...listOf(20)],
+    Ofertas: [
+      ["Código", "Producto", "Oferta", "Hasta"],
+      ["A1", "Artículo 1", 190, day],
+    ],
+  });
+  const from = (value: string): object => ({ lookup: "offers", value });
+  const values = { price: "Oferta", name: "Producto", until: "Hasta" };
+  const dated = {
+    fields: { offer: { price: { from: from("price") }, until: from("until") } },
+    recipe: { lookups: { offers: { ...lookup, values } } },
+  } as never as { fields: object };
+  const before = inForceOfProducts(readAsking(until("1/9/2026"), dated).products);
+  expect(readAsking(until("1/9/2026"), { ...dated, inForce: before }).state).toBe("sure");
+  const sheet = readAsking(until("1/8/2026"), { ...dated, inForce: before });
+  expect(sheet.asked?.variants[0]?.question.why).toContain("ya había terminado");
+});

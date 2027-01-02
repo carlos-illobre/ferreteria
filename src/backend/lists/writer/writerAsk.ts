@@ -5,6 +5,7 @@ import { sampleText } from "@backend/app/sampleText";
 import type { ReadSheet } from "../apart/jobTypes";
 import type { Recipe } from "../recipe/recipeTypes";
 import type { Telling } from "../recipeStore";
+import { withoutNames } from "./aiColumns";
 import { cleanReason, cleanRow } from "./aiCells";
 import { tabNames } from "./tabNames";
 import type { WriterSample } from "./writerSample";
@@ -33,7 +34,7 @@ const faultText = (fault: Fault, { tabs }: WriterSample, inventor: SampleInvento
     "Las que no son productos, o no tienen precio de verdad, están bien así:",
     ...unread.slice(0, mostExamples).map((row) => `${rowOf(row)}: ${cleanReason(row.reason, inventor)}`),
     ...left.slice(0, mostExamples).map((row) => {
-      const cells = cleanRow(row.cells, { place: "loose", people: new Set() }, inventor);
+      const cells = cleanRow(row.cells, { place: "loose", uses: [] }, inventor);
       return `${rowOf(row)}, que nadie leyó: ${cells.join(" · ").slice(0, mostRowLetters)}`;
     }),
   ].join("\n");
@@ -43,10 +44,11 @@ const toldText = ({ told, sample }: WriterTells, inventor: SampleInventor): stri
   told.length
     ? [
         "# Lo que ya contestó la gente de la ferretería (vale más que lo que parezca en la planilla)",
-        ...told.map(
-          ({ asked, answered }) =>
-            `- ${sampleText.kept(tabNames(sample.tabs).withAliases(`${asked} → ${answered}`), inventor)}`,
-        ),
+        ...told.map(({ asked, answered }) => {
+          const { withAliases } = tabNames(sample.tabs);
+          const said = withoutNames(withAliases(answered), sample.titles);
+          return `- ${sampleText.kept(`${withAliases(asked)} → ${said}`, inventor)}`;
+        }),
       ]
     : [];
 

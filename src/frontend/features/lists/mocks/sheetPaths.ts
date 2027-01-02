@@ -54,6 +54,8 @@ const pieceWith = (marked: number[]): SheetPiece => ({
   rows: screws,
   onRow: 12,
   marked,
+  // Its prices; not the VAT nor the offer.
+  pointable: [3, 4, 5, 6],
 });
 
 const option = (id: string, text: string, note: string): QuestionOption => ({
@@ -102,6 +104,7 @@ const supplierQuestion = question({
     ],
     onRow: 1,
     marked: [],
+    pointable: [],
   },
 });
 
@@ -187,6 +190,7 @@ const columnQuestion = question({
     ],
     onRow: 8,
     marked: [5],
+    pointable: [3, 4, 5],
   },
 });
 
@@ -262,6 +266,25 @@ const yesOrNo = (yes: string, no: string): QuestionOption[] =>
 const longQuestions = [
   question({
     ...shared,
+    ...{ id: "jump", ask: "El precio pasó de $ 9.337,50 a $ 28.012,50. ¿Está bien?", canPoint: true },
+    ...{ why: "El precio sube mucho más de lo usual.", product, hasAnotherProduct: false },
+    options: [
+      { id: "yes", text: "Sí, vale $ 28.012,50", note: null, isMoney: false },
+      {
+        ...{ id: "no", text: "No: que siga con $ 9.337,50", isMoney: false },
+        note: "Queda «sin actualizar» hasta la próxima lista",
+      },
+    ],
+    piece: {
+      ...pieceWith([4]),
+      rows: screws.map(({ row, cells }) => ({
+        row,
+        cells: row === 12 ? cells.map((cell, at) => (at === 4 ? "28.012,50" : cell)) : cells,
+      })),
+    },
+  }),
+  question({
+    ...shared,
     ...{ id: "renamed", ask: "¿Este código sigue siendo el mismo producto?", other: noOther },
     why: "El nombre no se parece al que tenía en la lista vigente.",
     product: { name: longName, note: "Código AMO-115-850-KIT-2026 · fila 1.533" },
@@ -279,8 +302,9 @@ const longQuestions = [
   }),
   question({
     ...shared,
-    ...{ id: "note", ask: "¿Esta nota cambia los precios de la lista?", product: null },
-    why: "La planilla dice: «A LOS PRECIOS DE ESTA LISTA SE LES DEBE ADICIONAR UN 8 % POR ACTUALIZACIÓN DE COSTOS A PARTIR DEL 15/12. CONSULTAR BONIFICACIONES POR CANTIDAD CON SU VENDEDOR.»",
+    ...{ id: "note", ask: "¿Alguno de estos textos de la planilla cambia lo que pagamos?", product: null },
+    why: "No estaban en la lista anterior, o es la primera, y podrían cambiar los precios.",
+    hint: "«A LOS PRECIOS DE ESTA LISTA SE LES DEBE ADICIONAR UN 8 % POR ACTUALIZACIÓN DE COSTOS A PARTIR DEL 15/12. CONSULTAR BONIFICACIONES POR CANTIDAD CON SU VENDEDOR.», «Línea hogar», «Atendemos de 8 a 17» y 12 más",
     options: yesOrNo("No, o ya están calculados así", "Sí, cambia lo que pagamos"),
   }),
   question({

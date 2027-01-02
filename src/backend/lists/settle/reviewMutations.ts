@@ -16,12 +16,17 @@ import {
 } from "./sheetChanges";
 
 const unknownMarks = ['"U$ "#,##0.00', '"DOL" #,##0.00', "[$UYU] #,##0.00", '#,##0.00" Dls."'];
-const termsInFormat = ['#,##0.00" x 10 u"', '#,##0.00" + IVA"', '"desde "#,##0.00', '#,##0.00" c/100"'];
+const termsInFormat = [
+  '#,##0.00" x 10 u"',
+  '#,##0.00" + IVA"',
+  '"desde "#,##0.00',
+  '"-"#,##0.00',
+  '#,##0.00" c/100"',
+];
 const termsInNotes = [
-  "+10 % desde acá",
-  "Precios por 100 unidades",
-  "Recargo 15% sobre estos precios",
-  "Descuento 20 % aplicado",
+  ...["+10 % desde acá", "Precios por 100 unidades", "Recargo 15% sobre estos precios"],
+  ...["Artículos siguientes: precio por docena", "Estos precios corresponden a la caja cerrada"],
+  ...["LISTA DEROGADA - NO USAR", "Sujetos a confirmación", "Multiplicar por la cotización del día"],
 ];
 
 // Some prices, or all of them, as the format says.

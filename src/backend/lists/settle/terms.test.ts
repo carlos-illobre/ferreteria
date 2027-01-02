@@ -9,11 +9,11 @@ const rows = listOf(20);
 const before = inForceOfProducts(readAsking(rows).products);
 
 describe("beside the price", () => {
-  it.each(["$ 1.234,50", "ARS 12", "(3,00)", "5 c/u", "AR$ 7", "12 pesos", "-3"])(
+  it.each(["$ 1.234,50", "ARS 12", "5 c/u", "AR$ 7", "12 pesos", "$ 1.234,-"])(
     "RF-LP-21: «%s» is in pesos, and of each one",
     (text) => expect(markIn(text)).toBe(""),
   );
-  it.each(["U$ 12", "DOL 5", "UYU 3", "12 Dls.", "7 x 10 u", "3 + IVA", "9 %"])(
+  it.each(["U$ 12", "DOL 5", "UYU 3", "12 Dls.", "7 x 10 u", "3 + IVA", "9 %", "-3", "$ -3,50"])(
     "RF-LP-21: «%s» is asked about",
     (text) => expect(markIn(text)).not.toBe(""),
   );
@@ -55,7 +55,7 @@ describe("a note of the sheet", () => {
 
   it("RF-LP-21: it is asked about, and the same one is not asked again", () => {
     const { sheet, asks, rulings } = talk(noted, { inForce: before }, ["No, o ya están"]);
-    expect(asks).toEqual(["¿Esta nota cambia los precios de la lista?"]);
+    expect(asks).toEqual(["¿Alguno de estos textos de la planilla cambia lo que pagamos?"]);
     expect([sheet.state, rulings.every(isRemembered)]).toEqual(["sure", true]);
     expect(talk(noted, { inForce: before }, ["Sí, cambia"]).sheet.state).toBe("redo");
   });

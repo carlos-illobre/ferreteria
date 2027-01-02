@@ -5,6 +5,7 @@
 import io
 import json
 import math
+import os.path
 import re
 import sys
 
@@ -30,13 +31,14 @@ def keep_limits():
 
 # Python's own codecs are read when they are first needed; nothing else may be opened from here on.
 def keep_inside():
-    own = tuple({sys.prefix, sys.base_prefix, LIBRARIES})
+    own = tuple({os.path.join(os.path.abspath(one), "") for one in (sys.prefix, sys.base_prefix, LIBRARIES)})
     barred = ("socket.", "subprocess.", "os.", "shutil.", "ctypes.", "urllib.", "http.", "ftplib.", "smtplib.")
 
     def watch(event, details):
         if event == "open":
             path, mode = details[0], details[1]
-            is_own = isinstance(path, str) and path.startswith(own)
+            # «<libraries>/../» is outside.
+            is_own = isinstance(path, str) and os.path.abspath(path).startswith(own)
             if not is_own or (isinstance(mode, str) and set(mode) & set("wax+")):
                 raise Failed("outside")
         elif event.startswith(barred) and event not in ("os.listdir", "os.scandir"):

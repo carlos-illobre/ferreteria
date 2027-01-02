@@ -32,6 +32,9 @@ describe("the name of each code (RF-LP-21)", () => {
     ["Martillo bolita", "Pinza universal", false],
     ["Martillo bolita", "", false],
     ["Xi de prueba", "X de pr", false],
+    ["Cable tipo taller", "Cable tipo taller (precio por metro)", false],
+    ["Cable x mts", "Cable por metro", true],
+    ["Clavo punta París", "Clavo punta París x docena", false],
   ])("RF-LP-21: «%s» and «%s»", (one, other, isSame) => expect(isSameName(one, other)).toBe(isSame));
 
   it("RF-LP-21: names that slid against their codes are asked about; no, and each one stays as it was", () => {

@@ -87,6 +87,7 @@ const optionFor = (
     { words: "ya no los vende", ids: ["yes"] },
     { words: "incluyen IVA", ids: [isWithVat ? "yes" : "no"] },
     { words: "de cada unidad", ids: ["yes"] },
+    { words: "Alguno de estos textos", ids: ["yes"] },
     { words: "Cuánto cuesta", ids: [`cell-${priceColumn}`] },
   ];
   const asked = known.filter(({ words }) => ask.includes(words));

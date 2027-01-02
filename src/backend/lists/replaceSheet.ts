@@ -14,7 +14,10 @@ export interface ImportedSheet {
 }
 
 // RF-LP-21 RF-LP-22: how a list was checked and what was left out of it, kept with its sheet.
-export interface CheckedSheet extends Pick<ReadSheet, "secondBy" | "differenceCount" | "unread" | "kept"> {
+export interface CheckedSheet extends Pick<
+  ReadSheet,
+  "secondBy" | "differenceCount" | "unread" | "kept" | "looseTexts"
+> {
   cellCount: number;
   gone: { code: string; name: string }[];
 }
@@ -44,7 +47,7 @@ const storedNames = (files: StoredFile[], kept: Set<string>): string[] =>
 
 const keepNew = async (trx: Transaction<Database>, id: string, facts: SheetFacts): Promise<void> => {
   const { supplierId, parserId, now, vat } = facts;
-  await trx
+  const { numUpdatedRows } = await trx
     .updateTable("supplier_sheet")
     .set({
       ...{ supplier_id: supplierId, state: "current", parser_id: parserId, imported_at: now.toISOString() },
@@ -53,7 +56,9 @@ const keepNew = async (trx: Transaction<Database>, id: string, facts: SheetFacts
       checked: JSON.stringify(facts.checked),
     })
     .where("id", "=", id)
-    .execute();
+    .executeTakeFirst();
+  // Taken out meanwhile: nothing of it is left in force without its sheet.
+  if (!numUpdatedRows) throw new Error("The sheet is not there any more: nothing was imported.");
 };
 
 // Returns the stored names of the files no sheet uses any more.

@@ -12,7 +12,7 @@ import { queuedSheets } from "./queuedSheets";
 import { findPath, savePath } from "./pathStore";
 import type { PathRun, ShownStep } from "./pathTypes";
 import { bytesOf } from "./readSheet";
-import { sheetLock } from "./sheetLock";
+import { sheetLock } from "@backend/app/sheetLock";
 
 const retryMs = 10 * 60_000;
 
