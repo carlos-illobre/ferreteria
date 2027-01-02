@@ -20,4 +20,11 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     .addPrimaryKeyConstraint("backup_drive_file_pk", ["slot", "name"])
     .modifyEnd(strictTable())
     .execute();
+  await db.schema
+    .createTable("backup_drive_noted")
+    .addColumn("slot", "integer", (column) => column.notNull())
+    .addColumn("copy_at", "text", (column) => column.notNull())
+    .addPrimaryKeyConstraint("backup_drive_noted_pk", ["slot", "copy_at"])
+    .modifyEnd(strictTable())
+    .execute();
 };

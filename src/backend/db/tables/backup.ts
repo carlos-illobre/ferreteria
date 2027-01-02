@@ -101,15 +101,17 @@ export interface BackupTables {
     // The last time it took a copy, or already had the last one: what failed before is over (RF-CF-31).
     arrived_at: string | null;
   };
-  // RF-CF-32: the files the copies need in each Drive, by the hash they are named with. Not in a backup: made again from its folder.
+  // RF-CF-32: the files the copies need in each Drive, by the hash they are named with. Not in a backup.
   backup_drive_file: {
     slot: number;
     name: string;
-    // null: a copy needs it and it is still to be sent.
+    // null: a copy needs it and it is not there.
     drive_file_id: string | null;
     size_bytes: number;
-    // The first and the last copy that needed it: while one of that time is kept there, so is the file.
+    // The first and the last noted copy that needed it (copyMinute); both empty: none of them.
     needed_from: string;
     needed_until: string;
   };
+  // RF-CF-32: the copies whose files were noted, by when they started (copyMinute): of any other, nothing is known.
+  backup_drive_noted: { slot: number; copy_at: string };
 }

@@ -4,7 +4,7 @@ import { readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { securityLimits } from "@shared/security/securityLimits";
-import { copyWithFiles, filesWorld, left, photo, sent } from "./copyFilesFixtures";
+import { copiesGone, copyWithFiles, filesWorld, left, photo, sent } from "./copyFilesFixtures";
 import { addSupplier } from "./copyFixtures";
 
 afterEach(() => void vi.restoreAllMocks());
@@ -84,7 +84,7 @@ describe("the files of the copies that are kept", () => {
     await copyWithFiles(bench, "2026-12-16T15:00:00.000Z");
     vi.restoreAllMocks();
     await photo(bench, null);
-    await bench.db.updateTable("backup_run").set({ trashed_at: "2026-12-16T16:00:00.000Z" }).execute();
+    await copiesGone(bench);
     await copyWithFiles(bench, "2026-12-16T17:00:00.000Z");
     expect([sent(bench.drive), (await left(bench))[0]]).toEqual([["a,1"], [0, null]]);
   });

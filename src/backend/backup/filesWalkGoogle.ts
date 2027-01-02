@@ -1,0 +1,38 @@
+// Tests only (RF-CF-32): what goes wrong at the invented Google of the random walk beyond what each Drive does by itself: a list that
+// does not show yet the last file that got there, and a Drive that refuses the copies and takes the files.
+import type { CopyBench } from "./copyFixtures";
+import type { FakeDrive } from "./drive/driveFixtures";
+
+export interface WalkGoogle {
+  // The next list of files is an old one.
+  old: { isNext: boolean };
+  refusing: Set<FakeDrive>;
+}
+
+const withoutLast = async (response: Response): Promise<Response> => {
+  const { files } = (await response.json()) as { files: { name: string }[] };
+  const last = files.findLastIndex(({ name }) => name.endsWith(".webp"));
+  return Response.json({ files: files.filter((_, at) => at !== last) });
+};
+
+const isListOfFiles = async (url: string, response: Response): Promise<boolean> =>
+  url.includes("in+parents") && response.ok && (await response.clone().text()).includes(".webp");
+
+export const walkGoogle = ({ context }: CopyBench): WalkGoogle => {
+  const old = { isNext: false };
+  const refusing = new Set<FakeDrive>();
+  const { fetch } = context.google;
+  const isRefused = (init: RequestInit | undefined): boolean => {
+    const signed = new Headers(init?.headers).get("authorization");
+    const isCopy = String(init?.body).includes(".db.gz");
+    return isCopy && [...refusing].some(({ accessToken }) => signed === `Bearer ${accessToken}`);
+  };
+  context.google.fetch = async (input, init) => {
+    if (isRefused(init)) return Response.json({}, { status: 403 });
+    const response = await fetch(input, init);
+    if (!old.isNext || !(await isListOfFiles(String(input), response))) return response;
+    old.isNext = false;
+    return withoutLast(response);
+  };
+  return { old, refusing };
+};

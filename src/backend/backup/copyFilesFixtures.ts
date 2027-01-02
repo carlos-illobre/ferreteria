@@ -8,6 +8,7 @@ import { seed } from "@backend/db/seed/common";
 import { backupFileKinds, fileKindSettings } from "@shared/backup/backupFileKinds";
 import type { CopyBench } from "./copyFixtures";
 import { startCopy, type StartedCopy } from "./runCopy";
+import { technicalTables } from "./tableKinds";
 import { twoDrives, type TwoDrives } from "./severalDrivesFixtures";
 
 export const product = commonIds.products.tape;
@@ -94,4 +95,18 @@ export const whileSending = async (meanwhile: (bench: TwoDrives) => Promise<unkn
   };
   await copyWithFiles(bench, "2026-12-16T15:00:00.000Z");
   return bench;
+};
+
+// Every copy made so far, taken out by the retention.
+export const copiesGone = async (bench: TwoDrives): Promise<void> => {
+  const trashed_at = "2026-12-16T16:00:00.000Z";
+  await bench.db.updateTable("backup_run").set({ trashed_at }).execute();
+  await bench.db.updateTable("backup_drive_copy").set({ trashed_at }).execute();
+  for (const file of [...bench.copies(), ...bench.secondCopies()]) file.trashed = true;
+};
+
+// What a restore leaves: the copies' tables of this server, empty.
+export const forgetCopies = async ({ db }: CopyBench): Promise<void> => {
+  for (const table of technicalTables.filter((name) => name.startsWith("backup_")))
+    await db.deleteFrom(table as "backup_run").execute();
 };

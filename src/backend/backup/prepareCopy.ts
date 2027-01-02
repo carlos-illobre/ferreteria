@@ -14,13 +14,9 @@ import { CopyFailure } from "./copyFailure";
 import type { CopyRun } from "./copyRun";
 import type { GoodCopy } from "./lastGoodCopy";
 import { roomLack } from "./roomLack";
-import { tableKinds } from "./tableKinds";
+import { tableKinds, technicalTables } from "./tableKinds";
 
 const tables = Object.keys(tableKinds);
-const technicalTables = Object.entries(tableKinds)
-  .filter(([, kind]) => kind === "technical")
-  .map(([table]) => table);
-
 export interface RawSnapshot {
   bytes: number;
   sha256: string;

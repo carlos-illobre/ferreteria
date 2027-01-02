@@ -520,10 +520,13 @@
     - **Qué necesita cada copia lo dice su base** (las columnas que nombran archivos), y su `.json`, qué clases iban: no hace falta otra lista.
     - **Cuándo:** terminada la copia, también si no hubo cambios, hasta `securityLimits.backupFilesMinutes` (30 min); lo que falta sigue con la próxima. Una falla queda
       con su motivo en el renglón del Drive y no cambia cómo salió la copia.
-    - **Cuándo se borra uno:** al hacer cada copia, antes de subir nada, se anota en cada Drive qué archivos necesita (`backup_drive_file`, técnica: desde la primera
-      hasta la última copia que necesitó cada uno, haya subido o no). Va a la papelera cuando no queda en ese Drive ninguna copia de ese tiempo; uno que una copia
-      guardada necesita sube aunque el producto ya no lo tenga. Después de restaurar, los que ya estaban se guardan mientras quede alguna copia de antes.
-    - **Qué hay en cada Drive lo dice su carpeta,** que se lista antes de subir: uno borrado o cambiado a mano se vuelve a subir. Cada Drive tiene su propio tiempo.
+    - **Cuándo se borra uno** (`freeFiles`): solo si se sabe que nadie lo necesita; lo que no se sabe, queda. Al hacer cada copia, antes de subir nada, se anota en cada
+      Drive que esa copia está anotada (`backup_drive_noted`) y qué archivos necesita, de la primera a la última (`backup_drive_file`); las dos son técnicas. Va a la papelera si
+      **todas** las copias que hay en la carpeta de ese Drive están anotadas y ninguna lo necesita, ni la última anotada. Con una sola copia de la que no se sabe (de antes
+      de una restauración o de otro servidor), no se borra nada hasta que esa copia se vaya: después de restaurar puede quedar de más, nunca de menos. Uno que una copia guardada
+      necesita sube aunque el producto ya no lo tenga. Lo prueba una caminata al azar (`filesWalk.test.ts`): copias, fallas, restauraciones, y nunca falta nada.
+    - **Qué hay en cada Drive lo dice su carpeta,** que se lista antes de subir: uno borrado o cambiado a mano se vuelve a subir, uno que la lista
+      todavía no muestra se pregunta por su id, y de uno repetido queda uno. Cada Drive tiene su propio tiempo.
     - **Límite conocido:** si un archivo se borra del servidor antes de haber podido subir, la copia queda sin él; la prueba de restauración lo dice.
     - **Restaurar** trae a `data/files/` los que no están en el servidor, del primer Drive que los tenga, cada uno comprobado por su nombre y solo si al disco le queda su lugar mínimo; uno que no está no frena la
       restauración. La **prueba de restauración** compara la lista de la carpeta con lo que la base nombra, sin bajarlos.

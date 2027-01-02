@@ -77,6 +77,7 @@ const expected: ColumnKinds<BackupTables> = {
     needed_from: "text",
     needed_until: "text",
   },
+  backup_drive_noted: { slot: "integer", copy_at: "text" },
 };
 
 it("ADR-0022 §6: the tables of Copias de seguridad match the database the migrations leave", async () => {

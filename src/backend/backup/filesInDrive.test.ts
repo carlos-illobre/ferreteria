@@ -2,7 +2,7 @@
 import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { copyWithFiles, filesWorld, left, photo, product, sent } from "./copyFilesFixtures";
+import { copiesGone, copyWithFiles, filesWorld, left, photo, product, sent } from "./copyFilesFixtures";
 import type { CopyBench } from "./copyFixtures";
 import type { FakeDrive } from "./drive/driveFixtures";
 import type { TwoDrives } from "./severalDrivesFixtures";
@@ -47,7 +47,7 @@ describe("what a Drive really has", () => {
     const gone = photoId(bench.drive);
     await photo(bench, null);
     await bench.db.updateTable("supplier_sheet").set({ file_hash: null }).execute();
-    await bench.db.updateTable("backup_run").set({ trashed_at: "2026-12-16T16:00:00.000Z" }).execute();
+    await copiesGone(bench);
     const { fetch } = bench.context.google;
     bench.context.google.fetch = (input, init) => {
       if (init?.method === "PATCH" && String(input).includes(gone)) bench.drive.files.delete(gone);
@@ -69,20 +69,11 @@ describe("what a Drive really has", () => {
     expect([...bench.drive.files.values()].filter(({ name }) => name.endsWith("-archivos"))).toHaveLength(1);
   });
 
-  it("ADR-0048 §17: one nobody noted, of before a restore, stays while any copy of before is kept", async () => {
-    const bench = await filesWorld();
-    await copyWithFiles(bench, "2026-12-16T15:00:00.000Z", "manual");
-    await bench.db.deleteFrom("backup_drive_file").execute();
-    await photo(bench, null);
-    await copyWithFiles(bench, "2026-12-16T17:00:00.000Z");
-    expect(sent(bench.drive)).toEqual(["a,1", "foto uno"]);
-  });
-
   it("RF-CF-32: Drive not taking one to the trash is told, and it is tried again", async () => {
     const bench = await filesWorld();
     await copyWithFiles(bench, "2026-12-16T15:00:00.000Z");
     await photo(bench, null);
-    await bench.db.updateTable("backup_run").set({ trashed_at: "2026-12-16T16:00:00.000Z" }).execute();
+    await copiesGone(bench);
     bench.drive.fail(403, { on: photoId(bench.drive) });
     await copyWithFiles(bench, "2026-12-16T17:00:00.000Z");
     expect((await left(bench))[0]).toEqual([0, "driveRefused"]);

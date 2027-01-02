@@ -8,6 +8,7 @@ import { compareAuditEnds } from "./auditEnds";
 import { compareDriveCopies } from "./driveCopies";
 import type { DriveClient } from "./drive/driveClient";
 import { DriveError } from "./drive/driveError";
+import { keepSpace } from "./keepSpace";
 import { reportBackupProblem } from "./reportBackupProblem";
 import { trimCopies } from "./trimCopies";
 
@@ -19,23 +20,6 @@ interface Tidying {
   // The good copy that Drive just took: never taken out.
   lastId: string;
 }
-
-// RF-CF-31: what is left in it, for the screen.
-const keepSpace = async (
-  run: CopyRun,
-  slot: number,
-  { usedBytes, limitBytes }: { usedBytes: number; limitBytes: number | null },
-): Promise<void> => {
-  const seen = {
-    free_bytes: limitBytes === null ? null : Math.max(0, limitBytes - usedBytes),
-    seen_at: run.clock().toISOString(),
-  };
-  await run.db
-    .insertInto("backup_drive_space")
-    .values({ slot, files_pending: null, files_reason: null, ...seen })
-    .onConflict((conflict) => conflict.column("slot").doUpdateSet(seen))
-    .execute();
-};
 
 export const tidyDrive = async (
   run: CopyRun,

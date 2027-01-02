@@ -1,7 +1,8 @@
 // RF-CF-32, ADR-0048 §17: what this server knows of the files each Google Drive has (backup_drive_file), and its folder there, apart
 // from the copies' so that listing those stays quick. Before sending, what is there is what its folder says; after a restore nothing
-// is known, and each file found is kept as long as any copy of before.
+// is known (freeFiles decides what may go).
 import type { Kysely } from "kysely";
+import { groupBy } from "@shared/arrays/groupBy";
 import type { BackupConfig } from "./backupConfig";
 import type { Database } from "@backend/db/schema";
 import type { DriveClient } from "./drive/driveClient";
@@ -57,25 +58,50 @@ const setFile = async (
     .execute();
 };
 
-// One nobody noted: of before a restore, or of a new server. Which copies need it is not known: every one until now.
-const addFound = async ({ db, slot }: FilesFolder, file: DriveFile, now: string): Promise<void> => {
-  const row = { slot, name: file.name, drive_file_id: file.id, size_bytes: file.size };
+// One no noted copy needs: of before a restore, or of a new server.
+const addFound = async ({ db, slot }: FilesFolder, { id, name, size }: DriveFile): Promise<void> => {
+  const row = { slot, name, drive_file_id: id, size_bytes: size };
   await db
     .insertInto("backup_drive_file")
-    .values({ ...row, needed_from: "", needed_until: now })
+    .values({ ...row, needed_from: "", needed_until: "" })
     .execute();
 };
 
-// What its folder really has, each time: one somebody deleted or changed there is sent again. Answers the folder's id.
-export const matchFolder = async (folder: FilesFolder, now: string): Promise<string> => {
-  const folderId = await folderOf(folder);
-  const sound = (await folder.drive.list(folderId)).filter(isSound);
-  const there = new Map(sound.map((file) => [file.name, file]));
-  const rows = await fileRows(folder.db, folder.slot);
-  const idOf = (name: string): string | null => there.get(name)?.id ?? null;
-  for (const { name } of rows.filter((row) => row.drive_file_id !== idOf(row.name)))
-    await setFile(folder, name, idOf(name));
+// The one that is already known, if it is among them. Twice the same file (a list that did not show it yet): only one stays.
+const keepOne = async ({ drive }: FilesFolder, same: DriveFile[], known: string | null): Promise<string> => {
+  const kept = same.find(({ id }) => id === known) ?? (same[0] as DriveFile);
+  for (const { id } of same) if (id !== kept.id) await drive.trash(id);
+  return kept.id;
+};
+
+type Row = Database["backup_drive_file"];
+
+// listed: the ones of its name. null: it is not there as it was sent. One the list does not show is asked for by its id.
+const idNow = async (folder: FilesFolder, listed: readonly DriveFile[], row: Row): Promise<string | null> => {
+  const same = listed.filter(isSound);
+  if (same.length > 0) return keepOne(folder, same, row.drive_file_id);
+  const { drive_file_id: known } = row;
+  if (known === null || listed.some(({ id }) => id === known)) return null;
+  return (await folder.drive.isThere(known)) ? known : null;
+};
+
+const addUnknown = async (folder: FilesFolder, listed: readonly DriveFile[], rows: readonly Row[]) => {
   const known = new Set(rows.map(({ name }) => name));
-  for (const file of there.values()) if (!known.has(file.name)) await addFound(folder, file, now);
+  const found = listed.filter((file) => isSound(file) && !known.has(file.name));
+  for (const same of groupBy(found, ({ name }) => name).values())
+    await addFound(folder, { ...(same[0] as DriveFile), id: await keepOne(folder, same, null) });
+};
+
+// What its folder really has, each time: one somebody deleted or changed there is sent again. Answers the folder's id.
+export const matchFolder = async (folder: FilesFolder): Promise<string> => {
+  const folderId = await folderOf(folder);
+  const listed = await folder.drive.list(folderId);
+  const rows = await fileRows(folder.db, folder.slot);
+  await addUnknown(folder, listed, rows);
+  const byName = groupBy(listed, ({ name }) => name);
+  for (const row of rows) {
+    const id = await idNow(folder, byName.get(row.name) ?? [], row);
+    if (id !== row.drive_file_id) await setFile(folder, row.name, id);
+  }
   return folderId;
 };

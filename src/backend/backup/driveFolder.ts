@@ -45,6 +45,7 @@ const otherRow = async (trx: Kysely<Database>, slot: number, { userId, now }: Ne
   await trx.deleteFrom("backup_drive_more").where("slot", "=", slot).execute();
   await trx.deleteFrom("backup_drive_copy").where("slot", "=", slot).execute();
   await trx.deleteFrom("backup_drive_file").where("slot", "=", slot).execute();
+  await trx.deleteFrom("backup_drive_noted").where("slot", "=", slot).execute();
   await trx.deleteFrom("backup_drive_space").where("slot", "=", slot).execute();
   const empty = { folder_id: null, connected_at: null, cut_at: null, files_folder_id: null };
   await trx
