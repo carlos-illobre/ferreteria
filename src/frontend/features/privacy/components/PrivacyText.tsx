@@ -7,6 +7,7 @@ import type { JSX } from "preact";
 import { isPayrollOpen } from "@shared/roles/isPayrollOpen";
 import type { PrivacyContact } from "@shared/privacy/types";
 import { ActivityLog } from "./ActivityLog";
+import { Copies } from "./Copies";
 import { PhotosRead } from "./PhotosRead";
 import { PrivacyPart } from "./PrivacyPart";
 import { Salaries } from "./Salaries";
@@ -90,19 +91,7 @@ const WhereAndHowLong = (): JSX.Element => (
   <PrivacyPart title="Dónde se guardan y por cuánto tiempo">
     <ul>
       <li>Todo se guarda en un servidor de Ferrebress en Oracle Cloud, en Brasil.</li>
-      <li>Antes de cada actualización se guarda una copia en el mismo servidor.</li>
-      <li>
-        Si se recupera una copia, lo que había antes queda guardado en el mismo servidor, con sus fotos y
-        documentos, hasta que quien administra el sistema lo borra.
-      </li>
-      <li>
-        El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del
-        negocio y, si el negocio lo elige, también las fotos, los documentos leídos, las planillas y las
-        capturas de Sugerencias) en el Google Drive del negocio. Las copias se guardan un tiempo y después se
-        borran solas; una por año se guarda 10 años, por las obligaciones de conservación de registros. Si
-        pedís que se borren tus datos, se borran del sistema; en las copias de seguridad pueden quedar hasta
-        que esas copias venzan.
-      </li>
+      <Copies />
       <li>Las ventas, los movimientos de stock y los precios se guardan siempre.</li>
       <li>
         Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se borran del sistema apenas se
