@@ -1,7 +1,7 @@
 // RF-LP-23 RF-LP-24 ADR-0067 §8: a product's row in its supplier's sheet, as it came, and «Está mal»: saying that its price is wrong, and settling it. It is
 // asked for only once it is opened: the server reads the supplier's file each time.
 import { signal, type Signal } from "@preact/signals";
-import { HttpError } from "@lib/http/HttpError";
+import type { HttpError } from "@lib/http/HttpError";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { ProductRow, SettlePrice } from "@shared/lists/productRowTypes";
@@ -50,6 +50,9 @@ const report = ({ store, productId, onDoubt }: Doubting): void => {
   void saveOrRetry(save, { ...texts, isClosable: true }).finally(() => void (sending.value = null));
 };
 
+const unchanged =
+  "El precio sigue siendo el que avisaron que está mal. Cuando entre la lista corregida, probá otra vez.";
+
 const settle = ({ store, productId, onDoubt }: Doubting, result: SettlePrice["result"]): void => {
   const { row, sending } = store;
   sending.value = result;
@@ -58,9 +61,11 @@ const settle = ({ store, productId, onDoubt }: Doubting, result: SettlePrice["re
     onDoubt(false);
     showToast({ isOk: true, text: "El precio ya no está en duda" });
   };
-  // Somebody settled it first: the row of now says so.
+  // Nothing to try again: somebody settled it first, and the row of now says so; or its price is still the one that was reported.
   const isSettled = (error: unknown): boolean => {
-    if (!(error instanceof HttpError) || error.code !== "doubt_settled") return false;
+    const { code } = error as HttpError;
+    if (code === "price_unchanged") showToast({ text: unchanged, icon: "info" });
+    if (code !== "doubt_settled") return code === "price_unchanged";
     onDoubt(false);
     void load(store, productId);
     return true;

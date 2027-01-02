@@ -122,6 +122,17 @@ describe("«Está mal» (RF-LP-24)", () => {
     expect(lastToast()?.text).toBe("No se pudo resolver el precio en duda");
   });
 
+  it("RF-LP-24: «Ya se corrigió» with the same price still: it says so, and stays in doubt", async () => {
+    const store = await opened("unchanged");
+    const same = { kind: "saveFailed", status: 409, code: "price_unchanged", message: "" } as const;
+    vi.mocked(api.settlePrice).mockRejectedValueOnce(new HttpError(same));
+    store.settle("corrected");
+    await settled(store);
+    expect(lastToast()?.text).toContain("El precio sigue siendo el que avisaron que está mal");
+    expect(lastToast()?.failure).toBeUndefined();
+    expect(onDoubt).not.toHaveBeenCalled();
+  });
+
   it("is seen at once in the finders and in the sale", () => {
     const isDoubted = (): unknown => deviceRows.value.find(({ id }) => id === "p1")?.isPriceDoubted;
     markDoubted("p1", true);
