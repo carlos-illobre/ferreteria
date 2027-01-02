@@ -1,80 +1,20 @@
-# Ferrebress's site for the shared Caddy (ADR-0032, ADR-0043 §3, ADR-0028 §4), its own per app: HTTPS, the
-# security headers and CSP of this app, compression and body limits, in front of the container's Unix socket
-# (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»). install-caddy.sh fills in the address (and the one before, while both
-# serve: install-address.sh) and
-# the socket and installs it as <APP_NAME>.caddy; app.conf's APP_SECURITY_HEADERS lists the headers it checks afterwards.
+# Ferrebress's site for the shared Caddy (ADR-0032, ADR-0068), its own per app: HTTPS in front of the container's Unix
+# socket (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»), and nothing the app does not do by
+# itself: its headers, its size limits and its compression are its own, whatever web server is in front. install-caddy.sh
+# fills in the address (and the one before, while both serve: install-address.sh) and the socket and installs it as
+# <APP_NAME>.caddy; app.conf's APP_SECURITY_HEADERS lists the headers it checks afterwards.
 @ADDRESSES@ {
-	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		# wasm-unsafe-eval: the barcode reader on Windows (ADR-0035). Nothing inline: scripts and styles come
-		# from the site alone. Framed only by itself: the computer's Ingreso shows the app on a phone (CU-01). A form
-		# only goes to the site (S6 DEP-1): the app has none, and signing in with Google is a navigation.
-		# «?»: only where the app sends none: the page an employee opens their receipt with brings a stricter one of its
-		# own, and its own Referrer-Policy (ADR-0063 §5).
-		?Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
-		X-Content-Type-Options "nosniff"
-		?Referrer-Policy "same-origin"
-		# The camera and the microphone (searching by voice, ADR-0066) for the site; passkeys keep their default (the site); the rest off.
-		Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()"
-		-Server
-	}
+	# «?»: only where the app sends none, so none goes twice. They are src/shared/security/siteHeaders.ts's, compared by a
+	# backend test: for a version from before the app sent them. One line each: in a
+	# block, Caddy puts none of them as soon as the answer brings one.
+	header ?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	header ?Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+	header ?X-Content-Type-Options "nosniff"
+	header ?Referrer-Policy "same-origin"
+	header ?Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()"
+	header -Server
 
-	# Body size per route and kind (ADR-0043 §3, §5), the same as the backend checks again: photos (WebP) 5 MiB,
-	# sheets 20 MiB and process diagrams (.bpmn, ADR-0051 §4) 512 KiB, only on the routes that take them (the
-	# routes that call saveFile, take a photo to read or save a diagram; a backend test keeps these lists equal to
-	# them), anything else 100 KiB. A type counts whole, with its parameters but nothing glued after it (S6 DEP-3).
-	# The matchers exclude each other, so one limit applies.
-	@photo {
-		path /api/catalog/photo /api/customers/logo /api/feedback/shot /api/receive/phonePhoto /api/receive/read /api/expenses/read /api/invoices/read /api/sales/readNotebook
-		header_regexp Content-Type ^image/webp\s*(;|$)
-	}
-	@sheet {
-		path /api/lists/sheet
-		header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)\s*(;|$)
-	}
-	@diagram {
-		path /api/processes/save
-		header_regexp Content-Type ^application/vnd\.bpmn\+xml\s*(;|$)
-	}
-	@other {
-		not {
-			path /api/catalog/photo /api/customers/logo /api/feedback/shot /api/receive/phonePhoto /api/receive/read /api/expenses/read /api/invoices/read /api/sales/readNotebook
-			header_regexp Content-Type ^image/webp\s*(;|$)
-		}
-		not {
-			path /api/lists/sheet
-			header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)\s*(;|$)
-		}
-		not {
-			path /api/processes/save
-			header_regexp Content-Type ^application/vnd\.bpmn\+xml\s*(;|$)
-		}
-	}
-	request_body @photo {
-		max_size 5MiB
-	}
-	request_body @sheet {
-		max_size 20MiB
-	}
-	request_body @diagram {
-		max_size 512KiB
-	}
-	request_body @other {
-		max_size 100KiB
-	}
-
-	# Server-sent events go out at once and uncompressed (ADR-0030).
-	handle /api/events {
-		reverse_proxy unix/@SOCKET@ {
-			flush_interval -1
-		}
-	}
-
-	# The frontend files come already compressed with brotli; JSON is compressed here (ADR-0028 §4). Caddy is
-	# the edge: it sets X-Forwarded-For to the client's address and ignores what the client sends; the app trusts
-	# that header only on this socket (ADR-0043 §3).
-	handle {
-		encode zstd gzip
-		reverse_proxy unix/@SOCKET@
-	}
+	# Caddy is the edge: it sets X-Forwarded-For to the client's address and ignores what the client sends; it keeps the
+	# Host, and lets an event stream go out at once.
+	reverse_proxy unix/@SOCKET@
 }

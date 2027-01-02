@@ -26,8 +26,8 @@ export const routes = new Hono<AppEnv>()
     audit("receive.saved", { edits: ["receiving", "receiving_line"] }),
     async (c) => c.json(await saveReceiving(c, await validBody(c, saveReceivingSchema))),
   )
-  // RF-GE-19: the photo of any screen that the computer asks the user's phone for. Here because Caddy takes a photo on
-  // this path (deploy/site.caddy); each purpose asks for its own permission (phonePhoto.ts).
+  // RF-GE-19: the photo of any screen that the computer asks the user's phone for. Each purpose asks for its
+  // own permission (phonePhoto.ts).
   .post("/askPhoto", allow.anyOf(...photoPermissions), async (c) =>
     c.json(await askPhoto(c, await validBody(c, askPhotoSchema))),
   )

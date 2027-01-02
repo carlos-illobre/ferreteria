@@ -1,6 +1,6 @@
 // The backend test harness (ADR-0046): the real server on an in-memory SQLite with every migration, a fixed
 // clock and request() signed in as a made-up user who may do everything (both fixed roles and every permission of the
-// business, ADR-0047 §6), with the headers the client always sends, arriving as through Caddy's socket.
+// business, ADR-0047 §6), with the headers the client always sends, arriving as through the web server's socket.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -39,6 +39,7 @@ export interface TestApp {
 
 export interface TestAppOptions extends Partial<FeatureModules> {
   staticDir?: string;
+  hosts?: readonly string[];
   // A file for its database, as on a server; without one, in memory.
   dbFile?: string;
 }
@@ -123,14 +124,15 @@ export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> =>
   // As startServer does; in memory there is no file.
   await renewDatabaseId(db, { fileRef: "", clock });
   const metrics = await startMetrics({ db, clock });
-  const app = createServer({ db, clock, version: "test", staticDir, filesDir, modules, metrics });
+  const hosts = options.hosts ?? [];
+  const app = createServer({ db, clock, version: "test", staticDir, hosts, filesDir, modules, metrics });
   return {
     app,
     db,
     userId,
     filesDir,
     setNow: (instant) => (now = instant),
-    // As in production: through Caddy's socket, so X-Forwarded-For is the client's address.
+    // As in production: through the web server's socket, so X-Forwarded-For is the client's address.
     request: async (path, init = {}) =>
       app.request(path, { ...init, headers: defaultHeaders(init) }, { peer: { via: "socket" } }),
   };

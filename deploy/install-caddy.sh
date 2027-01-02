@@ -12,7 +12,7 @@
 # shellcheck shell=bash source-path=SCRIPTDIR
 source "$(dirname "${BASH_SOURCE[0]}")/install-address.sh"
 
-# Caddy's own package repository (caddyserver.com/docs/install): Ubuntu's is older than what site.caddy asks for. Its key
+# Caddy's own package repository (caddyserver.com/docs/install): Ubuntu's gets its fixes late. Its key
 # counts only with this fingerprint.
 CADDY_REPOSITORY=https://dl.cloudsmith.io/public/caddy/stable
 CADDY_KEY=65760C51EDEA2017CEA2CA15155B6D79CA56EA34

@@ -1,10 +1,11 @@
 // ADR-0036 RF-US-12: builds src/frontend/sw.ts into sw.js at the root of the build and writes into it the list of the
 // build's files (what it keeps in its cache), each with its SHA-256 and its type (§6, S11 NEW-21: nothing kept is served
-// unchecked), and a cache name that changes with any of them.
+// unchecked), a cache name that changes with any of them, and the headers of the page when it comes from there: the site's own, written here and not taken
+// from the kept answer, which whoever sits at the browser can rewrite.
 import { createHash } from "node:crypto";
 import { extname } from "node:path";
 import type { Plugin } from "vite";
-import { frameHeaders } from "./frameHeaders.ts";
+import { siteHeaders } from "../../src/shared/security/siteHeaders.ts";
 
 const SW_FILE = "sw.js";
 
@@ -51,7 +52,7 @@ export const buildList = (
         [`sha256-${hashOf(content, "base64")}`, typeOf(name)],
       ]),
   );
-  const list = { files, pageHeaders: frameHeaders };
+  const list = { files, pageHeaders: siteHeaders };
   return { cache: `checked-${hashOf(JSON.stringify(list), "hex").slice(0, 12)}`, ...list };
 };
 

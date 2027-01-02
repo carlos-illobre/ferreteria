@@ -47,16 +47,16 @@ anonimizadas en los *issues* (ADR-0025).
 2. **Parches:** `unattended-upgrades` solo de seguridad, sin reinicio automático (Ubuntu lo trae: se
    verifica esa configuración); los reinicios por kernel, a mano fuera de la ventana. Las imágenes de
    Ferrebress toman los parches de Node y de su base en cada despliegue.
-3. **Caddy** (`deploy/site.caddy`):
-   - cabeceras: HSTS; CSP `default-src 'self'` (con `wasm-unsafe-eval` para el lector de códigos en
+3. **Lo que entra.** Todo lo de acá lo hace la aplicación, con cualquier servidor web adelante (ADR-0068); Caddy
+   (`deploy/site.caddy`) solo da HTTPS y pasa el pedido:
+   - cabeceras (`src/shared/security/siteHeaders.ts`), en todas las respuestas: HSTS; CSP `default-src 'self'` (con `wasm-unsafe-eval` para el lector de códigos en
      Windows, ADR-0035; `img-src 'self' blob: data:`; sin scripts ni estilos en línea),
      `frame-ancestors 'self'` (solo el propio sitio: el ingreso de la computadora muestra la aplicación
      dentro de un celular, CU-01), `form-action 'self'` (un formulario solo se manda al propio sitio: la
      aplicación no tiene ninguno, y el ingreso con Google y la conexión con Drive son navegaciones, que no
-     limita); una prueba del backend compara la CSP entera y los tipos de archivo de cada tope de tamaño,
-     cerrados al final,
+     limita),
      `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy: camera=(self), microphone=(self)`
-     (el micrófono, para buscar por voz, ADR-0066; el resto de los permisos, apagados). La página con que un empleado abre su recibo lleva además las suyas, más estrictas, que pone la aplicación (ADR-0063 §5);
+     (el micrófono, para buscar por voz, ADR-0066; el resto de los permisos, apagados). La página con que un empleado abre su recibo lleva además las suyas, más estrictas (ADR-0063 §5);
    - **Caddy llega a la aplicación por un socket Unix**, `/run/ferrebress-web/http.sock`, nunca por un puerto:
      la carpeta es del usuario `ferrebress` y del grupo `ferrebress-web` (`2710`, setgid), el socket `660`, y el
      único miembro del grupo es el usuario de Caddy, que no entra al grupo `ferrebress` ni a su carpeta (no lee
@@ -64,17 +64,16 @@ anonimizadas en los *issues* (ADR-0025).
      aplicaciones hechas con `deploy/` (`deploy/README.md`, «Cómo se conecta Caddy con cada aplicación:
      socket»);
    - IP del cliente: Caddy es el borde y pone la suya en `X-Forwarded-For`; el backend toma ese encabezado
-     **solo en lo que llega por el socket**, que solo Caddy abre (`src/backend/app/clientIp.ts`). Por TCP
-     (desarrollo, pruebas) usa la dirección de la conexión, nunca ese encabezado: así un proceso local no
+     **solo en lo que llega por el socket**, que solo Caddy abre, o de un proxy declarado en `TRUSTED_PROXIES`
+     (`src/backend/app/clientIp.ts`, ADR-0068 §4). De cualquier otro por TCP usa la dirección de la conexión, nunca ese encabezado: así un proceso local no
      esquiva el límite de intentos de ingreso inventando direcciones;
-   - `/api/events` con `flush_interval -1`, para que los eventos de SSE salgan enseguida (ADR-0030);
    - tamaño máximo del cuerpo por ruta y tipo: fotos 5 MB y planillas 20 MB, solo en las rutas que las reciben
-     (una prueba del backend compara esas listas con las rutas que suben el tope); el resto, 100 KB, leído
+     (una prueba del backend las nombra); el resto, 100 KB, leído
      entero **antes** de mirar la sesión: un cuerpo retenido no deja que una acción corra con la sesión, la cuenta o el
      rol ya terminados. Lo que cambia algo se manda como `application/json`; con otro tipo se rechaza (400).
 4. **Cookies:** `__Host-session`, `HttpOnly`, `Secure`, `SameSite=Lax`; cada `POST` verifica que `Origin`
    sea el propio dominio.
-5. **Límites:** el tamaño por ruta lo corta Caddy y el backend lo vuelve a verificar; intentos de ingreso
+5. **Límites:** el tamaño por ruta lo corta el backend mientras llega; intentos de ingreso
    limitados por IP en memoria de la instancia; códigos vivos del QR, como mucho 10 por red (ADR-0031 §4); archivos subidos verificados por su contenido (WebP,
    planillas) y servidos con su tipo fijo. Una planilla se lee dentro de topes (RNF-30): la .xlsx se
    descomprime primero para medirla, con zlib cortando al pasar el tope (los tamaños que declara un zip
@@ -115,7 +114,7 @@ anonimizadas en los *issues* (ADR-0025).
   alternativas por eventos empeoran la seguridad: dar permisos de administrador al usuario de la
   aplicación, o dejar vulnerabilidades abiertas semanas.
 - **KISS:** casi todo es configuración de piezas ya elegidas (Caddy, contenedor sin root, GitHub).
-- **Agentes:** las reglas viven en `deploy/site.caddy`, un middleware y los scripts de `deploy/`
+- **Agentes:** las reglas viven en `src/shared/security/`, los middlewares del backend y los scripts de `deploy/`
   (el firewall, en `deploy/oracle/`).
 
 ## Lo que se pierde

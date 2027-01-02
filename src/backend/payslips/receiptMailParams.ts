@@ -21,7 +21,7 @@ const paramsOf = (
 const expiryOf = (now: Date): Date =>
   dayEnd(businessDay(new Date(now.getTime() + securityLimits.receiptLinkDays * 24 * 60 * 60_000)));
 
-// The address is the installation's: Caddy lets in only the domain the installer was given (ADR-0043 §3), and Google's returns and the passkeys go by
+// The address is the installation's: the app opens only with the domains the installer was given (knownHost, ADR-0068 §5), and Google's returns and the passkeys go by
 // the same. The token goes after the «#»: no browser sends that to a server, so it is in no log nor Referer.
 const linkOf = (c: Context<AppEnv>, token: string): string => `${siteOrigin(c).origin}/recibo#${token}`;
 

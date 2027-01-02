@@ -38,7 +38,7 @@ Supuestos (RNF-20): `time.screenOpen` < 1 s (wifi) / < 2 s (4G), `time.save` < 1
 3. **Validación:** cada cuerpo y parámetro se valida con un esquema **Valibot** en
    `src/shared/<feature>/schemas.ts`; el tipo de TypeScript se deduce del esquema. El cliente no valida
    contra el esquema salvo en formularios donde ya hace falta.
-4. **Compresión:** el proxy comprime las respuestas con **zstd** (Chrome lo acepta) o gzip; los archivos
+4. **Compresión:** la aplicación comprime el JSON con gzip, salvo lo que puede llevar un secreto (ADR-0068 §3); los archivos
    estáticos van ya comprimidos con brotli desde el build.
 5. **Caché:** ninguna respuesta de la API se guarda en el navegador (`Cache-Control: private, no-store`,
    RNF-29): tienen costos, clientes y deudas, y quedarían en el disco después de «Salir». El catálogo, lo único

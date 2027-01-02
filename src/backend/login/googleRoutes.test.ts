@@ -1,6 +1,6 @@
 // Sign in with Google as Ferrebress mounts the sign-in module (ADR-0053 §4; RF-US-01, RF-US-28, CU-01), through its
 // own server, Google made up: the client comes from the server's env (A6), only an authorized and not removed email
-// gets in, the Google name is kept, signing in keeps when the user was last seen and the attempts count Caddy's
+// gets in, the Google name is kept, signing in keeps when the user was last seen and the attempts count the web server's
 // address. The operations themselves: the module's own tests.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testApp, type TestApp } from "@backend/app/testApp";
@@ -68,7 +68,7 @@ describe("Google in Ferrebress", () => {
     expect(await nameOf(app)).toBe("Usuario de prueba");
   });
 
-  it("ADR-0043 §3: the limit of attempts counts the address Caddy writes last, not what the client put before it", async () => {
+  it("ADR-0043 §3: the limit of attempts counts the address the web server writes last, not what the client put before it", async () => {
     const app = await testApp();
     for (let attempt = 0; attempt < 10; attempt += 1)
       await resultOf(app, { email: "stranger@example.com", ip: `10.0.0.${attempt}, 198.51.100.9` });

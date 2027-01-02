@@ -1,5 +1,5 @@
 // RF-RS-70 ADR-0063: the headers of the page that opens a receipt and of every answer to it. No copy anywhere, in no search, inside no other page, and its address goes nowhere. It loads
-// only its own files: blob: is the sheet, drawn on the phone. HTTPS is Caddy's: it sends plain HTTP there, with Strict-Transport-Security.
+// only its own files: blob: is the sheet, drawn on the phone. HTTPS is the web server's in front, which sends plain HTTP there; Strict-Transport-Security, siteAnswer's.
 export const privatePageHeaders = {
   "Cache-Control": "private, no-store, no-cache, must-revalidate",
   "X-Robots-Tag": "noindex, nofollow, noarchive",

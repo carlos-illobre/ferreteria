@@ -246,8 +246,7 @@ cat /etc/apt/apt.conf.d/20auto-upgrades                # los dos valores en "1" 
 ```
 
 Un servicio que no existe da un aviso y no pasa nada. **Nunca** apagar `iscsid` si hay una sesión iSCSI: el
-disco de arranque podría estar conectado así. Con un Caddy anterior a 2.10, un pedido que pasa el tope de tamaño
-responde 502 en vez de 413 (se corta igual).
+disco de arranque podría estar conectado así.
 
 ## Producción en el servidor de pruebas
 
@@ -698,8 +697,9 @@ sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # s
 
 #### Poner al día el sitio de Caddy de una instalación que ya existe
 
-Hace falta cuando un merge cambia `deploy/site.caddy`. Por ejemplo, **buscar por voz** (ADR-0066) pide que el sitio deje usar el
-micrófono: con el archivo de antes, Chrome lo niega y la aplicación no muestra el botón. Lo demás anda igual.
+Hace falta cuando un merge cambia `deploy/site.caddy`. La aplicación manda sola sus cabeceras (ADR-0068), pero **el archivo de antes de
+enero de 2027 pone las suyas encima**: la de permisos niega el micrófono, y **buscar por voz** (ADR-0066) no muestra el botón hasta
+cambiarlo. Lo demás anda igual con el archivo de antes y con el nuevo, en cualquier orden, y ninguna cabecera sale dos veces.
 
 1. Ver qué deja hoy. Si dice `microphone=(self)`, ya está al día y no hay que hacer nada más; si dice `microphone=()`, seguir:
    ```sh

@@ -137,7 +137,7 @@ src/modules/payslip/
   si pasa de 0,5 s, va a un proceso aparte.
 
 ### 6. Logo
-El dispositivo lo redibuja a un PNG de hasta 600 px y 70 KB, y viaja dentro de un pedido común: así no cambia nada en Caddy. El
+El dispositivo lo redibuja a un PNG de hasta 600 px y 70 KB, y viaja dentro de un pedido común: así no hace falta otro tope. El
 servidor mira la firma del archivo, su peso y las medidas declaradas antes de abrirlo. Se guarda en la base.
 
 ### 7. Permisos, huella y privacidad

@@ -21,7 +21,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `Dockerfile` | La imagen, construida en GitHub para ARM64 y publicada en GHCR con el commit y como `:main` (ADR-0041 §6); el commit va también en la etiqueta `org.opencontainers.image.revision`; la imagen final no trae con qué instalar programas (npm, corepack, yarn, apk) | Propio |
 | `../.dockerignore` | Lo único que entra al build (lista de permitidos); también decide qué cambios construyen imagen | Propio |
 | `env.example` | Los nombres de la configuración y los secretos, nunca sus valores; todos llegan al contenedor (el tema de ntfy no va acá) | Propio |
-| `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño por ruta y tipo (ADR-0043 §3; una prueba del backend los compara con las rutas que reciben archivos); `@DOMAIN@` y `@SOCKET@` (el socket de la aplicación, [abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)) se completan al instalar | Propio |
+| `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS y pasar el pedido. Las cabeceras de seguridad, los topes de tamaño y la compresión son de la aplicación (ADR-0068); repite las cabeceras solo donde la aplicación no mandó ninguna (`?`; una prueba del backend las compara); `@DOMAIN@` y `@SOCKET@` (el socket de la aplicación, [abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)) se completan al instalar | Propio |
 | `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email` y `--email-again`, el primer correo autorizado, dos veces) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
 | `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8); la que escribe pide `--instalacion <nombre>` (RF-CF-24) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
 | `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, `app-setup.sh`, despliegue automático, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
@@ -271,7 +271,7 @@ aplicaciones hechas con esta carpeta (ADR-0043 §1 y §3). Nada de esto va en `a
 ### Por qué un socket y no un puerto
 
 - **Cerrado a los demás procesos de la máquina.** Un puerto en `127.0.0.1` lo abre cualquier programa de
-  cualquier usuario: así saltea Caddy (sus topes de tamaño y sus cabeceras) y puede mandar `X-Forwarded-For` con
+  cualquier usuario: así puede mandar `X-Forwarded-For` con
   la dirección que quiera, por ejemplo para esquivar el límite de intentos de ingreso. Un socket Unix es un
   archivo con permisos: solo lo abren el usuario de la aplicación y Caddy.
 - **Sin choques de puertos:** no hay puerto que elegir, anotar ni cuidar entre aplicaciones.
@@ -348,7 +348,7 @@ el grupo, no si el Caddy que corre lo tomó (eso lo dice `/proc/<pid>/status`).
   Caddy no entraría.
 - Confiar en `X-Forwarded-For` (la última dirección, la que escribe Caddy) **solo** en lo que llega por el
   socket; por TCP, usar la dirección de la conexión, nunca ese encabezado.
-- En Ferrebress: `src/backend/app/startServer.ts` y `src/backend/login/clientIp.ts`, con sus pruebas.
+- En Ferrebress: `src/backend/app/startServer.ts` y `src/backend/app/clientIp.ts`, con sus pruebas.
 
 ### Límites
 
@@ -457,8 +457,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 2. Editar `deploy/app.conf` (cada valor tiene su comentario). `APP_NAME` no puede ser el de otra aplicación de
    la máquina.
 3. Escribir `deploy/Dockerfile`, `.dockerignore` (lista de permitidos), `deploy/env.example` y
-   `deploy/site.caddy` (cabeceras y CSP de esa aplicación; que coincidan con `APP_SECURITY_HEADERS`; los topes
-   de tamaño, solo en las rutas que reciben archivos, con una prueba que los compare con ellas).
+   `deploy/site.caddy` (HTTPS y el socket). Las cabeceras de `APP_SECURITY_HEADERS`, los topes de tamaño y la compresión los da la
+   aplicación (ADR-0068).
 4. Sin copias en Google Drive: `APP_RESTORE_COMMAND=` vacío en `app.conf`. El ambiente se dice igual: solo
    `--ambiente pruebas` sigue `main` sola ([arriba](#varias-instalaciones-en-una-máquina)). `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus tres órdenes
    (`check`, antes de cambiar nada; `start`, cuando el contenedor responde y antes del despliegue automático;

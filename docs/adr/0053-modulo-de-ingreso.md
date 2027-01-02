@@ -134,7 +134,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    | `accounts.ofGoogle(c, { email, name })` | El id de la cuenta autorizada y activa con ese correo verificado, o nada; guarda el nombre | `authorized_user` sin `removed_at`; guarda `name` (RF-US-28) |
    | `accounts.ofUser(c, userId)` | `{ email, isRemoved }`, o nada | `authorized_user` |
    | `accounts.onSeen(c, userId, now)` | Qué hacer cuando la persona entra o pone la huella | `last_seen_at` |
-   | `clientIpOf(c)` | La IP del cliente según cómo llega el pedido | `app/clientIp.ts` (el socket de Caddy, ADR-0043 §3) |
+   | `clientIpOf(c)` | La IP del cliente según cómo llega el pedido | `app/clientIp.ts` (el socket o un proxy declarado, ADR-0068 §4) |
    | `dayEndOf(now)` | Hasta cuándo queda desbloqueado el celular | 23:59 de Argentina (`businessDay`) |
    | `timeTextOf(now)` | La hora que ve el celular de la compu que pidió el código | `shopClock` («10:42») |
    | `googleClientOf(c)` | `{ id, secret }` o nada (503 `google_not_configured`), leído al usarse | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` del `env` (ADR-0049 §2, grupo 1) |

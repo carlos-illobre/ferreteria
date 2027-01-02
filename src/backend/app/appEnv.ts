@@ -1,7 +1,7 @@
 // What every request handler finds in its context (ADR-0028): the database, the clock, the folder of the
 // stored files (ADR-0026 §6), where to record a metric (ADR-0024 §2) and, on the routes of routes.ts, who is
 // asking (ADR-0031 §2) and what they may do (ADR-0047 §3). And how the request arrived (ADR-0043 §3): through the
-// proxy's socket, which only the shared Caddy can open, or over TCP (development, tests) from that peer address;
+// web server's socket, which nobody else can open, or over TCP from that peer address, and which proxies are trusted (ADR-0068 §4);
 // startServer sets it per connection.
 import type { Kysely } from "kysely";
 import type { PermissionId } from "@modules/access/shared/types";
@@ -11,12 +11,13 @@ import type { LiveBindings } from "@modules/request-guard/server/liveAnswer";
 import type { SignedInSession } from "@modules/signin/server/signinSetup";
 import type { Database } from "@backend/db/schema";
 import type { Clock } from "./clock";
+import type { IsTrustedProxy } from "./trustedProxies";
 
 export type Peer = { via: "socket" } | { via: "tcp"; address: string | undefined };
 
 export interface AppEnv {
   // tell: whoever asked sees the answer being made (request-guard's liveAnswer).
-  Bindings: { peer?: Peer } & LiveBindings;
+  Bindings: { peer?: Peer; isTrustedProxy?: IsTrustedProxy } & LiveBindings;
   // With the request-guard module's (ADR-0054 §2): the body this request may still send (ADR-0043 §5), 100 KB
   // unless saveFile raises it.
   Variables: RequestGuardEnv["Variables"] & {

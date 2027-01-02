@@ -148,8 +148,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - No por el canal de eventos (ADR-0030): va a todos los dispositivos de la persona, se cierra con la pantalla
      oculta y habría que unir a mano cada aviso con su pedido. En la respuesta valen solos la sesión, el control de origen y la clave de
      idempotencia, y si un proxy la retiene, llega todo junto al final y funciona igual.
-   - **Proxy:** Caddy pasa `text/event-stream` sin retenerlo, y `no-transform` evita que lo comprima (probado con `site.caddy`):
-     no hay que tocar el sitio. No hay otro proxy delante. El service worker no toca `/api`.
+   - **Proxy:** la respuesta pide que nadie la retenga (`X-Accel-Buffering: no`) ni la comprima (`no-transform`): vale con cualquier
+     servidor web (ADR-0068 §1). El service worker no toca `/api`.
    - **Si se corta el proveedor a la mitad:** 502 `reading_incomplete`: lo mostrado no es todo. **Si se va la pantalla:** el servidor
      termina, y «Reintentar» recibe esa lectura; si todavía sigue, la pantalla la espera en vez de fallar (`liveReading.ts`).
    - **«Dejar de leer»** es de la pantalla: el pedido sigue, porque ya se paga. «Reintentar» se vuelve a sumar a él, con lo que contó
