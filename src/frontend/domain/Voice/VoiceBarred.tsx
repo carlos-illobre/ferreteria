@@ -1,4 +1,4 @@
-// RF-VE-19 RF-GE-06: the window that says why the microphone cannot be used, as the camera's does.
+// RF-VE-21 RF-GE-06: the window that says why the microphone cannot be used, as the camera's does.
 import type { JSX } from "preact";
 import { Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { CameraBlocked } from "../CameraBlocked/CameraBlocked";

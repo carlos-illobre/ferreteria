@@ -1,4 +1,4 @@
-// CU-06 RF-VE-19: searching a product by voice on the computer, in the other finders, in a window and with the keyboard, with a made-up dictation (fakeDictation.ts).
+// CU-06 RF-VE-21: searching a product by voice on the computer, in the other finders, in a window and with the keyboard, with a made-up dictation (fakeDictation.ts).
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { dictation } from "./fakeDictation";
 import { openKeyboard } from "./shortcutsPage";
@@ -19,7 +19,7 @@ const speak = async (page: Page, ...ways: string[]): Promise<void> => {
 
 test.beforeEach(({ page }) => dictation.install(page));
 
-test("RF-VE-19: en Productos filtra la lista; en Inventario y en un pedido, sugiere", async ({ page }) => {
+test("RF-VE-21: en Productos filtra la lista; en Inventario y en un pedido, sugiere", async ({ page }) => {
   await signedIn(page, "/catalog");
   await speak(page, "cables unipolares");
   await expect(box(page, "Buscá por nombre, marca o código")).toHaveValue("cables unipolares");
@@ -32,7 +32,7 @@ test("RF-VE-19: en Productos filtra la lista; en Inventario y en un pedido, sugi
   await expect(page.getByRole("option").first()).toContainText(/llave/i);
 });
 
-test("RF-VE-19: en una ventana, el suyo", async ({ page }) => {
+test("RF-VE-21: en una ventana, el suyo", async ({ page }) => {
   // With no product in sight, the window asks for it.
   await page.route("**/api/count/count", async (route) => {
     const response = await route.fetch();
@@ -48,7 +48,7 @@ test("RF-VE-19: en una ventana, el suyo", async ({ page }) => {
   await expect(window.getByRole("option").first()).toContainText("Silicona acética");
 });
 
-test("RF-VE-19 RF-TE-20: con el teclado, Alt + H escucha y otra vez termina; está en Atajos", async ({
+test("RF-VE-21 RF-TE-20: con el teclado, Alt + H escucha y otra vez termina; está en Atajos", async ({
   page,
 }) => {
   await openKeyboard(page, "/sell");

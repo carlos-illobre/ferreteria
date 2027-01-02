@@ -125,7 +125,7 @@ construcción. Están todas en un archivo (ADR-0058 §3): lo que diga la prueba 
 | Alt + 1 a 7 | Las pestañas de la sección, en orden |
 | Alt + Z | «Deshacer» del último aviso |
 | Alt + I | Ocultar o mostrar los importes |
-| Alt + H | Buscar un producto por voz, donde hay un buscador de productos; otra vez, termina (RF-VE-19) |
+| Alt + H | Buscar un producto por voz, donde hay un buscador de productos; otra vez, termina (RF-VE-21) |
 
 **En el menú, después de Alt + 0** (letra sola): V Vender · L Listas de precios · M Mercadería · J Ventas del día y
 caja · C Clientes · F Costos · H RRHH · R Reportes · P Procesos · S Sugerencias · D Administración · G Configuración. Reemplazan a las de `app/menu.ts`.

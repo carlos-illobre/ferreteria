@@ -50,7 +50,7 @@ con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el sistema.
   el mostrador ([requerimientos](requerimientos/sin-internet.md)).
 - Lectura automática de listas desde el correo.
 - Unificar un mismo producto ofrecido por varios proveedores; listas en dólares.
-- Recorrer la aplicación y vender por voz (buscar por voz ya está: RF-VE-19); pago con más de un medio en una venta; presupuestos; etiquetas de góndola.
+- Recorrer la aplicación y vender por voz (buscar por voz ya está: RF-VE-21); pago con más de un medio en una venta; presupuestos; etiquetas de góndola.
 - Límite de crédito y resumen de deuda para clientes; exportar reportes;
   consultar fotos de remitos (se borran al procesarlas); notificaciones push.
 - **Auditoría total** (quién hizo qué): módulo reutilizable en otras aplicaciones, separado del código de

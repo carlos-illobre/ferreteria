@@ -1,9 +1,9 @@
-// CU-06 RF-VE-19 ADR-0066: the microphone at the right end of a product finder. In a file of its own, out of the first load (VoiceField).
+// CU-06 RF-VE-21 ADR-0066: the microphone at the right end of a product finder. In a file of its own, out of the first load (VoiceField).
 import type { JSX, RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import { saidOff } from "@modules/ui-kit/client/ui/Button/saidOff";
-import { enterSpoken, showEnd, watchBox } from "./boxWhileVoice";
+import { enterSpoken, guardEnter, showEnd, toBoxFrom, watchBox } from "./boxWhileVoice";
 import { createVoiceSearch, type VoiceSearch, type VoiceSearchOf } from "./createVoiceSearch";
 import { onLeftAlone } from "./leftAlone";
 import { VoiceBarred } from "./VoiceBarred";
@@ -29,12 +29,12 @@ const useOffline = (): boolean => {
 };
 
 // It listens only while its button is in sight, and what the box is used for meanwhile comes first.
-const useWatched = (button: Button, { state, toggle, drop }: VoiceSearch): void => {
+const useWatched = (button: Button, { state, finish, drop }: VoiceSearch): void => {
   const isOn = state.value !== "off";
   useEffect(() => {
     const own = button.current;
     if (!isOn || !own) return undefined;
-    const stops = [onLeftAlone(own, drop), watchBox(boxOf(own), { finish: toggle, drop })];
+    const stops = [onLeftAlone(own, drop), watchBox(boxOf(own), { finish, drop })];
     return () => stops.forEach((stop) => stop());
   }, [isOn]);
   useEffect(() => drop, []);
@@ -56,7 +56,8 @@ const useVoice = (button: Button, of: VoiceSearchOf): { voice: VoiceSearch; said
     latest.current.onWords(words);
     if (words && button.current) showEnd(boxOf(button.current));
   };
-  const [voice] = useState(() => createVoiceSearch(() => ({ ...latest.current, onWords, onSearch })));
+  const onOver = (): void => void (button.current && guardEnter(boxOf(button.current)));
+  const [voice] = useState(() => createVoiceSearch(() => ({ ...latest.current, onWords, onSearch, onOver })));
   useWatched(button, voice);
   return { voice, said };
 };
@@ -71,9 +72,12 @@ const useDoes = ({ state, toggle }: VoiceSearch, name: string) => {
   return { onClick: toggle, "data-tip": isPhone ? undefined : name };
 };
 
+// Open, or about to be.
+const isHearing = ({ state }: VoiceSearch): boolean => /asking|listening/.test(state.value);
+
 const Microphone = ({ voice, button }: { voice: VoiceSearch; button: Button }): JSX.Element => {
   const state = voice.state.value;
-  const name = state === "off" ? "Buscar por voz" : "Dejar de escuchar";
+  const name = isHearing(voice) ? "Dejar de escuchar" : "Buscar por voz";
   return (
     <button
       ref={button}
@@ -81,7 +85,8 @@ const Microphone = ({ voice, button }: { voice: VoiceSearch; button: Button }): 
       class={`${styles.voice} ${styles[state]}`}
       aria-label={name}
       data-shortcut="app.voice"
-      data-listening={state === "listening" || undefined}
+      data-listening={/listening|searching/.test(state) || undefined}
+      onKeyDown={(event) => toBoxFrom(event, boxOf(event.currentTarget), voice.drop)}
       {...useDoes(voice, name)}
     >
       <Icon name="mic" />

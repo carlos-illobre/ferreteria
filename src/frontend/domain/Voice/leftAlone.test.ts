@@ -1,4 +1,4 @@
-// RF-VE-19 RNF-14: what stops listening at once.
+// RF-VE-21 RNF-14: what stops listening at once.
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { onLeftAlone } from "./leftAlone";
@@ -30,7 +30,7 @@ it("RNF-14: the page hidden or left; not in sight again", () => {
   hidden.mockRestore();
 });
 
-it("RF-VE-19: a window that opens, the camera's too; not one that is closing, nor a notice", async () => {
+it("RF-VE-21: a window that opens, the camera's too; not one that is closing, nor a notice", async () => {
   watch("#page");
   open('<p role="status">Guardado</p>');
   open('<div inert><div role="dialog"></div></div>');
@@ -41,7 +41,7 @@ it("RF-VE-19: a window that opens, the camera's too; not one that is closing, no
   expect(stop).toHaveBeenCalledOnce();
 });
 
-it("RF-VE-19: in a window, its own does not count; another over it does", async () => {
+it("RF-VE-21: in a window, its own does not count; another over it does", async () => {
   open('<div role="dialog"><button id="inside"></button></div>');
   watch("#inside");
   open("<i></i>");

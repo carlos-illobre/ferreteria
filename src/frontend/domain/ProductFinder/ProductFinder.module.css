@@ -30,7 +30,7 @@
     margin-top: var(--s2);
     box-shadow: none;
   }
-  /* RF-VE-19: while the box is being spoken to, what it searched before is not for picking. */
+  /* RF-VE-21: while the box is being spoken to, what it searched before is not for picking. */
   .find:has([data-listening]) .pop {
     display: none;
   }

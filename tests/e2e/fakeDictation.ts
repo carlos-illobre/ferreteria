@@ -1,4 +1,4 @@
-// End-to-end tests (RF-VE-19): a dictation that hears what the test says, in place of Chrome's, which needs a microphone and Google. It
+// End-to-end tests (RF-VE-21): a dictation that hears what the test says, in place of Chrome's, which needs a microphone and Google. It
 // keeps whether the microphone is open, as Chrome would.
 import type { BrowserContext, Page } from "@playwright/test";
 

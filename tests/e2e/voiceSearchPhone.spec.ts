@@ -1,4 +1,4 @@
-// CU-06 RF-VE-19: searching a product by voice on the phone; and where there is no dictation there is no microphone.
+// CU-06 RF-VE-21: searching a product by voice on the phone; and where there is no dictation there is no microphone.
 import { expect, type Page, test } from "@playwright/test";
 import { e2ePhoneToken } from "./e2eSession";
 import { dictation } from "./fakeDictation";
@@ -12,7 +12,7 @@ const speak = async (phone: Page, ...ways: string[]): Promise<void> => {
   await dictation.ends(phone);
 };
 
-test("RF-VE-19: en el celular, en Vender, Productos e Inventario, sin que se abra el teclado", async ({
+test("RF-VE-21: en el celular, en Vender, Productos e Inventario, sin que se abra el teclado", async ({
   browser,
 }) => {
   const context = await phoneContext(browser);
@@ -52,7 +52,7 @@ test("RF-VE-19: en el celular, en Vender, Productos e Inventario, sin que se abr
   await context.close();
 });
 
-test("RF-VE-19: un navegador sin dictado no muestra el micrófono, y se busca escribiendo", async ({
+test("RF-VE-21: un navegador sin dictado no muestra el micrófono, y se busca escribiendo", async ({
   page,
 }) => {
   await page.addInitScript(() => void Reflect.deleteProperty(globalThis, "webkitSpeechRecognition"));

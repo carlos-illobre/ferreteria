@@ -1,4 +1,4 @@
-// CU-06 RF-VE-01 RF-VE-19 ADR-0066: the box of a product finder, typed or spoken. The microphone comes in a file of its own, once the
+// CU-06 RF-VE-01 RF-VE-21 ADR-0066: the box of a product finder, typed or spoken. The microphone comes in a file of its own, once the
 // screen is up; its room is there from the start.
 import type { ComponentType, JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
@@ -9,8 +9,12 @@ import styles from "./VoiceField.module.css";
 
 export interface VoiceFieldProps extends SearchFieldProps, Pick<VoiceSearchOf, "finds"> {}
 
-// Not in the sample phone of the computer's Ingreso, which is a frame.
-const canListen = "webkitSpeechRecognition" in self && self === top;
+// TypeScript does not bring it: Chrome's, for what its page may use.
+const policy = (document as { featurePolicy?: { allowsFeature: (name: string) => boolean } }).featurePolicy;
+// Not in the sample phone of the computer's Ingreso, which is a frame; nor where the site's own headers forbid it (a server whose Caddy file
+// is from before, ADR-0066 §5): Chrome would say it is blocked, and nothing the person does there would help.
+const canListen =
+  "webkitSpeechRecognition" in self && self === top && policy?.allowsFeature("microphone") !== false;
 
 const Voice = (props: VoiceSearchOf): JSX.Element => {
   const [Button, setButton] = useState<ComponentType<VoiceSearchOf> | null>(null);

@@ -56,7 +56,7 @@
   colores y animaciones, y sus atajos». De lo que queda en el navegador (RNF-29) dice, también con el texto aprobado:
   «Cuando salís, en este navegador quedan tus preferencias, si el celular tiene tu huella registrada y unas marcas
   internas, para reconocer si después entra otra persona. No muestran tu nombre ni tu correo, y no alcanzan para
-  entrar.» Dice también que, al buscar por voz, Chrome le manda el audio a Google (RF-VE-19). Se llega desde un enlace discreto «Privacidad» en el ingreso (compu y
+  entrar.» Dice también que, al buscar por voz, Chrome le manda el audio a Google (RF-VE-21). Se llega desde un enlace discreto «Privacidad» en el ingreso (compu y
   celular). El correo de contacto no está en el código: es un ajuste público de Administración, «Correo de Privacidad»
   en «Datos públicos» (RF-CF-16; al instalar, sale de `CONTACT_EMAIL`), que no da ningún rol (el ancla del
   SuperAdministrador es otro correo, RF-US-30); sin él, la página dice que se consulte en persona en el local. Google

@@ -1,4 +1,4 @@
-// RF-VE-19: the numbers as they are said, in words («doscientos ochenta», «treinta y cinco», «uno uno cinco») or as the dictation already
+// RF-VE-21: the numbers as they are said, in words («doscientos ochenta», «treinta y cinco», «uno uno cinco») or as the dictation already
 // wrote them («280»). The words come folded.
 export interface Read<T> {
   value: T;

@@ -1,4 +1,4 @@
-// RF-VE-19: what was said to find a product, in parts: words, measures, codes and the «por» between two measures.
+// RF-VE-21: what was said to find a product, in parts: words, measures, codes and the «por» between two measures.
 import { foldSearchText } from "../catalog/foldSearchText";
 import { type Read, wordAt } from "./numberWords";
 import { type Amount, readAmount } from "./readAmount";
@@ -8,7 +8,9 @@ export type SpokenPart =
   | { kind: "word"; text: string }
   | { kind: "amount"; amount: Amount }
   | { kind: "code"; code: Code }
-  | { kind: "times" };
+  | { kind: "times" }
+  // «Número», before one.
+  | { kind: "sign" };
 
 export interface Spoken {
   // As the dictation wrote them.
@@ -24,6 +26,7 @@ const marks: [RegExp, string][] = [
   [/(\d)\s*(?:["”″]|'')/g, "$1 pulgadas "],
   [/(\d)\s*[x×*]\s*(?=\d)/gi, "$1 x "],
   [/(\d)(mm|cm|ml|cc|kg|°)(?![a-z])/gi, "$1 $2 "],
+  [/(\d)([wv])(?![a-z0-9])/gi, "$1 $2"],
   [/(?<![^\s])(?:tres|3) eme(?![^\s])/gi, "3M"],
 ];
 
@@ -58,8 +61,12 @@ const codePart = (words: readonly string[], at: number): Read<SpokenPart> | null
   return code && { value: { kind: "code", code: code.value }, next: code.next };
 };
 
+const isSign = (words: readonly string[], at: number): boolean =>
+  /^(numero|nro|n[°º]|#)$/.test(wordAt(words, at)) && readAmount(words, at + 1) !== null;
+
 const readPart = (words: readonly string[], at: number): Read<SpokenPart> | null => {
   if (isTimes(words, at)) return { value: { kind: "times" }, next: at + 1 };
+  if (isSign(words, at)) return { value: { kind: "sign" }, next: at + 1 };
   return codePart(words, at) ?? amountPart(words, at);
 };
 

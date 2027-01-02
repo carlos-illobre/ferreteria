@@ -1,4 +1,4 @@
-// RF-VE-19 ADR-0066: the browser's own dictation (Web Speech API), as much of it as the app uses; TypeScript does not bring it.
+// RF-VE-21 ADR-0066: the browser's own dictation (Web Speech API), as much of it as the app uses; TypeScript does not bring it.
 export interface RecognitionResult {
   readonly length: number;
   // The ways it may have been said, the likeliest first.

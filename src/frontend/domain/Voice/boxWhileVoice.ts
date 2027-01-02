@@ -1,4 +1,4 @@
-// RF-VE-19: what the keys do in the box that is being spoken to.
+// RF-VE-21: what the keys do in the box that is being spoken to.
 // An Enter meant to end it, that comes as the results do, would add the first one to the sale (RF-TE-13).
 const LATE_MS = 600;
 
@@ -39,7 +39,27 @@ export const showEnd = (box: HTMLElement): void =>
 export const enterSpoken = (box: HTMLElement): void => {
   const cursor = document.activeElement;
   if (cursor === document.body || box.closest("[data-field]")?.contains(cursor)) box.focus();
-  const onKey = (event: KeyboardEvent): void => void (isEnterIn(event, box) && swallow(event));
-  document.addEventListener("keydown", onKey, true);
-  setTimeout(() => document.removeEventListener("keydown", onKey, true), LATE_MS);
+};
+
+// Once it ended by itself. What is written in the box meanwhile, or read by a barcode reader, is meant, and its Enter too.
+export const guardEnter = (box: HTMLElement): void => {
+  const guarding = new AbortController();
+  const options = { signal: guarding.signal, capture: true };
+  const stop = (): void => guarding.abort();
+  document.addEventListener("keydown", (event) => isEnterIn(event, box) && swallow(event), options);
+  box.addEventListener("input", stop, options);
+  setTimeout(stop, LATE_MS);
+};
+
+const isCharacter = ({ key, altKey, ctrlKey, metaKey }: KeyboardEvent): boolean =>
+  key.length === 1 && key !== " " && !(altKey || ctrlKey || metaKey);
+
+// RF-TE-14: written with the cursor on the microphone, by somebody or by a barcode reader, nothing is lost: it stops listening, and this
+// key and the next ones go to the box, in place of what it had.
+export const toBoxFrom = (event: KeyboardEvent, box: HTMLInputElement, drop: () => void): void => {
+  if (!isCharacter(event)) return;
+  drop();
+  box.focus();
+  // Once the box has again what it had, and before the key writes.
+  queueMicrotask(() => box.select());
 };

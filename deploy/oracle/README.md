@@ -508,6 +508,29 @@ sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # s
   un despliegue no los cambia. Cuando un merge cambia algo de `deploy/` (lo muestra `git -C <clon> pull`), volver
   a correr el instalador con los mismos parámetros, `--ambiente` y `--domain` incluidos ([Instalar](#3-instalar)).
 
+#### Poner al día el sitio de Caddy de una instalación que ya existe
+
+Hace falta cuando un merge cambia `deploy/site.caddy`. Por ejemplo, **buscar por voz** (ADR-0066) pide que el sitio deje usar el
+micrófono: con el archivo de antes, Chrome lo niega y la aplicación no muestra el botón. Lo demás anda igual.
+
+1. Ver qué deja hoy. Si dice `microphone=(self)`, ya está al día y no hay que hacer nada más; si dice `microphone=()`, seguir:
+   ```sh
+   curl -sI https://<subdominio> | grep -i permissions-policy
+   ```
+2. Traer el archivo nuevo y correr el instalador **con los mismos parámetros de siempre, sin `--commit`** (deja la versión que corre):
+   ```sh
+   git -C <clon> pull
+   sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --email-again <correo> \
+     --ambiente <ambiente> --caddy-sites-dir <carpeta de sitios>
+   ```
+   Sin carpeta de sitios en la primera instalación, sin `--caddy-sites-dir`. Revisa el sitio antes de ponerlo y recarga Caddy sin cortar
+   los otros; si Caddy lo rechaza, todo queda como estaba.
+3. Repetir el paso 1: tiene que decir `camera=(self), microphone=(self)`.
+4. En cada computadora y celular, cerrar Ferrebress y abrirlo de nuevo. La primera vez que se toca el micrófono, Chrome pregunta si lo deja: «Permitir».
+
+Se puede repetir las veces que haga falta: no toca la base, las fotos ni `env`. Preproducción tiene su propio clon y su propio sitio: los
+mismos pasos con los suyos. No editar a mano `ferrebress.caddy`: el instalador lo escribe de nuevo.
+
 ### Si GitHub no construye: poner la versión a mano
 
 Cuando «Despliegue» no corre (GitHub no da máquinas, o está caído), un merge a `main` no llega solo al servidor. Se

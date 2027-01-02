@@ -228,8 +228,9 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Menos de medio peso queda pagado | `src/shared/customers/isPurchasePaid.ts:5` | $ 0,50 | Los montos se escriben al peso |
 | Tamaño y calidad de las fotos al achicarlas (ADR-0026 §1) | `src/frontend/lib/image/imageSizes.ts:9-15` | 800, 160, 320, 1600, 1366 px | Dudoso: van atados a los 5 MB y a la lectura de IA; nadie los puede juzgar desde una pantalla |
 | Cada cuánto mira la cámara un código | `src/frontend/domain/BarcodeScanner/useBarcodeReader.ts:7` | 100 ms | Batería contra rapidez (ADR-0035) |
-| Lo más que escucha el micrófono, lo que espera las últimas palabras, y lo que no toma un Enter después de buscar (RF-VE-19) | `src/frontend/domain/Voice/listen.ts`, `boxWhileVoice.ts` | 20 s; 3 s; 0,6 s | Que no quede abierto con ruido; el último, igual que RF-TE-13 |
-| Formas de entender lo dicho que se le piden al dictado (RF-VE-19) | `src/frontend/domain/Voice/listen.ts` | 5 | Cada una se busca: más, tarda |
+| Lo más que escucha el micrófono, lo que espera las últimas palabras, y lo que no toma un Enter después de buscar (RF-VE-21) | `src/frontend/domain/Voice/listen.ts`, `boxWhileVoice.ts` | 20 s; 3 s; 0,6 s | Que no quede abierto con ruido; el último, igual que RF-TE-13 |
+| Formas de escribir lo dicho que se buscan, y por cuánto tiempo (RF-VE-21) | `src/frontend/domain/Voice/firstFound.ts` | 20; 0,8 s | Cada una recorre todo el catálogo; la página dibuja entre una y otra |
+| Formas de entender lo dicho que se le piden al dictado (RF-VE-21) | `src/frontend/domain/Voice/listen.ts` | 5 | Cada una se busca: más, tarda |
 | Segundos para volver a pedir un QR sin conexión | `useComputerCode.ts:12` | 5 s | Reintento de red |
 | Cifras del teclado de Inventario | `src/frontend/features/count/typeKey.ts:4` | 6 | Sigue al máximo del esquema (999 999) |
 | Huso horario del local | `src/backend/app/signin.ts` (`dayEndOf`), `src/backend/sales/openCash.ts:13` | UTC−3 | Dudoso: Argentina sin horario de verano (ADR-0023 §5) |

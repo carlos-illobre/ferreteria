@@ -1,4 +1,4 @@
-// RF-VE-19 RNF-14: when whoever is listening has to stop at once: the page is hidden or left, or a window opens over the button (the camera
+// RF-VE-21 RNF-14: when whoever is listening has to stop at once: the page is hidden or left, or a window opens over the button (the camera
 // that scans is one). Leaving the screen takes the button away, which stops it too.
 const windows = '[role="dialog"], [aria-modal="true"]';
 
