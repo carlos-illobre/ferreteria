@@ -28,7 +28,7 @@ describe("answering (RF-LP-21)", () => {
     expect(runHook(usePath, (inner) => h(PathContext.Provider, { value: store }, inner))).toBe(store);
   });
 
-  it("one tap answers and the next question comes; after the last one, it is imported", async () => {
+  it("one tap answers and the next question comes; after the last one, it waits to be imported", async () => {
     const store = await openedPath();
     for (const [option, next] of [
       ["new", "price"],
@@ -41,7 +41,7 @@ describe("answering (RF-LP-21)", () => {
     }
     store.choose("without");
     await settled(store);
-    expect(store.path.value.step.kind).toBe("imported");
+    expect(store.path.value.step.kind).toBe("importing");
   });
 
   it("touched twice, it is sent once", async () => {

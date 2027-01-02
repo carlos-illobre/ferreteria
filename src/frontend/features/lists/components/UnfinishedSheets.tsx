@@ -27,6 +27,7 @@ const working: Look = ["hourglass", "brand", "Procesando"];
 const asking: Look = ["circle-help", "urgent", "Falta una respuesta"];
 const looks: Record<UnfinishedSheet["step"], Look> = {
   ...{ queued: working, processing: working, question: asking, older: asking, imported: working },
+  importing: ["hourglass", "brand", "Se importa enseguida"],
   noKey: ["key-round", "urgent", "Falta la clave de la IA"],
   failed: ["file-question", "error", "No se pudo leer"],
 };
@@ -51,27 +52,57 @@ const KeyButton = ({ sheet: { sheetId } }: Pick<RowProps, "sheet">): JSX.Element
   );
 };
 
-const StepButtons = ({ sheet }: Pick<RowProps, "sheet">): JSX.Element | null => {
+interface OpenProps {
+  sheet: UnfinishedSheet;
+  children: string;
+  // The button read aloud, with the sheet's name.
+  label: string;
+}
+
+const Open = ({ sheet: { sheetId, name }, label, children }: OpenProps): JSX.Element => {
   const lists = useLists();
-  const open = (): void => lists.openPath(sheet.sheetId);
-  if (sheet.step === "question" || sheet.step === "older")
-    return (
-      <Button variant="soft" size="sm" label={`Contestar sobre ${sheet.name}`} onClick={open}>
-        Contestar
-      </Button>
-    );
-  if (sheet.step === "noKey") return <KeyButton sheet={sheet} />;
-  if (sheet.step !== "failed") return null;
+  return (
+    <Button variant="soft" size="sm" label={`${label} ${name}`} onClick={() => lists.openPath(sheetId)}>
+      {children}
+    </Button>
+  );
+};
+
+const Answer = ({ sheet }: Pick<RowProps, "sheet">): JSX.Element => (
+  <Open sheet={sheet} label="Contestar sobre">
+    Contestar
+  </Open>
+);
+
+const Failed = ({ sheet }: Pick<RowProps, "sheet">): JSX.Element => {
+  const lists = useLists();
   return (
     <>
-      <Button variant="soft" size="sm" label={`Ver por qué: ${sheet.name}`} onClick={open}>
+      <Open sheet={sheet} label="Ver por qué:">
         Ver por qué
-      </Button>
+      </Open>
       <Button size="sm" label={`Quitar ${sheet.name}`} onClick={() => lists.discard(sheet)}>
         Quitar
       </Button>
     </>
   );
+};
+
+// There the last answer can still be taken back.
+const Importing = ({ sheet }: Pick<RowProps, "sheet">): JSX.Element => (
+  <Open sheet={sheet} label="Ver la última respuesta:">
+    Ver la última respuesta
+  </Open>
+);
+
+// While it is processed there is nothing to do.
+const buttons: Partial<Record<UnfinishedSheet["step"], typeof Answer>> = {
+  ...{ question: Answer, older: Answer, importing: Importing, noKey: KeyButton, failed: Failed },
+};
+
+const StepButtons = ({ sheet }: Pick<RowProps, "sheet">): JSX.Element | null => {
+  const Buttons = buttons[sheet.step];
+  return Buttons ? <Buttons sheet={sheet} /> : null;
 };
 
 const Name = ({ sheet, list }: RowProps): JSX.Element => {

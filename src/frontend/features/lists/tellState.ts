@@ -12,6 +12,7 @@ const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
   rejected: () => "Quedó en Anomalías: dos lectores la reconocen",
   asking: () => "Tiene una pregunta para contestar",
   processing: () => "La estamos procesando",
+  importing: () => "Se importa sola en unos segundos: todavía no cambió ningún precio",
   unasked: () => "Avisado en Anomalías: desde ahí se pide el lector nuevo",
   waiting: (list) =>
     `Lector pedido el ${(list.parserRequest as ParserRequest).on}: cuando esté, la planilla se importa sola`,
@@ -19,9 +20,9 @@ const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
 };
 
 // One on its way is told in Planillas itself: it has no anomaly.
+const onItsWay: ListStage[] = ["asking", "processing", "importing"];
 const canSee = (stage: ListStage): boolean =>
-  stage !== "asking" &&
-  stage !== "processing" &&
+  !onItsWay.includes(stage) &&
   canDo(anomalySeerOf(stage === "rejected" ? "sheetTwoParsers" : "sheetWithoutParser"));
 
 export const tellState = (list: SupplierList, openAnomalies: () => void): void => {

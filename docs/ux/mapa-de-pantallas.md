@@ -174,7 +174,7 @@
   se importó, qué espera, quién puede seguir y su botón (RF-LP-21); mientras se procesa una, «Recibida, la estamos procesando», con lo que sigue (RF-LP-02).
 - **Acciones:** **importar archivo** · ver una planilla tocando su nombre (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
   discontinuados, filas no leídas) · «Contestar» lo que pregunta una planilla sin terminar (P-32), cargar la clave que le falta o quitarla (RF-LP-21) · corregir el IVA de una lista, en una ventana (RF-LP-06).
-- **Estados:** importando · importada · pendiente (sin lector) · procesando · falta una respuesta · falta la clave de la IA · no se pudo leer · más vieja que la vigente (ventana: «Dejar la de ahora» o «Importar la vieja») · ya importada (ventana) · rechazada (dos la leen) · solo para ver (con
+- **Estados:** importando · importada · pendiente (sin lector) · procesando · falta una respuesta · se importa enseguida · falta la clave de la IA · no se pudo leer · más vieja que la vigente (ventana: «Dejar la de ahora» o «Importar la vieja») · ya importada (ventana) · rechazada (dos la leen) · solo para ver (con
   «Ver las planillas» y nada más: las listas, que se abren).
 
 ### P-26 Planilla de un proveedor
@@ -189,14 +189,14 @@
 
 ### P-32 Una planilla sin terminar
 - **Muestra:** una pregunta por vez (RF-LP-21): qué se pregunta, el producto, las opciones con los valores de su fila, para cuántas filas vale, quién dijo «No sé» y el pedazo de
-  la planilla con la fila y las columnas en duda marcadas. Los precios se ven aunque el ojo esté cerrado. Con la última respuesta se importa, sin otra confirmación, y muestra
+  la planilla con la fila y las columnas en duda marcadas. Los precios se ven aunque el ojo esté cerrado. Después de la última respuesta espera unos segundos, con la cuenta a la vista y que todavía no cambió ningún precio, y se importa sola, sin otra confirmación. Muestra
   cómo terminó: cuántos productos, nuevos, subieron, bajaron, siguen igual y ya no están; las filas sin leer, por qué y dónde; «Coinciden N celdas de datos»; y los que
   siguen con su precio de antes.
-- **Acciones:** contestar con un toque · «Ninguno de estos», con una línea · tocar la celda correcta de la fila y confirmarla · «No sé» · «Ver otro producto» · ver la
+- **Acciones:** contestar con un toque · «Deshacer» la última respuesta, solo quien la dio y hasta que se importa: en la pregunta siguiente y durante la espera · «Ninguno de estos», con una línea · tocar la celda correcta de la fila y confirmarla · «No sé» · «Ver otro producto» · ver la
   planilla · quitarla · «Probar otra vez» · «Importar con el lector de antes» · cargar la clave · ver los precios que cambiaron.
 - **Se llega:** sola, al subir una planilla que pregunta algo; con «Contestar», en Planillas; o desde el aviso que aparece en cualquier pantalla. «Listas de precios» lleva en
   el menú cuántas esperan una respuesta.
-- **Estados:** procesando · pregunta · la misma pregunta otra vez, con otro producto · sin la clave de la IA · no se pudo leer · importada · ya no está.
+- **Estados:** procesando · pregunta · la misma pregunta otra vez, con otro producto · por importarse · sin la clave de la IA · no se pudo leer · importada · ya no está.
 
 ### P-12b Historial de precios `[OK: a confirmar si entra en el MVP]`
 - **Muestra:** las importaciones de cada proveedor (fecha, archivo, cuánto subieron en promedio). De la

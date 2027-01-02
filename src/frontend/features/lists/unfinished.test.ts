@@ -8,11 +8,13 @@ import type { SupplierList } from "@shared/lists/types";
 import * as api from "./api";
 import { listStageNote, listStageOf } from "./listStage";
 import type { ListsStore } from "./ListsContext";
+import { showNewSheet } from "./mocks/sheetPathApi";
 import { data, file, loaded, go, pending, waiting } from "./listsTestStore";
 
 vi.mock("./mocks/api", { spy: true });
 
 afterEach(() => {
+  showNewSheet("processing");
   vi.clearAllMocks();
   toastList.value = [];
 });
@@ -62,6 +64,12 @@ describe("a sheet that is not imported yet (RF-LP-21)", () => {
     expect(go).toHaveBeenCalledWith("/lists/path/unanswered");
     await uploaded("new", { ...waiting, step: "processing" }, true);
     expect(lastToast()?.text).toBe("Recibida, la estamos procesando");
+  });
+
+  it("RF-LP-21: in the background, one with nothing to ask says that it goes in by itself", async () => {
+    showNewSheet("importing");
+    await uploaded("new", { ...waiting, step: "importing" }, true);
+    expect(lastToast()?.text).toBe("Recibida: se importa en unos segundos");
   });
 
   it("RF-LP-21: a sheet in «Sin terminar» is not in the table too", async () => {
@@ -118,6 +126,7 @@ describe("a sheet that is not imported yet (RF-LP-21)", () => {
     for (const [step, stage, said] of [
       ["question", "asking", "Tiene una pregunta para contestar"],
       ["processing", "processing", "La estamos procesando"],
+      ["importing", "importing", "Se importa sola en unos segundos: todavía no cambió ningún precio"],
     ] as const) {
       expect(listStageOf(pending({ step }))).toBe(stage);
       store.tellState(pending({ step }));

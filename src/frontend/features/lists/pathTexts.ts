@@ -37,3 +37,6 @@ export const unreadText = ({ note, rows }: SheetResult["unread"][number]): strin
 
 export const cellsText = ({ cellCount }: SheetResult): string =>
   `Coinciden ${countText(cellCount, "celda", { hasThousands: true })} de datos.`;
+
+export const importingText = (seconds: number): string =>
+  seconds === 0 ? "Importando la lista…" : `Se importa en ${countText(seconds, "segundo")}`;

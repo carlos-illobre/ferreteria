@@ -2,10 +2,10 @@
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import {
+  Button,
   Card,
   CardBody,
   ForeignText,
-  Help,
   Notice,
   Pill,
   useViewport,
@@ -33,18 +33,19 @@ const Turn = ({ question }: Asked): JSX.Element => (
   </div>
 );
 
-const Ask = ({ question: { ask, why } }: Asked): JSX.Element => (
-  <div class={styles.top}>
-    <h2 class={styles.ask}>{ask}</h2>
-    {why && !useViewport().isPhone.value && <Help title="Por qué preguntamos">{why}</Help>}
-  </div>
+const Foreign = ({ children }: { children: string }): JSX.Element => (
+  <span class={text.quiet}>
+    <ForeignText>{children}</ForeignText>
+  </span>
 );
 
 const Head = ({ question }: Asked): JSX.Element => (
   <div class={styles.heads}>
     <Turn question={question} />
-    <Ask question={question} />
-    {question.hint && <span class={text.quiet}>{question.hint}</span>}
+    <h2 class={styles.ask}>{question.ask}</h2>
+    {/* What is wrong with this row («La planilla escribe «U$S» con el precio»): in sight, on the phone too. */}
+    {question.why && <Foreign>{question.why}</Foreign>}
+    {question.hint && <Foreign>{question.hint}</Foreign>}
     {question.unknownBy && <span class={text.quiet}>{`${question.unknownBy} contestó «No sé».`}</span>}
   </div>
 );
@@ -86,6 +87,28 @@ const Changes = ({ question: { changes } }: Asked): JSX.Element | null =>
     </ul>
   );
 
+// What this person said to the one before, to take it back.
+const Before = (): JSX.Element | null => {
+  const { path, sending, undo } = usePath();
+  const last = path.value.undo;
+  if (!last) return null;
+  return (
+    <Notice
+      icon="check"
+      action={
+        <Button size="sm" icon="undo-2" isBusy={sending.value === "undo"} onClick={undo}>
+          Deshacer
+        </Button>
+      }
+    >
+      {"Contestaste: "}
+      <b>
+        <ForeignText>{last.text}</ForeignText>
+      </b>
+    </Notice>
+  );
+};
+
 const Answers = ({ question }: Asked): JSX.Element => {
   const solves = solvesText(question);
   return (
@@ -104,6 +127,7 @@ export const PathQuestion = (): JSX.Element | null => {
   const { question } = step;
   return (
     <div class={styles.question} key={`${question.id} ${product.value}`}>
+      <Before />
       <Card isPop isPopBackwards>
         <CardBody gap="s4">
           <Head question={question} />

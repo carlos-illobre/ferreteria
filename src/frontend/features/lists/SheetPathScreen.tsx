@@ -11,6 +11,7 @@ import { getSheetPath, listenSheetChanged } from "./api";
 import { createPath } from "./createPath";
 import { pathActions } from "./pathActions";
 import { PathContext, type PathStore } from "./PathContext";
+import { PathImporting } from "./components/PathImporting";
 import { PathQuestion } from "./components/PathQuestion";
 import { PathResult } from "./components/PathResult";
 import { PathStopped } from "./components/PathStopped";
@@ -23,6 +24,7 @@ import styles from "./components/Path.module.css";
 const steps: Record<Exclude<SheetPath["step"]["kind"], "older">, () => JSX.Element | null> = {
   queued: PathWorking,
   processing: PathWorking,
+  importing: PathImporting,
   question: PathQuestion,
   noKey: PathStopped,
   failed: PathStopped,

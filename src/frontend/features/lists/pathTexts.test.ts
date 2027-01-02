@@ -1,7 +1,16 @@
 // What the screen of a sheet on its way says of it (CU-04, RF-LP-21, RF-LP-22, RF-LP-23).
 import { expect, it } from "vitest";
 import type { SheetQuestion, SheetResult } from "@shared/lists/sheetPathTypes";
-import { averageText, cellsText, pathTitle, rowsText, solvesText, turnText, unreadText } from "./pathTexts";
+import {
+  averageText,
+  cellsText,
+  importingText,
+  pathTitle,
+  rowsText,
+  solvesText,
+  turnText,
+  unreadText,
+} from "./pathTexts";
 import { sheetAddress } from "./sheetAddress";
 import { columnName } from "./sheetTexts";
 
@@ -12,6 +21,7 @@ it("RF-LP-21: its title is the supplier, or that it is new", () => {
     sheetId: "x",
     file: "lista.xlsx",
     supplier: "ERPA",
+    undo: null,
     step: { kind: "processing", isFirstTime: true },
   } as const;
   expect([pathTitle(path, false), pathTitle(path, true)]).toEqual(["Planilla de ERPA", "ERPA"]);
@@ -59,4 +69,12 @@ it("RF-LP-21: a column by its title, or by its letter", () => {
 it("RF-LP-23: the address of a sheet, and at one of its rows", () => {
   expect(sheetAddress("a b")).toBe("/lists/sheet/a%20b");
   expect(sheetAddress("x", { tab: "Hoja 1", row: 214 })).toBe("/lists/sheet/x?tab=Hoja%201&row=214");
+});
+
+it("RF-LP-21: how long until it is imported", () => {
+  expect([importingText(10), importingText(1), importingText(0)]).toEqual([
+    "Se importa en 10 segundos",
+    "Se importa en 1 segundo",
+    "Importando la lista…",
+  ]);
 });

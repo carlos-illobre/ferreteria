@@ -17,17 +17,17 @@ const openStep = async (page: Page, step: string): Promise<void> => {
 for (const mode of ["light", "dark"] as Mode[]) {
   test(`a question with its amounts, ${mode}`, async ({ page }) => {
     await open(page, "/lists/path/unanswered", { mode, ready: "¿Cuál es el precio que pagamos nosotros?" });
-    await shot(page, "sheet-path-price");
+    await shot(page, "sheet-path-unanswered");
   });
 }
 
-for (const step of ["processing", "supplier", "vat", "imported"])
+for (const step of ["processing", "supplier", "price", "vat", "importing", "imported"])
   test(`a new sheet: ${step}`, async ({ page }) => {
     await openStep(page, step);
     await shot(page, `sheet-path-${step}`);
   });
 
-for (const id of ["again", "down", "column", "noKey", "failed"])
+for (const id of ["again", "down", "column", "renamed", "recoded", "note", "mark", "noKey", "failed"])
   test(`another sheet: ${id}`, async ({ page }) => {
     await open(page, `/lists/path/${id}`, { ready: "Planilla" });
     await shot(page, `sheet-path-${id}`);
@@ -50,7 +50,7 @@ test("pointing at the right cell", async ({ page }) => {
   await shot(page, "sheet-path-pointed");
 });
 
-for (const shown of ["processing", "waiting"])
+for (const shown of ["processing", "waiting", "importing"])
   test(`«Sin terminar»: ${shown}`, async ({ page }) => {
     await keep(page, "mock-unfinished", shown);
     await open(page, "/lists", { ready: "Sin terminar" });

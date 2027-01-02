@@ -4,11 +4,20 @@ import type { SupplierList } from "@shared/lists/types";
 
 // Where a list stands; a file waiting for a parser, by how its request goes (RF-LP-02, RF-LP-04).
 export type ListStage =
-  "new" | "current" | "rejected" | "asking" | "processing" | "unasked" | "waiting" | "notRecognized";
+  | "new"
+  | "current"
+  | "rejected"
+  | "asking"
+  | "processing"
+  | "importing"
+  | "unasked"
+  | "waiting"
+  | "notRecognized";
 
 // RF-LP-21: while it is on its way, where it is.
 const onItsWay: Partial<Record<NonNullable<SupplierList["step"]>, ListStage>> = {
   ...{ question: "asking", older: "asking", queued: "processing", processing: "processing" },
+  importing: "importing",
 };
 
 const requestStage = (request: SupplierList["parserRequest"]): ListStage =>

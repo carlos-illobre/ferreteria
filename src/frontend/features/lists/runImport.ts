@@ -73,7 +73,11 @@ const tellReceived = ({ sheetId, step }: SheetPath, go: (address: string) => voi
   const isGoingOn = step.kind === "queued" || step.kind === "processing";
   if (isGoingOn) return void showToast({ text: "Recibida, la estamos procesando", icon: "hourglass" });
   const see = { label: "Ver", onClick: () => go(pathAddress(sheetId)) };
-  showToast({ text: "Recibida: falta algo para poder importarla", icon: "info", action: see });
+  const text =
+    step.kind === "importing"
+      ? "Recibida: se importa en unos segundos"
+      : "Recibida: falta algo para poder importarla";
+  showToast({ text, icon: "info", action: see });
 };
 
 // What the import ended in: the steps light up and the lists change; or the sheet is the one in force; or it is on its way.

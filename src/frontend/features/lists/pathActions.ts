@@ -6,7 +6,7 @@ import { HttpError } from "@lib/http/HttpError";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { AnswerSheet, DecideSheet, SheetPath, SheetQuestion } from "@shared/lists/sheetPathTypes";
-import { answerSheet, decideSheet, discardSheet, getSheetPath } from "./api";
+import { answerSheet, decideSheet, discardSheet, getSheetPath, undoAnswer } from "./api";
 import type { Path } from "./createPath";
 
 type Answer = AnswerSheet["answer"];
@@ -21,6 +21,8 @@ export interface PathActions {
   // The cell pointed at.
   usePointed: () => void;
   decide: (decision: DecideSheet["decision"]) => void;
+  // «Deshacer» the last answer, until the list is imported.
+  undo: () => void;
   seeAnotherProduct: () => void;
   discard: () => void;
   // The step of now: the server said it moved on.
@@ -61,20 +63,21 @@ const refresh = async (store: Path, leave: () => void): Promise<void> => {
 interface Sending {
   // What is being sent, to show it.
   name: string;
+  // What to say when it comes late, by the step there is now.
+  late: (now: SheetPath) => string;
   send: (key: string) => Promise<SheetPath>;
 }
 
 const sendWith =
   (store: Path, leave: () => void) =>
-  ({ name, send }: Sending): void => {
+  ({ name, send, late }: Sending): void => {
     if (store.sending.value !== null) return;
     store.sending.value = name;
     const save = async (key: string): Promise<void> => show(store, await send(key));
     // Nothing to try again: it is another question now, or the sheet is gone.
     const settle = (error: unknown): boolean => {
       if (!(error instanceof HttpError) || !movedOnCodes.includes(error.code)) return false;
-      showToast({ text: "Otra persona ya contestó esa pregunta", icon: "info" });
-      void refresh(store, leave);
+      void refresh(store, leave).then(() => showToast({ text: late(store.path.value), icon: "info" }));
       return true;
     };
     const texts = { text: "No se pudo guardar la respuesta", retriedText: "Se guardó la respuesta" };
@@ -82,6 +85,12 @@ const sendWith =
       () => void (store.sending.value = null),
     );
   };
+
+const answeredLate = (): string => "Otra persona ya contestó esa pregunta";
+const undoneLate = ({ step }: SheetPath): string =>
+  step.kind === "imported"
+    ? "Ya se importó: no se puede deshacer"
+    : "Ya hay otra respuesta después de la tuya: no se puede deshacer";
 
 const discardPath = ({ path }: Path, leave: () => void): void => {
   const { sheetId, file } = path.value;
@@ -116,7 +125,7 @@ export const pathActions = (store: Path, leave: () => void): PathActions => {
     const question = questionOf(store);
     if (!question || !said) return;
     const body = { sheetId, questionId: question.id, product: store.product.value, answer: said };
-    send({ name, send: (key) => answerSheet(body, key) });
+    send({ name, late: answeredLate, send: (key) => answerSheet(body, key) });
   };
   return {
     choose: (id) => answer(id, { kind: "option", id }),
@@ -126,7 +135,13 @@ export const pathActions = (store: Path, leave: () => void): PathActions => {
       const [question, place] = [questionOf(store), store.pointed.value];
       if (question && place !== null) answer("cell", cellOf(question, place));
     },
-    decide: (decision) => send({ name: decision, send: (key) => decideSheet({ sheetId, decision }, key) }),
+    decide: (decision) =>
+      send({ name: decision, late: answeredLate, send: (key) => decideSheet({ sheetId, decision }, key) }),
+    undo: () => {
+      const answerId = store.path.value.undo?.id;
+      if (answerId === undefined) return;
+      send({ name: "undo", late: undoneLate, send: (key) => undoAnswer({ sheetId, answerId }, key) });
+    },
     seeAnotherProduct: () => void seeProduct(store),
     discard: () => discardPath(store, leave),
     refresh: () => refresh(store, leave),

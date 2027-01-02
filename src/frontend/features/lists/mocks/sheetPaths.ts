@@ -249,7 +249,55 @@ const noKey: SheetStep = {
   canUseReader: true,
 };
 
+// What the server asks of a list with one before, as it writes it, with the longest texts.
+const longName = "Amoladora angular 115 mm 850 W con disco, llave, maletín y empuñadura antivibración";
+const shared = {
+  ...{ turn: null, isBeforeImporting: true, hasAnotherProduct: true, piece: pieceWith([]) },
+  unknownNote:
+    "Si no sabés, le preguntamos a otra persona que importe listas. Mientras tanto siguen los precios de ahora.",
+};
+const noOther = { label: "Ninguno de estos", example: "Contalo en pocas palabras." };
+const yesOrNo = (yes: string, no: string): QuestionOption[] =>
+  [yes, no].map((text, at) => ({ id: `option-${at}`, text, note: null, isMoney: false }));
+const longQuestions = [
+  question({
+    ...shared,
+    ...{ id: "renamed", ask: "¿Este código sigue siendo el mismo producto?", other: noOther },
+    why: "El nombre no se parece al que tenía en la lista vigente.",
+    product: { name: longName, note: "Código AMO-115-850-KIT-2026 · fila 1.533" },
+    options: yesOrNo(
+      "Sí, antes se llamaba «Amoladora angular profesional 4½ pulgadas 850 W c/disco y accesorios»",
+      "No: que siga como estaba",
+    ),
+  }),
+  question({
+    ...shared,
+    ...{ id: "recoded", ask: "¿Son los mismos productos de antes, con otro código?", solves: 38 },
+    why: "El código no estaba en la lista de antes, y el nombre sí, con otro código.",
+    hint: "«AMO-115 → AMO-115-850-KIT-2026», «TAF-081 → 7791234500817», «CAB-025 → CABLE-UNIP-2.5-CEL», «LAT-204 → 0020400020», «GEN-770 → GEN770/B» y 33 más",
+    options: yesOrNo("Sí, cambió el código", "No, son productos nuevos"),
+  }),
+  question({
+    ...shared,
+    ...{ id: "note", ask: "¿Esta nota cambia los precios de la lista?", product: null },
+    why: "La planilla dice: «A LOS PRECIOS DE ESTA LISTA SE LES DEBE ADICIONAR UN 8 % POR ACTUALIZACIÓN DE COSTOS A PARTIR DEL 15/12. CONSULTAR BONIFICACIONES POR CANTIDAD CON SU VENDEDOR.»",
+    options: yesOrNo("No, o ya están calculados así", "Sí, cambia lo que pagamos"),
+  }),
+  question({
+    ...shared,
+    ...{ id: "mark", ask: "El precio de este producto, ¿está en pesos y es de cada uno?", other: noOther },
+    why: "La planilla escribe «U$S x ciento» con el precio.",
+    product: { name: longName, note: "Código AMO-115-850-KIT-2026 · fila 1.533" },
+    options: yesOrNo("Sí, en pesos y de cada uno", "No: que sigan con el precio de ahora"),
+  }),
+];
+
 const still: Omit<SheetPath, "undo">[] = [
+  ...longQuestions.map((asked) => ({
+    ...of3ge,
+    sheetId: asked.id,
+    step: { kind: "question" as const, question: asked },
+  })),
   {
     ...{ sheetId: "unanswered", file, supplier },
     step: { kind: "question", question: { ...priceQuestion, turn: null, unknownBy: "Ana Pérez" } },

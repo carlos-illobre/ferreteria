@@ -32,6 +32,9 @@ const newSheet = (): SheetPath => {
   if (seconds === 0) return goTo("imported");
   return { ...newSheetSteps.importing, step: { kind: "importing", seconds } };
 };
+// A step asked for in the page's storage starts now.
+goTo(step);
+
 const gone = (): HttpError =>
   new HttpError({ kind: "loadFailed", status: 404, code: "sheet_not_found", message: "No such sheet." });
 
@@ -106,9 +109,17 @@ const waitingSheets: UnfinishedSheet[] = [
   },
 ];
 
+// Its last answer was given: it is imported in a moment.
+const importingSheet: UnfinishedSheet = {
+  ...processingSheet,
+  ...{ name: "Distribuidora Industrial del Oeste", step: "importing" },
+  ...{ text: "Ya está contestada.", next: "Se importa sola en unos segundos." },
+};
+
 export const unfinishedSheets = (): UnfinishedSheet[] =>
-  ({ processing: [processingSheet], waiting: waitingSheets })[sessionValue.read("mock-unfinished") ?? ""] ??
-  [];
+  ({ processing: [processingSheet], waiting: waitingSheets, importing: [importingSheet, ...waitingSheets] })[
+    sessionValue.read("mock-unfinished") ?? ""
+  ] ?? [];
 
 export const getUnanswered: () => Promise<number> = async () =>
   unfinishedSheets().filter(({ step }) => step === "question").length;
