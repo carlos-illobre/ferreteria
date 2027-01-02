@@ -5,6 +5,7 @@ import type { Transaction } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { generalVat } from "@backend/app/generalVat";
 import { newId } from "@backend/app/newId";
+import { unitOfRow } from "@backend/app/unitOfRow";
 import type { Database } from "@backend/db/schema";
 import { productSearchText } from "@shared/catalog/productSearchText";
 import type { SaveReceiving } from "@shared/receive/types";
@@ -21,6 +22,8 @@ export interface EnteringLine {
   quantity: number;
   // RF-IN-09: the stock adds quantity × units per pack.
   unitsPerPack: number;
+  // RF-VE-18: and by how much of its unit of sale each one brings.
+  content: number;
   price: number;
 }
 
@@ -43,19 +46,20 @@ const createProvisional = async (trx: Trx, given: LinesToEnter, line: SentLine):
       ...{ search_text: productSearchText({ name, brand: null, code: null, presentation: null }) },
       ...{ units_per_pack: null, list_price_e4: line.price > 0 ? toE4(line.price) : null },
       ...{ is_list_with_vat: 0, ...vat, supplier_price_e4: null, quantity_note: null },
-      ...{ offer_price_e4: null, offer_until_day: null, unit: null, sale_step_milli: null },
+      ...{ offer_price_e4: null, offer_until_day: null, unit: null, unit_content_milli: null },
+      ...{ sale_step_milli: null },
       ...{ status: "provisional", stock_milli: 0, is_counted: 0, location: null, min_stock_milli: null },
       ...{ last_markup_e2: null, photo_hash: null, thumb_hash: null, list_sheet: null },
       ...{ linked_product_id: null, catalog_version: 0, created_at: given.now.toISOString() },
     })
     .execute();
-  return { ...line, productId: id, name, isProvisional: true, unitsPerPack: 1 };
+  return { ...line, productId: id, name, isProvisional: true, unitsPerPack: 1, content: 1 };
 };
 
 const listed = async (trx: Trx, given: LinesToEnter, line: SentLine & { productId: string }) => {
   const product = await trx
     .selectFrom("product")
-    .select(["name", "units_per_pack"])
+    .select(["name", "units_per_pack", "unit", "unit_content_milli"])
     .where("id", "=", line.productId)
     .where("supplier_id", "=", given.supplierId)
     .where("linked_product_id", "is", null)
@@ -63,7 +67,9 @@ const listed = async (trx: Trx, given: LinesToEnter, line: SentLine & { productI
   if (!product) throw new ApiError(404, "product_not_found", "A product is not of the supplier.");
   const { productId, readText, quantity, price } = line;
   const unitsPerPack = product.units_per_pack ?? 1;
-  return { productId, name: product.name, isProvisional: false, readText, quantity, unitsPerPack, price };
+  const content = unitOfRow(product).content ?? 1;
+  const packs = { quantity, unitsPerPack, content };
+  return { productId, name: product.name, isProvisional: false, readText, ...packs, price };
 };
 
 export const enteringLines = async (trx: Trx, given: LinesToEnter): Promise<EnteringLine[]> => {

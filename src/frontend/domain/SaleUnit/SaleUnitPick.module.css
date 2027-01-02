@@ -1,0 +1,43 @@
+/* What a product is sold by: the button that opens its list, as the one of the markup, and the plain text of who cannot change it. */
+@layer components {
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: var(--h28);
+    padding: 0 8px 0 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--field);
+    font: 500 var(--t12-5)/1 var(--font-display);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .pick b {
+    font-weight: 600;
+  }
+  .pick:hover {
+    border-color: var(--brand);
+  }
+  .chevron {
+    color: var(--brand);
+    transition: transform 160ms var(--ease);
+  }
+  .pick[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+  }
+  /* Under its words, at the left: beside them it would be in the way of → (RF-TE-40). */
+  .field {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    font-size: var(--t13);
+    font-weight: 650;
+    color: var(--text-2);
+  }
+  .said {
+    font-size: var(--t12-5);
+    font-weight: 600;
+    color: var(--text-2);
+  }
+}

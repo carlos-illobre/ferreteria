@@ -15,6 +15,11 @@
   .which {
     display: none;
   }
+  /* RF-VE-18: what it is sold by, under the quantity. */
+  .unit {
+    display: block;
+    margin-top: 6px;
+  }
   .acts {
     display: inline-flex;
     gap: 2px;

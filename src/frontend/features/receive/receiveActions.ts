@@ -5,10 +5,10 @@ import { canDo } from "@domain/Access/canDo";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
-import { unitsToStock } from "@shared/receive/unitsToStock";
 import type { LineOption } from "@shared/receive/types";
 import type { Product } from "@shared/sell/types";
 import { saveReceiving } from "./api";
+import { addedText } from "./receiveTexts";
 import type { NoteRow, Receive } from "./createReceive";
 import { confirmOption, leaveOption, pickOption } from "./lineProduct";
 import { addManualLine, setManualNumber, startManual } from "./manualReceive";
@@ -59,7 +59,7 @@ const canSeeWarnings = (): boolean =>
 const confirmWithUndo = (receive: Receive, go: (path: string) => void): void => {
   const [warnings, units, receiving] = [
     receive.warnings.value,
-    unitsToStock(receive.lines.value),
+    addedText(receive.lines.value, "unidades"),
     receivingOf(receive),
   ];
   const readingId = receive.readingId.value;
@@ -70,7 +70,7 @@ const confirmWithUndo = (receive: Receive, go: (path: string) => void): void => 
   receive.step.value = "done";
   sendWithUndo({
     toast: {
-      text: `Se sumaron ${units} unidades al stock · ${countText(warnings, "aviso")} en Anomalías`,
+      text: `Se sumaron ${units} al stock · ${countText(warnings, "aviso")} en Anomalías`,
       isOk: true,
       undoneText: "Se sacaron esas unidades del stock: el remito volvió a revisión",
       ...(canSeeWarnings() && { action: { label: "Ver", onClick: () => go("/anomalies") } }),

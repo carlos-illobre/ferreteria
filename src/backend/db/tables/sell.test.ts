@@ -31,6 +31,8 @@ const expected: ColumnKinds<SellTables> = {
     is_manual_price: "integer",
     supplier_discount_e2: "integer null",
     cost_discount_e2: "integer null",
+    unit: "text null",
+    unit_content_milli: "integer null",
   },
   manual_price: {
     id: "text",

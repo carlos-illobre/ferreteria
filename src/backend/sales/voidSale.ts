@@ -84,6 +84,7 @@ export const voidSale = async (
     for (const line of back)
       await moveStock(trx, {
         ...{ kind: "return", productId: line.productId, quantityMilli: line.leftMilli },
+        soldBy: line.soldBy,
         ...{ originId: saleId, userId, now },
       });
     const money = givenBack(await accountPaid(trx, saleId), []);

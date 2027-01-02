@@ -36,7 +36,7 @@ const LineProduct = ({ paper, ids, line }: LineProductProps): JSX.Element => (
   />
 );
 
-// The product (picked from the list), the quantity and the price noted on paper, by the unit. A product
+// The product (picked from the list), the quantity and the price noted on paper, by the unit it is sold by (RF-VE-18). A product
 // without its price is marked.
 export const PaperLineCells = ({ paper, saleId, line, buttons, noted }: PaperLineCellsProps): JSX.Element => {
   const ids: [number, number] = [saleId, line.id];
@@ -56,6 +56,8 @@ export const PaperLineCells = ({ paper, saleId, line, buttons, noted }: PaperLin
         placeholder="Cant."
         isNumeric
         inputMode="decimal"
+        suffix={line.unit ?? undefined}
+        groupClass={styles.quantity}
         onInput={(quantity) => set({ quantity })}
       />
       <Input

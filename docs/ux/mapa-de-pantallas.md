@@ -44,6 +44,7 @@
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
 | **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → % ganancia → IVA, sumado o ya incluido en la lista, con valores (CU-07, RF-PR-15); el recargo y el redondeo van sobre el total de la venta. |
 | **Selector de %** | Vender, Productos, Producto | Las 5 opciones (300/200/100/50/25) y «Otro», con el último elegido marcado; en el renglón de Vender en la computadora, el botón «Ganancia 100 %», que las abre (RF-PR-02). |
+| **Unidad de venta** | Vender, Producto | «Unidades ▾», chico, debajo de la cantidad; en el celular, en la hoja del renglón. Abre Unidades, Metros, Kilos y Litros, y pregunta cuánto trae (RF-VE-18). |
 | **Teclado numérico grande** | Cantidades, montos, precio manual | Respeta el paso de venta de los productos fraccionables (RF-VE-07). |
 | **Aviso de anomalía** | Tras una operación que la genera | Mensaje breve no bloqueante ("Quedó registrado en Anomalías"). |
 
@@ -487,6 +488,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-VE-16, RF-VE-17 | P-05 | Debajo de cada renglón: «En el cuaderno: …», «Para revisar» con «Está bien», «Como la vez pasada», o los parecidos para elegir |
 | RF-VE-06 | P-04 | El buscador solo trae productos de listas o provisorios |
 | RF-VE-07 | P-04, P-16 | Cantidades por metro; paso por unidad en Ventas |
+| RF-VE-18 | P-03, P-04, P-07 | «Kilos ▾» y «¿Cuánto trae lo que dice la lista?»; «÷ 25 kg» en la fórmula; «2 × 25 kg = 50 kg al stock» |
 | RF-VE-08 | P-05 | «Anular» y «Devolver productos», con motivo |
 | RF-VE-09 | P-05, P-15 | «Cerrar la caja»; «Cerrada sola…, sin contar» con «Contar y cerrar la caja»; «Ir a contarla», desde la anomalía |
 | RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en «Productos» |

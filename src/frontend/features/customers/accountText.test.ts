@@ -28,6 +28,13 @@ describe("accountText", () => {
     ]);
   });
 
+  it("RF-VE-18: in the unit it was taken in, whatever the product is sold by now", () => {
+    const [line] = ruiz.lines as [AccountLine];
+    const inKilos = { unit: "kg" as const, content: 25 };
+    expect(quantityText({ ...line, quantity: 2 }, inKilos)).toBe("2 un.");
+    expect(quantityText({ ...line, quantity: 2, ...inKilos }, { unit: null })).toBe("2 kg");
+  });
+
   it("RF-CC-02: how many products of how many purchases, the oldest; or that nothing is owed", () => {
     expect(debtNote(ruiz, [{ date: "28/11" }, { date: "12/12" }])).toBe(
       "2 productos de 2 compras · la más vieja del 28/11",

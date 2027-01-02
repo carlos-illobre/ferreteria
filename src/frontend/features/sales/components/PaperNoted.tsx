@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { Pill, useViewport } from "@modules/ui-kit/client/ui/index";
 import { AlikeCheck } from "@domain/Alike/AlikeCheck";
 import { type AlikeOption, AlikeOptions } from "@domain/Alike/AlikeOptions";
-import type { NotebookLine } from "@shared/sales/types";
+import type { NotebookLine, NotebookOption } from "@shared/sales/types";
 import type { Paper, PaperLine } from "../createPaper";
 import { offeredProducts } from "../offeredProducts";
 import { confirmProduct, pickProduct } from "../paperActions";
@@ -31,6 +31,13 @@ const Mark = ({ paper, saleId, line }: Omit<PaperNotedProps, "page" | "mayRepeat
   return <AlikeCheck product={line.product} onConfirm={() => confirmProduct(paper, [saleId, line.id])} />;
 };
 
+// With what it is sold by, which the list shown does not carry (RF-VE-18).
+const pickOffered = (
+  offered: NotebookOption[],
+  { id }: AlikeOption,
+  [paper, ids]: [Paper, [number, number]],
+): void => offered.filter((one) => one.id === id).forEach((one) => pickProduct(paper, ids, one));
+
 const Options = ({
   paper,
   saleId,
@@ -44,7 +51,7 @@ const Options = ({
   const pick = (option: AlikeOption, event: Event): void => {
     const box = (event.currentTarget as HTMLElement).closest(`.${styles.noted}`)?.parentElement;
     if (!isPhone) box?.querySelector("input")?.focus();
-    pickProduct(paper, [saleId, line.id], option);
+    pickOffered(offered, option, [paper, [saleId, line.id]]);
   };
   return (
     <AlikeOptions

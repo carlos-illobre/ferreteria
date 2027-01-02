@@ -5,10 +5,12 @@ import { businessDay } from "@backend/app/businessDay";
 import { countedProducts } from "@backend/app/countedProducts";
 import { readParams } from "@backend/app/readParams";
 import { shopClock } from "@backend/app/shopClock";
+import { unitOfRow } from "@backend/app/unitOfRow";
 import type { Database } from "@backend/db/schema";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountedToday, CountScreenData, CountSuggestion } from "@shared/count/types";
 import { addDays } from "@modules/es-ar/shared/addDays";
+import { productUnits } from "@shared/sell/productUnits";
 import { countFacts, countPlaces } from "./countFacts";
 import { countProgress } from "@backend/app/countProgress";
 import { countSales, type ProductSales } from "@backend/app/countSales";
@@ -22,17 +24,27 @@ const SUGGESTED = 3;
 const countedToday = async (db: Db, today: string): Promise<CountedToday[]> => {
   const rows = await db
     .selectFrom("stock_movement")
-    .select(["product_id", "stock_after_milli", "created_at"])
+    .innerJoin("product", "product.id", "stock_movement.product_id")
+    .select(["product_id", "stock_after_milli", "stock_movement.created_at"])
+    .select(["stock_movement.unit", "stock_movement.unit_content_milli"])
+    .select(["product.unit as unit_now", "product.unit_content_milli as content_now"])
     .where("kind", "=", "count")
     .where("day", "=", today)
-    .orderBy("created_at", "desc")
-    .orderBy("id", "desc")
+    .orderBy("stock_movement.created_at", "desc")
+    .orderBy("stock_movement.id", "desc")
     .execute();
   const isLast = ({ product_id }: (typeof rows)[number], at: number): boolean =>
     rows.findIndex((row) => row.product_id === product_id) === at;
   return rows.filter(isLast).map((row) => ({
     productId: row.product_id,
-    quantity: row.stock_after_milli / 1000,
+    // In its unit of now (RF-VE-18).
+    quantity:
+      (row.stock_after_milli *
+        productUnits(
+          unitOfRow(row),
+          unitOfRow({ unit: row.unit_now, unit_content_milli: row.content_now }),
+        )) /
+      1000,
     time: shopClock(new Date(row.created_at)),
   }));
 };

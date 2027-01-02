@@ -46,8 +46,18 @@ const anomalies = (db: Kysely<Database>) => db.selectFrom("anomaly").selectAll()
 
 describe("moveStock", () => {
   it.each([
-    { name: "sale subtracts", change: { kind: "sale", quantityMilli: 2000 }, after: 3000, moved: -2000 },
-    { name: "return adds", change: { kind: "return", quantityMilli: 1000 }, after: 6000, moved: 1000 },
+    {
+      name: "sale subtracts",
+      change: { kind: "sale", quantityMilli: 2000, soldBy: {} },
+      after: 3000,
+      moved: -2000,
+    },
+    {
+      name: "return adds",
+      change: { kind: "return", quantityMilli: 1000, soldBy: {} },
+      after: 6000,
+      moved: 1000,
+    },
     { name: "receiving adds", change: { kind: "receiving", quantityMilli: 1000 }, after: 6000, moved: 1000 },
     { name: "count sets the count", change: { kind: "count", countedMilli: 4500 }, after: 4500, moved: -500 },
   ] as const)("RF-IN-01, CU-08: a $name", async ({ change, after, moved }) => {
@@ -89,12 +99,12 @@ describe("moveStock", () => {
 
   it("ADR-0029 §2: every movement changes the product row the devices keep", async () => {
     const db = await withProduct(5000, 1);
-    await move(db, { kind: "sale", quantityMilli: 1000 });
+    await move(db, { kind: "sale", quantityMilli: 1000, soldBy: {} });
     expect((await product(db)).catalog_version).toBe(2);
   });
 
-  const sale = { kind: "sale", quantityMilli: 2000 } as const;
-  const writeOff = { ...sale, kind: "writeOff", reason: "breakage", reasonText: null } as const;
+  const sale = { kind: "sale", quantityMilli: 2000, soldBy: {} } as const;
+  const writeOff = { quantityMilli: 2000, kind: "writeOff", reason: "breakage", reasonText: null } as const;
   // Each case takes away 2 units from the stock before.
   it.each([
     { name: "a sale, counted, 1 → −1", counted: 1, before: 1000, change: sale, opens: 1 },
@@ -114,7 +124,7 @@ describe("moveStock", () => {
 
   it("CU-08 «Anomalías que genera»: the negative-stock anomaly says which product, how much and where from", async () => {
     const db = await withProduct(1000, 1);
-    await move(db, { kind: "sale", quantityMilli: 3000 });
+    await move(db, { kind: "sale", quantityMilli: 3000, soldBy: {} });
     const { id } = await moves(db).select("id").executeTakeFirstOrThrow();
     expect(await anomalies(db)).toEqual([
       expect.objectContaining({

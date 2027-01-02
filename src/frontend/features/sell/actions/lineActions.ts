@@ -1,10 +1,13 @@
 // What the seller does with the lines of the sale (CU-09, RF-VE-07, RF-PR-02..RF-PR-10).
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
+import { lineInUnit } from "@shared/sell/lineInUnit";
 import { stepQuantity } from "@shared/sell/stepQuantity";
 import { typedQuantity } from "@shared/sell/typedQuantity";
 import type { Product, SaleLine } from "@shared/sell/types";
 import type { Sell } from "../createSell";
+import type { ChosenUnit } from "@shared/sell/unitPatch";
+import { chooseUnit } from "./chooseUnit";
 import { isSellable } from "../isSellable";
 
 export interface LineActions {
@@ -18,6 +21,8 @@ export interface LineActions {
   setManualPrice: (line: SaleLine, price: number | null) => void;
   backToCalculated: (line: SaleLine) => void;
   setSupplierDiscount: (line: SaleLine, isOn: boolean) => void;
+  // RF-VE-18: what its product is sold by, from here on.
+  chooseUnit: (line: SaleLine, chosen: ChosenUnit) => void;
   remove: (line: SaleLine) => void;
   select: (line: SaleLine) => void;
 }
@@ -38,11 +43,14 @@ const addProduct = (store: Sell, product: Product): void => {
       markup: product.lastMarkup,
       manualPrice: null,
       supplierDiscount: null,
+      ...(product.content === undefined ? {} : { unit: product.unit, content: product.content }),
     };
     store.lines.value = [added, ...store.lines.value];
     return;
   }
-  patchLine(store, product.id, { quantity: line.quantity + 1 });
+  // RF-VE-18: one of what it is sold by now, over what the line has, which may still say its unit of before.
+  const now = lineInUnit(line, product);
+  patchLine(store, product.id, { ...now, quantity: now.quantity + 1 });
   showToast({ text: `Se sumó uno más de «${product.name}»`, isOk: true });
 };
 
@@ -94,6 +102,7 @@ export const lineActions = (store: Sell): LineActions => ({
     const discount = store.data.settings.supplierDiscounts[store.productOf(line).supplier] ?? null;
     patchLine(store, line.productId, { supplierDiscount: isOn ? discount : null });
   },
+  chooseUnit: (line, chosen) => chooseUnit(store, line, chosen),
   remove: (line) => remove(store, line),
   select: (line) => (store.selectedId.value = line.productId),
 });

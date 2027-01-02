@@ -3,11 +3,13 @@
 // last manual price with who typed it.
 import type { Kysely, Selectable } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { chosenUnit } from "@backend/app/chosenUnit";
 import { type LastDiscount, lastDiscountsOf } from "@backend/app/lastOrderDiscounts";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
 import type { ProductBarcode } from "@shared/catalog/types";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { manualPriceIn } from "@shared/sell/manualPriceIn";
 import type { ManualPriceRecord } from "@shared/sell/types";
 
 type Db = Kysely<Database>;
@@ -60,18 +62,21 @@ const countedAtOf = async (db: Db, productId: string): Promise<string | null> =>
   return count ? shopTime(count.created_at) : null;
 };
 
-// RF-PR-05, RF-PR-10: the last price typed by hand in a sale, its day and who typed it.
-const lastManualPriceOf = async (db: Db, productId: string): Promise<ManualPriceRecord | null> => {
+// RF-PR-05, RF-PR-10: the last price typed by hand in a sale, its day and who typed it; per unit of now (RF-VE-18).
+const lastManualPriceOf = async (db: Db, product: ProductRow): Promise<ManualPriceRecord | null> => {
   const manual = await db
     .selectFrom("manual_price")
     .innerJoin("authorized_user", "authorized_user.id", "manual_price.user_id")
+    .leftJoin("sale_line", "sale_line.id", "manual_price.id")
     .select(["manual_price.price_e4", "manual_price.created_at", "authorized_user.email"])
-    .where("manual_price.product_id", "=", productId)
+    .select(["sale_line.unit", "sale_line.unit_content_milli"])
+    .where("manual_price.product_id", "=", product.id)
     .orderBy("manual_price.created_at", "desc")
     .executeTakeFirst();
   if (!manual) return null;
   const date = dayMonth(businessDay(new Date(manual.created_at)));
-  return { price: manual.price_e4 / 10_000, date, by: manual.email };
+  const typed = { price: manual.price_e4 / 10_000, date, by: manual.email, ...chosenUnit(manual) };
+  return manualPriceIn(typed, chosenUnit(product));
 };
 
 export const fileFacts = async (db: Db, product: ProductRow): Promise<FileFacts> => {
@@ -80,7 +85,7 @@ export const fileFacts = async (db: Db, product: ProductRow): Promise<FileFacts>
     barcodesOf(db, product.id),
     lastDiscountsOf(db, [product.id]),
     countedAtOf(db, product.id),
-    lastManualPriceOf(db, product.id),
+    lastManualPriceOf(db, product),
   ]);
   return {
     listedAt,

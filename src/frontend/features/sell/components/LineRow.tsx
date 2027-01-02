@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Stepper, TableCell, TableRow, useFlash } from "@modules/ui-kit/client/ui/index";
+import { SaleUnitPick } from "@domain/SaleUnit/SaleUnitPick";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -51,6 +52,27 @@ const RemoveButton = ({ line }: Pick<LineRowProps, "line">): JSX.Element => {
   );
 };
 
+// RF-VE-18: with what it is sold by under it.
+const Quantity = ({ line }: Pick<LineRowProps, "line">): JSX.Element => {
+  const sell = useSell();
+  return (
+    <>
+      <Stepper
+        class={styles.qty}
+        data-shortcut="sell.quantity"
+        value={formatDecimal(line.quantity)}
+        unit={unitLabel(sell.productOf(line))}
+        onStep={(direction) => sell.step(line, direction)}
+        onType={(text) => sell.typeQuantity(line, text)}
+        onCode={sell.addByCode}
+      />
+      <span class={styles.unit}>
+        <SaleUnitPick product={sell.productOf(line)} onChoose={(chosen) => sell.chooseUnit(line, chosen)} />
+      </span>
+    </>
+  );
+};
+
 export const LineRow = ({ line, isSelected, isLatest }: LineRowProps): JSX.Element => {
   const sell = useSell();
   const amount = useAmount(line);
@@ -66,15 +88,7 @@ export const LineRow = ({ line, isSelected, isLatest }: LineRowProps): JSX.Eleme
         <LineProduct line={line} />
       </TableCell>
       <TableCell>
-        <Stepper
-          class={styles.qty}
-          data-shortcut="sell.quantity"
-          value={formatDecimal(line.quantity)}
-          unit={unitLabel(sell.productOf(line))}
-          onStep={(direction) => sell.step(line, direction)}
-          onType={(text) => sell.typeQuantity(line, text)}
-          onCode={sell.addByCode}
-        />
+        <Quantity line={line} />
       </TableCell>
       <TableCell isRight class={text.num}>
         <span class={`${styles.which} ${text.quieter}`}>Precio por unidad</span>

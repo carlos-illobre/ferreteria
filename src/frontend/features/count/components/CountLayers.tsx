@@ -4,6 +4,7 @@ import { scanSample } from "@domain/CameraSample/scanSample";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import { StockPlaceDialog } from "@domain/StockPlace/StockPlaceDialog";
 import { WriteOffDialog } from "@domain/WriteOff/WriteOffDialog";
+import { placeNow } from "@shared/catalog/placeNow";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
 import { PickSheet } from "./PickSheet";
@@ -36,7 +37,7 @@ const Place = ({ product }: { product: Product }): JSX.Element => {
   return (
     <StockPlaceDialog
       product={product}
-      place={count.places.value[product.id] ?? { location: null, minStock: null }}
+      place={placeNow(count.places.value[product.id], product)}
       onSave={(next) => count.savePlace(product.id, next)}
       onClose={() => (count.isPlacing.value = false)}
     />

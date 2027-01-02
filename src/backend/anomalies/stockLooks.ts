@@ -2,6 +2,7 @@
 // a provisional product with a suggested one are resolved in one tap (RF-AN-02).
 import { stockAnomalyKinds as kinds } from "@shared/anomalies/kinds/stockAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
+import type { SaleUnit } from "@shared/sell/types";
 import { percent, quantity } from "./anomalyFigures";
 import { compare, parsed, productPath, reviewOnly, type Look, type ProductFacts } from "./anomalyLook";
 
@@ -11,11 +12,15 @@ export const CHOOSE = "Elegir otro";
 // RF-AN-02, RF-IN-13: the product goes first among Inventario's suggestions.
 export const RECOUNT = "Volver a contar";
 
+// RF-VE-18: the one the product had then.
+const unitOf = (then: SaleUnit | null | undefined, product: ProductFacts | undefined): SaleUnit | null =>
+  then === undefined ? (product?.unit ?? null) : then;
+
 const negativeStock: Look = ({ subject, data, products }) => {
   const look = { kind: "count", title: "Quedó stock en negativo", alt: "Ver el producto" } as const;
   const facts = parsed(kinds.negativeStock.data, data);
   if (!facts) return reviewOnly({ ...look, what: subject, origin: "/catalog" });
-  const unit = products.get(facts.productId)?.unit ?? null;
+  const unit = unitOf(facts.unit, products.get(facts.productId));
   return reviewOnly({
     ...look,
     what: `${subject} · ${quantity(facts.stockMilli, unit)}`,
@@ -38,7 +43,7 @@ const countDifference: Look = ({ subject, data, products }) => {
     origin: "/count",
   } as const;
   if (!facts) return { ...look, detail: null, fix: "Quedarse con lo contado" };
-  const unit = products.get(facts.productId)?.unit ?? null;
+  const unit = unitOf(facts.unit, products.get(facts.productId));
   const difference = facts.countedMilli - facts.stockMilli;
   return {
     ...look,

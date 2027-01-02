@@ -4,7 +4,7 @@ import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { livePhoto, type LivePhoto } from "@domain/LiveReading/livePhoto";
 import type { SeenLine } from "@domain/LiveReading/readLines";
 import type { NotebookLine, NotebookMatch, NotebookPage, ReadNotebook } from "@shared/sales/types";
-import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
+import type { InvoiceType, PaymentMethodId, SaleUnit } from "@shared/sell/types";
 
 export interface PaperLine {
   id: number;
@@ -13,6 +13,9 @@ export interface PaperLine {
   product: string;
   quantity: string;
   price: string;
+  // What they are in, as the line shows it (RF-VE-18): the product may be sold by another unit when it is saved.
+  unit: SaleUnit | null;
+  content: number | null;
   // Read from the photo without a price: the field says so.
   isUnread: boolean;
   // RF-VE-16, RF-VE-17: how the page said it, and what it was linked to; null: typed by hand.
@@ -65,7 +68,7 @@ let nextId = 1;
 
 export const paperLine = (line: Partial<PaperLine> = {}): PaperLine => ({
   ...{ id: nextId++, productId: null, product: "", quantity: "", price: "", isUnread: false },
-  ...{ page: null, match: null, isPicked: false },
+  ...{ page: null, match: null, isPicked: false, unit: null, content: null },
   ...line,
 });
 
@@ -89,7 +92,7 @@ export const readSale = (line: NotebookLine, invoiceType: InvoiceType): PaperSal
       paperLine({
         ...{ productId: line.productId, product: line.product, quantity: line.quantity },
         ...{ price: notedPrice(line.price), isUnread: !notedPrice(line.price) },
-        ...{ page: line, match: line.match },
+        ...{ page: line, match: line.match, unit: line.unit ?? null, content: line.content ?? null },
       }),
     ],
     ...{ paymentMethod: line.paymentMethod, customerId: line.customerId, invoiceType, isRead: true },

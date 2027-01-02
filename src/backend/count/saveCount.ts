@@ -6,6 +6,7 @@ import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { events } from "@backend/app/events";
+import { inProductUnit } from "@backend/app/inProductUnit";
 import { moveStock } from "@backend/app/moveStock";
 import { newId } from "@backend/app/newId";
 import { openAnomaly } from "@backend/app/openAnomaly";
@@ -20,7 +21,10 @@ type Trx = Transaction<Database>;
 // Read, then write (ADR-0022 §5): the stock the count is compared with, locked until the transaction ends.
 const productBefore = async (trx: Trx, productId: string) => {
   const product = await forUpdate(
-    trx.selectFrom("product").select(["name", "stock_milli", "is_counted"]).where("id", "=", productId),
+    trx
+      .selectFrom("product")
+      .select(["name", "stock_milli", "is_counted", "unit", "unit_content_milli"])
+      .where("id", "=", productId),
   ).executeTakeFirst();
   if (!product) throw new ApiError(404, "product_not_found", "The product does not exist.");
   return product;
@@ -32,22 +36,24 @@ const catalogVersion = async (trx: Trx): Promise<number> =>
 
 export const saveCount = async (
   c: Context<AppEnv>,
-  { productId, quantity }: SaveCount,
+  { productId, quantity, unit }: SaveCount,
 ): Promise<CountSaved> => {
   const now = c.var.clock();
   const userId = c.var.session.userId;
-  const countedMilli = Math.round(quantity * 1000);
   const version = await c.var.db.transaction().execute(async (trx) => {
     const before = await productBefore(trx, productId);
+    // RF-VE-18: counted in the unit its screen showed.
+    const countedMilli = Math.round((await inProductUnit(trx, { productId, quantity, unit })) * 1000);
     const { countDiff } = await readParams(trx);
     await moveStock(trx, { kind: "count", productId, countedMilli, originId: null, userId, now });
+    const unitSaid = before.unit_content_milli === null ? {} : { unit: before.unit };
     const was = { stock: before.stock_milli / 1000, isCounted: before.is_counted === 1 };
     if (isCountDifferent(was, countedMilli / 1000, countDiff / 10_000))
       await openAnomaly(trx, {
         type: "countDifference",
         key: newId(now),
         subject: before.name,
-        data: { productId, stockMilli: before.stock_milli, countedMilli },
+        data: { productId, stockMilli: before.stock_milli, countedMilli, ...unitSaid },
         originId: null,
         userId,
         now,

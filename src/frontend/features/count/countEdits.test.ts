@@ -67,7 +67,11 @@ describe("the product's place, a write-off and a code (CU-11)", () => {
     expect(minText(tape, store.places.value["p2"])).toBe("Sin mínimo");
     store.savePlace("p2", { location: "Pasillo 1", minStock: 2.5 });
     expect(minText(tape, store.places.value["p2"])).toBe("Mínimo 2,5 un.");
-    expect(editsApi.saveStockPlace).toHaveBeenCalledWith("p2", { location: "Pasillo 1", minStock: 2.5 });
+    expect(editsApi.saveStockPlace).toHaveBeenCalledWith(
+      "p2",
+      { location: "Pasillo 1", minStock: 2.5 },
+      null,
+    );
   });
 
   it("RF-GE-02: a place not saved stays on screen, in a notice with «Reintentar»", async () => {
@@ -84,7 +88,7 @@ describe("the product's place, a write-off and a code (CU-11)", () => {
     store.writeOff(writeOff);
     expect([productOf(store, "p1")?.stock, lastToast()?.text]).toEqual([5, "Se dio de baja 2 un. · Rota"]);
     await vi.advanceTimersByTimeAsync(5000);
-    expect(editsApi.saveWriteOff).toHaveBeenCalledWith(writeOff, expect.any(String));
+    expect(editsApi.saveWriteOff).toHaveBeenCalledWith({ ...writeOff, unit: null }, expect.any(String));
   });
 
   it("RNF-08: «Deshacer» puts the units back and nothing is sent", async () => {

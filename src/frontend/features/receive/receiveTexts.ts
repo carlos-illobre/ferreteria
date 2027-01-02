@@ -1,5 +1,6 @@
 // CU-13 RF-CO-06 RF-CO-07 RF-CO-09 RF-IN-09
 import { countText } from "@modules/es-ar/shared/countText";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { sumBy } from "@shared/arrays/sumBy";
 import { orderAfterReceiving } from "@shared/receive/orderAfterReceiving";
@@ -26,10 +27,18 @@ export const shortText = ({ quantity, orderedQuantity, shortName, isFeminine }: 
 export const priceText = ({ shortName, isFeminine, price, orderPrice }: ReceivedLine): string =>
   `${isFeminine ? "La" : "El"} ${shortName} vino a ${formatMoney(price)} y en el pedido estaba a ${formatMoney(orderPrice ?? 0)}`;
 
+// «39 un.»; with products sold by the kilo, «39 un. y 50 kg» (RF-VE-18).
+export const addedText = (lines: ReceivedLine[], units = "un."): string =>
+  new Intl.ListFormat("es-AR").format(
+    unitsToStock(lines)
+      .filter(({ quantity }, _at, all) => quantity > 0 || all.length === 1)
+      .map(({ unit, quantity }) => `${formatDecimal(quantity)} ${unit ?? units}`),
+  );
+
 // «4 renglones · 39 un. · $ 187.446».
 export const totalText = (lines: ReceivedLine[]): string => {
   const amount = sumBy(lines, ({ quantity, price }) => quantity * price);
-  return `${countText(lines.length, "renglón", { many: "renglones" })} · ${unitsToStock(lines)} un. · ${formatMoney(amount)}`;
+  return `${countText(lines.length, "renglón", { many: "renglones" })} · ${addedText(lines)} · ${formatMoney(amount)}`;
 };
 
 // What became of the order once the goods were added, and the anomalies it left.

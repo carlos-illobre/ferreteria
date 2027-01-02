@@ -4,6 +4,7 @@
 // with who typed it (RF-PR-05, RF-PR-10).
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { chosenUnit } from "@backend/app/chosenUnit";
 import { saleCustomers } from "@backend/app/saleCustomers";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
@@ -32,11 +33,15 @@ const manualPricesOf = async (db: Db): Promise<Record<string, ManualPriceRecord>
   const rows = await db
     .selectFrom("manual_price")
     .innerJoin("authorized_user", "authorized_user.id", "manual_price.user_id")
+    // Of the line it was typed in, which says its unit (RF-VE-18).
+    .leftJoin("sale_line", "sale_line.id", "manual_price.id")
     .select([
       "manual_price.product_id",
       "manual_price.price_e4",
       "manual_price.created_at",
       "authorized_user.email",
+      "sale_line.unit",
+      "sale_line.unit_content_milli",
     ])
     .orderBy("manual_price.created_at")
     .orderBy("manual_price.id")
@@ -44,7 +49,12 @@ const manualPricesOf = async (db: Db): Promise<Record<string, ManualPriceRecord>
   return Object.fromEntries(
     rows.map((row) => [
       row.product_id,
-      { price: row.price_e4 / 10_000, date: dayMonth(businessDay(new Date(row.created_at))), by: row.email },
+      {
+        price: row.price_e4 / 10_000,
+        date: dayMonth(businessDay(new Date(row.created_at))),
+        by: row.email,
+        ...chosenUnit(row),
+      },
     ]),
   );
 };

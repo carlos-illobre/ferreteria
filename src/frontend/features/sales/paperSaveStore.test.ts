@@ -38,7 +38,7 @@ describe("saving them (RF-VE-05)", () => {
       day: "2026-12-10",
       sales: [
         {
-          lines: [{ productId: "p3", quantity: 2, price: 1500, noted: null }],
+          lines: [{ productId: "p3", quantity: 2, price: 1500, noted: null, unit: null }],
           ...{ paymentMethod: "cash", invoiceType: "B", customerId: null },
         },
       ],

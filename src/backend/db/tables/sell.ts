@@ -1,5 +1,5 @@
 // Tables of Vender (CU-09, CU-07): the sale with its lines and the manual prices with who typed them.
-import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
+import type { InvoiceType, PaymentMethodId, SaleUnit } from "@shared/sell/types";
 
 export interface SellTables {
   sale: {
@@ -41,6 +41,9 @@ export interface SellTables {
     supplier_discount_e2: number | null;
     // The one unit_cost_e4 has: the supplier's usual one (RF-PR-14); null: a line from before it was kept.
     cost_discount_e2: number | null;
+    // RF-VE-18: the unit the quantity and the prices are in, as the product's; null: as the list says.
+    unit: SaleUnit | null;
+    unit_content_milli: number | null;
   };
   // RF-PR-05, RF-PR-10: shown as the reference price in the product's next sales, with who typed it.
   manual_price: {

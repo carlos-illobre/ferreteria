@@ -3,13 +3,16 @@
 // With every price right, it signs them: the charge sent 5 s later is recorded at them (ADR-0027 §3).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
+import { listedPriceOf } from "@shared/sell/listedPriceOf";
+import { listPrices } from "@shared/sell/listPrices";
 import type { CheckPrices, PriceCheck, PriceFacts } from "@shared/sell/types";
 import { isPriceChanged, pricedLines } from "./pricedLines";
 import { approvePrices } from "./priceApproval";
 
-const factsOf = ({ id, listPrice, listIncludesVat, vatRate, lastOrderDiscount }: PriceFacts): PriceFacts => ({
+// Per unit of the line, as the device has the product (RF-VE-18).
+const factsOf = ({ id, listIncludesVat, vatRate, lastOrderDiscount, ...facts }: PriceFacts): PriceFacts => ({
   id,
-  listPrice,
+  ...listPrices(listedPriceOf(facts), facts.content ?? null),
   listIncludesVat,
   vatRate,
   lastOrderDiscount,

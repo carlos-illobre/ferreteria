@@ -2,8 +2,10 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
+import type { ChosenUnit } from "@shared/sell/unitPatch";
 import { canDo } from "../Access/canDo";
 import { ProductHead } from "../ProductHead/ProductHead";
+import { SaleUnitField } from "../SaleUnit/SaleUnitField";
 import { ManualNotice } from "./ManualNotice";
 import { ProductMarkup } from "./ProductMarkup";
 import { ProductMore } from "./ProductMore";
@@ -23,6 +25,8 @@ export interface ProductDetailProps {
   manualPrice: number | null;
   // What else can be done from where it was opened: the line's quantity, price by hand and «Sacar».
   children?: ComponentChildren;
+  // RF-VE-18: what it is sold by.
+  onUnit: (chosen: ChosenUnit) => void;
   onMarkup: (markup: number) => void;
   onDiscount: (isOn: boolean) => void;
   onBackToCalculated: () => void;
@@ -74,6 +78,7 @@ export const ProductDetail = (props: ProductDetailProps): JSX.Element => {
         )}
         <ProductPriceHero product={product} price={price} />
         <ProductMarkup markups={props.markups} value={markup} onChange={pick} isStart />
+        <SaleUnitField product={product} onChoose={props.onUnit} />
         <ProductPricing
           product={product}
           markup={markup}

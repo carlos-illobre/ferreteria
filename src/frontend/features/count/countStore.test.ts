@@ -45,7 +45,7 @@ describe("saving a count (CU-11)", () => {
     expect(api.saveCount).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.saveCount).toHaveBeenCalledExactlyOnceWith(
-      { productId: "p2", quantity: 12 },
+      { productId: "p2", quantity: 12, unit: null },
       expect.stringMatching(/^[0-9a-f-]{36}$/),
     );
   });
@@ -133,7 +133,7 @@ describe("saving a count (CU-11)", () => {
     expect(store.facts.value.p3?.countedAt).toBe("14/11");
     await vi.advanceTimersByTimeAsync(5000);
     expect(vi.mocked(api.saveCount).mock.calls.map(([count]) => count)).toEqual([
-      { productId: "p2", quantity: 4 },
+      { productId: "p2", quantity: 4, unit: null },
     ]);
   });
 

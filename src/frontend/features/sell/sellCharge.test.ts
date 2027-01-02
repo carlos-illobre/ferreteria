@@ -51,6 +51,7 @@ describe("charging", () => {
       markup: 50,
       manualPrice: null,
       supplierDiscount: null,
+      unit: null,
       unitPrice: expect.closeTo(15_387.73, 2),
     });
     expect(key).toMatch(/^[0-9a-f-]{36}$/);

@@ -28,4 +28,11 @@ export const auditTypes: AuditTypeDeclaration[] = [
     icon: "badge-percent",
     tone: "plain",
   },
+  {
+    id: "product.unitSaved",
+    text: (entry) => `Cambió la unidad en que se vende ${productOf(entry)}`,
+    group,
+    icon: "ruler",
+    tone: "plain",
+  },
 ];

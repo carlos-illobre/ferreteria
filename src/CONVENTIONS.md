@@ -449,6 +449,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Precio a mano | manualPrice |
 | IVA: la alícuota de un producto / la general, de Administración / cuál era en un momento / cuánto hay en un precio | `vatRate` (`vat_rate_e2`) / param `vat`, `is_vat_general` (`generalVat`, `changeGeneralVat`, `general_vat_change`) / `vatRateAt` / `vatWithin`, `vatByRate` |
 | Paso de venta (del producto, o de su unidad en Administración) | `saleStep` (`sale_step_milli`) / `saleStepOf`, `unitSteps` |
+| Unidad de venta, elegida por una persona / Lo que trae lo que dice la lista / En qué está una cantidad ya escrita / El precio de lo que dice la lista | `SaleUnit`, `ChosenUnit` (`changeSaleUnit`, `changeUnit`) / `content` (`unit_content_milli`) / `SoldBy` (`contentFor`, `productUnits`, `soldByOf`) / `listedPrice` (`listedPriceOf`) |
 | Stock mínimo | minStock |
 | Sugerido por stock mínimo | `SuggestedProduct` |
 | Ubicación (en el local) / Ubicación y mínimo | location / stockPlace |

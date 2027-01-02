@@ -5,6 +5,7 @@ import { Help, Pill, useViewport } from "@modules/ui-kit/client/ui/index";
 import { catalogPrep } from "@domain/DeviceCatalog/deviceCatalog";
 import { FindRow } from "@domain/ProductFinder/FindRow";
 import { ProductFinder } from "@domain/ProductFinder/ProductFinder";
+import { listedPriceOf } from "@shared/sell/listedPriceOf";
 import type { Product } from "@shared/sell/types";
 import { useOrder } from "../useOrder";
 import styles from "./OrderFind.module.css";
@@ -17,7 +18,7 @@ const PriceOf = ({ product }: { product: Product }): JSX.Element => {
       {offer ? (
         <Pill tone="action">{`Oferta ${formatMoney(offer.price)} · vence ${offer.until}`}</Pill>
       ) : (
-        formatMoney(product.listPrice)
+        formatMoney(listedPriceOf(product))
       )}
     </span>
   );

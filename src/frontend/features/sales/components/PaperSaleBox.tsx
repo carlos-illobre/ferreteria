@@ -5,6 +5,7 @@ import type { Paper, PaperLine, PaperSale } from "../createPaper";
 import { addLine, removeLine, removeSale } from "../paperActions";
 import { PaperLineCells } from "./PaperLineCells";
 import { PaperNoted } from "./PaperNoted";
+import { PaperWhole } from "./PaperWhole";
 import { PaperSelects } from "./PaperSelects";
 import { paperSaleId } from "../paperCheck";
 import styles from "./PaperDialog.module.css";
@@ -37,6 +38,7 @@ const SubRow = ({ paper, sale, line }: { paper: Paper; sale: PaperSale; line: Pa
   return (
     <div class={`${styles.row} ${styles.sub}`}>
       <PaperLineCells paper={paper} saleId={sale.id} line={line} buttons={isPhone && remove} />
+      <PaperWhole paper={paper} saleId={sale.id} line={line} />
       <span class={styles.same}>↳ Misma venta</span>
       {!isPhone && remove}
     </div>
@@ -75,6 +77,7 @@ const MainRow = ({ paper, sale, line, problems }: MainRowProps): JSX.Element => 
         isCustomerWrong={problems.some((problem) => problem.includes("cuenta"))}
       />
       {!isPhone && [buttons, noted]}
+      <PaperWhole paper={paper} saleId={sale.id} line={line} />
     </div>
   );
 };

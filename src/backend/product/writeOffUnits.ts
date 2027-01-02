@@ -5,6 +5,7 @@ import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
+import { inProductUnit } from "@backend/app/inProductUnit";
 import { moveStock } from "@backend/app/moveStock";
 import { productMustExist } from "@backend/app/productMustExist";
 import type { WriteOffReason } from "@backend/db/tables/common";
@@ -16,18 +17,19 @@ const chipReasons: Record<string, WriteOffReason> = writeOffReasons;
 
 export const writeOffUnits = async (
   c: Context<AppEnv>,
-  { productId, quantity, reason }: SaveWriteOff,
+  { productId, quantity, reason, unit }: SaveWriteOff,
 ): Promise<CatalogSaved> => {
   const chip = chipReasons[reason];
   const version = await c.var.db.transaction().execute(async (trx) => {
     await productMustExist(trx, productId);
+    const taken = await inProductUnit(trx, { productId, quantity, unit });
     await moveStock(trx, {
       kind: "writeOff",
       productId,
       originId: null,
       userId: c.var.session.userId,
       now: c.var.clock(),
-      quantityMilli: Math.round(quantity * 1000),
+      quantityMilli: Math.round(taken * 1000),
       reason: chip ?? "other",
       reasonText: chip ? null : reason,
     });

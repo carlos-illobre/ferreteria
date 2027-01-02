@@ -1,4 +1,5 @@
 // Today's unit price of a line on a customer's account (CU-14, RF-CC-04).
+import { priceFactsFor } from "../sell/priceFactsFor";
 import { priceFromCost } from "../sell/priceFromCost";
 import type { PriceFacts } from "../sell/types";
 import type { AccountLine } from "./types";
@@ -7,5 +8,5 @@ import type { AccountLine } from "./types";
 // with a manual price, that price plus what the cost rose since the sale.
 export const accountLinePrice = (line: AccountLine, product: PriceFacts): number =>
   line.manualPrice === null
-    ? priceFromCost(product, line.markup, line.discount).unitPrice
+    ? priceFromCost(priceFactsFor(line, product), line.markup, line.discount).unitPrice
     : line.manualPrice * (1 + line.costRise / 100);

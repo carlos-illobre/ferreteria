@@ -31,9 +31,16 @@ const productsOf = async (db: Kysely<Database>, ids: string[]): Promise<Map<stri
     .selectFrom("product")
     .innerJoin("supplier", "supplier.id", "product.supplier_id")
     .select(["product.id", "product.name", "product.unit", "product.code", "supplier.name as supplier"])
+    .select("product.unit_content_milli")
     .where("product.id", "in", ids)
     .execute();
-  return new Map(rows.map(({ id, ...facts }) => [id, facts]));
+  // The unit its list gives: one chosen by a person came after (RF-VE-18), and what is newer says its own.
+  return new Map(
+    rows.map(({ id, unit_content_milli, unit, ...facts }) => [
+      id,
+      { ...facts, unit: unit_content_milli === null ? unit : null },
+    ]),
+  );
 };
 
 const requestsOf = async (db: Kysely<Database>, ids: string[]): Promise<Map<string, ParserRequest>> => {

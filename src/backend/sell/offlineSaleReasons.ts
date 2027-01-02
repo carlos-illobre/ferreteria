@@ -6,6 +6,7 @@ import type { Arrived } from "@modules/offline-queue/server/offlineSetup";
 import { ownReasons } from "@modules/offline-queue/server/ownReasons";
 import { accessSetup } from "@backend/app/access";
 import { sellProducts, type SellProduct } from "@backend/app/sellProducts";
+import { soldByOf } from "@backend/app/soldByOf";
 import type { Database } from "@backend/db/schema";
 import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import type { ChargeLine } from "@shared/sell/types";
@@ -23,9 +24,15 @@ const knownIds = async (trx: Trx, ids: string[]): Promise<string[]> => {
   return rows.map(({ id }) => id);
 };
 
-const lineReasons = (line: ChargeLine, product: SellProduct | undefined): string[] => {
+const lineReasons = async (
+  trx: Trx,
+  line: ChargeLine,
+  product: SellProduct | undefined,
+): Promise<string[]> => {
   if (!product) return ["product_not_found"];
+  const unitRefusal = await refusalOf(soldByOf(trx, product, line.unit));
   return [
+    ...(unitRefusal === undefined ? [] : [unitRefusal]),
     ...(product.status === "notForSale" ? ["not_for_sale"] : []),
     ...(lineUnitPrice(line, product) === null ? ["line_without_price"] : []),
   ];
@@ -35,7 +42,9 @@ const lineReasons = (line: ChargeLine, product: SellProduct | undefined): string
 const productReasons = async (trx: Trx, lines: ChargeLine[]): Promise<string[]> => {
   const known = await knownIds(trx, [...new Set(lines.map(({ productId }) => productId))]);
   const products = known.length ? await sellProducts(trx, known, { isAnyStatus: true }) : new Map();
-  return lines.flatMap((line) => lineReasons(line, products.get(line.productId)));
+  const reasons: string[] = [];
+  for (const line of lines) reasons.push(...(await lineReasons(trx, line, products.get(line.productId))));
+  return reasons;
 };
 
 export const offlineSaleReasons = async (trx: Trx, { data, userId }: Arrived): Promise<string[]> => {

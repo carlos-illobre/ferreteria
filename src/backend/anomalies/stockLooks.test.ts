@@ -67,6 +67,17 @@ const cases: LookCase[] = [
 ];
 
 describe("the anomalies of the stock", () => {
+  it("RF-VE-18: in the unit it was sold by then, whatever it is sold by now", async () => {
+    const app = await seededApp();
+    const then = { productId: ids.screw, stockMilli: -2500 };
+    await addAnomaly(app, { type: "negativeStock", subject: "Kilos", data: { ...then, unit: "kg" } });
+    await addAnomaly(app, { type: "negativeStock", subject: "Unidades", data: then });
+    const now = { unit: "l" as const, unit_content_milli: 4000 };
+    await app.db.updateTable("product").set(now).where("id", "=", ids.screw).execute();
+    const shown = (await shownAnomalies(app)).map(({ what }) => what).sort();
+    expect(shown).toEqual(["Kilos · -2,5 kg", "Unidades · -2,5 un."]);
+  });
+
   it.each(cases)("$id: $type", async ({ type, subject, data, look }) => {
     expect(await lookOf(type, subject, data)).toMatchObject(look);
   });

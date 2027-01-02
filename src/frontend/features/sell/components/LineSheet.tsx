@@ -6,6 +6,7 @@ import { Button, Field, Overlay, OverlayFoot, Stack, Thumb } from "@modules/ui-k
 import { canDo } from "@domain/Access/canDo";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
 import { PriceFormula } from "@domain/PriceFormula/PriceFormula";
+import { SaleUnitField } from "@domain/SaleUnit/SaleUnitField";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
@@ -89,6 +90,7 @@ export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
     <Overlay title="Renglón" foot={foot} onClose={onClose}>
       <Stack>
         <LineSheetHead line={line} />
+        <SaleUnitField product={sell.productOf(line)} onChoose={(chosen) => sell.chooseUnit(line, chosen)} />
         {line.manualPrice === null ? <LinePricing line={line} /> : <LineSheetManual line={line} />}
         {canDo("products.edit") && (
           <Button
