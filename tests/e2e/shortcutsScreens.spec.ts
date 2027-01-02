@@ -43,7 +43,7 @@ test("RF-TE-21: Productos and a product: their letters, and Alt + X opens the wr
   await page.setViewportSize({ width: 1366, height: 1000 });
   await open(page, "/catalog");
   await page.getByRole("button", { name: /^Silicona acética/ }).click();
-  await expect.poll(() => lettersOf(page)).toBe("BPSU");
+  await expect.poll(() => lettersOf(page)).toBe("BHPSU");
   await page.getByRole("button", { name: "Ver la ficha completa" }).click();
   await expect(page).toHaveURL(/\/product\//);
   await expect.poll(() => lettersOf(page)).toBe("LNPUX");

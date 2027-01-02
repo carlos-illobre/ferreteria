@@ -151,3 +151,13 @@ describe("RF-VE-14: the order stays while somebody looks at it", () => {
     expect(shownIds()).toHaveLength(71);
   });
 });
+
+it("RF-VE-19: what was said is looked for in the list as it is filtered", () => {
+  open([
+    product("Llave combinada", { supplier: "ERPA" }),
+    product("Pinza pico de loro", { supplier: "3GE" }),
+  ]);
+  expect([catalog.finds("pinzas"), catalog.finds("martillo")]).toEqual([true, false]);
+  catalog.supplier.value = "ERPA";
+  expect([catalog.finds("pinzas"), catalog.finds("llave")]).toEqual([false, true]);
+});

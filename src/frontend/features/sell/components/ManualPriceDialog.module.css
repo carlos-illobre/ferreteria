@@ -1,6 +1,0 @@
-@layer components {
-  /* The note keeps a paragraph's default margins. */
-  .note {
-    margin: 1em 0;
-  }
-}

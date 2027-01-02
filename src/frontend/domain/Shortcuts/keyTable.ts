@@ -19,6 +19,13 @@ export const keyTable: KeyPlace[] = [
     { id: "app.tab7", name: "Séptima pestaña", keys: "Alt+7", isHarmless: true },
     { id: "app.undo", name: "Deshacer lo último", keys: "Alt+Z", isHarmless: true },
     { id: "app.amounts", name: "Ocultar o mostrar los importes", keys: "Alt+I" },
+    // RF-VE-19: of the whole app, for it is in every finder of products, its windows too.
+    {
+      id: "app.voice",
+      name: "Buscar un producto por voz",
+      keys: "Alt+H",
+      needs: ["products.view", "sell.charge", "count.save", "orders.manage", "receive.save"],
+    },
     { id: "app.signOut", name: "Salir de la aplicación", keys: null, isToButton: true },
   ]),
   keyPlace("sell", "Vender", [

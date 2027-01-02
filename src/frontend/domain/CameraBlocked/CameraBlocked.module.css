@@ -1,5 +1,5 @@
-/* RF-GE-06: the camera's window when the camera does not open (blocked, missing or busy). As big as the viewfinder it replaces, so the
-   window does not jump; the slash draws itself over the camera and each retry shakes it. */
+/* RF-GE-06 RF-VE-19: a window that needs the camera or the microphone, when it does not open (blocked, missing or busy). As big as the
+   viewfinder it replaces, so the window does not jump; the slash draws itself over the icon and each retry shakes it. */
 @layer components {
   .blocked {
     /* Its width comes from the window, never from the text (aspect-ratio would widen it). */

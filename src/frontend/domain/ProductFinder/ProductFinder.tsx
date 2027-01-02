@@ -1,8 +1,8 @@
-// CU-06 RF-VE-01 ADR-0029: the product finder: by name, code or barcode, over the device's catalog.
+// CU-06 RF-VE-01 RF-VE-19 ADR-0029: the product finder: by name, code or barcode, typed or spoken, over the device's catalog.
 import type { ComponentChildren, JSX } from "preact";
-import { SearchField } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { useDeviceCatalog } from "../DeviceCatalog/useDeviceCatalog";
+import { VoiceField } from "../Voice/VoiceField";
 import type { CatalogPrep } from "./catalogPrep";
 import { PrepNotice } from "./PrepNotice";
 import type { SearchOrder } from "./searchProducts";
@@ -87,7 +87,7 @@ interface FieldProps {
 
 const Field = ({ finder, props }: FieldProps): JSX.Element => (
   <div class={styles.field}>
-    <SearchField
+    <VoiceField
       size={props.isLarge ? "lg" : "md"}
       class={styles.search}
       value={finder.query}
@@ -101,6 +101,7 @@ const Field = ({ finder, props }: FieldProps): JSX.Element => (
       data-shortcut={props.shortcut}
       data-main-box={props.isMain}
       onInput={finder.onInput}
+      finds={finder.finds}
     />
     {props.prep && <PrepBar prep={props.prep} />}
   </div>

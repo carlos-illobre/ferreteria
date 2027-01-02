@@ -3,6 +3,7 @@ import type { ComponentType } from "preact";
 import { BoardSample, BoardViewsSample } from "./boardSamples";
 import {
   CameraBlockedSample,
+  MicBlockedSample,
   CameraBusySample,
   CameraMissingSample,
   PhotoBlockedSample,
@@ -80,6 +81,7 @@ export const gallerySamples: Record<string, ComponentType> = {
   "stat-pills": StatPillsSample,
   count: CountSample,
   "camera-blocked": CameraBlockedSample,
+  "mic-blocked": MicBlockedSample,
   "scan-blocked": ScanBlockedSample,
   "photo-blocked": PhotoBlockedSample,
   "camera-missing": CameraMissingSample,

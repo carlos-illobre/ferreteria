@@ -24,7 +24,7 @@ const FinderHelp = (): JSX.Element => (
   <Help title="Sumar productos" width={340}>
     <p>
       Escribí parte del nombre, la marca o el código y elegilo de la lista: se suma a la venta. Si ya estaba,
-      suma uno más.
+      suma uno más. También podés decirlo, con el micrófono.
     </p>
     <p>
       Con el botón de escanear, a la izquierda, se abre la cámara de la computadora (o, si lo elegís ahí, el

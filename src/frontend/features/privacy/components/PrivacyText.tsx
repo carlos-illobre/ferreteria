@@ -13,7 +13,7 @@ import { Salaries } from "./Salaries";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
-const updated = "31 de diciembre de 2026";
+const updated = "2 de enero de 2027";
 
 export interface PrivacyTextProps {
   // What the server says; null: it did not answer; undefined: still asking.
@@ -70,6 +70,10 @@ const WhoSeesIt = ({ contact }: PrivacyTextProps): JSX.Element => (
         {isPayrollOpen()
           ? "Con Google, para entrar y para llevar los correos con los recibos de sueldo."
           : "Con Google, para entrar."}
+      </li>
+      <li>
+        También con Google, si tocás el micrófono para buscar un producto por voz: Chrome le manda lo que
+        decís para pasarlo a texto. El sistema no recibe ni guarda ese audio.
       </li>
       <PhotosRead contact={contact} />
       <li>

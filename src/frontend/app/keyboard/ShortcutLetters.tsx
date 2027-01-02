@@ -23,8 +23,9 @@ const placeOf = ({ button, isOfRow }: ShownLetter): LetterPlace => {
 };
 
 const Letter = ({ letter }: { letter: ShownLetter }): JSX.Element | null => {
-  // A box is seen with its frame (a search with its icon).
-  const seen = letter.button.closest("[data-field]") ?? letter.button;
+  // A box is seen with its frame (a search with its icon); a button in it, the microphone, by itself.
+  const { button } = letter;
+  const seen = (button.matches("button") ? null : button.closest("[data-field]")) ?? button;
   const spot = letterSpot(seen.getBoundingClientRect(), clipsOf(seen.parentElement), placeOf(letter));
   return (
     spot && (
