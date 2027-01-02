@@ -1,0 +1,1 @@
+import{m as e}from"./logo-DOatSpge.js";var t={count:`_count_1rl27_2`,strong:`_strong_1rl27_16`},n=({value:n,isStrong:r,class:i=``})=>e(`span`,{class:`${t.count} ${r?t.strong:``} ${i}`,children:n});export{n as t};

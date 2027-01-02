@@ -1,0 +1,1 @@
+import{wr as e}from"./index-CPjonVbC.js";var t=(e,t)=>{let n={...e};return t?n.isPriceDoubted=!0:delete n.isPriceDoubted,n},n=(n,r)=>{e.value=e.value.map(e=>e.id===n?t(e,r):e)};export{t as n,n as t};

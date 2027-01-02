@@ -1,0 +1,1 @@
+import{A as e,I as t,N as n,m as r,z as i}from"./logo-DOatSpge.js";var a=({name:a,children:o})=>{let[s,c]=n(null);return e(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&i(r(t,{children:o}),s)};export{a as t};

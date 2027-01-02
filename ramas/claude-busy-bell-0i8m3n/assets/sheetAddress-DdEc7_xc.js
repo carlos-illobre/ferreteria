@@ -1,0 +1,1 @@
+var e=(e,t)=>{let n=`/lists/sheet/${encodeURIComponent(e)}`;return t?`${n}?tab=${encodeURIComponent(t.tab)}&row=${t.row}`:n},t=e=>`/lists/path/${encodeURIComponent(e)}`;export{e as n,t};
