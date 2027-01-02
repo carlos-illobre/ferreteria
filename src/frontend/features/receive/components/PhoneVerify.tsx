@@ -62,7 +62,7 @@ const OrderRow = (): JSX.Element => {
   );
 };
 
-// T8: the supplier read can be corrected, as on the computer (tapping its box).
+// T8: the supplier read can be corrected, as on the computer (tapping its box): once it is all read.
 const SupplierRow = (): JSX.Element => {
   const receive = useReceive();
   return (
@@ -70,7 +70,12 @@ const SupplierRow = (): JSX.Element => {
       <span
         class={`${text.quiet} ${styles.grow}`}
       >{`Proveedor ${receive.supplier.value || "sin elegir"}`}</span>
-      <Button variant="plain" size="sm" onClick={receive.pickSupplier}>
+      <Button
+        variant="plain"
+        size="sm"
+        offWhy={receive.step.value === "reading" ? "Esperá a que termine de leer" : null}
+        onClick={receive.pickSupplier}
+      >
         {receive.supplier.value ? "Cambiar" : "Elegir"}
       </Button>
     </div>

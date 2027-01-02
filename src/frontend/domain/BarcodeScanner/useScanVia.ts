@@ -1,6 +1,6 @@
 // RF-VE-01 RF-US-06 RF-SC-35: which camera reads for this device, and changing it: the phone uses only its own; the
 // computer asks: the linked phone's, and without one it shows how to connect it, or its own.
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { phoneConnect } from "../LinkedPhone/phoneConnect";
 import { useLinkedPhone } from "../LinkedPhone/useLinkedPhone";
 import { isCutHere } from "../Offline/isCutHere";
@@ -36,12 +36,22 @@ const viaOf = (chosen: ScanVia, owner: string | null): ScanVia => {
   return chosen === "phone" ? phoneVia(owner) : chosen;
 };
 
+// Reading already with the only one there was in a cut, its end does not stop it to ask.
+const useChosen = (first: ScanVia, isCut: boolean) => {
+  const [chosen, setVia] = useState<ScanVia>(first);
+  const isOnlyOne = isCut && chosen === "ask";
+  useEffect(() => {
+    if (isOnlyOne) setVia("computer");
+  }, [isOnlyOne]);
+  return { chosen, setVia };
+};
+
 // What the phone reads comes through the server: in a cut only this device's camera is left.
 export const useScanVia = (isPhone: boolean): ScanChoice => {
   const phoneOwner = useLinkedPhone();
   const isCut = isCutHere();
   const [own, first]: [ScanVia, ScanVia] = isPhone ? ["own", "own"] : ["computer", "ask"];
-  const [chosen, setVia] = useState<ScanVia>(first);
+  const { chosen, setVia } = useChosen(first, isCut);
   const via = isCut ? own : viaOf(chosen, phoneOwner);
   return {
     via,

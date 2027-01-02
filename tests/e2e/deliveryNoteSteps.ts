@@ -44,6 +44,9 @@ export const seesItRead = async (page: Page, last: string): Promise<void> => {
   await expect(page.getByText("Leyendo… 1 renglón", { exact: true })).toBeVisible();
   await expect(page.getByText("Proveedor de prueba").first()).toBeVisible();
   await expect(locked(page)).toHaveCount(1);
+  // The supplier is not picked meanwhile: the next line would put the one read again.
+  const pick = page.getByRole("button", { name: /^(Elegir|Cambiar)$/ });
+  await expect(pick.and(page.locator(":not([aria-disabled])"))).toHaveCount(0);
   const top = await topOf(line(page, screws));
   await letAiWrite();
   await expect(page.getByText("Leyendo… 2 renglones", { exact: true })).toBeVisible();

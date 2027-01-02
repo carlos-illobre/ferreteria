@@ -1,6 +1,7 @@
 // RF-PR-12 RF-GE-06 RF-US-08 RF-US-12: what holds on every screen, on the real backend: the eye that hides the
 // internal amounts, the camera's window when Chrome blocks it, no user manual and no install notice of our own.
 import { expect, test } from "@playwright/test";
+import { byComputer } from "./byComputer";
 import { signedIn } from "./signedIn";
 
 test("RF-PR-12: el ojo oculta los importes internos y la elección se recuerda", async ({ page }) => {
@@ -29,6 +30,7 @@ test("RF-GE-06: con la cámara bloqueada, la ventana lo dice con los pasos y «R
   await signedIn(page, "/invoices");
   await page.getByRole("button", { name: "Fotografiar una factura" }).click();
   const camera = page.getByRole("dialog", { name: "Sacarle una foto a la factura" });
+  await byComputer(camera);
   await expect(camera.getByText("La cámara está bloqueada")).toBeVisible();
   await expect(camera.getByText("Chrome no deja usar la cámara. Para habilitarla:")).toBeVisible();
   await expect(camera.getByRole("button", { name: "Reintentar" })).toBeVisible();

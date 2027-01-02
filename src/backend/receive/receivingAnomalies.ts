@@ -5,6 +5,7 @@
 import type { Transaction } from "kysely";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import { readParams } from "@backend/app/readParams";
+import { sumBy } from "@shared/arrays/sumBy";
 import { isPriceBefore } from "@shared/receive/isPriceBefore";
 import type { TypedAnomaly } from "@shared/anomalies/types";
 import type { Database } from "@backend/db/schema";
@@ -36,9 +37,15 @@ const differences = ({ receivingId, lines, order }: ReceivingFacts): Found[] => 
   if (!order) return [];
   const code = orderCode(order.row.number);
   // A provisional product was never ordered: it has its own anomaly.
-  const arrived = lines
-    .filter(({ isProvisional }) => !isProvisional)
-    .map(({ productId, name, quantity }) => ({ productId, name, quantity }));
+  const listed = lines.filter(({ isProvisional }) => !isProvisional);
+  // Two lines of one product are one arrival.
+  const arrived = [...new Map(listed.map((line) => [line.productId, line])).values()].map(
+    ({ productId, name }) => ({
+      productId,
+      name,
+      quantity: sumBy(listed, (line) => (line.productId === productId ? line.quantity : 0)),
+    }),
+  );
   const notArrived = order.awaited
     .filter(({ productId, awaited }) => awaited > 0 && !lines.some((line) => line.productId === productId))
     .map(({ productId, name }) => ({ productId, name, quantity: 0 }));

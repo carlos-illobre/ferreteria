@@ -44,7 +44,11 @@ export const awaitedLines = async (db: Kysely<Database>, order: OpenOrderRow): P
     .select(["line.product_id", "product.name", "product.brand", "product.units_per_pack"])
     .select(["line.list_price_e4", "line.offer_price_e4"])
     .select(["line.discount_e2", "line.discount_chain", "line.quantity_milli", "line.received_milli"])
-    .select(["product.is_list_with_vat", "product.vat_rate_e2"])
+    // ADR-0065 §4: the terms it was sent with; an order from before they were kept, its product's.
+    .select(({ fn }) => [
+      fn.coalesce("line.is_list_with_vat", "product.is_list_with_vat").as("is_list_with_vat"),
+      fn.coalesce("line.vat_rate_e2", "product.vat_rate_e2").as("vat_rate_e2"),
+    ])
     .where("line.order_id", "=", order.id)
     .orderBy("line.position")
     .execute();
