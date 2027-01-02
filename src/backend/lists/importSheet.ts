@@ -1,138 +1,135 @@
-// CU-04 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-06 RF-LP-10 RF-LP-20: a sheet already uploaded is read with its recipe (takeSheet) and
-// answers what Planillas shows next: imported; the question about VAT, marked with the previous answer, if its recipe does not
-// know it; or kept, because no recipe reads it, two fit, or it leaves doubts a person has to settle («Importar igual» sends
-// isSure). The sheet already in force is not read again. The entry of the action says which it was (RF-AU-05, ADR-0050 §1).
+// CU-04 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-06 RF-LP-10 RF-LP-20 RF-LP-21: a sheet already uploaded goes on its way (path/) and answers what
+// Planillas shows next: imported, when nothing is left to ask; or received, with the step it is in. The sheet already in force is not read again. The
+// entry of the action says which it was (RF-AU-05, ADR-0050 §1).
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Context } from "hono";
+import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
 import { auditSummary } from "@backend/app/audit";
-import { ApiError } from "@modules/request-guard/server/apiError";
-import { fullCatalogGzip } from "@backend/app/fullCatalogGzip";
+import { newId } from "@backend/app/newId";
+import { shownName } from "@backend/app/shownName";
 import { sheetOfAccount } from "@backend/app/sheetOfAccount";
+import type { Database } from "@backend/db/schema";
+import type { SheetWithFile } from "@backend/db/tables/lists";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { businessDay } from "@backend/app/businessDay";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import type { ImportAnswer, ImportSheet, ImportSummary, SupplierList } from "@shared/lists/types";
-import { keepUnread, keepVatAsked, keepWaiting, type Keeping } from "./keepUnread";
+import { auditImport } from "./auditImport";
 import { listsData } from "./listsData";
-import { readList } from "./readList";
-import { currentRecipes } from "./recipeStore";
-import type { ImportedSheet } from "./replaceSheet";
-import { takeSheet, type SheetToTake, type TakenSheet } from "./takeSheet";
-import { vatQuestion } from "./vatQuestion";
+import { movePath } from "./path/movePath";
+import { findPath, readPath } from "./path/pathStore";
+import { newWork, type PathRun, type SheetRow, type ShownStep } from "./path/pathTypes";
+import { sheetLock } from "./path/sheetLock";
+import { shownPath } from "./path/shownPath";
 
-interface Request {
-  c: Context<AppEnv>;
-  request: ImportSheet;
-  job: SheetToTake;
-}
-type Taken<Kind extends TakenSheet["kind"]> = Extract<TakenSheet, { kind: Kind }>;
+type FileId = Pick<SheetRow, "file_hash" | "file_kind">;
 
-const readUpload = async (filesDir: string, file: string): Promise<Uint8Array> => {
-  const path = join(filesDir, file);
-  if (!existsSync(path)) throw new ApiError(404, "sheet_not_found", "The sheet was not uploaded.");
-  return readFile(path);
+// The row it already had while it waits, with the name it has now; or a new one. Sent twice at once, one row (RF-LP-20).
+const keepRow = async (
+  trx: Transaction<Database>,
+  file: FileId,
+  { fileName, now }: { fileName: string; now: Date },
+): Promise<SheetRow> => {
+  const waiting = await trx
+    .updateTable("supplier_sheet")
+    .set({ file_name: fileName })
+    .where("file_hash", "=", file.file_hash)
+    .where("state", "!=", "current")
+    .returningAll()
+    .$narrowType<SheetWithFile>()
+    .executeTakeFirst();
+  if (waiting) return waiting;
+  return trx
+    .insertInto("supplier_sheet")
+    .values({
+      ...{ ...file, id: newId(now), file_name: fileName, state: "pending", uploaded_at: now.toISOString() },
+      ...{ supplier_id: null, parser_id: null, imported_at: null, product_count: 0, offer_count: 0 },
+      ...{ is_with_vat: null, vat_source: null, parser_requested_at: null, parser_request_state: null },
+      parser_issue_number: null,
+    })
+    .returningAll()
+    .$narrowType<SheetWithFile>()
+    .executeTakeFirstOrThrow();
 };
 
-const keepingOf = ({ db, sheet, userId, now }: SheetToTake): Keeping => ({ db, sheet, userId, now });
-
-// What Planillas shows, with the row the answer is about.
-const unread = async (
-  c: Context<AppEnv>,
-  sheetId: string,
-): Promise<Extract<ImportAnswer, { kind: "unread" }>> => {
-  const data = await listsData(c.var.db, c.var.filesDir, c.var.clock());
-  return { kind: "unread", data, list: data.lists.find((list) => list.sheetId === sheetId) as SupplierList };
+// Who uploaded the one in force, and when.
+const inForceOf = async (c: Context<AppEnv>, list: SupplierList) => {
+  const sheet = await c.var.db
+    .selectFrom("supplier_sheet")
+    .leftJoin("sheet_path", "sheet_path.sheet_id", "supplier_sheet.id")
+    .leftJoin("authorized_user", "authorized_user.id", "sheet_path.user_id")
+    .select(["imported_at", "authorized_user.name", "sheet_path.user_id"])
+    .where("supplier_sheet.id", "=", list.sheetId as string)
+    .executeTakeFirstOrThrow();
+  const on = dayMonth(businessDay(new Date(String(sheet.imported_at))));
+  return { by: sheet.user_id === null ? null : shownName(sheet.name), on };
 };
 
-const keep = async ({ c, job }: Request, { formatIds }: Taken<"unread">): Promise<ImportAnswer> => {
-  auditSummary({ type: "lists.leftPending" });
-  return unread(c, await keepUnread(keepingOf(job), { book: job.book, formatIds }));
+const sameSheet = async (c: Context<AppEnv>, sheetId: string): Promise<ImportAnswer> => {
+  const data = await listsData(c.var.db, c.var.clock());
+  const list = data.lists.find((one) => one.sheetId === sheetId) as SupplierList;
+  return { kind: "same", data, list, inForce: await inForceOf(c, list) };
 };
 
-const wait = async ({ c, job }: Request, taken: Taken<"waits">): Promise<ImportAnswer> => {
-  auditSummary({ type: "lists.leftWaiting" });
-  return unread(c, await keepWaiting(keepingOf(job), taken.wait));
-};
-
-const askVat = async ({ c, job, request }: Request, taken: Taken<"vat">): Promise<ImportAnswer> => {
-  auditSummary({ type: "lists.vatAsked", isStep: true });
-  const { formatId, list } = taken;
-  if (job.sheet.pendingId) await keepVatAsked(keepingOf(job), formatId, job.sure);
-  const { fileName, file: upload } = request;
-  return {
-    kind: "vat",
-    question: await vatQuestion(c.var.db, { parserId: formatId, list, fileName, upload }),
-  };
-};
-
-const imported = async ({ c, job }: Request, taken: Taken<"imported">): Promise<ImportAnswer> => {
-  const { db, filesDir, clock } = c.var;
-  // RNF-20, ADR-0029 §7: what a device would download now.
-  c.var.recordMetric("catalog.bytes", (await fullCatalogGzip(db, clock())).byteLength);
-  const data = await listsData(db, filesDir, clock());
-  const { changedCount, newCount } = data.lastImport as ImportSummary;
-  if (job.sure !== null) auditSummary({ type: "lists.importedSure" });
-  auditSummary({
-    counts: { prices: changedCount, newProducts: newCount },
-    targets: [{ kind: "supplier", id: taken.supplierId, name: null }],
-  });
-  const { supplier } = taken.list;
-  const list = data.lists.find((one) => one.supplier === supplier) as SupplierList;
+const imported = async (c: Context<AppEnv>, sheetId: string): Promise<ImportAnswer> => {
+  await auditImport(c, sheetId);
+  const data = await listsData(c.var.db, c.var.clock());
+  const { changedCount } = data.lastImport as ImportSummary;
+  const list = data.lists.find((one) => one.sheetId === sheetId) as SupplierList;
   return { kind: "imported", data, list, changedCount };
 };
 
-const answer = (request: Request, taken: TakenSheet): Promise<ImportAnswer> => {
-  if (taken.kind === "unread") return keep(request, taken);
-  if (taken.kind === "waits") return wait(request, taken);
-  return taken.kind === "vat" ? askVat(request, taken) : imported(request, taken);
-};
-
-type FileId = Pick<ImportedSheet, "fileHash" | "fileKind">;
-
-// RF-LP-04: a sheet that waits keeps its row, and what was settled of it.
-const sheetOf = async (
-  c: Context<AppEnv>,
-  { fileName, isSure }: ImportSheet,
-  file: FileId,
-): Promise<Pick<SheetToTake, "sheet" | "sure">> => {
-  const row = await c.var.db
-    .selectFrom("supplier_sheet")
-    .select(["id", "uploaded_at", "wait", "sure"])
-    .where("file_hash", "=", file.fileHash)
-    .where("state", "=", "pending")
-    .executeTakeFirst();
-  if (!row) {
-    const uploadedAt = c.var.clock().toISOString();
-    return { sheet: { pendingId: null, ...file, fileName, uploadedAt }, sure: null };
-  }
+const answerOf = async (c: Context<AppEnv>, sheetId: string, { kind }: ShownStep): Promise<ImportAnswer> => {
+  if (kind === "imported") return imported(c, sheetId);
+  auditSummary({ type: kind === "question" ? "lists.leftWaiting" : "lists.leftPending" });
+  const { db, clock } = c.var;
   return {
-    sheet: { pendingId: row.id, ...file, fileName, uploadedAt: row.uploaded_at },
-    sure: isSure ? row.wait : row.sure,
+    kind: "received",
+    data: await listsData(db, clock()),
+    path: await shownPath(db, await readPath(db, sheetId)),
   };
 };
 
-const sheetInForce = (c: Context<AppEnv>, hash: string): Promise<{ id: string } | undefined> =>
-  c.var.db
-    .selectFrom("supplier_sheet")
-    .select("id")
-    .where("file_hash", "=", hash)
-    .where("state", "=", "current")
-    .executeTakeFirst();
+const runOf = async (c: Context<AppEnv>, sheet: SheetRow): Promise<PathRun> => {
+  const { db, clock, filesDir, session } = c.var;
+  const known = await findPath(db, sheet.id);
+  return { db, clock, filesDir, sheet, work: known?.work ?? newWork(), userId: session.userId };
+};
+
+// RNF-30: one that can not even be read leaves nothing behind.
+const forgetNew = async (c: Context<AppEnv>, sheetId: string): Promise<void> => {
+  const { db } = c.var;
+  if (!(await findPath(db, sheetId)))
+    await db.deleteFrom("supplier_sheet").where("id", "=", sheetId).execute();
+};
+
+const fileOf = ({ file }: ImportSheet): FileId => {
+  const [file_hash, file_kind] = file.split(".") as [string, FileId["file_kind"]];
+  return { file_hash, file_kind };
+};
 
 export const importSheet = async (c: Context<AppEnv>, request: ImportSheet): Promise<ImportAnswer> => {
-  const [fileHash, fileKind] = request.file.split(".") as [string, ImportedSheet["fileKind"]];
   const { db, filesDir, session, clock } = c.var;
-  const inForce = await sheetInForce(c, fileHash);
-  // With an answer about VAT it is: the one given before may have been wrong.
-  if (inForce && request.isWithVat === null) return { ...(await unread(c, inForce.id)), isSame: true };
-  const bytes = await readUpload(filesDir, request.file);
-  const recipes = await currentRecipes(db);
-  const book = await sheetOfAccount(session.userId, () => readList(bytes, fileKind, recipes));
-  const { isWithVat } = request;
-  const job: SheetToTake = {
-    ...{ db, filesDir, userId: session.userId, now: clock(), book, recipes },
-    ...(await sheetOf(c, request, { fileHash, fileKind })),
-    vatOf: async () => (isWithVat === null ? null : { isWithVat, source: "answered" }),
-  };
-  return answer({ c, request, job }, await takeSheet(job));
+  const file = fileOf(request);
+  const inForce = await db
+    .selectFrom("supplier_sheet")
+    .select("id")
+    .where("file_hash", "=", file.file_hash)
+    .where("state", "=", "current")
+    .executeTakeFirst();
+  if (inForce) return sameSheet(c, inForce.id);
+  if (!existsSync(join(filesDir, request.file)))
+    throw new ApiError(404, "sheet_not_found", "The sheet was not uploaded.");
+  const named = { fileName: request.fileName, now: clock() };
+  const sheet = await db.transaction().execute((trx) => keepRow(trx, file, named));
+  return sheetLock(sheet.id, async () => {
+    const run = await runOf(c, sheet);
+    const shown = await sheetOfAccount(session.userId, () => movePath(run)).catch(async (error: unknown) => {
+      await forgetNew(c, sheet.id);
+      throw error;
+    });
+    return answerOf(c, sheet.id, shown);
+  });
 };

@@ -11,7 +11,7 @@ afterEach(() => void shippedRecipes.splice(0));
 describe("the requests (ADR-0028, ADR-0043 §5)", () => {
   it("CU-04: nothing imported yet", async () => {
     const app = await listsApp();
-    expect(await listed(app)).toEqual({ lists: [], pastImports: [], lastImport: null, vatQuestion: null });
+    expect(await listed(app)).toEqual({ lists: [], pastImports: [], lastImport: null, unfinished: [] });
   });
 
   it("RF-LP-10: only a spreadsheet is accepted", async () => {
@@ -21,9 +21,9 @@ describe("the requests (ADR-0028, ADR-0043 §5)", () => {
   });
 
   it.each([
-    ["a file not uploaded", { file: `${"a".repeat(64)}.csv`, fileName: "x.csv", isWithVat: null }, 404],
-    ["a file name that is not the server's", { file: "lista.csv", fileName: "x.csv", isWithVat: null }, 400],
-    ["an empty name", { file: `${"a".repeat(64)}.csv`, fileName: " ", isWithVat: null }, 400],
+    ["a file not uploaded", { file: `${"a".repeat(64)}.csv`, fileName: "x.csv" }, 404],
+    ["a file name that is not the server's", { file: "lista.csv", fileName: "x.csv" }, 400],
+    ["an empty name", { file: `${"a".repeat(64)}.csv`, fileName: " " }, 400],
   ])("CU-04: importing %s fails", async (_, body, status) => {
     const app = await listsApp();
     expect((await app.request("/api/lists/import", postJson(body))).status).toBe(status);
@@ -33,11 +33,11 @@ describe("the requests (ADR-0028, ADR-0043 §5)", () => {
     shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     const { file } = (await (await app.upload(csvOf(sheetOf("erpa", first)))).json()) as { file: string };
-    const init = { ...postJson({ file, fileName: "x.csv", isWithVat: null }) };
+    const init = { ...postJson({ file, fileName: "x.csv" }) };
     const key = { "Content-Type": "application/json", "Idempotency-Key": "same" };
     const once = await (await app.request("/api/lists/import", { ...init, headers: key })).json();
     const again = await (await app.request("/api/lists/import", { ...init, headers: key })).json();
     expect(again).toEqual(once);
-    expect(await app.db.selectFrom("list_import").select("id").execute()).toHaveLength(1);
+    expect(await app.db.selectFrom("supplier_sheet").select("id").execute()).toHaveLength(1);
   });
 });

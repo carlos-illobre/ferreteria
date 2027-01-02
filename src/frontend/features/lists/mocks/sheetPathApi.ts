@@ -1,14 +1,7 @@
 // The mock backend of a sheet's path (ADR-0067 §7): what api.ts asks of it, answered in memory. It stands for the AI too: «Planilla
 // nueva» (id «new») goes on with each answer, in the order of the approved drawings; the others stay as they are.
 import { HttpError } from "@lib/http/HttpError";
-import type {
-  AnswerSheet,
-  CorrectSheet,
-  DecideSheet,
-  SampleRound,
-  SheetPath,
-  UnfinishedSheet,
-} from "@shared/lists/sheetPathTypes";
+import type { AnswerSheet, DecideSheet, SheetPath, UnfinishedSheet } from "@shared/lists/sheetPathTypes";
 import { newSheetSteps, otherSheets } from "./sheetPaths";
 
 type Step = keyof typeof newSheetSteps;
@@ -28,7 +21,7 @@ const pathOf = (sheetId: string): SheetPath => {
 };
 
 // Each answer of «Planilla nueva» brings the next step.
-const after: Partial<Record<string, Step>> = { supplier: "price", price: "vat", vat: "sample" };
+const after: Partial<Record<string, Step>> = { supplier: "price", price: "vat", vat: "imported" };
 
 export const getSheetPath: (sheetId: string, product?: number) => Promise<SheetPath> = async (sheetId) =>
   pathOf(sheetId);
@@ -41,17 +34,10 @@ export const answerSheet: (answer: AnswerSheet, key: string) => Promise<SheetPat
   return { ...path, step: { ...path.step, question: { ...path.step.question, unknownBy: "Vos" } } };
 };
 
-export const correctSheet: (correction: CorrectSheet, key: string) => Promise<SheetPath> = async () =>
-  goTo("corrected");
-export const undoCorrection: (round: SampleRound, key: string) => Promise<SheetPath> = async () =>
-  goTo("sample");
-export const confirmSample: (round: SampleRound, key: string) => Promise<SheetPath> = async () =>
-  goTo("imported");
-
 export const decideSheet: (decision: DecideSheet, key: string) => Promise<SheetPath> = async (said) => {
   const path = pathOf(said.sheetId);
   if (said.decision === "redo") return { ...path, step: { kind: "processing", isFirstTime: false } };
-  return said.decision === "import" ? { ...path, step: newSheetSteps.imported.step } : path;
+  return { ...path, step: newSheetSteps.imported.step };
 };
 
 export const redoRecipe: (sheetId: string, key: string) => Promise<SheetPath> = async () =>

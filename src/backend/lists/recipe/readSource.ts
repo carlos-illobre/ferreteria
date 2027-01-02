@@ -2,13 +2,14 @@
 // table… The answer is a plain cell, already clean.
 import type { SheetCell } from "@backend/app/readBook";
 import { cellText } from "../cellText";
+import { takeRow, wholeRow } from "./accounts";
 import { cleanCell, isFilled, pickGaps } from "./cleanCell";
 import { foldCell } from "./foldText";
 import { holds } from "./holds";
 import { matchPattern, type PatternMatch } from "./matchPattern";
 import { packFromPrices } from "./packFromPrices";
 import { amountOrNull } from "./readAmount";
-import { checkTime, type RecipeRow } from "./reading";
+import { checkTime, placeIn, type RecipeRow } from "./reading";
 import type { Source, SourceSpec } from "./recipeTypes";
 import { testText } from "./testText";
 
@@ -24,16 +25,25 @@ type Origin<Name extends keyof Origins> = (
   spec: SourceSpec,
 ) => SheetCell;
 
-const column: Origin<"column"> = (ref, { side, cells }, { fillDown, optional }) => {
+const column: Origin<"column"> = (ref, row, { fillDown, optional }) => {
+  const { side, cells } = row;
   const at = side.columnOf(ref, optional) ?? -1;
+  row.seen.add(at);
+  if (isFilled(cells[at])) row.seenCells.push(placeIn(row.sheet, row.at, at));
   return (fillDown ? side.above.get(at) : cells[at]) ?? null;
 };
 
 // By the product's code, or by what the recipe says (its group).
 const lookup: Origin<"lookup"> = (name, row, { by, value }) => {
   const key = foldCell(by === undefined ? row.code : readSource(by, row));
-  const values = row.reading.lookups.get(name)?.get(key);
-  return values?.get(value as string) ?? null;
+  const found = row.reading.lookups.get(name)?.get(key);
+  if (!found) return null;
+  const { sheet, at, ...part } = found.place;
+  takeRow(row.reading.accounts, sheet, at, part);
+  const cells = found.cells.get(value as string) ?? [];
+  row.seenCells.push(...cells);
+  row.farCells.push(...cells);
+  return found.values.get(value as string) ?? null;
 };
 
 // The first cell of the sheet (or of another) with the pattern: a note says it once for the whole list.
@@ -42,11 +52,14 @@ const findNote = (
   { pattern, sheet: where }: Origins["find"],
 ): PatternMatch | null => {
   const sheets = where === undefined ? [sheet] : reading.book.filter(({ name }) => testText(where, name));
-  for (const row of sheets.flatMap(({ rows }) => rows)) {
-    checkTime(reading);
-    const found = row.find((cell) => typeof cell === "string" && matchPattern(pattern, cell));
-    if (typeof found === "string") return matchPattern(pattern, found);
-  }
+  for (const one of sheets)
+    for (const [at, row] of one.rows.entries()) {
+      checkTime(reading);
+      const found = row.find((cell) => typeof cell === "string" && matchPattern(pattern, cell));
+      if (typeof found !== "string") continue;
+      takeRow(reading.accounts, one, at, wholeRow);
+      return matchPattern(pattern, found);
+    }
   return null;
 };
 
@@ -58,7 +71,17 @@ const find: Origin<"find"> = (note, row) => {
   return known ? pickGaps(known, note, row.decimal) : null;
 };
 
+// One that is there in case another is empty is used, though no row needed it (RF-LP-21).
+const markUsed = (sources: Source[], { side }: RecipeRow): void => {
+  for (const source of sources) {
+    const ref = typeof source === "string" ? source : source.column;
+    const at = ref === undefined ? null : side.columnOf(ref, true);
+    if (at !== null) side.columns.used.add(at);
+  }
+};
+
 const firstOf: Origin<"firstOf"> = (sources, row) => {
+  markUsed(sources, row);
   for (const source of sources) {
     const cell = readSource(source, row);
     if (isFilled(cell)) return cell;

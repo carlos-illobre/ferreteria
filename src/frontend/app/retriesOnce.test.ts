@@ -19,7 +19,7 @@ import { backupActions } from "@features/backup/backupActions";
 import { createBackup } from "@features/backup/createBackup";
 import { backupMockData } from "@features/backup/mocks/backupMockData";
 import * as lists from "@features/lists/api";
-import { file, loaded as loadedLists, question } from "@features/lists/listsTestStore";
+import { file, loaded as loadedLists, waiting } from "@features/lists/listsTestStore";
 import * as orders from "@features/orders/api";
 import { loadedOrder, loadedOrders, muteSaves } from "@features/orders/ordersTestStore";
 import * as roles from "@features/roles/api";
@@ -91,13 +91,9 @@ const actions: Record<string, [() => unknown, () => unknown]> = {
   "marcar un pedido como enviado": [() => orders.saveSent, async () => (await loadedOrder()).markSent()],
   "empezar un pedido": [() => orders.saveNewOrder, async () => (await loadedOrders()).openFor("3GE", false)],
   "importar una planilla": [() => lists.importSheet, async () => (await loadedLists()).startImport(file)],
-  "contestar si incluye IVA": [
-    () => lists.saveVatAnswer,
-    async () => {
-      const store = await loadedLists();
-      store.vatQuestion.value = question;
-      await store.confirmVat();
-    },
+  "sacar una planilla sin importar": [
+    () => lists.discardSheet,
+    async () => (await loadedLists()).discard(waiting),
   ],
   "pedir el lector nuevo": [
     () => anomaliesApi.askParser,

@@ -1,0 +1,53 @@
+// ADR-0067 §6 §9: «Importar con el lector de antes»: while nobody loaded the AI's key, a person may choose it when an old reader knows
+// the format. It says no place, so each product is looked for in the sheet by its code and its price: from there on, the list passes
+// the same questions as any other.
+import type { SheetBook } from "@backend/app/readBook";
+import type { ParsedList, ProductPlace } from "../parsedList";
+import { foldCell } from "../recipe/foldText";
+import type { RecipeReading } from "../recipe/runRecipe";
+import type { SeenBook, SeenCell } from "../seen/seenBook";
+import { showsAmount, showsCode } from "../seen/shownDatum";
+
+type Product = ParsedList["products"][number];
+
+// The rows of each sheet, by the text of each of their cells.
+const rowsByText = (book: SheetBook): Map<string, number[]> => {
+  const found = new Map<string, number[]>();
+  for (const { name, rows, start } of book)
+    rows.forEach((cells, at) => {
+      for (const cell of new Set(cells.map(foldCell))) {
+        const key = `${name} ${cell}`;
+        found.set(key, [...(found.get(key) ?? []), at + 1 + (start?.row ?? 0)]);
+      }
+    });
+  return found;
+};
+
+const placeIn = (seen: SeenBook, product: Product, row: number): ProductPlace | null => {
+  const { sheet: tab, code, listPriceE4 } = product;
+  const cells = seen.rowAt(tab, row) ?? [];
+  const shownOf = ({ text, column }: SeenCell) => [{ text, marks: seen.marksOf({ tab, row, column }) }];
+  const codeCell = cells.find((cell) => showsCode(shownOf(cell), code));
+  const priceCell = cells.find(
+    (cell) => cell !== codeCell && showsAmount(shownOf(cell), { e4: listPriceE4, scale: 1 }),
+  );
+  if (!codeCell || !priceCell) return null;
+  const place = { tab, row, column: priceCell.column };
+  return {
+    ...{ row, price: { cells: [place], scale: 1 }, offer: null, far: {} },
+    columns: { code: [codeCell.column], price: [priceCell.column] },
+  };
+};
+
+export const byReader = (book: SheetBook, seen: SeenBook, list: ParsedList): RecipeReading => {
+  const rows = rowsByText(book);
+  const products = list.products.map((product) => {
+    const own = rows.get(`${product.sheet} ${foldCell(product.code)}`) ?? [];
+    const [place] = own.flatMap((row) => placeIn(seen, product, row) ?? []);
+    return place ? { ...product, place } : product;
+  });
+  return {
+    list: { ...list, products },
+    ...{ unread: [], skipped: [], left: [], leftColumns: [], odd: [], tables: [], lostRows: 0 },
+  };
+};

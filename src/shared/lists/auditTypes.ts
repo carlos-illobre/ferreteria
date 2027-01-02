@@ -1,8 +1,8 @@
 // Types of action of Planillas (RF-AU-05, RF-AU-20, ADR-0050 §1.1; CU-04, RF-LP-02, RF-LP-06, RF-LP-07): how an
-// import ended: imported (one entry with the counts, never one per price), waiting for the VAT answer, or kept
-// without importing. Sending the file before it writes nothing: no entry. The supplier's name is personal data
+// import ended: imported (one entry with the counts, never one per price), or kept with something to answer; each answer, with what was asked and said; and what was decided. Sending the file before it writes nothing: no entry. The supplier's name is personal data
 // (RF-AU-14): the phrase never says it.
 import type { AuditTypeDeclaration } from "@modules/audit/shared/types";
+import { targetName } from "../audit/targetName";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 
 const group = "Planillas";
@@ -22,31 +22,10 @@ export const auditTypes: AuditTypeDeclaration[] = [
     tone: "plain",
   },
   {
-    id: "lists.importedSure",
-    text: ({ counts }) => `Importó igual una lista con avisos: ${importedText(counts)}`,
-    group,
-    icon: "file-spreadsheet",
-    tone: "plain",
-  },
-  {
     id: "lists.leftWaiting",
-    text: () => "Empezó a importar una lista; falta confirmarla porque tiene avisos",
+    text: () => "Subió una planilla que tiene algo para contestar",
     group,
     icon: "clock-alert",
-    tone: "plain",
-  },
-  {
-    id: "lists.notImported",
-    text: () => "No importó una lista que tenía avisos",
-    group,
-    icon: "search-x",
-    tone: "plain",
-  },
-  {
-    id: "lists.vatAsked",
-    text: () => "Empezó a importar una lista; falta decir si los precios incluyen IVA",
-    group,
-    icon: "file-question",
     tone: "plain",
   },
   {
@@ -54,6 +33,49 @@ export const auditTypes: AuditTypeDeclaration[] = [
     text: () => "Subió una planilla que quedó sin importar",
     group,
     icon: "hourglass",
+    tone: "plain",
+  },
+  {
+    id: "lists.answered",
+    text: (entry) =>
+      `Contestó una pregunta de una planilla: ${targetName(entry, "listQuestion", "una pregunta")}`,
+    group,
+    icon: "file-question",
+    tone: "plain",
+  },
+  {
+    id: "lists.notKnown",
+    text: () => "Dijo «No sé» a una pregunta de una planilla",
+    group,
+    icon: "inbox",
+    tone: "plain",
+  },
+  {
+    id: "lists.decided",
+    text: (entry) => `Decidió qué hacer con una planilla: ${targetName(entry, "listQuestion", "seguir")}`,
+    group,
+    icon: "file-spreadsheet",
+    tone: "plain",
+  },
+  {
+    id: "lists.recipeRedone",
+    text: () => "Pidió aprender de nuevo a leer la lista de un proveedor",
+    group,
+    icon: "redo-2",
+    tone: "plain",
+  },
+  {
+    id: "lists.vatChanged",
+    text: () => "Corrigió si los precios de una lista incluyen IVA",
+    group,
+    icon: "equal-not",
+    tone: "plain",
+  },
+  {
+    id: "lists.notImported",
+    text: () => "Sacó una planilla sin importarla",
+    group,
+    icon: "search-x",
     tone: "plain",
   },
 ];

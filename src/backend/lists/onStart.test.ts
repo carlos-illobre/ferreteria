@@ -48,8 +48,24 @@ const anomalies = (app: ListsApp) => app.db.selectFrom("anomaly").select(["type"
 const reading = { timeout: 20_000 };
 
 describe("pending sheets at start (RF-LP-04)", reading, () => {
-  it("RF-LP-04: the parser asked for imports it by itself; its anomaly closes and Planillas shows it imported", async () => {
+  // Its supplier has a list already: then nothing is always asked.
+  const withList = async (app: ListsApp, isWithVat: 0 | 1 = 0): Promise<void> => {
+    const supplier = { id: "bulonera", name: "Bulonera", created_at: "2026-12-01T15:00:00.000Z" };
+    await app.db.insertInto("supplier").values(supplier).execute();
+    await app.db
+      .insertInto("list_import")
+      .values({
+        ...{ id: "before", supplier_id: "bulonera", file_name: "vieja.csv", day: "2026-12-01" },
+        ...{ imported_at: "2026-12-01T15:00:00.000Z", product_count: 0, new_count: 0, up_count: 0 },
+        ...{ down_count: 0, gone_count: 0, unread_count: 0, average_change_e2: null },
+        ...{ is_with_vat: isWithVat, file_hash: null, list_day: null },
+      })
+      .execute();
+  };
+
+  it("RF-LP-04: one a recipe reads now is imported by itself; its anomaly closes and Planillas shows it imported", async () => {
     const app = await pendingApp(true);
+    await withList(app);
     shippedRecipes.push(testRecipe("bulonera", "Bulonera", false));
     const data = await started(app);
     expect(data.lists).toEqual([
@@ -68,11 +84,36 @@ describe("pending sheets at start (RF-LP-04)", reading, () => {
     expect(data.lastImport).toMatchObject({ supplier: "Bulonera", newCount: 2 });
   });
 
+  it("RF-LP-21: of a supplier without a list, it asks first: nobody is there to say it", async () => {
+    const app = await pendingApp();
+    shippedRecipes.push(testRecipe("bulonera", "Bulonera", false));
+    const data = await started(app);
+    expect(data.lists).toMatchObject([{ state: "pending" }]);
+    expect(data.unfinished).toMatchObject([
+      { step: "question", text: "¿Cuánto cuesta este producto según la planilla?" },
+    ]);
+  });
+
+  it("RF-LP-20: one that waited while a newer list came in never applies itself: it asks", async () => {
+    const app = await pendingApp();
+    shippedRecipes.push(testRecipe("bulonera", "Bulonera"));
+    await withList(app);
+    await app.db
+      .updateTable("list_import")
+      .set({ imported_at: "2026-12-16T18:00:00.000Z" })
+      .where("id", "=", "before")
+      .execute();
+    const data = await started(app);
+    expect(data.unfinished).toMatchObject([{ step: "older", text: "Es más vieja que la lista vigente." }]);
+    expect(data.lastImport).toMatchObject({ newCount: 0 });
+  });
+
   it.each([
     ["RF-LP-04, RF-LP-06: the previous answer of the format is taken (con IVA)", 1 as const, "Con IVA"],
     ["RF-LP-04, RF-LP-06: the previous answer of the format is taken (sin IVA)", 0 as const, "Sin IVA"],
   ])("%s", async (_, previous, label) => {
     const app = await pendingApp();
+    await withList(app, previous);
     shippedRecipes.push(testRecipe("bulonera", "Bulonera", null));
     await app.db
       .insertInto("parser_vat")

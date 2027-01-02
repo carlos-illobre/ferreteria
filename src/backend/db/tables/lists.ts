@@ -1,6 +1,7 @@
 // Tables of Planillas e Historial de precios (CU-04, ADR-0025): the last sheet of each supplier and the pending
 // ones, each import with its price changes (RF-LP-07) and each parser's VAT answer (RF-LP-06).
 import type { Generated } from "kysely";
+import type { SheetStep } from "@shared/lists/sheetPathTypes";
 import type { ParserRequest } from "@shared/lists/types";
 
 // RF-LP-06: the sheet says it; the user answered the question; or, imported at start by a new parser that does not
@@ -42,12 +43,8 @@ export interface ListsTables {
     parser_issue_number: number | null;
     // ADR-0067 §3: the version of the recipe that read it (list_recipe.id); null: an old reader did.
     recipe_id: string | null;
-    // ADR-0067 §5: on a pending sheet, why it is not imported yet (SheetWait), and the same once a person said to import it
-    // anyway: another doubt asks again.
-    wait: string | null;
-    sure: string | null;
-    // ADR-0067 §6: the same sheet read by the old reader, compared (SheetControl); null: none knows it.
-    control: string | null;
+    // RF-LP-22: how it was checked and what was left out (CheckedSheet); null: before this.
+    checked: string | null;
   };
   // ADR-0067 §3: how each format is read. Every version is kept; only one is in use.
   list_recipe: {
@@ -59,14 +56,30 @@ export interface ListsTables {
     state: "current" | "previous";
     // Recipe, checked every time it is read (checkRecipe).
     recipe: string;
-    // The titles of the columns known in this format (string[]): another one stops the import.
-    columns: string;
-    // What people said about this format (RecipeAnswer[]).
-    answers: string;
-    // How it did on the sheet it was made with, and the AI that made it; null: it came with the application.
-    test_result: string | null;
+    // The second one, written apart, that reads every list too; null: the supplier's old reader does (ADR-0067 §6).
+    second: string | null;
+    // What people said that goes on being true the next month (Ruling[]), and what they told whoever writes the recipe
+    // (Telling[]).
+    rulings: string;
+    told: string;
+    // The AI that made it; null: it came with the application.
     model: string | null;
     created_at: string;
+  };
+  // ADR-0067 §7: where a sheet that is not imported yet is, and how it ended.
+  sheet_path: {
+    // supplier_sheet.id: a path lasts as long as its sheet.
+    sheet_id: string;
+    step: SheetStep["kind"];
+    // What the screens show of that step (ShownStep).
+    shown: string;
+    // What was done and said so far (PathWork).
+    work: string;
+    // It grows with each answer: one given to an older one comes late.
+    round: number;
+    // Who uploaded it; null: nobody, at start.
+    user_id: string | null;
+    updated_at: string;
   };
   list_import: {
     id: string;

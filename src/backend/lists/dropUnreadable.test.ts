@@ -18,7 +18,7 @@ describe("a pending sheet that can no longer be read (RNF-30)", { timeout: 20_00
     writeFileSync(join(app.filesDir, `${hash}.xlsx`), bomb);
     await app.db.updateTable("supplier_sheet").set({ file_hash: hash, file_kind: "xlsx" }).execute();
     const next = new Date("2026-12-17T15:00:00.000Z");
-    await onStart({ db: app.db, filesDir: app.filesDir, clock: () => next });
+    await onStart({ db: app.db, filesDir: app.filesDir, clock: () => next }).then((later) => later());
     expect((await listed(app)).lists).toEqual([]);
     expect(await app.db.selectFrom("anomaly").select(["type", "closed_at"]).execute()).toEqual([
       { type: "sheetWithoutParser", closed_at: next.toISOString() },

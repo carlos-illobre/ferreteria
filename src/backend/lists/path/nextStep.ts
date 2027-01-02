@@ -1,0 +1,109 @@
+// CU-04 RF-LP-02 RF-LP-20 RF-LP-21 ADR-0067 §7 §8: where a sheet goes on: it is read again with all that was said so far, and it is
+// imported, asks something, waits for its recipe to be written or fails. The prices in force change only at the end.
+import { writerInUse } from "@backend/reading/writerInUse";
+import type { ReadSheet, SheetJobAnswer } from "../apart/jobTypes";
+import { writerLimits } from "../writer/writeRecipe";
+import { importRead } from "./importRead";
+import { olderSheet } from "./olderSheet";
+import { doubtQuestion, supplierQuestion, vatQuestionStep } from "./pathQuestions";
+import type { PathRun, ShownStep } from "./pathTypes";
+import { readSheet, type SheetRead } from "./readSheet";
+
+const failed = (why: string, advice: string): ShownStep => ({ kind: "failed", why, advice });
+
+const notUnderstood = failed(
+  "Hay demasiadas cosas de esta planilla que no entendemos.",
+  "No se cambió ningún precio. Pedile al proveedor la lista en otro formato, o avisale a quien mantiene Ferrebress.",
+);
+const hidden = failed(
+  "La planilla tiene partes escondidas y no se puede mostrar para comprobarla.",
+  "Abrila en la computadora, guardala de nuevo como Excel y volvé a subirla.",
+);
+const twoFormats = failed(
+  "Dos proveedores tienen este mismo formato y no sabemos de cuál es.",
+  "Rehacé la receta de uno de los dos desde su lista.",
+);
+const refused = failed(
+  "Alguien dijo que no es la lista entera, o que no es la nueva.",
+  "Siguen los precios de ahora. Subí la lista completa cuando la tengas.",
+);
+
+// RF-LP-02: the recipe has to be written, or written again. canUseReader: an old reader knows the format.
+const toWrite = async (run: PathRun, canUseReader: boolean): Promise<ShownStep> => {
+  if (run.work.calls >= writerLimits.calls) return notUnderstood;
+  if (!(await writerInUse(run)))
+    return { kind: "noKey", who: "Quien administra las claves de servicios", canUseReader };
+  return { kind: "queued", isFirstTime: run.work.redoOf === null };
+};
+
+// What a person said against the recipe goes to whoever writes it again; the rest stays.
+const writeAgain = (run: PathRun, { facts, formatId, supplier }: ReadSheet): Promise<ShownStep> => {
+  const { work } = run;
+  // The one of a known format, which is still used meanwhile.
+  if (!work.draft && work.redoOf === null) Object.assign(work, { redoOf: formatId, supplier });
+  const at = run.clock().toISOString();
+  const against = work.rulings.filter(({ choice }) => choice.kind === "redo" || choice.kind === "per");
+  work.told.push(
+    ...facts.map((answered) => ({ asked: "Lo que decide el precio", answered, userId: run.userId, at })),
+    ...against.map(({ asked, answered, userId, at: when }) => ({ asked, answered, userId, at: when })),
+  );
+  work.rulings = facts.length ? [] : work.rulings.filter((ruling) => !against.includes(ruling));
+  work.draft = null;
+  return toWrite(run, false);
+};
+
+const askedStep = ({ work }: PathRun, { asked, causeKinds }: ReadSheet): ShownStep => {
+  const [done, left] = [work.rulings.length, causeKinds.length];
+  const turn = done + left > 1 ? { at: done + 1, of: done + left } : null;
+  return { kind: "question", by: "cause", asked: asked as NonNullable<ReadSheet["asked"]>, turn };
+};
+
+const question = (by: "doubt" | "supplier" | "cause", asked: NonNullable<ReadSheet["asked"]>): ShownStep => ({
+  ...{ kind: "question", by, asked, turn: null },
+});
+
+const settled = async (run: PathRun, sheet: ReadSheet, read: SheetRead): Promise<ShownStep> => {
+  const older = run.work.isOlderSure
+    ? null
+    : await olderSheet(run.db, run.sheet, {
+        ...{ inForce: read.inForce[sheet.supplier], supplier: sheet.supplier },
+      });
+  if (older) return { kind: "older", older };
+  if (sheet.state === "redo") return writeAgain(run, sheet);
+  if (sheet.state === "refused") return refused;
+  if (sheet.state === "notUnderstood") return notUnderstood;
+  if (sheet.state === "asks") return askedStep(run, sheet);
+  return (await importRead(run, sheet)) ?? question("cause", vatQuestionStep());
+};
+
+const answers: {
+  [Kind in SheetJobAnswer["kind"]]: (
+    run: PathRun,
+    answer: Extract<SheetJobAnswer, { kind: Kind }>,
+    read: SheetRead,
+  ) => ShownStep | Promise<ShownStep>;
+} = {
+  none: (run, { reader, fault }) => {
+    if (run.work.draft) Object.assign(run.work, { draft: null, fault });
+    return toWrite(run, reader !== null);
+  },
+  two: ({ work }, { formatIds }) => {
+    work.twoFormats = formatIds;
+    return twoFormats;
+  },
+  hidden: () => hidden,
+  read: (run, { sheet }, read) => settled(run, sheet, read),
+};
+
+export const nextStep = async (run: PathRun): Promise<ShownStep> => {
+  const { work, db, sheet } = run;
+  const [doubt] = work.doubts;
+  if (doubt) return question("doubt", doubtQuestion(doubt, work.told.length));
+  // «Rehacer la receta»: the one it has is not tried.
+  if (work.redoOf && !work.draft) return toWrite(run, false);
+  if (work.draft && work.supplier === null) return question("supplier", await supplierQuestion(db, sheet));
+  const read = await readSheet(run);
+  const { answer } = read;
+  Object.assign(work, { sizes: answer.sizes, twoFormats: [] });
+  return answers[answer.kind](run, answer as never, read);
+};

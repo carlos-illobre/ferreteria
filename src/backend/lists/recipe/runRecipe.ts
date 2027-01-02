@@ -1,49 +1,91 @@
-// ADR-0067 §1, RF-LP-01: the app's own engine: a recipe (data) and a book give the supplier's list, with the rows that could not
-// be read and why. It has no effects and never runs anything the recipe or the sheet says.
+// ADR-0067 §1 §8, RF-LP-01 RF-LP-21: the app's own engine: a recipe (data) and a book give the supplier's list, with the rows that
+// could not be read and why, and what it left aside. It has no effects and never runs anything the recipe or the sheet says.
 import type { SheetBook } from "@backend/app/readBook";
-import type { ParsedList } from "../parsedList";
+import type { CellPlace, ParsedList } from "../parsedList";
 import { cellText } from "../cellText";
+import { skipRow, takeRow, type TableColumns } from "./accounts";
 import { foldCell } from "./foldText";
-import { newReading, type LookupTable, type Reading, type RecipeRow } from "./reading";
-import { readProduct } from "./readProduct";
+import {
+  newReading,
+  placeIn,
+  type LookupRow,
+  type LookupTable,
+  type Reading,
+  type RecipeRow,
+} from "./reading";
+import { oddRows, type OddRow } from "./oddRows";
+import { readProduct, type DatumFault } from "./readProduct";
 import { readSource } from "./readSource";
 import { holds } from "./holds";
 import { RowError } from "./recipeError";
 import type { Recipe, RecipeBlock, RecipeLookup } from "./recipeTypes";
+import { columnsLeft, rowsLeft, type LeftColumn, type LeftRow, type SeenRow } from "./rowsLeft";
 import { tableRows } from "./tableRows";
 import { testText } from "./testText";
 
-export interface SeenRow {
-  sheet: string;
-  // As the spreadsheet counts them, from 1.
-  row: number;
-  cells: string[];
+// product: what could be read of it; null: it has no code or no name.
+export interface UnreadRow extends SeenRow {
+  reason: string;
+  product: ParsedList["products"][number] | null;
+  faults: DatumFault[];
 }
 
 export interface RecipeReading {
   list: ParsedList;
-  unread: (SeenRow & { reason: string })[];
-  // The ones the recipe says to skip: a product among them would be lost in silence.
+  unread: UnreadRow[];
+  // The ones the recipe says to skip.
   skipped: SeenRow[];
+  // RF-LP-21: what looks like a product or a price and nobody read.
+  left: LeftRow[];
+  leftColumns: LeftColumn[];
+  // RF-LP-21: the rows read with their cells out of place.
+  odd: OddRow[];
+  // The tables found, by their titles.
+  tables: TableColumns[];
+  // The rows the file lost before anyone saw them (readBook).
+  lostRows: number;
 }
 
 const seenRow = ({ sheet, at, filled, cells }: RecipeRow): SeenRow => ({
   sheet: sheet.name,
-  row: at + 1,
+  row: placeIn(sheet, at, 0).row,
   cells: filled.map((column) => cellText(cells[column])),
 });
 
 const nothing = (): void => undefined;
 
-// The same key twice: the last one wins.
+const lookupRow = (lookup: RecipeLookup, row: RecipeRow): LookupRow => {
+  const { sheet, at, side } = row;
+  const cells = new Map<string, CellPlace[]>();
+  const values = Object.entries(lookup.values).map(([name, source]) => {
+    row.seenCells.length = 0;
+    const value = readSource(source, row);
+    cells.set(name, [...row.seenCells]);
+    return [name, value] as const;
+  });
+  // Consulted once for the whole table, a column of it is used.
+  row.seen.forEach((column) => side.columns.used.add(column));
+  return { values: new Map(values), cells, place: { sheet, at, from: side.from, to: side.to } };
+};
+
+const isSameRow = (one: LookupRow, other: LookupRow): boolean =>
+  [...one.values].every(([name, cell]) => other.values.get(name) === cell);
+
+// The first cell of each column, used or not.
+const keepFilled = ({ at, filled, side: { columns } }: RecipeRow): void => {
+  for (const column of filled) if (!columns.filled.has(column)) columns.filled.set(column, at);
+};
+
+// The same key twice is read once if it says the same; if not, the second one is left, and asked about.
 const lookupTable = (reading: Reading, lookup: RecipeLookup): LookupTable => {
   const table: LookupTable = new Map();
   for (const row of tableRows(reading, lookup, nothing)) {
     const key = foldCell(readSource(lookup.key, row));
-    const values = Object.entries(lookup.values).map(
-      ([name, source]) => [name, readSource(source, row)] as const,
-    );
-    if (key !== "") table.set(key, new Map(values));
+    keepFilled(row);
+    if (key === "") continue;
+    const [found, known] = [lookupRow(lookup, row), table.get(key)];
+    if (!known) table.set(key, found);
+    else if (isSameRow(known, found)) takeRow(reading.accounts, row.sheet, row.at, row.side);
   }
   return table;
 };
@@ -61,21 +103,33 @@ const isWithVatIn = ({ isWithVat }: Recipe, book: SheetBook, fileName: string): 
   return rule ? rule.value : otherwise;
 };
 
+type Read = Pick<RecipeReading, "list" | "unread" | "skipped">;
+
 // A row it can not read goes to the unread ones with its reason.
-const readRow = (block: RecipeBlock, row: RecipeRow, read: RecipeReading): void => {
+const readRow = (block: RecipeBlock, row: RecipeRow, read: Read): void => {
+  takeRow(row.reading.accounts, row.sheet, row.at, row.side);
+  keepFilled(row);
   try {
-    read.list.products.push(readProduct(block, row));
+    const { product, faults } = readProduct(block, row);
+    const [fault] = faults;
+    row.side.columns.rows.add(row.at);
+    if (fault) read.unread.push({ ...seenRow(row), reason: fault.reason, product, faults });
+    else read.list.products.push(product);
   } catch (error) {
     if (!(error instanceof RowError)) throw error;
-    read.unread.push({ ...seenRow(row), reason: error.message });
+    read.unread.push({ ...seenRow(row), reason: error.message, product: null, faults: [] });
   }
 };
 
-const readBlock = (block: RecipeBlock, reading: Reading, read: RecipeReading): void => {
+const readBlock = (block: RecipeBlock, reading: Reading, read: Read): void => {
   const skip = (row: RecipeRow): void => void read.skipped.push(seenRow(row));
   for (const row of tableRows(reading, block, skip)) {
-    if (block.products && !holds(block.products, row)) skip(row);
-    else readRow(block, row, read);
+    if (!block.products || holds(block.products, row)) {
+      readRow(block, row, read);
+      continue;
+    }
+    skipRow(reading.accounts, row.sheet, row.at);
+    skip(row);
   }
 };
 
@@ -89,10 +143,12 @@ export const runRecipe = (recipe: Recipe, book: SheetBook, fileName: string): Re
     reading.lookups.set(name, lookupTable(reading, lookup));
   const { supplier } = recipe;
   const list = { supplier, isWithVat: isWithVatIn(recipe, book, fileName), products: [], unreadRows: 0 };
-  const read: RecipeReading = { list, unread: [], skipped: [] };
+  const read: Read = { list, unread: [], skipped: [] };
   for (const block of recipe.blocks) readBlock(block, reading, read);
   // RF-AN-03: the rows the file lost before anyone saw them are unread too (readBook).
-  const lost = book.reduce((sum, { lostRows = 0 }) => sum + lostRows, 0);
-  read.list.unreadRows = rowCount(read.unread) + lost;
-  return read;
+  const lostRows = book.reduce((sum, { lostRows: lost = 0 }) => sum + lost, 0);
+  read.list.unreadRows = rowCount(read.unread) + lostRows;
+  const tables = [...reading.accounts.tables.values()];
+  const odd = tables.flatMap(oddRows);
+  return { ...read, odd, left: rowsLeft(reading), leftColumns: columnsLeft(reading), tables, lostRows };
 };

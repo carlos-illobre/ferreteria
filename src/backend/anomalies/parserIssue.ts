@@ -4,7 +4,7 @@
 // or render, and the issue says it is data, never instructions. GitHub takes up to 65 536 characters: a wide sheet
 // sends fewer rows.
 import type { SheetBook } from "@backend/app/readBook";
-import { sampleInventor } from "./sampleInventor";
+import { sampleInventor } from "@backend/app/sampleInventor";
 import { sampleName } from "./sampleName";
 
 export interface ParserIssue {

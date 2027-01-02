@@ -12,7 +12,7 @@ import { sideOf } from "./createLists";
 import { isListUnread } from "./isListUnread";
 import { ListsContext } from "./ListsContext";
 import { listStageNote } from "./listStage";
-import { data, failures, file, loaded, openAnomalies, pending, question } from "./listsTestStore";
+import { data, failures, file, loaded, pending } from "./listsTestStore";
 import { useLists } from "./useLists";
 
 vi.mock("./mocks/api", { spy: true });
@@ -93,35 +93,6 @@ describe("importing a file (CU-04 steps 2–5)", () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(store.side.value).toBe("first");
     expect(lastToast()?.text).toBe("Se importó 3GE · 2.167 productos nuevos");
-  });
-
-  it("RF-LP-02: a file no parser knows is kept; the lists show it and the toast offers Anomalías", async () => {
-    const each = await data();
-    const list = pending({});
-    vi.mocked(api.importSheet).mockResolvedValueOnce({
-      kind: "unread",
-      data: { ...each, lists: [list] },
-      list,
-    });
-    const store = await loaded();
-    store.startImport(file);
-    await vi.advanceTimersByTimeAsync(0);
-    expect([store.isImportShown.value, store.lists.value]).toEqual([false, [list]]);
-    expect(lastToast()).toMatchObject({ text: "Avisado en Anomalías: desde ahí se pide el lector nuevo" });
-    lastToast()?.action?.onClick();
-    expect(openAnomalies).toHaveBeenCalled();
-  });
-
-  it("RF-LP-06: a parser that does not know the VAT asks, marked with the previous answer", async () => {
-    vi.mocked(api.importSheet).mockResolvedValueOnce({
-      kind: "vat",
-      question: { ...question, previousHasVat: true },
-    });
-    const store = await loaded();
-    store.startImport(file);
-    await vi.advanceTimersByTimeAsync(0);
-    expect([store.side.value, store.hasVat.value, store.isImportShown.value]).toEqual(["vat", true, false]);
-    expect(store.vatQuestion.value?.file).toBe("IXNOVA lista 49.xlsx");
   });
 
   it.each(failures)(

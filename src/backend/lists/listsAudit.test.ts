@@ -1,5 +1,5 @@
 // What Planillas leaves in the audit (RF-AU-03, RF-AU-05, RF-AU-10, RF-AU-14; ADR-0050 §1 and §8): one entry per
-// import (sending its file is none) with its counts and its supplier, never one per price; the VAT question and the sheet left pending
+// import (sending its file is none) with its counts and its supplier, never one per price; the answers and the sheet left pending
 // as their own types; the supplier's name only as changed.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { shownEntries } from "@backend/app/shownEntryFixtures";
@@ -20,7 +20,13 @@ describe("Planillas in the audit", () => {
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", firstRows));
     const supplierId = await supplierIdOf(app);
-    expect(await shownEntries(app.db)).toMatchObject([
+    const entries = await shownEntries(app.db);
+    // What a first list always asks is an entry each; the last answer is the one that imports it.
+    expect(entries.map(({ type }) => type)).toEqual([
+      ...["lists.leftWaiting", "lists.answered", "lists.answered", "lists.answered"],
+      "lists.imported",
+    ]);
+    expect(entries.slice(-1)).toMatchObject([
       {
         type: "lists.imported",
         group: "Planillas",
@@ -29,8 +35,15 @@ describe("Planillas in the audit", () => {
         counts: { prices: 0, newProducts: 3 },
         changes: [
           { table: "supplier", kind: "insert", fields: { id: [null, supplierId], name: { changed: true } } },
+          { table: "parser_vat", kind: "insert", fields: { is_with_vat: [null, 0] } },
         ],
-        targets: [{ kind: "supplier", id: supplierId, name: null }],
+        targets: [
+          {
+            kind: "listQuestion",
+            name: "¿Los precios de esta lista incluyen IVA? No, sin IVA",
+          },
+          { kind: "supplier", id: supplierId, name: null },
+        ],
       },
     ]);
   });
@@ -50,15 +63,15 @@ describe("Planillas in the audit", () => {
     });
   });
 
-  it("RF-AU-05, RF-LP-06: the VAT question is its own type; the answer is kept with its before and after", async () => {
-    shippedRecipes.push(testRecipe("erpa", "ERPA", null));
+  it("RF-AU-05, RF-LP-21: each answer with what was asked and said; the one about VAT with its before and after", async () => {
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
-    expect((await app.importSheet(sheetOf("erpa", firstRows))).kind).toBe("vat");
     await app.importSheet(sheetOf("erpa", firstRows), { isWithVat: true });
     const entries = await shownEntries(app.db);
-    expect(entries.map(({ type }) => type)).toEqual(["lists.vatAsked", "lists.imported"]);
-    expect(entries[0]?.text).toBe("Empezó a importar una lista; falta decir si los precios incluyen IVA");
-    expect(entries[1]?.changes).toContainEqual({
+    expect(entries[1]?.text).toBe(
+      "Contestó una pregunta de una planilla: ¿Cuánto cuesta este producto según la planilla? $ 100 (Columna sin título)",
+    );
+    expect(entries.at(-1)?.changes).toContainEqual({
       table: "parser_vat",
       key: { parser_id: "erpa" },
       kind: "insert",
@@ -78,7 +91,7 @@ describe("Planillas in the audit", () => {
 
   it("RF-AU-10: an import of a sheet never sent is not done, with its code", async () => {
     const app = await listsApp();
-    const body = { file: `${"a".repeat(64)}.csv`, fileName: "x.csv", isWithVat: null };
+    const body = { file: `${"a".repeat(64)}.csv`, fileName: "x.csv" };
     expect((await app.request("/api/lists/import", postJson(body))).status).toBe(404);
     expect(await shownEntries(app.db)).toMatchObject([
       { type: "lists.imported", outcome: "rejected", outcomeCode: "sheet_not_found" },

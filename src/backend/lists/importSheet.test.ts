@@ -45,7 +45,7 @@ describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
     });
     expect(answer.kind === "imported" && answer.list.vat).toEqual({
       label: "Sin IVA",
-      source: "lo dice la planilla",
+      source: "respondido al importar",
     });
     expect(await products(app)).toEqual([
       {
@@ -137,10 +137,7 @@ describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
   it("RNF-30: a sheet that unpacks past the limits answers 422 and nothing is kept", async () => {
     const app = await listsApp();
     const { file } = (await (await app.upload(zipBomb())).json()) as { file: string };
-    const response = await app.request(
-      "/api/lists/import",
-      postJson({ file, fileName: "x.xlsx", isWithVat: null }),
-    );
+    const response = await app.request("/api/lists/import", postJson({ file, fileName: "x.xlsx" }));
     expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({ code: "sheet_unreadable" });
     expect(await app.db.selectFrom("supplier_sheet").select("id").execute()).toEqual([]);

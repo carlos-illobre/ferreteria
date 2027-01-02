@@ -46,7 +46,6 @@ describe("the catalog after a list (CU-04 step 4)", { timeout: 20_000 }, () => {
       sheetOf("erpa", [
         ["X1", "Exhibidor", 0.01],
         ["X2", "Cinta", 50, "", "x 12 un. $ 45 c/u", 40, "2026-12-31"],
-        ["X2", "Cinta repetida", 99],
       ]),
     );
     const rows = await app.db

@@ -108,6 +108,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   stock_movement: "business",
   supplier: "business",
   supplier_invoice: "business",
+  // A sheet half done goes on after a restore.
+  sheet_path: "business",
   supplier_sheet: "business",
   // Of this machine: a restored copy starts to know its clock again (RNF-33).
   sure_clock: "technical",

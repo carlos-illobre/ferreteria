@@ -22,18 +22,23 @@ export interface SheetReading {
   bytes: Uint8Array;
   kind: SheetFileKind;
   limits: SheetLimits;
+  // What `readSheet` gets besides: plain data.
+  more?: unknown;
 }
 
 const runCode = `
-process.once("message", ({ library, input, limits }) => {
+process.once("message", ({ library, input, limits, more }) => {
   const isText = typeof input === "string";
   const file = isText ? textFile(input) : { data: Buffer.from(input), type: "buffer" };
-  const count = { tabs: 0, rows: 0, cells: 0, letters: 0 };
-  const add = (what, many) => {
-    count[what] += many;
-    if (count[what] > limits[what]) throw new Error("Too many " + what + ".");
+  const newAdd = () => {
+    const count = { tabs: 0, rows: 0, cells: 0, letters: 0 };
+    return (what, many) => {
+      count[what] += many;
+      if (count[what] > limits[what]) throw new Error("Too many " + what + ".");
+    };
   };
-  process.send(readSheet(require(library), file, limits, add), () => process.disconnect());
+  const answer = readSheet(require(library), file, limits, newAdd(), { more, newAdd });
+  process.send(answer, () => process.disconnect());
 });
 `;
 const library = createRequire(import.meta.url).resolve("xlsx");
@@ -45,7 +50,7 @@ const csvText = (bytes: Uint8Array): string => {
   return utf8.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : utf8;
 };
 
-const apart = <Answer>({ code, bytes, kind, limits }: SheetReading): Promise<Answer> =>
+const apart = <Answer>({ code, bytes, kind, limits, more }: SheetReading): Promise<Answer> =>
   new Promise((resolve, reject) => {
     const reader = spawn(
       process.execPath,
@@ -64,7 +69,7 @@ const apart = <Answer>({ code, bytes, kind, limits }: SheetReading): Promise<Ans
       clearTimeout(timer);
       reject(new Error("The sheet's reader stopped."));
     });
-    reader.send({ library, input: kind === "csv" ? csvText(bytes) : bytes, limits });
+    reader.send({ library, input: kind === "csv" ? csvText(bytes) : bytes, limits, more });
   });
 
 const read = async <Answer>(reading: SheetReading): Promise<Answer> => {

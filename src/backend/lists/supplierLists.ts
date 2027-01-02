@@ -5,10 +5,15 @@ import type { Database } from "@backend/db/schema";
 import type { VatSource } from "@backend/db/tables/lists";
 import { businessDay } from "@backend/app/businessDay";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
-import type { SheetControl, SheetWait, SupplierList } from "@shared/lists/types";
+import type { SheetStep } from "@shared/lists/sheetPathTypes";
+import type { SupplierList } from "@shared/lists/types";
+import type { CheckedSheet } from "./replaceSheet";
 import { importedWhen } from "@backend/app/importedWhen";
 
-type Row = Selectable<Database["supplier_sheet"]> & { supplier: string | null };
+type Row = Selectable<Database["supplier_sheet"]> & {
+  supplier: string | null;
+  step: SheetStep["kind"] | null;
+};
 
 const sources: Record<VatSource, string> = {
   sheet: "lo dice la planilla",
@@ -34,11 +39,9 @@ const requestOf = (row: Row): Pick<SupplierList, "parserRequest"> =>
       }
     : {};
 
-// ADR-0067 §5 §6: what its recipe left to settle, and how it compares with the old reader.
-const readingOf = ({ wait, control }: Row): Pick<SupplierList, "wait" | "control"> => ({
-  ...(wait === null ? {} : { wait: JSON.parse(wait) as SheetWait }),
-  ...(control === null ? {} : { control: JSON.parse(control) as SheetControl }),
-});
+// RF-LP-22: how many of its cells were checked.
+const checkOf = ({ checked }: Row): Pick<SupplierList, "checkedCells"> =>
+  checked === null ? {} : { checkedCells: (JSON.parse(checked) as CheckedSheet).cellCount };
 
 const listOf = (row: Row, isNewest: boolean, now: Date): SupplierList => ({
   supplier: row.supplier,
@@ -49,7 +52,8 @@ const listOf = (row: Row, isNewest: boolean, now: Date): SupplierList => ({
   vat: vatOf(row),
   state: stateOf(row, isNewest, now),
   ...requestOf(row),
-  ...readingOf(row),
+  ...checkOf(row),
+  ...(row.step === null || row.state === "current" ? {} : { step: row.step }),
   // RF-CF-07: a list in force whose file was missing at start has nothing to see nor download.
   ...(row.file_hash === null
     ? {}
@@ -61,7 +65,8 @@ export const supplierLists = async (db: Kysely<Database>, now: Date): Promise<Su
     .selectFrom("supplier_sheet")
     .leftJoin("supplier", "supplier.id", "supplier_sheet.supplier_id")
     .selectAll("supplier_sheet")
-    .select("supplier.name as supplier")
+    .leftJoin("sheet_path", "sheet_path.sheet_id", "supplier_sheet.id")
+    .select(["supplier.name as supplier", "sheet_path.step"])
     .orderBy("supplier_sheet.imported_at", "desc")
     .orderBy("supplier_sheet.uploaded_at", "desc")
     .execute();

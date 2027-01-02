@@ -2,15 +2,18 @@
 // of the backend, the reusable modules, the shared rules, the HTTP client, the screens' stores and rules (every
 // feature's .ts) and the pieces listed, the requests (api.ts) and the mocks aside: the end-to-end tests cover those.
 import { configDefaults, defineConfig } from "vitest/config";
+import { apartCode } from "./tools/vite/apartCode.ts";
 import { mocksMode } from "./tools/vite/mocksMode.ts";
 import viteConfig from "./vite.config.ts";
 
 const dir = (path: string): string => new URL(path, import.meta.url).pathname;
 const features = "src/frontend/features";
 
+const alias = { ...viteConfig.resolve?.alias, "@backend": dir("./src/backend") };
+
 export default defineConfig({
-  plugins: [mocksMode()],
-  resolve: { alias: { ...viteConfig.resolve?.alias, "@backend": dir("./src/backend") } },
+  plugins: [mocksMode(), apartCode(alias)],
+  resolve: { alias },
   test: {
     include: ["src/**/*.test.ts"],
     // The tests that time a requirement's number (*Speed.test.ts) run apart, without coverage, which slows the code

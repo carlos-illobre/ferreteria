@@ -50,6 +50,13 @@ const withoutMark = (text: string): { rest: string; currency: Currency | null } 
   return { rest: text, currency: null };
 };
 
+// The mark of the decimals of an amount written as a text, when it can only be one; null: it does not say.
+export const decimalsOf = (written: string): "," | "." | null => {
+  const text = withoutMark(foldCell(written)).rest;
+  if (own.test(text) === english.test(text)) return null;
+  return own.test(text) ? "," : ".";
+};
+
 export const readAmount = (
   cell: SheetCell,
   decimal: Decimal,

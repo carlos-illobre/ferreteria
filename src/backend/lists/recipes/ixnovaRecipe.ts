@@ -2,6 +2,7 @@
 // : 01- …») and products; prices net of VAT as its banner says; the offers, in their own sheet, are for the presentation, and the
 // ones from a quantity on are a quantity discount, said as written.
 import type { Source } from "../recipe/recipeTypes";
+import { notNeeded } from "../settle/notNeeded";
 import type { ShippedRecipe } from "../shippedRecipes";
 
 const offer = (value: string): Source => ({ lookup: "offers", value });
@@ -10,9 +11,10 @@ const noLimit = 9999;
 
 export const ixnovaRecipe: ShippedRecipe = {
   formatId: "ixnova",
-  columns: [
-    ...["Marca", "Cod Articulo", "Descripción", "Precio IXNOVA", "Precio Unitario", "IVA"],
-    ...["Precio de lista", "Oferta 1", "Vigente hasta"],
+  // «Cambios de precios» compares with the list before; «Precio de lista», in the offers, is the one of the list.
+  rulings: [
+    notNeeded("columns", ["Marca", "Descripción", "Precio de lista"]),
+    notNeeded("sheet", ["Cambios de precios"]),
   ],
   recipe: {
     version: 1,

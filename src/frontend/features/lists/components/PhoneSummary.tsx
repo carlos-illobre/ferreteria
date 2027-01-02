@@ -1,13 +1,11 @@
 // CU-04 RF-LP-05 RF-LP-06 RF-LP-07
 import type { JSX } from "preact";
-import { countText } from "@modules/es-ar/shared/countText";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, CountUp, Disclosure, Empty, Facts, Hero, Stack } from "@modules/ui-kit/client/ui/index";
+import { CountUp, Disclosure, Empty, Facts, Hero } from "@modules/ui-kit/client/ui/index";
 import { changeText } from "@shared/lists/changeText";
-import type { ImportSummary, VatQuestion } from "@shared/lists/types";
+import type { ImportSummary } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import { RiseLines } from "./RiseLines";
-import { VatChoice } from "./VatAsk";
 import { WaitAsk } from "./WaitAsk";
 import styles from "./ListsPhone.module.css";
 
@@ -45,28 +43,6 @@ const Last = (): JSX.Element => {
   );
 };
 
-// The VAT question, with the file's sample as on the computer.
-const Vat = (): JSX.Element => {
-  const lists = useLists();
-  const question = lists.vatQuestion.value as VatQuestion;
-  return (
-    <Stack>
-      <span class={text.row}>{`${question.file.replace(/\.\w+$/, "")}: ¿incluye IVA?`}</span>
-      <VatChoice />
-      <span class={text.quieter}>{question.previousNote}</span>
-      <Disclosure
-        summary="Ejemplo de la planilla"
-        value={countText(question.sample.length, "renglón", { many: "renglones" })}
-      >
-        <Facts rows={question.sample} />
-      </Disclosure>
-      <Button variant="soft" isBlock onClick={lists.confirmVat}>
-        Confirmar
-      </Button>
-    </Stack>
-  );
-};
-
 const First = (): JSX.Element => {
   const last = useLists().lastImport.value as ImportSummary;
   return <Total note={`${last.supplier} importada ${last.when} · primera lista`} />;
@@ -78,7 +54,7 @@ const NoLists = (): JSX.Element => (
   </Empty>
 );
 
-const summaries = { summary: Last, vat: Vat, wait: WaitAsk, first: First, empty: NoLists };
+const summaries = { summary: Last, wait: WaitAsk, first: First, empty: NoLists };
 
 export const PhoneSummary = (): JSX.Element => {
   const Summary = summaries[useLists().side.value];

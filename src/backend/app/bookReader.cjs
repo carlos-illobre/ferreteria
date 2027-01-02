@@ -11,6 +11,15 @@ const keepZeros = (cell) => {
   Object.assign(cell, { t: "s", v: cell.w });
 };
 
+// An amount the sheet shows in another currency («U$S 12,50», «€ 3») says so only in its format: as a text it keeps it. With four
+// decimals, it can only be read in one way.
+const foreign = /u\$s|us\$|usd|u\$d|€|eur|r\$|brl|£|gbp/i;
+const keepCurrency = (cell) => {
+  if (!cell || cell.t !== "n" || !cell.z || !foreign.test(cell.z)) return;
+  const [mark] = foreign.exec(cell.z);
+  Object.assign(cell, { t: "s", v: `${/^u/i.test(mark) ? "USD" : mark} ${cell.v.toFixed(4)}` });
+};
+
 const rowReader =
   ({ utils }, add) =>
   (sheet, from, r) => {
@@ -19,7 +28,10 @@ const rowReader =
     while (end > from && isEmpty(cells[end - 1])) end -= 1;
     if (end <= from) return [];
     add("cells", end - from);
-    for (let c = from; c < end; c += 1) keepZeros(cells[c]);
+    for (let c = from; c < end; c += 1) {
+      keepZeros(cells[c]);
+      keepCurrency(cells[c]);
+    }
     const range = { s: { r, c: from }, e: { r, c: end - 1 } };
     const [row] = utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null, range });
     for (const cell of row) if (typeof cell === "string") add("letters", cell.length);
@@ -147,6 +159,7 @@ globalThis.readSheet = (library, { data, type, separator }, limits, add) => {
     type,
     dense: true,
     raw: isText,
+    cellNF: true,
     FS: separator,
     sheetRows: limits.rows + 1,
   });
@@ -166,6 +179,8 @@ globalThis.readSheet = (library, { data, type, separator }, limits, add) => {
     const length = e.r - s.r + 1;
     add("rows", length);
     const rows = Array.from({ length }, (_, at) => readRow(sheet, s.c, s.r + at));
-    return { name, rows, ...(lostRows ? { lostRows } : {}) };
+    // Where the first row and column are in the file, when they are not its first.
+    const start = s.r || s.c ? { start: { row: s.r, column: s.c } } : {};
+    return { name, rows, ...start, ...(lostRows ? { lostRows } : {}) };
   });
 };

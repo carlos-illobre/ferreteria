@@ -2,7 +2,8 @@
 // frontend»).
 import { vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import type { ListsData, SupplierList, VatQuestion } from "@shared/lists/types";
+import type { UnfinishedSheet } from "@shared/lists/sheetPathTypes";
+import type { ListsData, SupplierList } from "@shared/lists/types";
 import * as api from "./api";
 import { createLists } from "./createLists";
 import type { ListsStore } from "./ListsContext";
@@ -15,15 +16,6 @@ export const loaded = async (): Promise<ListsStore> => {
 };
 export const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
 export const file = new File(["x"], "lista.xlsx");
-export const question: VatQuestion = {
-  supplier: "IXNOVA",
-  file: "IXNOVA lista 49.xlsx",
-  readCount: 4122,
-  previousHasVat: false,
-  previousNote: "Marcado: lo que respondiste el 25/11.",
-  sample: [],
-  upload: `${"a".repeat(64)}.xlsx`,
-};
 export const data = async (): Promise<ListsData> => api.getListsData();
 export const pending = (list: Partial<SupplierList>): SupplierList => ({
   supplier: null,
@@ -35,3 +27,13 @@ export const pending = (list: Partial<SupplierList>): SupplierList => ({
   state: "pending",
   ...list,
 });
+export const waiting: UnfinishedSheet = {
+  ...{
+    sheetId: "new",
+    name: "precios.xlsx",
+    file: "precios.xlsx",
+    uploadedAt: "Hoy, 10:00",
+    step: "question",
+  },
+  ...{ text: "¿De qué proveedor es esta lista?", next: "La puede contestar cualquiera que importe listas." },
+};

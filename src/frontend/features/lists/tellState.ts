@@ -3,23 +3,26 @@
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { canDo } from "@domain/Access/canDo";
 import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
-import type { ParserRequest, SheetWait, SupplierList } from "@shared/lists/types";
+import type { ParserRequest, SupplierList } from "@shared/lists/types";
 import { listStageOf, type ListStage } from "./listStage";
 
 // A file no parser knows, or one two parsers recognise, stays in Anomalías (CU-04 alternative flows,
 // RF-LP-02, RF-LP-04).
 const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
   rejected: () => "Quedó en Anomalías: dos lectores la reconocen",
-  unsure: ({ wait }) => `Se pudo leer, pero hay algo para confirmar. ${(wait as SheetWait).doubts.join(" ")}`,
+  asking: () => "Tiene una pregunta para contestar",
+  processing: () => "La estamos procesando",
   unasked: () => "Avisado en Anomalías: desde ahí se pide el lector nuevo",
   waiting: (list) =>
     `Lector pedido el ${(list.parserRequest as ParserRequest).on}: cuando esté, la planilla se importa sola`,
   notRecognized: () => "El lector nuevo no la reconoce: sigue en Anomalías",
 };
 
-// One that waits for someone to be sure is asked about in Planillas itself: it has no anomaly.
+// One on its way is told in Planillas itself: it has no anomaly.
 const canSee = (stage: ListStage): boolean =>
-  stage !== "unsure" && canDo(anomalySeerOf(stage === "rejected" ? "sheetTwoParsers" : "sheetWithoutParser"));
+  stage !== "asking" &&
+  stage !== "processing" &&
+  canDo(anomalySeerOf(stage === "rejected" ? "sheetTwoParsers" : "sheetWithoutParser"));
 
 export const tellState = (list: SupplierList, openAnomalies: () => void): void => {
   const stage = listStageOf(list);

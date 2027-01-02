@@ -15,6 +15,7 @@ export const discardSheet = async (trx: Transaction<Database>, sheetId: string):
     .$narrowType<SheetWithFile>()
     .executeTakeFirst();
   if (!sheet) throw new ApiError(409, "sheet_not_pending", "The sheet was imported or discarded.");
+  await trx.deleteFrom("sheet_path").where("sheet_id", "=", sheetId).execute();
   const other = await trx
     .selectFrom("supplier_sheet")
     .select("id")

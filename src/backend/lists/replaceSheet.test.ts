@@ -73,9 +73,11 @@ describe("files no parser can take (CU-04 alternative flows)", reading, () => {
     const app = await listsApp();
     const answer = await app.importSheet(sheetOf("otro", first), { fileName: "precios.csv" });
     expect(answer).toMatchObject({
-      kind: "unread",
-      list: { supplier: null, file: "precios.csv", state: "pending", vat: null, productCount: 0 },
+      kind: "received",
+      // Nobody loaded the key of the AI that would learn it.
+      path: { supplier: null, file: "precios.csv", step: { kind: "noKey", canUseReader: false } },
     });
+    expect((await listed(app)).lists).toMatchObject([{ state: "pending", vat: null, productCount: 0 }]);
     expect(await anomalies(app)).toEqual([
       { type: "sheetWithoutParser", subject: "precios.csv", closed_at: null },
     ]);
@@ -96,8 +98,7 @@ describe("files no parser can take (CU-04 alternative flows)", reading, () => {
     shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     expect(await app.importSheet(sheetOf("erpa", []))).toMatchObject({
-      kind: "unread",
-      list: { state: "pending" },
+      ...{ kind: "received", path: { step: { kind: "noKey" } } },
     });
   });
 
@@ -105,7 +106,8 @@ describe("files no parser can take (CU-04 alternative flows)", reading, () => {
     shippedRecipes.push(testRecipe("erpa", "ERPA"), { ...testRecipe("erpa", "3GE"), formatId: "3ge" });
     const app = await listsApp();
     const answer = await app.importSheet(sheetOf("erpa", first), { fileName: "dudosa.csv" });
-    expect(answer).toMatchObject({ kind: "unread", list: { state: "rejected", file: "dudosa.csv" } });
+    expect(answer).toMatchObject({ kind: "received", path: { step: { kind: "failed" } } });
+    expect((await listed(app)).lists).toMatchObject([{ state: "rejected", file: "dudosa.csv" }]);
     expect(await anomalies(app)).toEqual([
       { type: "sheetTwoParsers", subject: "dudosa.csv", closed_at: null },
     ]);

@@ -5,7 +5,7 @@ import type { Transaction } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { SheetWithFile, VatSource } from "@backend/db/tables/lists";
 import { newId } from "@backend/app/newId";
-import type { SheetControl } from "@shared/lists/types";
+import type { ReadSheet } from "./apart/jobTypes";
 
 export interface ImportedSheet {
   // A pending sheet imported at start (RF-LP-04).
@@ -16,14 +16,21 @@ export interface ImportedSheet {
   uploadedAt: string;
 }
 
+// RF-LP-21 RF-LP-22: how a list was checked and what was left out of it, kept with its sheet.
+export interface CheckedSheet extends Pick<ReadSheet, "secondBy" | "differenceCount" | "unread" | "kept"> {
+  cellCount: number;
+  gone: { code: string; name: string }[];
+}
+
 export interface SheetFacts {
   supplierId: string;
   parserId: string;
   productCount: number;
   offerCount: number;
   vat: { isWithVat: boolean; source: VatSource };
-  recipeId: string;
-  control: SheetControl | null;
+  // null: an old reader read it.
+  recipeId: string | null;
+  checked: CheckedSheet;
   now: Date;
 }
 
@@ -42,7 +49,7 @@ const keepNew = async (
   trx: Transaction<Database>,
   sheet: ImportedSheet,
   facts: SheetFacts,
-): Promise<void> => {
+): Promise<string> => {
   const values = {
     supplier_id: facts.supplierId,
     state: "current" as const,
@@ -53,18 +60,18 @@ const keepNew = async (
     is_with_vat: facts.vat.isWithVat ? (1 as const) : (0 as const),
     vat_source: facts.vat.source,
     recipe_id: facts.recipeId,
-    control: facts.control && JSON.stringify(facts.control),
-    wait: null,
+    checked: JSON.stringify(facts.checked),
   };
   if (sheet.pendingId) {
     await trx.updateTable("supplier_sheet").set(values).where("id", "=", sheet.pendingId).execute();
-    return;
+    return sheet.pendingId;
   }
+  const id = newId(facts.now);
   await trx
     .insertInto("supplier_sheet")
     .values({
       ...values,
-      id: newId(facts.now),
+      id,
       file_hash: sheet.fileHash,
       file_kind: sheet.fileKind,
       file_name: sheet.fileName,
@@ -74,35 +81,32 @@ const keepNew = async (
       parser_issue_number: null,
     })
     .execute();
+  return id;
 };
 
-// Returns the stored names of the files no sheet uses any more.
+// Returns its id, and the stored names of the files no sheet uses any more.
 export const replaceSheet = async (
   trx: Transaction<Database>,
   sheet: ImportedSheet,
   facts: SheetFacts,
-): Promise<string[]> => {
+): Promise<{ sheetId: string; unused: string[] }> => {
   const previous = await trx
     .selectFrom("supplier_sheet")
     .select(["id", "file_hash", "file_kind"])
     .where("supplier_id", "=", facts.supplierId)
     .where("state", "=", "current")
     .execute();
-  if (previous.length)
-    await trx
-      .deleteFrom("supplier_sheet")
-      .where(
-        "id",
-        "in",
-        previous.map(({ id }) => id),
-      )
-      .execute();
-  await keepNew(trx, sheet, facts);
+  const ids = previous.map(({ id }) => id);
+  if (ids.length) {
+    await trx.deleteFrom("sheet_path").where("sheet_id", "in", ids).execute();
+    await trx.deleteFrom("supplier_sheet").where("id", "in", ids).execute();
+  }
+  const sheetId = await keepNew(trx, sheet, facts);
   const used = await trx
     .selectFrom("supplier_sheet")
     .select("file_hash")
     .where("file_hash", "in", [sheet.fileHash, ...previous.flatMap(({ file_hash }) => file_hash ?? [])])
     .$narrowType<SheetWithFile>()
     .execute();
-  return storedNames(previous, new Set(used.map(({ file_hash }) => file_hash)));
+  return { sheetId, unused: storedNames(previous, new Set(used.map(({ file_hash }) => file_hash))) };
 };

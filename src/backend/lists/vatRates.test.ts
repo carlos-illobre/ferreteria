@@ -1,7 +1,7 @@
 // The VAT rate of a product: the one its list says, or the one of Administración (RF-LP-05, RF-LP-06, RF-PR-16, ADR-0065).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ShippedRecipe } from "./shippedRecipes";
-import { firstRows as first, listsApp, sheetOf, testRecipe, type ListsApp } from "./testLists";
+import { answer, firstRows as first, listsApp, sheetOf, testRecipe, type ListsApp } from "./testLists";
 
 const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
 vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
@@ -28,7 +28,9 @@ describe("the VAT rate of a product (RF-LP-06)", reading, () => {
       .executeTakeFirstOrThrow();
     // As if the list in force had said another one.
     await app.db.updateTable("product").set({ vat_rate_e2: 1050 }).where("id", "=", id).execute();
-    await app.importSheet([...sheetOf("erpa", first), [""], [""]]);
+    // Another rate is asked about first (RF-LP-21).
+    const asked = await app.importSheet([...sheetOf("erpa", first), [""], [""]]);
+    if (asked.kind === "received") await answer(app, asked.path, "yes");
     expect(await changes()).toEqual([{ product_id: id, before_e2: 1050 }]);
   });
 
@@ -38,7 +40,8 @@ describe("the VAT rate of a product (RF-LP-06)", reading, () => {
       ...block,
       fields: { ...block.fields, vatRate: { from: { constant: "" } } },
     }));
-    return { ...shipped, recipe: { ...recipe, blocks } };
+    const quiet = { ...recipe, blocks };
+    return { ...shipped, recipe: quiet, second: quiet };
   };
   const ratesOf = ({ db }: ListsApp) =>
     db.selectFrom("product").select(["vat_rate_e2", "is_vat_general"]).distinct().execute();

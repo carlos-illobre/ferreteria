@@ -22,7 +22,8 @@ describe("what an import tells (ADR-0029 §3 and §7)", { timeout: 20_000 }, () 
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", firstRows));
     await app.importSheet([...sheetOf("erpa", firstRows), [""]]);
-    expect(sendAll.mock.calls).toEqual([["catalogChanged", { version: 1 }]]);
+    const heard = sendAll.mock.calls.filter(([name]) => name === "catalogChanged");
+    expect(heard).toEqual([["catalogChanged", { version: 1 }]]);
   });
 
   it("RNF-20 catalog.bytes: each import records the size of the full catalog download", async () => {

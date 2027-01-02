@@ -1,7 +1,12 @@
 // The mock sheets on their way (ADR-0067 §7), one per step of the approved drawings, by the id of the sheet: «Planilla nueva» goes on by
-// itself through its three questions, the five products and the result (mocks/sheetPathApi.ts); the others stay as they are.
-import type { QuestionOption, SheetPath, SheetPiece, SheetQuestion } from "@shared/lists/sheetPathTypes";
-import { correctedSample, readSample } from "./sheetSample";
+// itself through its questions and the result (mocks/sheetPathApi.ts); the others stay as they are.
+import type {
+  QuestionOption,
+  SheetPath,
+  SheetPiece,
+  SheetQuestion,
+  SheetStep,
+} from "@shared/lists/sheetPathTypes";
 
 const file = "Lista mayorista diciembre 2026 - Distribuidora Industrial del Oeste (actualizada).xlsx";
 const supplier = "Distribuidora Industrial del Oeste";
@@ -44,7 +49,7 @@ const screws: SheetPiece["rows"] = [
 ];
 const pieceWith = (marked: number[]): SheetPiece => ({
   tab: "Lista",
-  columns: titles.map((title, at) => ({ title, isNumber: at > 2 && at < 8 })),
+  columns: titles.map((title, at) => ({ at, title, isNumber: at > 2 && at < 8 })),
   head: 9,
   rows: screws,
   onRow: 12,
@@ -63,6 +68,9 @@ const question = (
   ...{ turn: null, isBeforeImporting: false, hint: null, why: null, product: null, hasAnotherProduct: false },
   ...{
     changes: [],
+    notice: null,
+    solves: 1,
+    canPoint: false,
     other: null,
     unknownNote: "Si no sabés, le preguntamos a otra persona.",
     unknownBy: null,
@@ -83,7 +91,7 @@ const supplierQuestion = question({
   other: { label: "Es de otro", example: "Escribí el nombre del proveedor." },
   piece: {
     tab: "Lista",
-    columns: [{ title: "", isNumber: false }],
+    columns: [{ at: 0, title: "", isNumber: false }],
     head: null,
     rows: [
       { row: 1, cells: ["DISTRIBUIDORA INDUSTRIAL DEL OESTE"] },
@@ -105,6 +113,7 @@ const priceQuestion = question({
   why: "La planilla trae varios precios y no dice cuál es el nuestro. Con ese se calcula el precio de venta.",
   product,
   hasAnotherProduct: true,
+  canPoint: true,
   options: [
     price("3", "$ 12.450,00", "Lista"),
     price("4", "$ 9.337,50", "Gremio"),
@@ -163,6 +172,7 @@ const columnQuestion = question({
   piece: {
     tab: "Lista",
     columns: ["Código", "Producto", "Línea", "Tamaño 4 L", "Tamaño 10 L", "Tamaño 20 L"].map((title, at) => ({
+      at,
       title,
       isNumber: at > 2,
     })),
@@ -204,24 +214,10 @@ const result = {
       rows: [1, 2, 3, 40, 90, 200, 400, 900, 1400],
     },
   ],
-  control: { productCount: 2167, differenceCount: 0, differences: [] },
+  cellCount: 10_835,
+  gone: [{ code: "3GE-0099", name: "Cinta aisladora 20 m" }],
+  kept: [{ code: "3GE-0120", name: "Pincel cerda blanca N° 20" }],
 };
-const differences = [
-  {
-    product: "Pincel cerda blanca N° 20 mango de madera",
-    what: "Precio",
-    recipe: "$ 3.120,00",
-    reader: "$ 2.340,00",
-  },
-  {
-    product: "Candado de bronce 40 mm con dos llaves",
-    what: "Oferta",
-    recipe: "Sin oferta",
-    reader: "$ 8.900 hasta el 31/12",
-  },
-  { product: "Cinta de papel 18 mm x 40 m", what: "Marca", recipe: "Fixnova", reader: "Sin marca" },
-];
-
 const fresh = { sheetId: "new", file };
 const of3ge = { file: "3GE_precios_1211.xlsx", supplier: "3GE" };
 
@@ -231,10 +227,14 @@ export const newSheetSteps = {
   supplier: { ...fresh, supplier: null, step: { kind: "question", question: supplierQuestion } },
   price: { ...fresh, supplier, step: { kind: "question", question: priceQuestion } },
   vat: { ...fresh, supplier, step: { kind: "question", question: vatQuestion } },
-  sample: { ...fresh, supplier, step: { kind: "sample", sample: readSample } },
-  corrected: { ...fresh, supplier, step: { kind: "sample", sample: correctedSample } },
   imported: { ...fresh, supplier, step: { kind: "imported", result } },
 } satisfies Record<string, SheetPath>;
+
+const noKey: SheetStep = {
+  kind: "noKey",
+  who: "Quien administra las claves de servicios",
+  canUseReader: true,
+};
 
 export const otherSheets: SheetPath[] = [
   {
@@ -257,13 +257,22 @@ export const otherSheets: SheetPath[] = [
       },
     },
   },
+  // The readings do not say the same, and an answer that is not what they say: the same question with another product.
   {
     ...of3ge,
-    sheetId: "differences",
-    step: { kind: "differences", control: { productCount: 2167, differenceCount: 3, differences } },
+    sheetId: "again",
+    step: {
+      kind: "question",
+      question: {
+        ...priceQuestion,
+        ...{ id: "again", turn: null, solves: 12 },
+        notice:
+          "Lo que elegiste antes no es lo que leímos en la planilla. Fijate bien con este otro producto.",
+      },
+    },
   },
   { ...of3ge, sheetId: "imported", step: { kind: "imported", result } },
-  { sheetId: "noKey", file: "Precios Bulonera Norte.xls", supplier: null, step: { kind: "noKey" } },
+  { sheetId: "noKey", file: "Precios Bulonera Norte.xls", supplier: null, step: noKey },
   {
     ...{ sheetId: "failed", file: "Catálogo Sanitarios Paraná.xlsx", supplier: null },
     step: {

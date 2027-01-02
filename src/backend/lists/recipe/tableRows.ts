@@ -1,14 +1,16 @@
 // ADR-0067 §1: goes over a table of a recipe and gives, one by one, the rows that are data: not the empty ones, the headers, the
 // groups nor the ones it says to skip. What each row takes from above (its group, a brand written once) is as of that row.
 import type { SheetCell } from "@backend/app/readBook";
+import { skipRow, tableAt, takeHeader, takeRow } from "./accounts";
 import { isFilled } from "./cleanCell";
-import { columnFinder, type HeaderPlace } from "./columnFinder";
+import { columnFinder, titlesIn, type HeaderPlace } from "./columnFinder";
 import { headersAt, isTableSheet } from "./findHeader";
 import { holds } from "./holds";
+import { amountOrNull } from "./readAmount";
 import { RecipeError } from "./recipeError";
 import { checkTime, type BookSheet, type Reading, type RecipeRow, type Side } from "./reading";
 import { readSource } from "./readSource";
-import type { Group, RecipeTable } from "./recipeTypes";
+import type { Group, RecipeBlock, RecipeTable } from "./recipeTypes";
 
 interface Walk {
   reading: Reading;
@@ -29,7 +31,19 @@ const rowOf = ({ reading, sheet, table }: Walk, side: Side, at: number): RecipeR
   const filled = filledIn(cells, side);
   checkTime(reading);
   const { decimal = reading.decimal } = table;
-  return { reading, sheet, at, cells, side, filled, decimal, code: null };
+  return {
+    reading,
+    sheet,
+    at,
+    cells,
+    side,
+    filled,
+    decimal,
+    seen: new Set(),
+    seenCells: [],
+    farCells: [],
+    code: null,
+  };
 };
 
 const applyGroup = (walk: Walk, { set, clears = [], allSides }: Group, row: RecipeRow): void => {
@@ -40,18 +54,39 @@ const applyGroup = (walk: Walk, { set, clears = [], allSides }: Group, row: Reci
   }
 };
 
+// A heading has no price: one that does may be a product.
+const hasPrice = (table: RecipeTable, row: RecipeRow): boolean => {
+  const { fields } = table as Partial<RecipeBlock>;
+  if (!fields) return false;
+  const { price } = fields;
+  return amountOrNull(readSource(typeof price === "string" ? price : price.from, row), row.decimal) !== null;
+};
+
 const isGroupRow = (walk: Walk, row: RecipeRow): boolean => {
   const groups = (walk.table.groups ?? []).filter(({ when }) => holds(when, row));
   for (const group of groups) applyGroup(walk, group, row);
   if (groups.length) row.side.above.clear();
+  if (groups.length && !hasPrice(walk.table, row))
+    takeRow(walk.reading.accounts, row.sheet, row.at, row.side);
   return groups.length > 0;
 };
 
 // The blocks of a header keep what the ones before it said: it is the same one again, on another page.
-const sideOf = (header: HeaderPlace, before: Side | undefined): Side => ({
-  ...{ from: header.from, to: header.to, columnOf: columnFinder(header) },
-  ...{ groups: before?.groups ?? new Map(), above: before?.above ?? new Map() },
-});
+const sideOf = (
+  { reading, sheet }: Walk,
+  header: HeaderPlace,
+  { groups = new Map(), above = new Map() }: Partial<Side> = {},
+): Side => {
+  const { from, to, at } = header;
+  const titles = (): Map<number, string> =>
+    new Map(titlesIn(header).map(({ column, text }) => [column, text]));
+  const columns = tableAt(reading.accounts, { sheet, at, height: header.height, part: { from, to } }, titles);
+  return { from, to, columnOf: columnFinder(header), groups, above, columns };
+};
+
+const takeTitles = ({ reading: { accounts }, sheet }: Walk, { at, height, from, to }: HeaderPlace): void => {
+  for (let row = at; row < at + height; row += 1) takeHeader(accounts, sheet, row, { from, to });
+};
 
 // The groups over the first header of a table, if the recipe says there are.
 const readAbove = (walk: Walk, until: number): void => {
@@ -64,7 +99,8 @@ const openTable = (walk: Walk, at: number): boolean => {
   const { table, sides: before } = walk;
   const headers = headersAt(table, walk.sheet.rows, at);
   if (!headers.length) return false;
-  walk.sides = headers.map((header, index) => sideOf(header, before[index]));
+  walk.sides = headers.map((header, index) => sideOf(walk, header, before[index]));
+  headers.forEach((header) => takeTitles(walk, header));
   if (table.groupsAbove && !before.length) readAbove(walk, at);
   walk.next = at + (table.header.rows ?? 1);
   return true;
@@ -78,8 +114,10 @@ const opensAnother = ({ reading, table, sheet }: Walk, at: number): boolean =>
 
 const isSkipped = (walk: Walk, row: RecipeRow): boolean => {
   const skips = (walk.table.ignore ?? []).some((rule) => holds(rule, row));
-  if (skips) walk.onSkipped(row);
-  return skips;
+  if (!skips) return false;
+  skipRow(walk.reading.accounts, row.sheet, row.at);
+  walk.onSkipped(row);
+  return true;
 };
 
 // fillDown: the row's own cells count for it.

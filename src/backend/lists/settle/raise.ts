@@ -1,0 +1,93 @@
+// RF-LP-21 ADR-0067 §8: a doubt over some products, with the same cause: if a person already said it, it is done as they said; if
+// not, it is a question, and those products wait.
+import type { ProductDatum } from "../parsedList";
+import type { Cause, CauseCase, Choice, Product } from "./causeTypes";
+import { withCell } from "./cellChoice";
+import { caseOf, leave, rulingOf, settle, type Settling } from "./settling";
+
+export interface Doubt extends Pick<Cause, "key" | "kind" | "reason"> {
+  datum: ProductDatum | "product";
+  products: Product[];
+  // The same product as the other reading has it, or its other row.
+  other?: Map<string, Product>;
+  shown?: (product: Product) => Pick<CauseCase, "first" | "second">;
+}
+
+type Part = (other: Product) => Partial<Product>;
+type Parts<Value> = Partial<Record<ProductDatum | "product", Value>>;
+
+const without: Parts<Partial<Product>> = {
+  offer: { offerPriceE4: null, offerUntilDay: null },
+  ...{ unit: { unit: null }, pack: { unitsPerPack: null }, note: { quantityNote: null } },
+  ...{ vat: { vatRateE2: null }, brand: { brand: null }, presentation: { presentation: null } },
+  ...{ suggested: { supplierPriceE4: null }, barcodes: { barcodes: [] } },
+};
+
+// What the other reading says of that datum only.
+const taken: Parts<Part> = {
+  price: ({ listPriceE4, place }) => ({ listPriceE4, ...(place ? { place } : {}) }),
+  vat: ({ vatRateE2 }) => ({ vatRateE2 }),
+  pack: ({ unitsPerPack }) => ({ unitsPerPack }),
+  offer: ({ offerPriceE4, offerUntilDay }) => ({ offerPriceE4, offerUntilDay }),
+  note: ({ quantityNote }) => ({ quantityNote }),
+  unit: ({ unit }) => ({ unit }),
+  suggested: ({ supplierPriceE4 }) => ({ supplierPriceE4 }),
+  name: ({ name }) => ({ name }),
+  brand: ({ brand }) => ({ brand }),
+  presentation: ({ presentation }) => ({ presentation }),
+  barcodes: ({ barcodes }) => ({ barcodes }),
+  product: (other) => other,
+};
+
+type Said = Product | "leave" | null;
+type Answers = { [Kind in Choice["kind"]]?: () => Said };
+
+// null: the answer says nothing of this row (that cell is empty in it).
+const answered = (settling: Settling, doubt: Doubt, [choice, product]: [Choice, Product]): Said => {
+  const { datum, other } = doubt;
+  const second = other?.get(product.code);
+  const answers: Answers = {
+    second: () => (second ? { ...product, ...taken[datum]?.(second) } : "leave"),
+    none: () => ({ ...product, ...without[datum] }),
+    leave: () => "leave",
+    notNeeded: () => "leave",
+  };
+  if (choice.kind === "cell") return withCell(settling, product, { datum: datum as ProductDatum, choice });
+  const chosen = choice.kind === "second" ? second : product;
+  if (datum === "product" && chosen && settling.unsure.has(chosen)) return "leave";
+  return answers[choice.kind]?.() ?? product;
+};
+
+const ask = (settling: Settling, { products, shown, ...doubt }: Doubt): void => {
+  for (const { code } of products) settling.waiting.add(code);
+  const cases = products.map((product) => ({ ...caseOf(settling, product), ...shown?.(product) }));
+  const { key, kind, reason, datum } = doubt;
+  settling.causes.push({ key, kind, reason, datum, cases, titles: [] });
+};
+
+// The rows its answer does not reach are another question.
+const answer = (settling: Settling, doubt: Doubt, choice: Choice): void => {
+  const rest = doubt.products.filter((product) => {
+    const said = answered(settling, doubt, [choice, product]);
+    if (said === null) return true;
+    settle(settling, product.code, doubt.datum);
+    if (said === "leave") leave(settling, product.code);
+    else settling.products.set(product.code, said);
+    return false;
+  });
+  raise(settling, { ...doubt, key: `${doubt.key} (resto)`, products: rest });
+};
+
+export function raise(settling: Settling, doubt: Doubt): void {
+  if (!doubt.products.length) return;
+  const ruling = rulingOf(settling, doubt.key);
+  if (ruling) answer(settling, doubt, ruling.choice);
+  else ask(settling, doubt);
+}
+
+// The ones still sure, whose datum nobody settled: a product asks one thing at a time.
+export const unsettled = (
+  { products, waiting, settled }: Settling,
+  datum: ProductDatum | "product",
+): Product[] =>
+  [...products.values()].filter(({ code }) => !waiting.has(code) && !settled.get(code)?.has(datum));

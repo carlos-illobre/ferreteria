@@ -3,14 +3,13 @@
 import { http } from "@lib/http/http";
 import type {
   AnswerSheet,
-  CorrectSheet,
+  ChangeListVat,
   DecideSheet,
-  SampleRound,
   SheetPath,
   Unanswered,
 } from "@shared/lists/sheetPathTypes";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
-import type { ImportAnswer, ListsData, SupplierList, VatQuestion } from "@shared/lists/types";
+import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types";
 
 const types: Record<string, string> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -21,33 +20,21 @@ const types: Record<string, string> = {
 export const getListsData = (): Promise<ListsData> => http.get("/api/lists/lists");
 
 // The sheet goes up first (ADR-0026), with the type its name says (a browser may give a CSV none); the server
-// judges the content. Then it is imported: every parser is tried (RF-LP-02).
+// judges the content. Then it is imported: its format is looked for (RF-LP-02).
 export const importSheet = async (file: File, key: string): Promise<ImportAnswer> => {
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   const sent = new Blob([file], { type: types[extension] ?? "text/csv" });
   const { file: stored } = await http.upload<{ file: string }>("/api/lists/sheet", sent, `${key}-file`);
-  return http.post("/api/lists/import", { file: stored, fileName: file.name, isWithVat: null }, key);
+  return http.post("/api/lists/import", { file: stored, fileName: file.name }, key);
 };
 
-// RF-LP-06: the answer to «¿Incluye IVA?» imports the sheet the question is about.
-export const saveVatAnswer = (
-  question: VatQuestion,
-  isWithVat: boolean,
-  key: string,
-): Promise<ImportAnswer> =>
-  http.post("/api/lists/import", { file: question.upload, fileName: question.file, isWithVat }, key);
+// RF-LP-21: a sheet that is not imported yet leaves Planillas.
+export const discardSheet = (sheetId: string, key: string): Promise<ListsData> =>
+  http.post("/api/lists/discard", { sheetId }, key);
 
-const storedOf = ({ fileUrl = "" }: SupplierList): string => fileUrl.replace("/api/files/", "");
-
-// RF-LP-20: a sheet that waits for someone to be sure: «Importar igual», over the doubts it shows, or «No importar».
-export const importWaiting = (list: SupplierList, key: string): Promise<ImportAnswer> =>
-  http.post(
-    "/api/lists/import",
-    { file: storedOf(list), fileName: list.file, isWithVat: null, isSure: true },
-    key,
-  );
-export const discardWaiting = (list: SupplierList, key: string): Promise<ListsData> =>
-  http.post("/api/lists/discard", { sheetId: list.sheetId }, key);
+// RF-LP-06: «¿Incluye IVA?» of the list in force was answered wrong.
+export const changeListVat = (change: ChangeListVat, key: string): Promise<ListsData> =>
+  http.post("/api/lists/vat", change, key);
 
 // CU-27, ADR-0059: a supplier's sheet to be seen.
 export const getSheetView = (id: string): Promise<SheetViewData> =>
@@ -68,15 +55,6 @@ export const getSheetPath = (sheetId: string, product = 0): Promise<SheetPath> =
 
 export const answerSheet = (answer: AnswerSheet, key: string): Promise<SheetPath> =>
   http.post("/api/lists/answer", answer, key);
-
-export const correctSheet = (correction: CorrectSheet, key: string): Promise<SheetPath> =>
-  http.post("/api/lists/correct", correction, key);
-
-export const undoCorrection = (round: SampleRound, key: string): Promise<SheetPath> =>
-  http.post("/api/lists/undoCorrection", round, key);
-
-export const confirmSample = (round: SampleRound, key: string): Promise<SheetPath> =>
-  http.post("/api/lists/confirmSample", round, key);
 
 export const decideSheet = (decision: DecideSheet, key: string): Promise<SheetPath> =>
   http.post("/api/lists/decide", decision, key);

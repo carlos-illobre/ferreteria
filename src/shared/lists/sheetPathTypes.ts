@@ -1,33 +1,23 @@
-// CU-04, RF-LP-02, RF-LP-20, ADR-0067 §7: the path of a sheet nobody could read yet, as the screens see it: processing, what it asks,
-// the five products to confirm, what differs from the old reader, and how it ended. The texts come written: the screen only places
-// them. The prices of this path show with the eye closed too: without them nobody could answer.
+// CU-04, RF-LP-02, RF-LP-20, RF-LP-21, ADR-0067 §7 §8: the path of a sheet that is not imported yet, as the screens see it: processing,
+// what it asks, and how it ended. Nothing is confirmed apart: once the last question is answered, it is imported. The texts come
+// written: the screen only places them. The prices of this path show with the eye closed too: without them nobody could answer.
 //
 //   GET  /api/lists/path/:sheetId?product=N   → SheetPath (product: «Ver otro producto», from 0)
 //   GET  /api/lists/sheetView/:id             → the whole sheet, to point at a cell (SheetViewData, CU-27)
 //   GET  /api/lists/unanswered                → Unanswered (the number of the menu)
 //   POST /api/lists/answer                    AnswerSheet    → SheetPath
-//   POST /api/lists/correct                   CorrectSheet   → SheetPath (the sample, with what changed)
-//   POST /api/lists/undoCorrection            SampleRound    → SheetPath
-//   POST /api/lists/confirmSample             SampleRound    → SheetPath
 //   POST /api/lists/decide                    DecideSheet    → SheetPath
 //   POST /api/lists/redoRecipe                SheetToRedo    → SheetPath (a new path, over the sheet in force)
 //   POST /api/lists/discard                   { sheetId }    → ListsData
+//   POST /api/lists/vat                       ChangeListVat  → ListsData (the IVA of the list in force, answered wrong)
 //
-// All of them with «Listas de precios» (lists.import). 404 sheet_not_found: it is gone. 409 sheet_moved_on: somebody else answered or
-// confirmed first (another question, another round): ask for the path again. The event listSheetChanged says when to.
+// All of them with «Listas de precios» (lists.import). 404 sheet_not_found: it is gone. 409 sheet_moved_on: somebody else answered
+// first (another question): ask for the path again. The event listSheetChanged says when to.
 import type { InferOutput } from "valibot";
-import type {
-  answerSheetSchema,
-  correctSheetSchema,
-  decideSheetSchema,
-  sampleRoundSchema,
-  sheetToRedoSchema,
-} from "./schemas";
-import type { SheetControl } from "./types";
+import type { answerSheetSchema, changeListVatSchema, decideSheetSchema, sheetToRedoSchema } from "./schemas";
 
 export type AnswerSheet = InferOutput<typeof answerSheetSchema>;
-export type CorrectSheet = InferOutput<typeof correctSheetSchema>;
-export type SampleRound = InferOutput<typeof sampleRoundSchema>;
+export type ChangeListVat = InferOutput<typeof changeListVatSchema>;
 export type DecideSheet = InferOutput<typeof decideSheetSchema>;
 export type SheetToRedo = InferOutput<typeof sheetToRedoSchema>;
 
@@ -49,12 +39,10 @@ export type SheetStep =
   // queued: others go first; the screen says the same of both.
   | { kind: "queued" | "processing"; isFirstTime: boolean }
   | { kind: "question"; question: SheetQuestion }
-  | { kind: "sample"; sample: SheetSample }
   | { kind: "older"; older: OlderSheet }
-  // ADR-0067 §6: the recipe and the old reader differ: nothing is imported until somebody decides.
-  | { kind: "differences"; control: SheetControl }
-  // The AI's key is not loaded: it goes on by itself once it is.
-  | { kind: "noKey" }
+  // The AI's key is not loaded, and who can load it: it goes on by itself once it is. canUseReader: an old reader knows this format,
+  // so «Importar con el lector de antes» can be offered (decide, «reader»).
+  | { kind: "noKey"; who: string; canUseReader: boolean }
   // why: «Los precios están en una foto, no en celdas.»; advice: what the person can do.
   | { kind: "failed"; why: string; advice: string }
   | { kind: "imported"; result: SheetResult };
@@ -62,7 +50,8 @@ export type SheetStep =
 // A piece of the sheet, to see where the doubt is.
 export interface SheetPiece {
   tab: string;
-  columns: { title: string; isNumber: boolean }[];
+  // at: its place in the file, from 0, as sheetView gives it.
+  columns: { at: number; title: string; isNumber: boolean }[];
   // The header's row number in the file; null: the piece is over it (a letterhead).
   head: number | null;
   rows: { row: number; cells: string[] }[];
@@ -90,12 +79,18 @@ export interface SheetQuestion {
   hint: string | null;
   // «Por qué preguntamos».
   why: string | null;
+  // The answer before is not what the two readings of the sheet say: it is asked again, with another product.
+  notice: string | null;
+  // How many rows of the sheet this answer settles: «La respuesta vale para 12 filas».
+  solves: number;
   // The product it is asked with, and whether there is another to see.
   product: { name: string; note: string } | null;
   hasAnotherProduct: boolean;
   // «Casi todos los precios bajan»: a few, before and now.
   changes: { name: string; before: string; now: string }[];
   options: QuestionOption[];
+  // The right cell of the row can be pointed at in the sheet instead (answer, «cell»).
+  canPoint: boolean;
   // «Ninguno de estos», «Es de otro», «Otra cosa»: it opens a short line to tell it; null: there is none. example: «Por ejemplo: …».
   other: { label: string; example: string } | null;
   // Beside «No sé»: «Si no sabés, le preguntamos a otra persona. …».
@@ -105,44 +100,17 @@ export interface SheetQuestion {
   piece: SheetPiece | null;
 }
 
-export type SampleDatum = "code" | "name" | "brand" | "price" | "vat" | "offer";
-
-export interface SampleValue {
-  // «$ 8.403,75»; null: the product has none («Sin marca», «Sin oferta»).
-  text: string | null;
-  // «hasta el 31/12».
-  note: string | null;
-  // What it said before the last correction; absent when it did not change.
-  before?: string;
-}
-
-export interface SampleProduct {
-  tab: string;
-  // Its row in the file, from 1.
-  row: number;
-  data: Record<SampleDatum, SampleValue>;
-  // The row as the sheet has it; isUsed: a datum comes from there.
-  cells: { column: number; title: string; text: string; isUsed: boolean }[];
-}
-
-export interface SheetSample {
-  // The reading shown: confirming or correcting another one is a 409.
-  round: number;
-  // «Son una muestra de los 1.284 de la lista».
-  productCount: number;
-  // «Precio sin IVA».
-  priceLabel: string;
-  products: SampleProduct[];
-  // The last correction: its question, what it did in the whole list, and the way back («Volver a «Gremio»»); null: none yet.
-  correction: { ask: string; note: string; back: string } | null;
-}
-
 export interface OlderSheet {
   // The day each one says («15/10/2026») and its file; by: who uploaded the one in force.
   uploaded: { day: string; file: string };
   inForce: { day: string; by: string | null };
   // «Si importás la vieja, 1.960 productos de 3GE vuelven al precio de octubre.»
   note: string;
+}
+
+export interface ProductNamed {
+  code: string;
+  name: string;
 }
 
 export interface SheetResult {
@@ -157,7 +125,11 @@ export interface SheetResult {
   unreadCount: number;
   // Why, with the numbers of their rows in the file, and how the sheet says it.
   unread: { title: string; note: string; tab: string; rows: number[] }[];
-  control: SheetControl | null;
+  // «Coinciden 8.204 de 8.204 celdas de datos»: the sheet rebuilt from what was saved, against the original.
+  cellCount: number;
+  // The ones that are no longer in the list, and the ones that stay with their price of before, «sin actualizar».
+  gone: ProductNamed[];
+  kept: ProductNamed[];
 }
 
 // Planillas: a sheet on its way, in «Sin terminar».

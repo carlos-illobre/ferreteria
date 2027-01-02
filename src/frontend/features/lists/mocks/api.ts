@@ -2,25 +2,17 @@
 // and the stores' tests.
 import { canDo } from "@domain/Access/canDo";
 import { HttpError } from "@lib/http/HttpError";
+import type { ChangeListVat } from "@shared/lists/sheetPathTypes";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
-import type { ImportAnswer, ListsData, SupplierList, VatQuestion } from "@shared/lists/types";
+import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types";
 import { lastImport } from "./lastImport";
 import { pastImports } from "./pastImports";
 import { sheetViews } from "./sheetViews";
 import { firstList, supplierLists } from "./supplierLists";
 
-export {
-  answerSheet,
-  confirmSample,
-  correctSheet,
-  decideSheet,
-  getSheetPath,
-  getUnanswered,
-  redoRecipe,
-  undoCorrection,
-} from "./sheetPathApi";
+export { answerSheet, decideSheet, getSheetPath, getUnanswered, redoRecipe } from "./sheetPathApi";
 
-const all = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, vatQuestion: null });
+const all = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, unfinished: [] });
 
 // RF-VP-31: what the server sends whoever only sees the sheets.
 const seen = (): ListsData => ({
@@ -31,7 +23,7 @@ const seen = (): ListsData => ({
   }),
   pastImports: [],
   lastImport: null,
-  vatQuestion: null,
+  unfinished: [],
 });
 
 const data = (): ListsData => (canDo("lists.import") ? all() : seen());
@@ -46,26 +38,16 @@ export const importSheet: (file: File, key: string) => Promise<ImportAnswer> = a
   changedCount: 1204,
 });
 
-// The VAT question answered: the list it was about, imported.
-export const saveVatAnswer: (
-  question: VatQuestion,
-  isWithVat: boolean,
-  key: string,
-) => Promise<ImportAnswer> = async (question) => ({
-  kind: "imported",
-  data: data(),
-  list: { ...firstList, supplier: question.supplier, file: question.file, productCount: question.readCount },
-  changedCount: 0,
-});
+export const discardSheet: (sheetId: string, key: string) => Promise<ListsData> = async () => data();
 
-// RF-LP-20: the mocks have no sheet waiting for someone to be sure: the tests give it.
-export const importWaiting: (list: SupplierList, key: string) => Promise<ImportAnswer> = async (list) => ({
-  kind: "imported",
-  data: data(),
-  list: { ...firstList, file: list.file },
-  changedCount: 1,
-});
-export const discardWaiting: (list: SupplierList, key: string) => Promise<ListsData> = async () => data();
+export const changeListVat: (change: ChangeListVat, key: string) => Promise<ListsData> = async ({
+  sheetId,
+  isWithVat,
+}) => {
+  const vat = { label: isWithVat ? "Con IVA" : "Sin IVA", source: "respondido al importar" };
+  const now = data();
+  return { ...now, lists: now.lists.map((list) => (list.sheetId === sheetId ? { ...list, vat } : list)) };
+};
 
 // CU-27: without that sheet, as the server answers.
 export const getSheetView = async (id: string): Promise<SheetViewData> => {

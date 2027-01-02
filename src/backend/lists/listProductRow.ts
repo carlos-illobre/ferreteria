@@ -25,8 +25,8 @@ export type ListFields = Pick<
   | "unit"
   | "unit_content_milli"
   | "status"
-  | "list_sheet"
-> & { is_vat_general: 0 | 1 };
+  | ("list_sheet" | "list_row" | "list_cells" | "code")
+> & { is_vat_general: 0 | 1; is_price_kept: 0 | 1 };
 
 type HadUnit = Pick<ListFields, "unit" | "unit_content_milli">;
 
@@ -73,16 +73,20 @@ export const listFields = (
   ...unitOf(product.unit, had),
   status: product.listPriceE4 <= terms.symbolicE4 ? "notForSale" : "listed",
   list_sheet: product.sheet,
+  list_row: product.place?.row ?? null,
+  list_cells: product.place ? JSON.stringify(product.place.columns) : null,
+  is_price_kept: 0,
+  // RF-LP-09: with the zeros the list gives it now.
+  code: product.code,
 });
 
 export const newProductRow = (
   fields: ListFields,
-  ids: { id: string; supplierId: string; code: string; now: Date },
+  ids: { id: string; supplierId: string; now: Date },
 ): Insertable<Product> => ({
   ...fields,
   id: ids.id,
   supplier_id: ids.supplierId,
-  code: ids.code,
   sale_step_milli: null,
   stock_milli: 0,
   is_counted: 0,

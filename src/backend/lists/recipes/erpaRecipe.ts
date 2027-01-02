@@ -1,28 +1,11 @@
 // CU-05 RF-LP-03 RF-LP-11 ADR-0067 §3: the recipe of ERPA's list (SUPRABOND, BULIT…): one sheet whose first row holds its column
 // names, one product per row, padded texts, a suggested price and an EAN. It does not say the VAT (RF-LP-06).
+import { notNeeded } from "../settle/notNeeded";
 import type { ShippedRecipe } from "../shippedRecipes";
 
 export const erpaRecipe: ShippedRecipe = {
   formatId: "erpa",
-  columns: [
-    ...[
-      "ListaPrecio_Id",
-      "DescripcionLista",
-      "Producto_id",
-      "Marca_Id",
-      "CantidadCaja",
-      "Envase",
-      "Presentacion",
-    ],
-    ...[
-      "DescripcionGrupo",
-      "Descripcion",
-      "ListaPrecio",
-      "PrecioSugerido",
-      "PRECIO_SUGERIDO_ONLINE",
-      "CodigoBarra",
-    ],
-  ],
+  rulings: [notNeeded("columns", ["ListaPrecio_Id", "DescripcionLista", "PRECIO_SUGERIDO_ONLINE"])],
   recipe: {
     version: 1,
     supplier: "ERPA",

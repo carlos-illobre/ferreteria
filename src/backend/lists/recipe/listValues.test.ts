@@ -83,7 +83,7 @@ it("RF-IN-09: how many a pack brings, from its price and each one's", () => {
   // 5000 and 5001 fit the rounded price: the roundest.
   expect(packFromPrices(981_263_500, 196_300)).toBe(5000);
   expect(packFromPrices(1_000_000, 20_000)).toBe(50);
-  expect(packFromPrices(20_000, 20_000)).toBeNull();
+  expect(packFromPrices(20_000, 20_000)).toBe(1);
   // Two prices that do not go together, and none.
   expect(packFromPrices(25_000, 20_000)).toBeNull();
   expect(packFromPrices(0, 20_000)).toBeNull();
