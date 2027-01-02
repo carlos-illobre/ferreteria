@@ -26,21 +26,33 @@ const lastImports = async (db: Kysely<Database>) => {
   return new Map(rows.map((row) => [row.id, row]));
 };
 
+const barcodesOf = async (db: Kysely<Database>): Promise<Map<string, string[]>> => {
+  const found = new Map<string, string[]>();
+  for (const { product_id, code } of await db
+    .selectFrom("product_barcode")
+    .select(["product_id", "code"])
+    .execute())
+    found.set(product_id, [...(found.get(product_id) ?? []), code]);
+  return found;
+};
+
 const listedProducts = async (db: Kysely<Database>): Promise<Listed[]> => {
   const rows = await db
     .selectFrom("product")
-    .select(["supplier_id", "code", "name", "brand", "list_price_e4", "supplier_price_e4"])
-    .select(["vat_rate_e2", "is_vat_general", "list_sheet", "list_row"])
+    .select(["id", "supplier_id", "code", "name", "brand", "list_price_e4", "supplier_price_e4"])
+    .select(["vat_rate_e2", "is_vat_general", "list_sheet", "list_row", "offer_price_e4", "units_per_pack"])
     .where("code", "is not", null)
     .where("list_price_e4", "is not", null)
     .where("status", "!=", "discontinued")
     .$narrowType<{ code: string; list_price_e4: number }>()
     .execute();
+  const barcodes = await barcodesOf(db);
   return rows.map((row) => ({
     supplierId: row.supplier_id,
     product: {
-      ...{ code: row.code, name: row.name, brand: row.brand },
+      ...{ code: row.code, name: row.name, brand: row.brand, barcodes: barcodes.get(row.id) ?? [] },
       ...{ priceE4: row.list_price_e4, suggestedE4: row.supplier_price_e4 },
+      ...{ offerE4: row.offer_price_e4, unitsPerPack: row.units_per_pack },
       vatRateE2: row.is_vat_general ? null : row.vat_rate_e2,
       ...{ sheet: row.list_sheet, row: row.list_row },
     },

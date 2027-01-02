@@ -90,6 +90,8 @@ const parse = (book: SheetBook): ParsedList => {
 export const erpa: ParserContract = {
   id: "erpa",
   codeTitle: "Producto_id",
+  titles: columns,
+  otherTabs: [],
   recognize: (book) => book.some(isErpaSheet),
   parse,
 };

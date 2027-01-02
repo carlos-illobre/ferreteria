@@ -8,15 +8,19 @@ import type { AskedCause } from "../question/askedCause";
 import type { RecipeReading } from "../recipe/runRecipe";
 import type { SeenBook } from "../seen/seenBook";
 import type { Cause, Product, Ruling } from "./causeTypes";
-import { jumpCauses, placeCauses, rateCauses } from "./changeCauses";
+import { jumpCauses, packCauses, placeCauses, rateCauses } from "./changeCauses";
 import { differenceCauses, type SecondList } from "./differenceCauses";
 import type { InForce, InForceProduct } from "./inForce";
+import { firstPriceCauses } from "./firstPrices";
+import { nameCauses, recodedCauses, type Recoded } from "./identityCauses";
+import { offerCauses } from "./offerCauses";
 import { leftCauses } from "./leftCauses";
 import { goneProducts, listCauses } from "./listCauses";
 import { newFormatCauses } from "./newFormat";
-import { enterProducts, oddCauses, readingFaults, unseenCauses } from "./rowCauses";
+import { enterProducts, oddCauses, readingFaults, unseenCauses, zeroCauses } from "./rowCauses";
 import { sameCodes } from "./sameCodes";
 import type { Settling } from "./settling";
+import { markCauses } from "./termCauses";
 
 export interface SheetToSettle {
   book: SheetBook;
@@ -25,6 +29,7 @@ export interface SheetToSettle {
   // null: there is none; nothing is imported without it.
   second: SecondList | null;
   inForce: InForce | null;
+  others: Record<string, InForce>;
   rulings: Ruling[];
   isNewFormat: boolean;
 }
@@ -47,6 +52,8 @@ export interface SettledSheet {
   products: Product[];
   // Codes of the products that stay with their price of before.
   kept: string[];
+  // The ones of before that came with another code: they keep their stock.
+  recoded: Recoded[];
   gone: InForceProduct[];
   isWithVat: boolean | null;
   // How many cells of the sheet were rebuilt and compared, and how many data of the two readings differed.
@@ -64,12 +71,12 @@ const withCodesOf = (list: ParsedList, second: ParsedList): ParsedList => {
   return { ...second, products: second.products.map((one) => ({ ...one, code: same(one.code) })) };
 };
 
-const settlingOf = ({ book, reading, seen, inForce, rulings }: SheetToSettle): Settling => {
+const settlingOf = ({ book, reading, seen, inForce, others, rulings }: SheetToSettle): Settling => {
   const before = inForce?.products ?? [];
   const found = [...reading.list.products, ...reading.unread.flatMap(({ product }) => product ?? [])];
   const same = sameCodes(codesOf(before), codesOf(found));
   return {
-    ...{ book, reading, seen, inForce, rulings, causes: [] },
+    ...{ book, reading, seen, inForce, others, rulings, causes: [] },
     before: new Map(before.map((one) => [same(one.code), { ...one, code: same(one.code) }])),
     ...{ products: new Map(), kept: new Set(), unsure: new Set(), settled: new Map(), waiting: new Set() },
   };
@@ -95,12 +102,18 @@ const vatSaid = ({ rulings }: Settling): boolean | null => {
 const settleRows = (settling: Settling, second: SecondList | null): [number, number] => {
   leftCauses(settling);
   readingFaults(settling);
+  zeroCauses(settling);
+  nameCauses(settling);
   oddCauses(settling);
+  markCauses(settling);
   const cellCount = unseenCauses(settling);
   const differenceCount = second ? differenceCauses(settling, second) : 0;
+  firstPriceCauses(settling);
   placeCauses(settling);
   jumpCauses(settling);
   rateCauses(settling);
+  packCauses(settling);
+  offerCauses(settling);
   return [cellCount, differenceCount];
 };
 
@@ -118,6 +131,7 @@ export const settleSheet = (sheet: SheetToSettle): SettledSheet => {
   const second = secondOf(sheet);
   const said = [list.isWithVat, ...(second ? [second.list.isWithVat] : [])];
   enterProducts(settling);
+  const recoded = recodedCauses(settling);
   const asked = sheet.isNewFormat ? newFormatCauses(settling, said) : { facts: [], isWithVat: null };
   const [cellCount, differenceCount] = settleRows(settling, second);
   listCauses(settling, sheet.isNewFormat ? [] : said);
@@ -125,7 +139,7 @@ export const settleSheet = (sheet: SheetToSettle): SettledSheet => {
     asked: firstAsked(settling),
     ...{ state: stateOf(settling, second !== null, asked.facts), facts: asked.facts },
     ...{ causes: settling.causes, products: [...settling.products.values()], kept: [...settling.kept] },
-    gone: goneProducts(settling),
+    ...{ recoded, gone: goneProducts(settling) },
     isWithVat: [asked.isWithVat, vatSaid(settling), list.isWithVat].find((one) => one !== null) ?? null,
     ...{ cellCount, differenceCount },
   };

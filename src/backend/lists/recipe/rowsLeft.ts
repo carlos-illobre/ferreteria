@@ -58,10 +58,10 @@ const leftIn = (sheet: BookSheet, accounts: Accounts): LeftRow[] => {
   });
 };
 
-export const rowsLeft = ({ book, accounts }: Reading): LeftRow[] =>
+export const rowsLeft = ({ book, accounts }: Pick<Reading, "book" | "accounts">): LeftRow[] =>
   book.flatMap((sheet) => leftIn(sheet, accounts));
 
-export const columnsLeft = ({ accounts }: Reading): LeftColumn[] =>
+export const columnsLeft = ({ accounts }: Pick<Reading, "accounts">): LeftColumn[] =>
   [...accounts.tables.values()].flatMap(({ sheet, titles, used, filled }) =>
     [...filled]
       .filter(([column]) => !used.has(column))

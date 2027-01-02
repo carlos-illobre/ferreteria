@@ -14,6 +14,8 @@ export interface Settling {
   reading: RecipeReading;
   seen: SeenBook;
   inForce: InForce | null;
+  // What the other suppliers have in force, by their names.
+  others: Record<string, InForce>;
   before: Map<string, InForceProduct>;
   rulings: Ruling[];
   // By code, as the list has it.

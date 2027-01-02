@@ -31,23 +31,23 @@ export interface Sample {
   // Its table: the row of the header, from 0, and the columns mutations look for.
   tab: string;
   head: number;
-  columns: { code: number; price: number; other: number };
+  columns: { code: number; name: number; price: number; other: number; pack: number };
 }
 
 export const samples: Sample[] = [
   {
     ...{ name: "ERPA", file: "Lista ERPA.xlsx", recipe: erpaRecipe.recipe, tab: "Principal", head: 0 },
     rulings: erpaRecipe.rulings,
-    columns: { code: 2, price: 9, other: 10 },
+    columns: { code: 2, name: 8, price: 9, other: 10, pack: 4 },
   },
   {
     ...{ name: "IXNOVA", file: "lista_precios_ixnova_14-8-2026.xlsx", recipe: ixnovaRecipe.recipe },
     rulings: ixnovaRecipe.rulings,
-    ...{ tab: "Lista de precios", head: 7, columns: { code: 1, price: 4, other: 3 } },
+    ...{ tab: "Lista de precios", head: 7, columns: { code: 1, name: 2, price: 4, other: 3, pack: 3 } },
   },
   {
     ...{ name: "3GE", file: "Lista 3GE 26-08-26.xlsx", recipe: threeGeRecipe, rulings: [] },
-    ...{ tab: "Lista", head: 0, columns: { code: 0, price: 2, other: 4 } },
+    ...{ tab: "Lista", head: 0, columns: { code: 0, name: 1, price: 2, other: 4, pack: 3 } },
   },
 ];
 
@@ -79,13 +79,21 @@ export const settleFile = (
   { recipe, rulings, file }: Sample,
   bytes: Uint8Array,
   inForce: InForce | null,
+  isNewFormat = false,
 ): SettledSheet => {
   const { book: read, tabs } = readBoth(bytes);
   const second = readerList(read, file);
   return settleSheet({
-    ...{ book: read, reading: runRecipe(recipe, read, file), seen: seenBook(tabs), inForce, rulings },
+    ...{
+      book: read,
+      reading: runRecipe(recipe, read, file),
+      seen: seenBook(tabs),
+      inForce,
+      rulings,
+      others: {},
+    },
     second: second && { by: "reader", list: second.list },
-    isNewFormat: false,
+    isNewFormat,
   });
 };
 
@@ -95,7 +103,9 @@ export const inForceOf = ({ products, isWithVat }: SettledSheet): InForce => ({
   ...{ fileHash: null, symbolicE4: 10_000 },
   products: products.map((product) => ({
     ...{ code: product.code, name: product.name, brand: product.brand, priceE4: product.listPriceE4 },
+    ...{ barcodes: product.barcodes },
     ...{ suggestedE4: product.supplierPriceE4, vatRateE2: product.vatRateE2 },
+    ...{ offerE4: product.offerPriceE4, unitsPerPack: product.unitsPerPack },
     ...{ sheet: product.sheet, row: (product.place as ProductPlace).row },
   })),
 });

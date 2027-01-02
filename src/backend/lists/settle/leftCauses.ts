@@ -5,7 +5,8 @@ import { columnKey } from "../recipe/tableColumns";
 import { looksPriced } from "../recipe/looksPriced";
 import { foldCell } from "../recipe/foldText";
 import type { LeftRow } from "../recipe/rowsLeft";
-import type { Cause, CauseCase, CauseKind, Ruling } from "./causeTypes";
+import type { Cause, CauseCase, CauseKind, Product, Ruling } from "./causeTypes";
+import { noteRows } from "./termCauses";
 import { groupBy, rowKeyOf, type Settling } from "./settling";
 
 const has = (ruling: Ruling, kind: CauseKind): boolean =>
@@ -64,9 +65,10 @@ const reasons = {
   titles: "Hay otro encabezado en medio de la lista: lo que sigue puede tener otras columnas.",
   rows: "Hay filas con algo parecido a un código o a un precio que no se leyeron.",
   currency: "La planilla habla de otra moneda.",
+  note: "Una nota de la planilla puede cambiar los precios.",
 };
 
-const rowCauses = (settling: Settling, kind: "titles" | "rows" | "currency", rows: CauseCase[]): void => {
+const rowCauses = (settling: Settling, kind: keyof typeof reasons, rows: CauseCase[]): void => {
   const known = knownRows(settling, kind);
   askWhole(settling, { kind, reason: reasons[kind], cases: rows.filter(({ rowKey }) => !known.has(rowKey)) });
 };
@@ -86,11 +88,26 @@ const unreadCauses = (settling: Settling): void => {
 const foreign = /u\$[sd]|us\$|\busd\b|\bdolar(?:es)?\b|\beuros?\b|€/;
 const currencyMark = /^(?:u\$[sd]|us\$|usd|dolar(?:es)?|euros?|€)$/;
 
+const everyProduct = ({ reading: { list, unread } }: Settling): Product[] => [
+  ...list.products,
+  ...unread.flatMap(({ product }) => product ?? []),
+];
+
+const noteCauses = (settling: Settling): void => {
+  // A row with a product's code is about that product, in any tab: its offer, its last change.
+  const codes = new Set(everyProduct(settling).map(({ code }) => foldCell(code)));
+  const rows = noteRows(settling, codes).map(({ text, ...row }) => rowCase(settling, row, text));
+  const unneeded = knownTitles(settling, "sheet");
+  rowCauses(
+    settling,
+    "note",
+    rows.filter(({ tab }) => !unneeded.has(columnKey(tab))),
+  );
+};
+
 // Over the products, in a title or as a product's own mark; a product may be called «Dólar». A rate the recipe reads is known.
 const currencyCauses = (settling: Settling): void => {
-  const products = new Set(
-    settling.reading.list.products.map(({ sheet, place }) => `${place?.row} ${sheet}`),
-  );
+  const products = new Set(everyProduct(settling).map(({ sheet, place }) => `${place?.row} ${sheet}`));
   const rows = settling.book.flatMap(({ name, rows: all, start }) =>
     all.flatMap((cells, at) => {
       const row = at + 1 + (start?.row ?? 0);
@@ -110,6 +127,7 @@ export const leftCauses = (settling: Settling): void => {
       reason: "El archivo tiene filas que no se pudieron separar en columnas.",
     });
   currencyCauses(settling);
+  noteCauses(settling);
   unreadCauses(settling);
   columnCauses(settling);
 };

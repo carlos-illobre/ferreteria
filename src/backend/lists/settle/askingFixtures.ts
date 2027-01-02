@@ -54,6 +54,7 @@ export const inForceOfProducts = (products: Product[], more: Partial<InForce> = 
   products: products.map(({ code, name, brand, sheet, place, ...rest }) => ({
     ...{ code, name, brand, sheet, row: (place as ProductPlace).row, priceE4: rest.listPriceE4 },
     ...{ suggestedE4: rest.supplierPriceE4, vatRateE2: rest.vatRateE2 },
+    ...{ barcodes: rest.barcodes, offerE4: rest.offerPriceE4, unitsPerPack: rest.unitsPerPack },
   })),
   ...more,
 });

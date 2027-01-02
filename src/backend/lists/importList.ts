@@ -78,13 +78,13 @@ const writeList = async (
   trx: Transaction<Database>,
   { read, sheet, vat, now, userId, against }: Importing,
 ): Promise<{ supplierId: string; importId: string; version: number | null; cellCount: number }> => {
-  const { supplier, products, kept } = read;
+  const { supplier, products, kept, recoded } = read;
   const supplierId = await supplierOf(trx, supplier, now);
   await checkAgainst(trx, supplierId, against);
   const params = await readParams(trx);
   const { isWithVat } = vat;
   const terms = { isWithVat, generalVatE2: params.vat / 100, symbolicE4: params.symbolic };
-  const applied = await applyList(trx, { supplierId, products, kept, terms, now });
+  const applied = await applyList(trx, { supplierId, products, kept, recoded, terms, now });
   const cellCount = await checkSaved(trx, supplierId, read);
   const importId = await saveImport(trx, {
     ...{ supplier: { id: supplierId, name: supplier }, fileName: sheet.fileName, fileHash: sheet.fileHash },

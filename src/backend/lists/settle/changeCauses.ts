@@ -109,6 +109,19 @@ export const jumpCauses = (settling: Settling): void => {
     });
 };
 
+const packOf = (units: number | null): number => units ?? 1;
+
+export const packCauses = (settling: Settling): void => {
+  const products = unsettled(settling, "pack").filter(({ code, unitsPerPack }) => {
+    const before = settling.before.get(code);
+    return before && !isNear(packOf(unitsPerPack), packOf(before.unitsPerPack), importRules.samePack);
+  });
+  raise(settling, {
+    ...{ key: "pack", kind: "jump", datum: "pack", products },
+    reason: "El bulto no trae lo que traía en la lista anterior.",
+  });
+};
+
 export const rateCauses = (settling: Settling): void => {
   const otherRate = pairsOf(settling, "vat").filter(
     ({ product, before }) =>

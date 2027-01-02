@@ -2,6 +2,7 @@
 // another column, or the pack for the unit, shows the most.
 import { shownNumbers } from "../seen/shownNumbers";
 import type { Product } from "./causeTypes";
+import { outOfFamily } from "./outOfLine";
 import type { Settling } from "./settling";
 
 const countBy = <Key>(products: Product[], keyOf: (product: Product) => Key): Map<Key, number> => {
@@ -42,6 +43,8 @@ export const misleading = (settling: Settling): Product[] => {
   const products = priced.length ? priced : all;
   const rates = countBy(products, ({ vatRateE2 }) => vatRateE2);
   const found = [
+    // What looks odd beside its own sizes goes first.
+    ...outOfFamily(priced).slice(0, 2),
     products.find(isByPack),
     products.find(({ offerPriceE4 }) => offerPriceE4 !== null),
     most(products, (product) => gapOf(settling, product)),

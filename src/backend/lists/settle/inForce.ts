@@ -3,8 +3,11 @@ export interface InForceProduct {
   code: string;
   name: string;
   brand: string | null;
+  barcodes: string[];
   priceE4: number;
   suggestedE4: number | null;
+  offerE4: number | null;
+  unitsPerPack: number | null;
   // null: the general one.
   vatRateE2: number | null;
   // Where it was in its sheet; null: imported before this was kept.

@@ -61,6 +61,13 @@ export const readingFaults = (settling: Settling): void => {
   }
 };
 
+// RF-LP-14: a symbolic price is the supplier's way of saying that it does not sell it; nought says nothing.
+export const zeroCauses = (settling: Settling): void =>
+  raise(settling, {
+    ...{ key: "zero", kind: "fault", datum: "price", reason: "El precio es cero." },
+    products: unsettled(settling, "price").filter(({ listPriceE4 }) => listPriceE4 <= 0),
+  });
+
 export const oddCauses = (settling: Settling): void => {
   const odd = new Set(settling.reading.odd.map(({ sheet, row }) => `${row} ${sheet}`));
   raise(settling, {

@@ -9,7 +9,7 @@ import type { RecipeReading } from "../recipe/runRecipe";
 import { seenBook, type SeenBook } from "../seen/seenBook";
 import type { SecondList } from "../settle/differenceCauses";
 import type { Product, Ruling } from "../settle/causeTypes";
-import { settleSheet, type SettledSheet } from "../settle/settleSheet";
+import { settleSheet, type SettledSheet, type SheetToSettle } from "../settle/settleSheet";
 import { chooseRecipe, tryRun, type Read, type SheetJob } from "./chooseRecipe";
 import { byReader } from "./byReader";
 import type { JobRecipe, ReadSheet, SheetJobAnswer, SheetOutcome, ShownCellAt } from "./jobTypes";
@@ -26,7 +26,7 @@ const listWith = (recipe: Recipe, job: SheetJob): ParsedList | null => {
 const readerOf = ({ book, fileName }: SheetJob, seen: SeenBook, formatId: string): SecondList | null => {
   const reader = readerList(book, fileName);
   if (reader?.formatId !== formatId) return null;
-  return { by: "reader", list: byReader(book, seen, reader.list).list };
+  return { by: "reader", list: byReader({ book, seen }, reader.list, reader.format).list };
 };
 
 const secondOf = (job: SheetJob, seen: SeenBook, { second, formatId }: JobRecipe): SecondList | null => {
@@ -82,14 +82,19 @@ const answerOf = (job: SheetJob, settling: Settled): SheetOutcome => {
   return { kind: "read", sheet };
 };
 
+const inForceOf = (job: SheetJob, supplier: string): Pick<SheetToSettle, "inForce" | "others"> => {
+  const { [supplier]: inForce = null, ...others } = job.inForce;
+  return { inForce, others };
+};
+
 const settleRead = (job: SheetJob, tabs: SheetViewTab[], { recipe, reading }: Read): SheetOutcome => {
   const { supplier } = recipe.recipe;
   const seen = seenBook(tabs);
   const second = secondOf(job, seen, recipe);
-  const inForce = job.inForce[supplier] ?? null;
+  const { inForce, others } = inForceOf(job, supplier);
   const rulings = [...recipe.rulings, ...job.rulings];
   const settled = settleSheet({
-    ...{ book: job.book, reading, seen, second, inForce, rulings },
+    ...{ book: job.book, reading, seen, second, inForce, others, rulings },
     isNewFormat: job.isDraft || !inForce,
   });
   return answerOf(job, { settled, recipe, supplier, second, reading, seen, rulings });
@@ -98,13 +103,13 @@ const settleRead = (job: SheetJob, tabs: SheetViewTab[], { recipe, reading }: Re
 const settleByReader = (job: SheetJob, tabs: SheetViewTab[]): SheetOutcome | null => {
   const reader = readerList(job.book, job.fileName);
   if (!reader) return null;
-  const { formatId, list } = reader;
+  const { formatId, list, format } = reader;
   const seen = seenBook(tabs);
-  const reading = byReader(job.book, seen, list);
+  const reading = byReader({ book: job.book, seen }, list, format);
   const second: SecondList = { by: "reader", list };
-  const inForce = job.inForce[list.supplier] ?? null;
+  const { inForce, others } = inForceOf(job, list.supplier);
   const settled = settleSheet({
-    ...{ book: job.book, reading, seen, second, inForce, rulings: job.rulings },
+    ...{ book: job.book, reading, seen, second, inForce, others, rulings: job.rulings },
     isNewFormat: !inForce,
   });
   return answerOf(job, {
