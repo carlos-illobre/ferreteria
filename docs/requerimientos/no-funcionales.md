@@ -77,13 +77,12 @@ depende de él.
   volver a abrirla, y una venta hecha en esos segundos queda en la computadora y sale sola (con «Seguir vendiendo sin
   internet»; sin eso, se reintenta). Sin corte, con dos instancias (ADR-0021), queda para cuando haga falta cambiar de versión con el
   local abierto.
-- **RNF-18** `[SI]` Hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
-  (Constitución 8.1). `[SI]` Cuando haya producción, en su máquina va también **preproducción**, una instalación
+- **RNF-18** `[SI]` `main` va al ambiente de **pruebas**; producción es otro ambiente y todavía no se
+  instaló (Constitución 8.1). `[SI]` Cuando haya producción, en su máquina va también **preproducción**, una instalación
   aparte con las copias de producción y sin copias propias (RF-CF-21 a RF-CF-26, RNF-32, ADR-0057). `[SI]` **Por ahora
   producción va en el servidor de pruebas, como instalaciones del todo independientes** (RNF-34), con su propia dirección de
   DuckDNS; cuando haya un servidor pago, pasa ahí y se compra el dominio. `[SI]` **Producción empieza vacía,** sin ningún dato de
-  pruebas. La redacción de Constitución 8.1 se ajusta, con la aprobación explícita
-  del responsable, cuando exista producción. `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
+  pruebas. `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
   empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos. `[SI]` **Una versión pasa a producción solo
   cuando el responsable la aprueba:** es la que ya corre en pruebas, la misma imagen, y antes de aprobarla ve en palabras qué trae y si
   cambia la base. Ni un merge, ni un reinicio, ni volver a instalar la cambian. Antes del cambio se copia la base; si la nueva no
