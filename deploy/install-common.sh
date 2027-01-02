@@ -8,10 +8,14 @@
 # install.sh calls it after its own steps. Root never writes inside the app user's home itself (as_app,
 # app-user.sh). --ambiente turns the copies in Google Drive on: BACKUP_APP (app.conf's APP_NAME) and
 # BACKUP_ENVIRONMENT in the Quadlet (ADR-0048 §2 capa 2). On a machine where the installation already exists, the
-# command names it: --ambiente (by itself in a preproduction clone) and its --domain; otherwise it stops. --ambiente preproduccion makes this clone a preproduction one
-# (ADR-0057 §2 and §4): it writes deploy/ambiente, the names get -preproduccion, the first install needs --commit
-# and there is no automatic deploy. Run from a clone of the repository:
+# command names it: --ambiente (by itself in a preproduction clone) and its --domain; otherwise it stops. --ambiente produccion or
+# preproduccion gives the clone an installation of its own (ADR-0032 §12, ADR-0057 §2): it writes deploy/ambiente and
+# every name gets -<ambiente>, so several live on one machine. Only --ambiente pruebas follows main by itself;
+# produccion takes the version the owner approves (RNF-18, switch.sh); any other needs --commit the first time and
+# changes version by hand. Without Caddy on the machine, it installs it.
+# --domain-viejo and --viejo: changing the address (install-address.sh). Run from a clone of the repository:
 #   sudo deploy/install-common.sh --domain <name> [--ambiente produccion|pruebas|preproduccion] [--commit <sha of main>] \
+#     [--domain-viejo <name>|ninguno] [--viejo sirve|redirige] \
 #     [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>] [<options of app-setup.sh>]
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
@@ -23,15 +27,22 @@ TMPFILES=/etc/tmpfiles.d
 CADDY_SITES_DIR=""
 COMMIT=""
 ENVIRONMENT=""
+OLD_DOMAIN=""
+OLD_MODE=""
 APP_SETUP=$DEPLOY_DIR/app-setup.sh
 # Any other --option value pair belongs to app-setup.sh, the app's own install steps (if it has any).
 APP_ARGS=()
-usage() { fail "Uso: sudo $0 --domain <nombre> [--ambiente produccion|pruebas|preproduccion] [--commit <sha>] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
+usage() { fail "Uso: sudo $0 --domain <nombre> [--ambiente produccion|pruebas|preproduccion] [--commit <sha>] [--domain-viejo <nombre>|ninguno] [--viejo sirve|redirige] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
 parse_args() {
   while [[ $# -gt 0 ]]; do
     [[ $# -ge 2 ]] || usage
     case $1 in
       --domain) DOMAIN=${2,,} ;;
+      --domain-viejo) OLD_DOMAIN=${2,,} ;;
+      --viejo)
+        [[ $2 =~ ^(sirve|redirige)$ ]] || fail "--viejo: sirve o redirige"
+        OLD_MODE=$2
+        ;;
       # Caddy reaches the app on its socket since ADR-0043 §3: no port to choose, and none kept as a fallback.
       --port) fail "--port ya no existe: Caddy llega a la aplicación por su socket (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»). Sacalo del comando." ;;
       --commit) COMMIT=$2 ;;
@@ -49,19 +60,26 @@ parse_args() {
   done
 }
 
-# The clone's environment file decides the installation (ADR-0057 §2), before anything changes: a preproduction
-# clone stays one (without --ambiente too) and another --ambiente stops; --ambiente preproduccion on a clone without
-# the file makes it one, with its names, and write_clone_environment writes the file once the checks pass.
+# The clone's environment file decides the installation (ADR-0057 §2), before anything changes: a clone that has it
+# keeps its environment (without --ambiente too) and another --ambiente stops; --ambiente produccion or preproduccion on a
+# clone without the file gives it, with its names, and write_clone_environment writes the file once the checks pass. A
+# production installed with app.conf's name alone, before this, keeps it.
 choose_environment() {
   if [[ -n $CLONE_ENVIRONMENT && -n $ENVIRONMENT && $ENVIRONMENT != "$CLONE_ENVIRONMENT" ]]; then
     fail "Este clon es de $CLONE_ENVIRONMENT ($CLONE_ENVIRONMENT_FILE): --ambiente $ENVIRONMENT va desde otro clon. No cambió nada."
   fi
   ENVIRONMENT=${ENVIRONMENT:-$CLONE_ENVIRONMENT}
-  if [[ $ENVIRONMENT == preproduccion && -z $CLONE_ENVIRONMENT ]]; then
-    CLONE_ENVIRONMENT=preproduccion
-    installation_names
-  fi
+  [[ -z $CLONE_ENVIRONMENT && $ENVIRONMENT =~ ^(produccion|preproduccion)$ ]] || return 0
+  [[ $ENVIRONMENT != produccion || $(installed_environment) != produccion ]] || return 0
+  CLONE_ENVIRONMENT=$ENVIRONMENT
+  installation_names
 }
+
+# Only the test environment takes each version of main by itself. Production takes the one the owner approved (the tag
+# :estable, RNF-18), when its notice arrives. Preproduction (ADR-0057 §4) and an installation that does not say what it is
+# wait for a command.
+follows_main() { [[ $ENVIRONMENT == pruebas ]]; }
+listens() { follows_main || [[ $ENVIRONMENT == produccion ]]; }
 
 write_clone_environment() {
   local new=$CLONE_ENVIRONMENT_FILE.new
@@ -72,22 +90,13 @@ write_clone_environment() {
   mv -f -- "$new" "$CLONE_ENVIRONMENT_FILE"
 }
 
-# Preproduction never follows main by itself (ADR-0057 §4): its first install names the commit to run; later ones
-# without --commit keep the one that runs (pull_image).
+# One that listens to nothing names the commit to run in its first install; later ones without --commit keep the one that
+# runs (pull_image).
 check_first_commit() {
-  [[ $ENVIRONMENT == preproduccion && -z $COMMIT ]] || return 0
+  if listens || [[ -n $COMMIT ]]; then return 0; fi
   if ! id "$APP_USER" &>/dev/null || ! as_app test -f "$(quadlet)"; then
-    fail "La primera instalación de preproducción pide --commit <commit de main> (la versión que se quiere probar). No cambió nada."
+    fail "La primera instalación de $APP_NAME pide --commit <commit de main>, la versión que va a correr. No cambió nada."
   fi
-}
-
-# The domain the installed Caddy site serves (its first line, «<domain> {»), empty if there is none.
-installed_domain() {
-  local site
-  site=$(dirname "$CADDYFILE")/$APP_NAME.caddy
-  [[ ! -f $DEPLOY_HOME/caddy-site ]] || site=$(<"$DEPLOY_HOME/caddy-site")
-  [[ -f $site ]] || return 0
-  sed -n 's/^\([a-z0-9.-]*\) {$/\1/p' "$site" | head -1
 }
 
 # An installation that exists is changed only by a command that names it (S7 DEP-1): its environment, with
@@ -103,8 +112,8 @@ check_existing() {
   [[ -z $installed || $installed == "$ENVIRONMENT" ]] ||
     fail "$APP_NAME es de $installed, no de $ENVIRONMENT: un servidor no cambia de ambiente, y las copias de cada uno nunca se mezclan. No cambió nada."
   domain=$(installed_domain)
-  [[ -z $domain || $domain == "$DOMAIN" ]] ||
-    fail "$APP_NAME sirve $domain, no $DOMAIN: con otro --domain, este comando es para otra instalación (¿falta --ambiente preproduccion, o es otro clon?). No cambió nada."
+  [[ -z $domain || $domain == "$DOMAIN" || $domain == "$OLD_DOMAIN" ]] ||
+    fail "$APP_NAME sirve $domain, no $DOMAIN: con otro --domain, este comando es para otra instalación (¿es otro clon?). Si es un cambio de dirección, agregá --domain-viejo $domain. No cambió nada."
   [[ -n $COMMIT ]] || return 0
   running=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' \
     "$(as_app sed -n 's/^Image=//p' "$(quadlet)")" 2>/dev/null) || true
@@ -127,24 +136,24 @@ check_clone() {
 preflight() {
   [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
   check_app_conf
-  [[ ${DOMAIN:-} =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || usage
+  valid_domain "${DOMAIN:-}" || usage
   [[ -z $COMMIT || $COMMIT =~ ^[0-9a-f]{40}$ ]] || fail "--commit: el SHA completo de 40 caracteres"
   check_clone
+  choose_old_address
   check_existing
+  check_domain
   check_first_commit
   if [[ -f $APP_SETUP ]]; then
     "$APP_SETUP" check "${APP_ARGS[@]}"
   elif [[ ${#APP_ARGS[@]} -gt 0 ]]; then
     usage
   fi
-  if ! command -v caddy >/dev/null || ! systemctl is-active --quiet caddy; then
-    fail "Hace falta el Caddy compartido como servicio de systemd «caddy»."
-  fi
-  [[ -f $CADDYFILE ]] || fail "No existe $CADDYFILE (pasá --caddyfile)."
+  check_caddy
   # The socket's folder, if it exists, is this installation's: never a link, never another user's.
   if [[ -L $APP_SOCKET_DIR ]] || [[ -e $APP_SOCKET_DIR && $(stat -c %U "$APP_SOCKET_DIR") != "$APP_USER" ]]; then
     fail "$APP_SOCKET_DIR ya existe y no es de $APP_USER: otra aplicación con el mismo nombre?"
   fi
+  check_room
 }
 
 # Ubuntu's podman package turns on root's API socket and service and a daily auto-update timer: the app uses
@@ -179,17 +188,22 @@ check_podman() {
 create_user() {
   id "$APP_USER" &>/dev/null ||
     useradd --system --create-home --home-dir "$APP_HOME" --shell /usr/sbin/nologin --user-group "$APP_USER"
+  # A folder that was there before the user (its own disk, own_disk; one left empty) is still root's.
+  [[ $(stat -c %u "$APP_HOME") != 0 ]] || chown "$APP_USER:$APP_USER" "$APP_HOME"
   chmod 700 "$APP_HOME"
+  processor_priority
   local start
   start=$(cat /etc/subuid /etc/subgid 2>/dev/null | awk -F: '{ if ($2 + $3 > max) max = $2 + $3 } END { print (max > 100000 ? max : 100000) }')
   grep -q "^$APP_USER:" /etc/subuid 2>/dev/null || usermod --add-subuids "$start-$((start + 65535))" "$APP_USER"
   grep -q "^$APP_USER:" /etc/subgid 2>/dev/null || usermod --add-subgids "$start-$((start + 65535))" "$APP_USER"
   local dropin
-  dropin=/etc/systemd/system/user@$(app_uid).service.d
+  dropin=$SYSTEMD/user@$(app_uid).service.d
   if [[ ! -f $dropin/$APP_NAME.conf ]]; then
     install -d -m 755 "$dropin"
-    printf '# %s (ADR-0032 §3): its container limits need these controllers.\n[Service]\nDelegate=cpu memory pids\n' \
-      "$APP_NAME" >"$dropin/$APP_NAME.conf"
+    {
+      printf '# %s (ADR-0032 §3): its container limits need these controllers.\n[Service]\nDelegate=cpu memory pids\n' "$APP_NAME"
+      production_unit_lines
+    } >"$dropin/$APP_NAME.conf"
     systemctl daemon-reload
     systemctl try-restart "user@$(app_uid).service"
   fi
@@ -202,7 +216,7 @@ create_user() {
 # data/ and backups/ 700 with their files 600; env 600 with the names of env.example (read on stdin): empty
 # values are filled (a <random> one with a new secret, never shown), existing values are never touched; the ntfy
 # topic in its own file (600), which the container does not get, taken from env if an older install left it there;
-# with $1 no-topic (preproduction, ADR-0057 §4) no topic, and one an earlier run left goes. Run as the app's user:
+# with $1 no-topic (an installation that listens to nothing) no topic, and one an earlier run left goes. Run as the app's user:
 # its home is its own (ADR-0032 §6).
 fill_files() {
   local env=$HOME/env topic=$HOME/ntfy-topic name value
@@ -253,7 +267,7 @@ prepare_socket() {
 
 prepare_files() {
   local topic=topic
-  [[ $ENVIRONMENT != preproduccion ]] || topic=no-topic
+  listens || topic=no-topic
   # shellcheck disable=SC2016 # expanded by that bash
   as_app bash -euo pipefail -c "$(declare -f fill_files); fill_files \"\$1\"" _ "$topic" <"$DEPLOY_DIR/env.example"
 }
@@ -280,8 +294,8 @@ keep_built_image() {
 }
 
 # The image of main (the tag :main, ADR-0041 §6) or of --commit, pinned by its digest (ADR-0032 §5). Before
-# deploy.yml first moves :main, the image of the last commit of main. In preproduction without --commit, the image
-# that runs (ADR-0057 §4), its signature checked again. One built here stays (keep_built_image).
+# deploy.yml first moves :main, the image of the last commit of main. Without --commit, in one that does not follow
+# main, the image that runs, its signature checked again. One built here stays (keep_built_image).
 pull_image() {
   local slug image tag commit installed
   installed=$(installed_image)
@@ -289,7 +303,7 @@ pull_image() {
     keep_built_image "$installed"
     return 0
   fi
-  if [[ $ENVIRONMENT == preproduccion && -z $COMMIT ]]; then
+  if ! follows_main && [[ -z $COMMIT && -n $installed ]]; then
     IMAGE=$installed
     [[ $IMAGE =~ ^ghcr\.io/[a-z0-9-]+/[a-z0-9._-]+@sha256:[0-9a-f]{64}$ ]] ||
       fail "La línea Image= de $(quadlet) no es una imagen fijada por digest: pasá --commit <commit>."
@@ -301,6 +315,10 @@ pull_image() {
   slug=$(repository_slug)
   image=ghcr.io/${slug,,}
   tag=$COMMIT
+  if [[ -z $tag && $ENVIRONMENT == produccion ]]; then
+    approved_image "$image"
+    return 0
+  fi
   if [[ -z $tag ]]; then
     tag=main
     as_app podman pull -q "$image:main" >/dev/null 2>&1 || tag=$(git ls-remote "https://github.com/$slug.git" refs/heads/main | cut -f1)
@@ -311,6 +329,18 @@ pull_image() {
   commit=$tag
   [[ $tag != main ]] || commit=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$image:main")
   as_app "$DEPLOY_HOME/signature.sh" verify "$IMAGE" "$commit"
+}
+
+# Production's first version: the last one the owner approved.
+approved_image() {
+  local image=$1 commit
+  as_app podman pull -q "$image:estable" >/dev/null 2>&1 ||
+    fail "Todavía no hay una versión aprobada para producción: aprobala en GitHub (Actions → «Pasar a producción») y volvé a correr este comando, o pasá --commit <commit de main>."
+  IMAGE=$image@$(as_app podman image inspect --format '{{.Digest}}' "$image:estable")
+  commit=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$image:estable")
+  as_app "$DEPLOY_HOME/signature.sh" verify "$IMAGE" "$commit"
+  as_app "$DEPLOY_HOME/signature.sh" approval "$IMAGE" "$commit" >/dev/null
+  echo "La versión aprobada para producción: $commit."
 }
 
 # The Quadlet carries the copies' names (ADR-0048 §2 capa 2), from --ambiente: BACKUP_APP, app.conf's APP_NAME (also
@@ -337,8 +367,8 @@ install_switch() {
   install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$DEPLOY_DIR/app-user.sh" "$DEPLOY_HOME/"
 }
 
-# The server's copies of switch.sh, signature.sh, ntfy-listen.sh (not in preproduction, which has no listener:
-# ADR-0057 §4; one an earlier run left goes), app.conf, app-user.sh and, in preproduction, the environment file
+# The server's copies of switch.sh, signature.sh, ntfy-listen.sh (only if it listens; one an
+# earlier run left goes), app.conf, app-user.sh and the environment file, if the clone has one
 # (switch.sh takes the same names from them), root's and read-only for the user, in DEPLOY_HOME, outside the user's
 # home; the folder an older install used inside it goes, and so does the script of
 # the phone notices an older install sent (old_notices).
@@ -350,10 +380,13 @@ install_scripts() {
   mv -f -- "$DEPLOY_HOME/clone.new" "$DEPLOY_HOME/clone"
   if [[ -n $CLONE_ENVIRONMENT ]]; then
     install -m 644 -o root -g root "$CLONE_ENVIRONMENT_FILE" "$DEPLOY_HOME/ambiente"
-    rm -f -- "$DEPLOY_HOME/ntfy-listen.sh"
   else
-    install -m 755 -o root -g root "$DEPLOY_DIR/ntfy-listen.sh" "$DEPLOY_HOME/"
     rm -f -- "$DEPLOY_HOME/ambiente"
+  fi
+  if listens; then
+    install -m 755 -o root -g root "$DEPLOY_DIR/ntfy-listen.sh" "$DEPLOY_HOME/"
+  else
+    rm -f -- "$DEPLOY_HOME/ntfy-listen.sh"
   fi
   rm -f -- "$DEPLOY_HOME/notice.sh"
   # Root's own files there, so root removes them; rm never follows a link, neither the folder nor inside it.
@@ -361,7 +394,8 @@ install_scripts() {
 }
 
 # The automatic deploy (ADR-0032 §4–5): the listener (one outgoing connection, no port) and the deploy service as
-# units of the user, both enabled (the deploy one runs once when the machine starts). The sandboxing that needs
+# units of the user, both enabled where main is followed (the deploy one runs once when the machine starts). In
+# production only a notice starts it, and only an approval given after this moment changes the version (switch.sh). The sandboxing that needs
 # user namespaces goes in a drop-in only if a test unit with it runs here (Ubuntu's AppArmor may forbid it).
 install_deploy() {
   local units=$APP_HOME/.config/systemd/user unit
@@ -375,7 +409,14 @@ install_deploy() {
   as_app grep -qx '[0-9a-f]\{32,64\}' "$APP_HOME/ntfy-topic" || fail "Falta el tema de ntfy en $APP_HOME/ntfy-topic."
   sandbox_listener "$units/$APP_NAME-listen.service.d"
   as_app systemctl --user daemon-reload
-  as_app systemctl --user enable "$APP_NAME-deploy.service"
+  if follows_main; then
+    as_app systemctl --user enable "$APP_NAME-deploy.service"
+  else
+    as_app systemctl --user disable "$APP_NAME-deploy.service" >/dev/null 2>&1 || true
+    as_app install -d -m 700 "$APP_HOME/.local/state/$APP_NAME-deploy"
+    as_app test -f "$APP_HOME/.local/state/$APP_NAME-deploy/approved" ||
+      date +%s | write_as_app "$APP_HOME/.local/state/$APP_NAME-deploy/approved"
+  fi
   as_app systemctl --user enable "$APP_NAME-listen.service"
   as_app systemctl --user restart "$APP_NAME-listen.service"
   sleep 5
@@ -395,7 +436,7 @@ old_notices() {
     "$APP_HOME/.local/state/$APP_NAME-notice" "$APP_HOME/data/notices"
 }
 
-# Preproduction has no automatic deploy (ADR-0057 §4): no listener and no deploy when the machine starts; what an
+# No automatic deploy for one that listens to nothing: no listener and no deploy when the machine starts; what an
 # earlier run left goes, by the app's user.
 remove_deploy() {
   local units=$APP_HOME/.config/systemd/user
@@ -403,11 +444,11 @@ remove_deploy() {
   as_app rm -rf -- "$units/$APP_NAME-listen.service" "$units/$APP_NAME-listen.service.d" \
     "$units/$APP_NAME-deploy.service" "$APP_HOME/.local/state/$APP_NAME-listen"
   as_app systemctl --user daemon-reload
-  echo "Sin despliegue automático (preproducción): cada versión se pone con switch.sh <commit>."
+  echo "Sin despliegue automático: cada versión se pone con sudo $DEPLOY_DIR/switch.sh --instalacion $APP_NAME <commit>."
 }
 
 deploy_units() {
-  if [[ $ENVIRONMENT == preproduccion ]]; then remove_deploy; else install_deploy; fi
+  if listens; then install_deploy; else remove_deploy; fi
 }
 
 sandbox_listener() {
@@ -453,6 +494,7 @@ report_host() {
 }
 
 source "$DEPLOY_DIR/install-caddy.sh"
+source "$DEPLOY_DIR/install-room.sh"
 
 main() {
   parse_args "$@"
@@ -463,8 +505,10 @@ main() {
   [[ -z ${PROVIDER_STEP:-} ]] || "$PROVIDER_STEP"
   write_clone_environment
   install_packages
+  install_caddy
   install_cosign
   check_podman
+  own_disk
   create_user
   quiet_user_podman
   prepare_socket
@@ -476,6 +520,7 @@ main() {
   app_setup
   deploy_units
   install_caddy_site
+  remember_old_address
   verify_site
   report_host
   echo "Listo: https://$DOMAIN"

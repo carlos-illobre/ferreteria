@@ -1,0 +1,29 @@
+
+# The address the app had before (ADR-0032 §13, install-address.sh): it opens nothing of the app. A link already sent goes
+# to the same page at the new address; anything else says where the app is now. Its worker takes the place of the app's
+# in the browsers that had it, which would go on opening what they kept: it lets that go and opens this page. It deletes
+# nothing else: what a device had not sent stays there, and goes out if the old address serves the app again.
+@OLD_DOMAIN@ {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Cache-Control "no-store"
+		-Server
+	}
+	handle /recibo* {
+		redir https://@DOMAIN@{uri} 302
+	}
+	handle /sw.js {
+		header Content-Type "text/javascript; charset=utf-8"
+		respond "addEventListener('install', () => skipWaiting()); addEventListener('activate', (event) => event.waitUntil((async () => { for (const name of await caches.keys()) await caches.delete(name); await registration.unregister(); for (const page of await clients.matchAll({ type: 'window', includeUncontrolled: true })) page.navigate(page.url).catch(() => undefined); })()));" 200
+	}
+	handle /api/* {
+		respond 410
+	}
+	handle {
+		header Content-Type "text/html; charset=utf-8"
+		respond "<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Cambió la dirección</title><body style='font:18px sans-serif;max-width:32em;margin:15vh auto;padding:0 1em'><h1>Ahora estamos en otra dirección</h1><p><a href='https://@DOMAIN@/'>https://@DOMAIN@</a><p>Entrá ahí con tu cuenta de Google, como siempre. En el celular, registrá tu huella otra vez.<p>Si la tenías instalada, borrá el ícono viejo e instalala desde la dirección nueva." 200
+	}
+}

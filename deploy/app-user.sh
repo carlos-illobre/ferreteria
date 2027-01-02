@@ -9,20 +9,21 @@ source "$(dirname "${BASH_SOURCE[0]}")/app.conf"
 # The name of the copies in Google Drive (ADR-0048 §2 capa 2): app.conf's, also in preproduction, which restores
 # production's copies.
 BACKUP_APP=$APP_NAME
-# deploy/ambiente: outside git, root's, written by the installer with --ambiente preproduccion and copied next to
-# app.conf into root's folder. Only a preproduction clone has it; without it the clone is production's or test's.
+# deploy/ambiente: outside git, root's, written by the installer with --ambiente produccion or preproduccion and copied
+# next to app.conf into root's folder. Without it the installation has app.conf's name alone: test's, or a production
+# installed before production had a name of its own (ADR-0032 §12).
 CLONE_ENVIRONMENT_FILE=$(dirname "${BASH_SOURCE[0]}")/ambiente
 CLONE_ENVIRONMENT=""
 if [[ -e $CLONE_ENVIRONMENT_FILE || -L $CLONE_ENVIRONMENT_FILE ]]; then
   CLONE_ENVIRONMENT=$(<"$CLONE_ENVIRONMENT_FILE")
-  # Anything else would leave the name of production: stop before any script uses it.
-  [[ $CLONE_ENVIRONMENT == preproduccion ]] || {
-    echo "ERROR: $CLONE_ENVIRONMENT_FILE dice «$CLONE_ENVIRONMENT»: solo puede decir preproduccion." >&2
+  # Anything else would leave the name of another installation: stop before any script uses it.
+  [[ $CLONE_ENVIRONMENT =~ ^(produccion|preproduccion)$ ]] || {
+    echo "ERROR: $CLONE_ENVIRONMENT_FILE dice «$CLONE_ENVIRONMENT»: solo puede decir produccion o preproduccion." >&2
     exit 1
   }
 fi
 
-# Every name of the installation comes from APP_NAME, in preproduction <app.conf's APP_NAME>-preproduccion: its
+# Every name of the installation comes from APP_NAME, with deploy/ambiente <app.conf's APP_NAME>-<what it says>: its
 # user (home /home/<name>), container, services, socket and its group, Caddy site and root's folder.
 installation_names() {
   APP_NAME=$BACKUP_APP${CLONE_ENVIRONMENT:+-$CLONE_ENVIRONMENT}
@@ -198,6 +199,7 @@ render() {
   sed -e "s#@APP@#$APP_NAME#g" -e "s#@DATA_DIR@#$APP_DATA_DIR#g" -e "s#@SOCKET_DIR@#$APP_SOCKET_DIR#g" \
     -e "s#@SOCKET@#$APP_SOCKET#g" -e "s#@IMAGE_UID@#$APP_IMAGE_UID#g" -e "s#@MEMORY@#$APP_MEMORY#g" \
     -e "s#@CPUS@#$APP_CPUS#g" -e "s#@IMAGE@#${IMAGE:-}#g" -e "s#@DOMAIN@#${DOMAIN:-}#g" \
+    -e "s#@ADDRESSES@#${ADDRESSES:-${DOMAIN:-}}#g" -e "s#@OLD_DOMAIN@#${OLD_DOMAIN:-}#g" \
     -e "s#@DEPLOY_HOME@#$DEPLOY_HOME#g" -e "s#@ENVIRONMENT@#${ENVIRONMENT:-}#g" \
     -e "s#@BACKUP_APP@#${ENVIRONMENT:+$BACKUP_APP}#g" "$DEPLOY_DIR/$1"
 }
