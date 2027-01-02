@@ -1,1 +1,0 @@
-import{Gi as e}from"./index-tQS2EbjG.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};
