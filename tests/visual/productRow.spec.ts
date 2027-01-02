@@ -1,15 +1,22 @@
 // RF-LP-23 RF-LP-24: a product's row in its supplier's sheet, and «Está mal», from its own screen, from Productos and from Vender.
-import { test, type Page } from "@playwright/test";
+import { test, type Locator, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open } from "./open";
 import { shot } from "./shot";
+
+// Opening the fold scrolls to it a moment later (Disclosure): only then is it where the picture wants it.
+const settleAt = async (at: Locator): Promise<void> => {
+  await at.waitFor();
+  await at.page().waitForTimeout(250);
+  await at.evaluate((one) => one.scrollIntoView({ block: "center" }));
+};
 
 const openRow = async (page: Page): Promise<void> => {
   await page
     .getByText(/^En la planilla de/)
     .first()
     .click();
-  await page.getByText("El precio que usamos").first().waitFor();
+  await settleAt(page.getByText("El precio que usamos").first());
 };
 
 const openFile = async (page: Page, id = "p3"): Promise<void> => {
@@ -19,7 +26,7 @@ const openFile = async (page: Page, id = "p3"): Promise<void> => {
 test("the row in the product's screen", async ({ page }) => {
   await openFile(page);
   await openRow(page);
-  await page.getByRole("button", { name: "Está mal" }).scrollIntoViewIfNeeded();
+  await settleAt(page.getByRole("button", { name: "Está mal" }));
   await shot(page, "product-row");
 });
 
@@ -28,9 +35,10 @@ test("RF-LP-24: saying that it is wrong, and the price in doubt", async ({ page 
   await openRow(page);
   await page.getByRole("button", { name: "Está mal" }).click();
   await page.getByRole("textbox", { name: /Qué está mal/ }).fill("En la factura vino a $ 8.400");
+  await settleAt(page.getByRole("textbox", { name: /Qué está mal/ }));
   await shot(page, "product-row-wrong");
   await page.getByRole("button", { name: "Avisar que está mal" }).click();
-  await page.getByRole("button", { name: "Ya se corrigió" }).scrollIntoViewIfNeeded();
+  await settleAt(page.getByRole("button", { name: "Ya se corrigió" }));
   await shot(page, "product-row-doubted");
 });
 
@@ -41,7 +49,7 @@ test("RF-PR-12: with the eye closed it is not shown", async ({ page }) => {
     .getByText(/^En la planilla de/)
     .first()
     .click();
-  await page.getByText("Tiene lo que cuesta").scrollIntoViewIfNeeded();
+  await settleAt(page.getByText("Tiene lo que cuesta"));
   await shot(page, "product-row-hidden");
 });
 
