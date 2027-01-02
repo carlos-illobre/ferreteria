@@ -30,8 +30,8 @@ el primero y deja el lugar de los otros dos, que no están construidos. Solo Chr
 4. **Aparte de la primera carga:** el botón y todo lo suyo vienen en un archivo propio cuando la pantalla ya está; su lugar en la caja está
    desde el principio. Para hacerle lugar a lo poco que entra, la ventana de «Precio a mano» pasó a un archivo propio (ADR-0006).
 5. **Permisos del sitio:** `Permissions-Policy: microphone=(self)`, solo para la propia aplicación. La CSP no cambia: el audio lo manda
-   Chrome, no la página. En un servidor con el archivo de Caddy de antes, el sitio niega el micrófono y el botón no se muestra; cómo
-   ponerlo al día: [deploy/oracle/README.md](../../deploy/oracle/README.md#poner-al-día-el-sitio-de-caddy-de-una-instalación-que-ya-existe). El celular de muestra del ingreso no tiene micrófono.
+   Chrome, no la página. La manda la aplicación (ADR-0068 §1), pero el archivo de Caddy de antes la pisa: en un servidor que lo tenga, el
+   sitio niega el micrófono y el botón no se muestra hasta volver a correr el instalador: [deploy/oracle/README.md](../../deploy/oracle/README.md#poner-al-día-el-sitio-de-caddy-de-una-instalación-que-ya-existe). El celular de muestra del ingreso no tiene micrófono.
 
 ## Lo que usarían los pasos 2 y 3
 - **Recorrer por voz:** `listen` y otro «entender», que compara lo dicho con los nombres del menú; el mismo botón prueba primero si es una

@@ -552,7 +552,7 @@
     - **Si su completa falta, está en la papelera o cambió** en un Drive (se mira después de cada copia, `checkFulls`, y antes de hacer otra): las que la necesitan dejan de contar como
       guardadas ahí, con una anomalía, y la que sigue es completa y dice por qué. Sus archivos van a la papelera de Drive ahí mismo, así no quedan para siempre con las fotos que necesitan: durante 30 días se pueden traer de vuelta junto con su completa.
     - **Retención** (`trimCopies`): una completa que sobra se queda mientras la necesite una incremental que se queda, mirando también lo que dice la lista de Drive.
-    - **Restaurar, probar, bajar y recuperar** pasan por `wholeCopy`: baja las dos, comprueba cada una (en `data/backup-whole/`, que se vacía al arrancar y antes de cada una; la terminal, en la suya) y entrega una `.db.gz` completa con su `.json`. De ahí en más nadie distingue una de
+    - **Restaurar, probar, bajar y recuperar** pasan por `wholeCopy`: baja las dos, comprueba cada una (en `data/backup-whole/`, que se vacía al arrancar y antes de cada una; la terminal, en la suya, que el arranque no toca si está trabajando) y entrega una `.db.gz` completa con su `.json`. De ahí en más nadie distingue una de
       otra, y se nombran siempre `.db.gz`. Solo se listan las que tienen su completa al lado.
     - **El cálculo:** las completas del ciclo, una más que las últimas todavía necesitan, y el resto con el promedio de las incrementales hechas; antes de la primera, 15 % de una completa, y lo dice.
     - **Lo prueba** el mismo paseo al azar de los archivos (`filesWalk`): con cualquier orden de fallas, cambios de una forma a la otra y completas borradas a mano, lo que se ofrece se arma igual.

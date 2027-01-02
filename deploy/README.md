@@ -21,7 +21,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `Dockerfile` | La imagen, construida en GitHub para ARM64 y publicada en GHCR con el commit y como `:main` (ADR-0041 §6); el commit va también en la etiqueta `org.opencontainers.image.revision`; la imagen final no trae con qué instalar programas (npm, corepack, yarn, apk) | Propio |
 | `../.dockerignore` | Lo único que entra al build (lista de permitidos); también decide qué cambios construyen imagen | Propio |
 | `env.example` | Los nombres de la configuración y los secretos, nunca sus valores; todos llegan al contenedor (el tema de ntfy no va acá) | Propio |
-| `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño por ruta y tipo (ADR-0043 §3; una prueba del backend los compara con las rutas que reciben archivos); `@DOMAIN@` y `@SOCKET@` (el socket de la aplicación, [abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)) se completan al instalar | Propio |
+| `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS y pasar el pedido. Las cabeceras de seguridad, los topes de tamaño y la compresión son de la aplicación (ADR-0068); repite las cabeceras solo donde la aplicación no mandó ninguna (`?`; una prueba del backend las compara); `@DOMAIN@` y `@SOCKET@` (el socket de la aplicación, [abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)) se completan al instalar | Propio |
 | `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email` y `--email-again`, el primer correo autorizado, dos veces) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
 | `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8); la que escribe pide `--instalacion <nombre>` (RF-CF-24) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
 | `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, `app-setup.sh`, despliegue automático, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
@@ -31,6 +31,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `google-keys.sh` | En el servidor: pide el cliente de Google del ingreso, lo prueba con Google y lo guarda en `env`, sin mostrar el secreto | Propio |
 | `uninstall.sh` | Saca una instalación de la máquina, solo lo suyo; pide `--instalacion <nombre> --borrar-datos` | Genérico |
 | `install-caddy.sh` | Lo usa el anterior: instala Caddy si no hay, suma el sitio al Caddy compartido sin reemplazar su configuración, lo recarga (o lo reinicia una sola vez, para que tome el grupo del socket) y verifica HTTPS, salud y cabeceras | Genérico |
+| `install-web.sh`, `web.socket`, `web.service` | Con `--sin-caddy`, lo de [otro servidor web](#con-otro-servidor-web): quién abre el socket, o el puerto local que systemd le pasa; verifica y dice qué falta | Genérico |
 | `app-user.sh` | Lo usan los scripts: lee `app.conf` y el archivo del ambiente del clon ([abajo](#varias-instalaciones-en-una-máquina)), dice a qué instalación hablan, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
@@ -271,7 +272,7 @@ aplicaciones hechas con esta carpeta (ADR-0043 §1 y §3). Nada de esto va en `a
 ### Por qué un socket y no un puerto
 
 - **Cerrado a los demás procesos de la máquina.** Un puerto en `127.0.0.1` lo abre cualquier programa de
-  cualquier usuario: así saltea Caddy (sus topes de tamaño y sus cabeceras) y puede mandar `X-Forwarded-For` con
+  cualquier usuario: así puede mandar `X-Forwarded-For` con
   la dirección que quiera, por ejemplo para esquivar el límite de intentos de ingreso. Un socket Unix es un
   archivo con permisos: solo lo abren el usuario de la aplicación y Caddy.
 - **Sin choques de puertos:** no hay puerto que elegir, anotar ni cuidar entre aplicaciones.
@@ -347,16 +348,17 @@ el grupo, no si el Caddy que corre lo tomó (eso lo dice `/proc/<pid>/status`).
 - Después de escuchar, poner `660` explícito: el contenedor corre con `umask 0077`, que lo dejaría `600`, y
   Caddy no entraría.
 - Confiar en `X-Forwarded-For` (la última dirección, la que escribe Caddy) **solo** en lo que llega por el
-  socket; por TCP, usar la dirección de la conexión, nunca ese encabezado.
-- En Ferrebress: `src/backend/app/startServer.ts` y `src/backend/login/clientIp.ts`, con sus pruebas.
+  socket o de un proxy declarado (`TRUSTED_PROXIES`); de cualquier otro por TCP, usar la dirección de la conexión.
+- Poner ella sus cabeceras de seguridad, sus topes y su compresión, y con `SITE_HOSTS` abrir solo con esas direcciones (ADR-0068).
+- En Ferrebress: `src/backend/app/startServer.ts` y `src/backend/app/clientIp.ts`, con sus pruebas.
 
 ### Límites
 
-- **Solo en la misma máquina:** Caddy y la aplicación comparten el sistema de archivos. Una aplicación en otra
+- **Solo en la misma máquina:** el servidor web y la aplicación comparten el sistema de archivos. Una aplicación en otra
   máquina necesita otra estrategia.
 - **Una plataforma que no puede escuchar en un socket Unix** queda fuera de esta plantilla: necesitaría un
-  `PublishPort=127.0.0.1:<puerto>:<puerto>` hecho a mano y entonces no puede confiar en `X-Forwarded-For` sin
-  otra defensa (por ejemplo, un encabezado secreto que ponga Caddy). La mayoría de los servidores web (Node,
+  `PublishPort=127.0.0.1:<puerto>:<puerto>` hecho a mano, y creerle `X-Forwarded-For` solo a quien diga `TRUSTED_PROXIES`
+  (ADR-0068 §4). La mayoría de los servidores web (Node,
   Python, Go, Ruby, PHP-FPM) pueden.
 - **La salida a internet** (APIs, ntfy) sigue por la red sin root de Podman (`slirp4netns` o `pasta`).
 
@@ -367,6 +369,78 @@ que copia cada pedido entre la máquina y el contenedor): Caddy escribe directo 
 menos de memoria (`rootlessport` deja de contar en `host.engineOverhead`) y algo menos de latencia por pedido; la
 salida a internet no cambia. La medición, antes y después, está en el pedido al agente de
 [oracle/README.md](oracle/README.md#si-la-instalación-la-hace-un-agente).
+
+## Con otro servidor web
+
+ADR-0068. Caddy es lo que pone el instalador si no se le dice otra cosa. Donde la máquina usa otro servidor web (nginx, Traefik, el
+proxy de un panel), `--sin-caddy` lo deja afuera: no lo instala ni lo toca, y HTTPS queda a cargo del que haya. Todo lo demás es igual:
+la aplicación sigue escuchando solo en su socket, y `switch.sh`, volver atrás, la salud y `uninstall.sh` no cambian.
+
+| Opción | Cómo llega el servidor web | Cuándo |
+| --- | --- | --- |
+| `--sin-caddy <usuario>` | Por el socket, `/run/<app>-web/http.sock`. El usuario con que corre (en Ubuntu, nginx es `www-data`) entra al grupo `<app>-web`; nadie más lo abre | La mejor: usarla siempre que se pueda |
+| `--sin-caddy <puerto>` | Por `127.0.0.1:<puerto>`, que systemd pasa al socket (`<app>-web.socket`). Nunca escucha hacia afuera | El servidor web no sabe usar un socket. **Cualquier programa de la máquina puede abrirlo** y decir que viene de otra dirección, para esquivar el límite de intentos |
+| `--sin-caddy no` | Vuelve a Caddy | |
+
+El instalador recuerda la elección (`/usr/local/lib/<app>-deploy/web-server`): las veces siguientes no hace falta repetirla. Dos
+instalaciones no pueden tener el mismo puerto ni la misma dirección, y si Caddy la servía, le saca su sitio. Un proxy que corre en un contenedor no
+llega al `127.0.0.1` de la máquina: tiene que usar la red de la máquina, o montar la carpeta del socket.
+
+**Qué tiene que hacer cualquier servidor web:**
+
+1. Dar HTTPS con un certificado que se renueve, y mandar de HTTP a HTTPS.
+2. Pasar **todo** a la aplicación, conservando el `Host` que pidió el navegador. Con otro, ella contesta 421.
+3. Poner en `X-Forwarded-For` la dirección de quien pide, **en lugar de** la que mande el cliente o después de ella. Si no la pone, todos cuentan
+   como uno solo para el límite de intentos; si pasa la del cliente tal cual, cualquiera lo esquiva.
+4. Dejar pasar cuerpos de hasta 20 MB (un poco más de margen: el que corta es la aplicación) y esperar 100 segundos una respuesta: leer una
+   foto con IA puede tardar 90.
+5. No comprimir, no guardar en caché ni agregar cabeceras de seguridad: las pone la aplicación, y repetidas pueden anularse entre sí.
+
+**Con un balanceador adelante de ese servidor web**, su dirección o su red va en `TRUSTED_PROXIES`, en `env` (`10.0.0.2, 172.17.0.0/16`), y después
+`systemctl --user restart` del servicio. Si no, todos cuentan como el balanceador.
+
+**Ejemplo con nginx** (`/etc/nginx/sites-available/<app>`), instalado con `--sin-caddy www-data`:
+
+```nginx
+server {
+  listen 80;
+  server_name <subdominio>;
+  return 301 https://$host$request_uri;
+}
+server {
+  listen 443 ssl http2;
+  server_name <subdominio>;
+  ssl_certificate /etc/letsencrypt/live/<subdominio>/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/<subdominio>/privkey.pem;
+  server_tokens off;
+  access_log off;
+  client_max_body_size 21m;
+  location / {
+    proxy_pass http://unix:/run/<app>-web/http.sock:;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_read_timeout 120s;
+    gzip off;
+  }
+}
+```
+
+Con `--sin-caddy <puerto>` cambia solo `proxy_pass http://127.0.0.1:<puerto>;`. Después, `sudo nginx -t && sudo systemctl reload nginx`. Una
+dirección que nginx no conoce la contesta con su primer sitio: no importa, la aplicación la rechaza.
+
+**Qué se probó de verdad** (enero de 2027, nginx 1.24 de Ubuntu, con la aplicación compilada y datos inventados, no en un servidor): ese archivo con un
+certificado propio, por el socket y por el puerto: una sola vez cada cabecera, los eventos al momento y sin comprimir, una planilla de 20 MB entera y una de un byte
+más rechazada por la aplicación, y el límite de intentos sin dejarse engañar por un `X-Forwarded-For` inventado. **Sin probar:** el
+instalador entero con `--sin-caddy` en una máquina con systemd (sus pruebas usan programas falsos), Let's Encrypt, Traefik, paneles y balanceadores.
+
+**Comprobarlo:**
+
+```sh
+curl -sI https://<subdominio>/ | grep -iE 'strict|content-sec|x-content|referrer|permissions'   # cada una, una sola vez
+curl -sI http://<subdominio>/ | grep -i location                                                # a https
+```
 
 ## Copias de seguridad en Google Drive
 
@@ -457,8 +531,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 2. Editar `deploy/app.conf` (cada valor tiene su comentario). `APP_NAME` no puede ser el de otra aplicación de
    la máquina.
 3. Escribir `deploy/Dockerfile`, `.dockerignore` (lista de permitidos), `deploy/env.example` y
-   `deploy/site.caddy` (cabeceras y CSP de esa aplicación; que coincidan con `APP_SECURITY_HEADERS`; los topes
-   de tamaño, solo en las rutas que reciben archivos, con una prueba que los compare con ellas).
+   `deploy/site.caddy` (HTTPS y el socket). Las cabeceras de `APP_SECURITY_HEADERS`, los topes de tamaño y la compresión los da la
+   aplicación (ADR-0068).
 4. Sin copias en Google Drive: `APP_RESTORE_COMMAND=` vacío en `app.conf`. El ambiente se dice igual: solo
    `--ambiente pruebas` sigue `main` sola ([arriba](#varias-instalaciones-en-una-máquina)). `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus tres órdenes
    (`check`, antes de cambiar nada; `start`, cuando el contenedor responde y antes del despliegue automático;
@@ -516,6 +590,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 Cada punto se pregunta al responsable o se lee en la máquina con comandos de solo lectura; **nunca se supone**.
 Si uno no lo cubre el instalador, se frena y se resuelve antes de correrlo.
 
+- [ ] **El servidor web:** ¿es Caddy? Si es otro, o la máquina recomienda otro, va `--sin-caddy`
+      ([arriba](#con-otro-servidor-web)) y los dos puntos que siguen no cuentan.
 - [ ] **Caddy:** ¿se puede tocar el Caddyfile principal, o hay una carpeta de sitios que él importa (por ejemplo
       `import <carpeta de sitios>/*.caddy`)? En ese caso va `--caddy-sites-dir <carpeta de sitios>`.
 - [ ] **`default_bind` de Caddy:** en qué dirección escucha (`caddy adapt --config <Caddyfile> | grep listen`).

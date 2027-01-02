@@ -15,7 +15,8 @@ import { manifestNameOf } from "./copyNames";
 import { failureText } from "./restoreProblem";
 import type { RestoreSource } from "./restoreOrder";
 import { driveCopiesOf, type RestoreRun } from "./restoreRun";
-import { emptyWholeDir, wholeCopy } from "./wholeCopy";
+import { wholeCopy } from "./wholeCopy";
+import { emptyWholeDir, takeWholeDir } from "./wholeDir";
 
 export interface FetchedCopy {
   name: string;
@@ -57,7 +58,6 @@ const fromDrive = async (run: RestoreRun, name: string): Promise<FetchedCopy | s
     const { copy, manifest } = place;
     const taking = { drive, files, copy, manifest, sha256: await recordedIn(run, copy.name, copy.id) };
     const workDir = run.wholeDir;
-    await emptyWholeDir(workDir);
     const whole = await wholeCopy({ ...taking, workDir, maxBytes: run.restoreBytes });
     if (typeof whole === "string") {
       broken ??= whole;
@@ -69,7 +69,9 @@ const fromDrive = async (run: RestoreRun, name: string): Promise<FetchedCopy | s
     // Another Drive may have it well.
     throw new DriveError("uploadChanged");
   };
-  return folders.fromAny(found.places, take).catch((error: unknown) => {
+  await takeWholeDir(run.wholeDir);
+  const taken = folders.fromAny(found.places, take).finally(() => emptyWholeDir(run.wholeDir));
+  return taken.catch((error: unknown) => {
     const [first] = spoilt;
     if (first) return first;
     if (broken) return failureText(name, broken, run.target);

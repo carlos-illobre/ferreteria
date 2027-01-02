@@ -81,7 +81,8 @@ depende de él.
   instaló (Constitución 8.1). `[SI]` Cuando haya producción, en su máquina va también **preproducción**, una instalación
   aparte con las copias de producción y sin copias propias (RF-CF-21 a RF-CF-26, RNF-32, ADR-0057). `[SI]` **Por ahora
   producción va en el servidor de pruebas, como instalaciones del todo independientes** (RNF-34), con su propia dirección de
-  DuckDNS; cuando haya un servidor pago, pasa ahí y se compra el dominio. `[SI]` **Producción empieza vacía,** sin ningún dato de
+  DuckDNS; cuando haya un servidor pago, pasa ahí y se compra el dominio. `[SI]` **La aplicación no depende de Caddy,** que existe solo en el servidor de hoy: en otro se usa
+  el servidor web que esa máquina recomiende, que da HTTPS; las cabeceras, los topes y la compresión son de la aplicación (ADR-0068). `[SI]` **Producción empieza vacía,** sin ningún dato de
   pruebas. `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
   empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos. `[SI]` **Una versión pasa a producción solo
   cuando el responsable la aprueba:** es la que ya corre en pruebas, la misma imagen, y antes de aprobarla ve en palabras qué trae y si
@@ -190,7 +191,7 @@ depende de él.
     día sin otro (`app/isClockTrusted.ts`). Una base nueva o restaurada no espera.
   - **No frena ni repite las copias** (ADR-0048 §6), y nunca saca la más reciente.
 - **RNF-34** `[SI]` **Varias instalaciones en un servidor no se tocan** (ADR-0032 §12): cada una con su nombre, su usuario, su carpeta,
-  su base, sus claves, su contenedor, sus copias y su dirección; comparten la máquina y Caddy. Instalar, actualizar, reiniciar,
+  su base, sus claves, su contenedor, sus copias y su dirección; comparten la máquina y su servidor web (hoy, Caddy). Instalar, actualizar, reiniciar,
   volver atrás o sacar una no cambia nada de otra. `[OK]` Producción tiene prioridad: pesa más en el procesador, es la última que se
   corta si falta memoria y su disco está reservado. Antes de instalar se comprueba que haya lugar para todas.
 - **RNF-35** `[OK]` **La dirección se puede cambiar** (ADR-0032 §13) sin perder nada sin mandar: un tiempo andan las dos y después la

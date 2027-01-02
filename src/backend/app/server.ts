@@ -1,4 +1,5 @@
-// The HTTP server (ADR-0028), in order: health, the built frontend, body size (100 KB, but files with session),
+// The HTTP server (ADR-0028), in order: what every answer carries (siteAnswer) and the addresses it opens with (knownHost), health,
+// the built frontend, compression, body size (100 KB, but files with session),
 // API version, Origin (all measured, ADR-0024), the common services (events, files), no-store, public routes,
 // session, idempotency, the feature routes; the common checks are the request-guard module's (ADR-0054 §1). The
 // daily tasks run after the first signed-in request of the day (ADR-0037). Each feature's routes mount at
@@ -16,13 +17,16 @@ import { originCheck } from "@modules/request-guard/server/originCheck";
 import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
 import { commonRoutes } from "./commonRoutes";
+import { compressJson } from "./compressJson";
 import type { FeatureModules } from "./featureModules";
+import { knownHost } from "./knownHost";
 import { maintenance } from "./maintenance";
 import type { ServerMetrics } from "./metrics";
 import { onceDatabaseIsBack } from "./onceDatabaseIsBack";
 import { sameAccount } from "./sameAccount";
 import { answerError, apiVersionCheck, bodyLimit, idempotency } from "./requestGuard";
 import { signin } from "./signin";
+import { siteAnswer } from "./siteAnswer";
 import { staticFrontend } from "./staticFrontend";
 
 export interface ServerDeps {
@@ -30,6 +34,8 @@ export interface ServerDeps {
   clock: Clock;
   version: string;
   staticDir: string;
+  // The addresses that open it (knownHost); none: any.
+  hosts: readonly string[];
   filesDir: string;
   modules: FeatureModules;
   metrics: ServerMetrics;
@@ -48,6 +54,7 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   const app = new Hono<AppEnv>();
   app.onError(answerError);
   app.notFound(answerNotFound);
+  app.use(siteAnswer, knownHost(deps.hosts));
   app.use(async (c, next) => {
     c.set("db", deps.db);
     c.set("clock", deps.clock);
@@ -59,6 +66,7 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
     c.json({ version: deps.version, ...(maintenance.isOn() && { isRecovering: true }) }),
   );
   app.get("*", staticFrontend(deps.staticDir));
+  app.use("/api/*", compressJson);
   // Around everything else: whoever sees an action being done goes through every check, and its answer is the same.
   app.use("/api/*", liveAnswer(app));
   app.use(

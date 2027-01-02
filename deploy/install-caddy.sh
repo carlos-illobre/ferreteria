@@ -12,7 +12,7 @@
 # shellcheck shell=bash source-path=SCRIPTDIR
 source "$(dirname "${BASH_SOURCE[0]}")/install-address.sh"
 
-# Caddy's own package repository (caddyserver.com/docs/install): Ubuntu's is older than what site.caddy asks for. Its key
+# Caddy's own package repository (caddyserver.com/docs/install): Ubuntu's gets its fixes late. Its key
 # counts only with this fingerprint.
 CADDY_REPOSITORY=https://dl.cloudsmith.io/public/caddy/stable
 CADDY_KEY=65760C51EDEA2017CEA2CA15155B6D79CA56EA34
@@ -105,6 +105,31 @@ place_site() {
     rm -f "$default_site"
   fi
   rm -f "$rendered"
+}
+
+# For uninstall.sh and for a change of web server (install-web.sh): the site goes only if what is left is valid; otherwise everything goes back and nothing else is removed.
+remove_caddy_site() {
+  local site line kept
+  [[ -f $DEPLOY_HOME/caddy-site ]] || return 0
+  site=$(<"$DEPLOY_HOME/caddy-site")
+  [[ $(basename "$site") == "$APP_NAME.caddy" ]] || fail "$DEPLOY_HOME/caddy-site nombra $site, que no es de $APP_NAME. No cambió nada."
+  [[ -f $CADDYFILE ]] || fail "No existe $CADDYFILE. No cambió nada."
+  line="import $site"
+  save_files "$CADDYFILE" "$site"
+  rm -f -- "${site:?}"
+  # Next to the main Caddyfile (place_site), its import line too.
+  if grep -qxF "$line" "$CADDYFILE"; then
+    kept=$(mktemp)
+    grep -vxF -e "$line" -e "# $APP_NAME (deploy/site.caddy)" "$CADDYFILE" >"$kept" || true
+    cat "$kept" >"$CADDYFILE"
+    rm -f -- "${kept:?}"
+  fi
+  if ! caddy validate --config "$CADDYFILE" --adapter caddyfile >/dev/null 2>&1 || ! systemctl reload caddy; then
+    restore_files
+    fail "Caddy no aceptó la configuración sin $site: la dejé como estaba. No cambió nada más."
+  fi
+  rm -rf -- "${SAVED:?}"
+  rm -f -- "${DEPLOY_HOME:?}/caddy-site"
 }
 
 # Whether the running Caddy can open the app's socket: as root, or with the group among its own.

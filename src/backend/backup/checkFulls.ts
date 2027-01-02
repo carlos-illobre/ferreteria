@@ -1,7 +1,7 @@
 // RF-CF-34, RF-CF-13, ADR-0048 §18: after each good copy, in each Google Drive: every incremental one kept there has its full one beside it, as it
 // was sent; if not, they do not count any more (loseIncrementals) and go to Drive's trash, where the full one may be too: brought back
 // together, for 30 days, they serve; left there, they would stay for ever, with the files they need. One a list does not show yet is asked
-// for by its id.
+// for by its id or, when this server does not know it (after a restore), by its name.
 import { groupBy } from "@shared/arrays/groupBy";
 import { copyNameOf, isIncremental, manifestNameOf } from "./copyNames";
 import type { CopyRun } from "./copyRun";
@@ -15,15 +15,25 @@ interface Needed {
   sha256: string | undefined;
 }
 
-const isSound = async (
+const isAsSent = (file: DriveFile, { sha256 }: Needed): boolean => (file.sha256Checksum ?? sha256) === sha256;
+
+// Not in the list: by its id, if this server knows it, or by its name.
+const isHidden = async (
   run: CopyRun,
-  { slot, listed, drive, folderId }: ListedCopies,
-  { name, sha256 }: Needed,
+  { slot, drive, folderId }: ListedCopies,
+  needed: Needed,
 ): Promise<boolean> => {
-  const file = listed.find((one) => one.name === name);
-  if (file) return (file.sha256Checksum ?? sha256) === sha256;
+  const { name } = needed;
   const full = (await keptCopies(run.db)).find((copy) => copy.slot === slot && copy.fileName === name);
-  return full !== undefined && (await drive.isThere(full.driveFileId, folderId));
+  if (full && (await drive.isThere(full.driveFileId, folderId))) return true;
+  for (const id of await drive.filesNamed(name, folderId))
+    if (isAsSent(await drive.file(id), needed)) return true;
+  return false;
+};
+
+const isSound = async (run: CopyRun, folder: ListedCopies, needed: Needed): Promise<boolean> => {
+  const file = folder.listed.find(({ name }) => name === needed.name);
+  return file ? isAsSent(file, needed) : isHidden(run, folder, needed);
 };
 
 // The ones that need the same full one.

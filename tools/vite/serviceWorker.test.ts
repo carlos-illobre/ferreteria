@@ -3,8 +3,8 @@
 // node --test tools/vite/serviceWorker.test.ts (pnpm checks).
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { siteHeaders } from "../../src/shared/security/siteHeaders.ts";
 import { buildList } from "./serviceWorker.ts";
 
 const page = { name: "index.html", content: "<!doctype html>" };
@@ -41,11 +41,5 @@ test("ADR-0063: nothing of the page an employee opens their receipt with is kept
 });
 
 test("ADR-0036 §6: a page from the cache has the site's own headers", () => {
-  const site = readFileSync(new URL("../../deploy/site.caddy", import.meta.url), "utf8");
-  for (const [name, value] of Object.entries(buildList([page]).pageHeaders))
-    // «?»: the ones a page may bring stricter (ADR-0063 §5).
-    assert.ok(
-      [`\t\t${name}`, `\t\t?${name}`].some((said) => site.includes(`${said} "${value}"\n`)),
-      name,
-    );
+  assert.deepEqual(buildList([page]).pageHeaders, siteHeaders);
 });

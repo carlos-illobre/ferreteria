@@ -14,12 +14,12 @@ import { freeSpacePercent } from "./freeSpace";
 import { missingFiles } from "./missingFiles";
 import { recoverTold } from "./recoverTold";
 import { restoreNotices } from "./restoreNotices";
-import { emptyWholeDir, wholeDirOf } from "./wholeCopy";
+import { emptyWholeDirsLeft } from "./wholeDir";
 
 export const onStart = async (start: StartContext): Promise<AfterListen> => {
   await missingFiles(start);
   await freeInterrupted(start);
-  await emptyWholeDir(wholeDirOf(start.filesDir, "server"));
+  await emptyWholeDirsLeft(start.filesDir);
   await recoverTold(start);
   await restoreNotices(start);
   await forgetStrayDrive(start.filesDir, process.env);

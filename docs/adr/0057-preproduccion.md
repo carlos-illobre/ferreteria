@@ -13,7 +13,7 @@
   en producción. **No hace copias propias** en Drive: sus datos se descartan. Las copias de producción se restauran
   ahí, y solo ahí; en el servidor de pruebas una copia de producción se sigue rechazando siempre.
 - **La máquina es compartida** (ADR-0032): cada aplicación con su usuario, su Podman sin root (ADR-0045), su socket y su
-  sitio en el Caddy compartido (ADR-0043 §3). Sin swap: los topes de memoria de cada contenedor son los que la cuidan.
+  sitio en el Caddy compartido (ADR-0043 §3; con otro servidor web, ADR-0068 §7). Sin swap: los topes de memoria de cada contenedor son los que la cuidan.
   `APP_MEMORY` es 768 MB y `APP_CPUS` 1 por contenedor; la meta de RNF-27 es ≤ 120 MB con carga normal.
 - **Cómo llega una versión hoy** (ADR-0032 §4–5, ADR-0041 §6): cada merge a `main` que cambia la imagen la publica
   firmada por `deploy.yml` en `main`, y el servidor de pruebas la toma sola por el aviso de ntfy. `switch.sh <commit>`

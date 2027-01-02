@@ -4,7 +4,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rm } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 import * as v from "valibot";
@@ -114,10 +114,3 @@ export const wholeCopy = async (taking: Taking): Promise<GivenCopy | CopyCheckFa
   const copy = await given(taking);
   return isIncremental(taking.copy.name) ? incremental(taking, copy) : copy;
 };
-
-// The server and the terminal, each its own: one may be restoring while the other is.
-export const wholeDirOf = (filesDir: string, by: "server" | "terminal"): string =>
-  join(dirname(filesDir), by === "server" ? "backup-whole" : "backup-whole-terminal");
-
-// What a cut left there: as big as the database. One at a time works in each.
-export const emptyWholeDir = (folder: string): Promise<void> => rm(folder, { recursive: true, force: true });

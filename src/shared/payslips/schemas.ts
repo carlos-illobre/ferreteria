@@ -28,7 +28,7 @@ const saving = <T extends v.GenericSchema>(data: T) =>
 export const saveBusinessSchema = saving(businessSchema);
 export const saveEmployeeSchema = saving(employeeSchema);
 export const changeEmailSchema = v.object({ ...ref, email: emailSchema });
-// RF-RS-07: a PNG in base64, drawn again by the device; null takes it away. It fits in a common body, so nothing changes in Caddy:
+// RF-RS-07: a PNG in base64, drawn again by the device; null takes it away. It fits in a common body (requestBytes):
 // up to 70 KB, plenty for the 42 points it has on the sheet.
 const logoText = v.pipe(v.string(), v.nonEmpty(), v.maxLength(95_000), v.regex(/^[A-Za-z0-9+/]+={0,2}$/));
 export const saveLogoSchema = v.object({ ...ref, logo: v.nullable(logoText) });

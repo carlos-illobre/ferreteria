@@ -11,8 +11,8 @@ export interface VoiceFieldProps extends SearchFieldProps, Pick<VoiceSearchOf, "
 
 // TypeScript does not bring it: Chrome's, for what its page may use.
 const policy = (document as { featurePolicy?: { allowsFeature: (name: string) => boolean } }).featurePolicy;
-// Not in the sample phone of the computer's Ingreso, which is a frame; nor where the site's own headers forbid it (a server whose Caddy file
-// is from before, ADR-0066 §5): Chrome would say it is blocked, and nothing the person does there would help.
+// Not in the sample phone of the computer's Ingreso, which is a frame; nor where the site's own headers forbid it (a server whose web server
+// forces its own, ADR-0066 §5): Chrome would say it is blocked, and nothing the person does there would help.
 const canListen =
   "webkitSpeechRecognition" in self && self === top && policy?.allowsFeature("microphone") !== false;
 

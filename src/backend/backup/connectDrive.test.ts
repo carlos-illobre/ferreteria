@@ -33,7 +33,7 @@ describe("connecting Google Drive", () => {
     });
   });
 
-  it("ADR-0031 §1: behind Caddy, Google sends the browser back over HTTPS to the site's own host", async () => {
+  it("ADR-0031 §1: behind the web server, Google sends the browser back over HTTPS to the site's own host", async () => {
     const { test } = await connectTestApp();
     const start = await test.request("https://tienda.example/api/backup/drive/connect", {
       method: "POST",

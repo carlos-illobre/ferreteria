@@ -1,5 +1,5 @@
 // Starting an instance (ADR-0041 §2): migrate, run the features' start tasks, then serve over HTTP, on TCP or on
-// the Unix socket only the shared Caddy can open (ADR-0043 §3).
+// the Unix socket only the machine's web server can open (ADR-0043 §3).
 import { request } from "node:http";
 import { statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
