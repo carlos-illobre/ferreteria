@@ -43,7 +43,7 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
 
    | Control | Qué atrapa | Qué no |
    |---|---|---|
-   | **1. Dos programas abren el archivo.** Otro, sin nada en común con SheetJS, dice qué hay en cada celda y se comparan | Un error de la librería que abre la planilla | Un archivo que los dos entiendan mal del mismo modo |
+   | **1. Dos programas abren el archivo** (falta construirlo: hasta entonces la cubre un solo programa). Otro, en Python, sin nada en común con SheetJS, dice qué hay en cada celda y se comparan | Un error de la librería que abre la planilla | Un archivo que los dos entiendan mal del mismo modo |
    | **2. Dos recetas escritas por separado**, comparadas producto por producto: código, precio, IVA, bulto, unidad, oferta y descuento. ERPA, IXNOVA y 3GE usan su lector de antes como segunda lectura | Una columna equivocada, un bulto tomado por unidad, un producto que una no vio | Que las dos se equivoquen igual: por eso preguntamos (6) |
    | **3. Se rehace la planilla con lo que quedó guardado** (`seen/rebuild.ts`) y se compara, celda por celda, con la original como la ve una persona. Lo que no se rehace tiene que ser título, grupo, nota o algo que una persona dijo que no usamos | Lo que se leyó, calculó o guardó mal; una fila, columna u hoja sin leer; lo que el proveedor escondió | El significado: el precio sugerido tomado por costo se rehace perfecto |
    | **4. Moneda, IVA y códigos repetidos, en cada fila** | «U$S» aunque esté solo en el formato de la celda; un IVA que no es 0, 10,5, 21 ni 27; dos precios para un código; «1.234» sin otra celda que pruebe cómo escribe los decimales; un bulto que no se entiende; una fila con las celdas corridas | — |
@@ -57,7 +57,7 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
    - Con más de 10 causas no se hace un cuestionario: se dice que no entendemos el formato. No hay otra confirmación al final, y alcanza con una persona.
    - Los números están en `importRules.ts`. La planilla que **ya está vigente** no se vuelve a importar.
    - **La prueba** (`settle/mutations.test.ts`) rompe las muestras inventadas de más de 500 maneras, siempre las mismas: con una lista anterior, ninguna entra con un
-     precio equivocado.
+     precio equivocado. El control 3, solo, ve 119 de las 552: lo escondido, el formato que muestra otro número y los decimales dudosos.
    - **Lo que no se distingue de un cambio verdadero:** un precio suelto cambiado menos de un 50 %, un nombre mal escrito, menos de tres precios corridos
      que se parecen, un aumento de una marca entera. Y en la **primera lista** de un proveedor: precios ya corridos o multiplicados en el archivo, y filas que
      faltan: la planilla dice eso, y es lo que se lee.

@@ -94,7 +94,7 @@ for (const [state, name] of [
 
 test("choose the AI model", async ({ page }) => {
   await openSecrets(page);
-  await page.getByRole("button", { name: "Elegir el modelo" }).click();
+  await page.getByRole("button", { name: "Elegir el modelo" }).first().click();
   await page.getByRole("dialog").waitFor();
   await shot(page, "secrets-ai-model");
 });
