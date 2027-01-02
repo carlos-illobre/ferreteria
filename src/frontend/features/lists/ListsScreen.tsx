@@ -1,9 +1,10 @@
 // CU-04 CU-05 RF-LP-01 RF-LP-02 RF-LP-03 RF-LP-04 RF-LP-05 RF-LP-06 RF-LP-07 RF-LP-08 RF-LP-10 RF-LP-16
 import type { JSX } from "preact";
+import { useEffect } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
-import { getListsData } from "./api";
+import { getListsData, listenListsChanged } from "./api";
 import { createLists } from "./createLists";
 import { ListsContext, type ListsStore } from "./ListsContext";
 import { listsActions } from "./listsActions";
@@ -20,6 +21,7 @@ const loadLists = async (openAnomalies: () => void): Promise<ListsStore> => {
 export const ListsScreen = (): JSX.Element | null => {
   const navigate = useNavigate();
   const lists = useLoaded(() => loadLists(() => navigate("/anomalies")));
+  useEffect(() => lists && listenListsChanged(lists.refresh), [lists]);
   const isPhone = useViewport().isPhone.value;
   if (!lists) return null;
   return (

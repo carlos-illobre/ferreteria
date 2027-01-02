@@ -1,5 +1,6 @@
 // CU-04 RF-LP-01 RF-LP-06 RF-LP-10 RF-LP-18: Planillas against the backend (ADR-0028); mocks/api.ts has the same
 // exports.
+import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import type {
   AnswerSheet,
@@ -26,6 +27,13 @@ export const importSheet = async (file: File, key: string): Promise<ImportAnswer
   const sent = new Blob([file], { type: types[extension] ?? "text/csv" });
   const { file: stored } = await http.upload<{ file: string }>("/api/lists/sheet", sent, `${key}-file`);
   return http.post("/api/lists/import", { file: stored, fileName: file.name }, key);
+};
+
+// RF-LP-21: a sheet on its way is in another step: the lists as they are now; only while the screen is visible (RNF-14).
+export const listenListsChanged = (listener: (data: ListsData) => void): (() => void) => {
+  // Without an answer the screen keeps what it had.
+  const ask = (): void => void getListsData().then(listener, () => undefined);
+  return listenServerEvent("listSheetChanged", ask, { onMissed: ask });
 };
 
 // RF-LP-21: a sheet that is not imported yet leaves Planillas.

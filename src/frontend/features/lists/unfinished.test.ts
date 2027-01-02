@@ -67,9 +67,21 @@ describe("a sheet that is not imported yet (RF-LP-21)", () => {
     expect(openAnomalies).not.toHaveBeenCalled();
   });
 
+  it("RF-LP-21: told that it moved on, the lists change; not while an import is being shown", async () => {
+    const store = await loaded();
+    const moved = { ...(await data()), unfinished: [waiting] };
+    store.refresh(moved);
+    expect(store.unfinished.value).toEqual([waiting]);
+    store.importStep.value = 1;
+    store.refresh({ ...moved, unfinished: [] });
+    expect(store.unfinished.value).toEqual([waiting]);
+  });
+
   it("RF-LP-21: its state in the list is where it is, and its row says so", async () => {
     const store = await loaded();
     expect(listStageOf(pending({ step: "failed" }))).toBe("unasked");
+    store.tellState(pending({ step: "failed" }));
+    expect(lastToast()?.text).toContain("Avisado en Anomalías");
     for (const [step, stage, said] of [
       ["question", "asking", "Tiene una pregunta para contestar"],
       ["processing", "processing", "La estamos procesando"],

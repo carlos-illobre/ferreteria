@@ -1,6 +1,7 @@
 // CU-27 RF-VP-01 RF-VP-04 RF-VP-07 RF-VP-09 RF-VP-26 RF-VP-31: a supplier's sheet opened from Planillas, against the real
 // server: one imported, one nobody can read yet, and what somebody who only sees them finds.
 import { expect, test, type Page } from "@playwright/test";
+import { importErpa } from "./listSheets";
 import { signedIn } from "./signedIn";
 
 interface Upload {
@@ -18,11 +19,9 @@ const upload = async (page: Page, file: string | Upload): Promise<void> => {
 // The one list these tests import: the server is the same for every spec, and another one would fill their catalogue.
 const openErpa = async (page: Page): Promise<void> => {
   await signedIn(page, "/lists");
-  const imported = page.waitForResponse((response) => response.url().endsWith("/api/lists/import"));
-  await upload(page, "docs/analisis/muestras/Lista ERPA.xlsx");
+  await page.getByText("Importaciones anteriores").waitFor();
   // Already in force by another test, it is not imported again (RF-LP-20).
-  const { kind } = (await (await imported).json()) as { kind: string };
-  if (kind === "vat") await page.getByRole("button", { name: "Confirmar e importar" }).click();
+  await importErpa(page, "docs/analisis/muestras/Lista ERPA.xlsx");
   await page.getByRole("button", { name: "ERPA Lista ERPA.xlsx", exact: true }).click();
 };
 

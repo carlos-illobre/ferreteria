@@ -38,6 +38,9 @@ export const importSheet: (file: File, key: string) => Promise<ImportAnswer> = a
   changedCount: 1204,
 });
 
+// RF-LP-21: the server's event: nothing moves by itself here.
+export const listenListsChanged: (listener: (data: ListsData) => void) => () => void = () => () => undefined;
+
 export const discardSheet: (sheetId: string, key: string) => Promise<ListsData> = async () => data();
 
 export const changeListVat: (change: ChangeListVat, key: string) => Promise<ListsData> = async ({

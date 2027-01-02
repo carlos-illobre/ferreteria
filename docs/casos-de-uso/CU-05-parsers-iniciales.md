@@ -2,7 +2,7 @@
 
 **Objetivo:** leer los tres formatos conocidos, y comprobar que las recetas leen lo mismo que los lectores de antes.
 **Actores:** — (datos y código).
-**Requisitos:** RF-LP-11, RF-LP-13, RF-LP-20.
+**Requisitos:** RF-LP-11, RF-LP-13, RF-LP-20, RF-LP-21.
 **Dependencias:** CU-04 (dura: el **motor de recetas**).
 
 ## Alcance
@@ -19,5 +19,5 @@ Cada receta:
 3. deja tal cual los descuentos por cantidad escritos en la descripción;
 4. tiene un test que lee su muestra y da lo mismo que su lector de antes, producto por producto.
 
-Los tres lectores de antes siguen como **control** y ya no importan (ADR-0067 §6). Cada uno tiene el test que verifica la tabla de
-control. El responsable dice cuándo borrarlos.
+Los tres lectores de antes son la **segunda lectura** de sus listas (ADR-0067 §6): si no dicen lo mismo que la receta, se pregunta. Sin la clave de la
+IA, una persona puede elegir «Importar con el lector de antes», que es como se lee hoy una de 3GE. El responsable dice cuándo borrarlos.

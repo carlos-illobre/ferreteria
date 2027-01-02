@@ -88,5 +88,7 @@ describe("a supplier's first list (RF-LP-02, RF-LP-21)", () => {
     expect(talk(none, { isNew: true }, ["sin IVA"]).asks).toEqual([
       "¿Los precios de esta lista incluyen IVA?",
     ]);
+    const packs = none.map((row, at) => [...row, at ? 12 : "Bulto"]) as Cells;
+    expect(talk(packs, { fields, isNew: true }, ["De cada unidad"]).sheet.state).toBe("asks");
   });
 });

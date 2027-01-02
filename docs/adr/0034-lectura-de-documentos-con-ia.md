@@ -168,6 +168,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      que llena un formulario es `formReading` (`domain/LiveReading`).
    - El avance de la subida es real (bytes que salieron); de la lectura no se inventa ningún porcentaje: se dice cuántos van.
 
+- **La IA de las listas de proveedores** usa estos mismos adaptadores y el mismo tope, con su propio modelo y su propia clave (ADR-0067 §8).
+
 ## Justificación
 - **Seguridad:** la clave nunca sale del servidor; un papel no puede dar órdenes; nada entra al stock sin confirmar.
 - **Batería y datos:** la foto ya viaja achicada; una sola subida por lectura.

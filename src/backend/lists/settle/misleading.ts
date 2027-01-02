@@ -11,8 +11,10 @@ const countBy = <Key>(products: Product[], keyOf: (product: Product) => Key): Ma
 };
 
 // How many times the price read is the largest of the other amounts of its row.
+// Nothing to compare with in a row that is hidden, or that nobody knows.
 const gapOf = ({ seen }: Settling, { sheet: tab, place, listPriceE4 }: Product): number => {
-  const cells = (place && seen.rowAt(tab, place.row)) ?? [];
+  if (!place) return 0;
+  const cells = seen.rowAt(tab, place.row) ?? [];
   const amounts = cells
     .filter(({ isNumber }) => isNumber)
     .flatMap(({ text, column }) => shownNumbers(text, seen.marksOf({ tab, row: 0, column })))

@@ -81,6 +81,8 @@ test("RNF-31 RF-LP-02: sin el pedido automático, bajar la muestra de la planill
   const imported = page.waitForResponse((response) => response.url().endsWith("/api/lists/import"));
   await (await chooser).setFiles(unknownSheet);
   await imported;
+  // Once the AI said it can not read it.
+  await expect(page.getByText("La planilla no tiene una tabla con códigos y precios.").first()).toBeVisible();
   await page.goto("/anomalies");
   await page.getByText("Lista Bulonera Los Tilos.csv").first().click();
   const side = page.getByRole("complementary");

@@ -39,8 +39,9 @@ export const writerInUse = async (run: StartContext): Promise<WriterInUse | null
   if (process.env["AI_READER"] === "invented")
     return { model: "invented", mostUsdE6: 1000, answer: inventedWriter };
   const model = await recipeModel(run.db);
-  const key = model && (await recipeKey(run.filesDir, model));
-  if (!model || !key) return null;
+  if (!model) return null;
+  const key = await recipeKey(run.filesDir, model);
+  if (!key) return null;
   const { provider, thinking } = recipeModels[model];
   const today = businessDay(run.clock());
   return {

@@ -15,7 +15,8 @@ test("RF-LP-02: descartar una planilla pregunta antes; «Volver» la deja", asyn
   const imported = page.waitForResponse((response) => response.url().endsWith("/api/lists/import"));
   await (await chooser).setFiles({ name, mimeType: "text/csv", buffer });
   await imported;
-
+  // Once the AI said it can not read it.
+  await expect(page.getByText("La planilla no tiene una tabla con códigos y precios.").first()).toBeVisible();
   await page.goto("/anomalies");
   await page.getByText(name).first().click();
   const discard = page.getByRole("complementary").getByRole("button", { name: "Descartar la planilla" });
