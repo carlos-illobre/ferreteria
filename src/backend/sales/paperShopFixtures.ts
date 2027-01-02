@@ -1,5 +1,5 @@
 // Tests only (ADR-0046, RF-VE-05, RF-VE-13): the shop noting sales on paper, on days that go by.
-import { cashDays, monday, tuesday, type CashDays } from "@backend/app/cashAloneFixtures";
+import { cashDays, monday, tuesday, withoutDailyTasks, type CashDays } from "@backend/app/cashAloneFixtures";
 import { ids, testSales, type SalesApp } from "./salesFixtures";
 
 export interface PaperShop extends CashDays {
@@ -10,6 +10,7 @@ export interface PaperShop extends CashDays {
 
 export const paperShop = async (): Promise<PaperShop> => {
   const app = await testSales();
+  await withoutDailyTasks(app);
   const days = cashDays(app);
   const note = (day: string, price: number) =>
     days.act("paper", {

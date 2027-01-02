@@ -1,6 +1,7 @@
 // Tests only (ADR-0046): a sale made without internet, sent to the real server, and what it leaves (CU-25, ADR-0060 §5).
 import type { Selectable } from "kysely";
 import type { Database } from "@backend/db/schema";
+import { withoutDailyTasks } from "@backend/app/cashAloneFixtures";
 import { offlineDevice, type OfflineDevice } from "@backend/app/offlineDeviceFixtures";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
@@ -12,6 +13,7 @@ export const wrenchSale = { ...sale([line(ids.wrench)]), surcharge: 0, total: 18
 
 export const setUp = async (): Promise<{ app: TestApp; device: OfflineDevice }> => {
   const app = await seededApp();
+  await withoutDailyTasks(app);
   await addCustomers(app);
   return { app, device: await offlineDevice(app) };
 };

@@ -11,7 +11,7 @@ import { drillRestore } from "./drillRestore";
 import { prepareRestore } from "./prepareRestore";
 import { copyLines } from "./restoreCopies";
 import { restoreOrderOf, restoreUsage, usesDrive, type RestoreOrder } from "./restoreOrder";
-import { wholeDirOf } from "./wholeCopy";
+import { wholeDirOf } from "./wholeDir";
 import { driveCopiesOf, refuse, type RestoreContext, type RestoreRun } from "./restoreRun";
 
 const list = async (run: RestoreRun): Promise<boolean> => {

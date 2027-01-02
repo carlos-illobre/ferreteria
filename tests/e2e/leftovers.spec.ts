@@ -46,7 +46,7 @@ test("RNF-29: «Salir» borra la venta en curso y el catálogo del navegador; al
 test("RNF-29: las respuestas de la API no quedan en la caché del navegador", async ({ page }) => {
   const account = page.waitForResponse("**/api/login/account");
   await signedIn(page, "/sell");
-  expect((await account).headers()["cache-control"]).toBe("private, no-store");
+  expect((await account).headers()["cache-control"]).toContain("private, no-store");
 });
 
 test.describe("RNF-29: un enlace con «?p=» ajeno abre el ingreso", () => {

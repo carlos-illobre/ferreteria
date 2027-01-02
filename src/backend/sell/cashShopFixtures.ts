@@ -1,5 +1,5 @@
 // Tests only (ADR-0046, RF-VE-13): the shop selling at the counter on days that go by, by any person.
-import { cashDays, monday, type CashDays } from "@backend/app/cashAloneFixtures";
+import { cashDays, monday, withoutDailyTasks, type CashDays } from "@backend/app/cashAloneFixtures";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
@@ -13,6 +13,7 @@ export interface CashShop extends CashDays {
 
 export const cashShop = async (): Promise<CashShop> => {
   const app = await seededApp();
+  await withoutDailyTasks(app);
   const sell = (price: number, paymentMethod: PaymentMethodId = "cash") =>
     app.request(
       "/api/sell/charge",
