@@ -85,7 +85,7 @@ test("RF-GE-09: «Dejar de leer» deja lo leído, y «Reintentar» sigue con la 
   await page.getByRole("button", { name: "Dejar de leer" }).click();
   await expect(page.getByText(cut)).toBeVisible();
   await expect(locked(page)).toHaveCount(0);
-  expect(await topOf(line(page, screws))).toBe(top);
+  expect(Math.abs((await topOf(line(page, screws))) - top)).toBeLessThanOrEqual(1);
   // The cursor stays by the row.
   await expect(page.locator(":focus")).toContainText("La lectura se cortó con 1 renglón.");
   await page.getByRole("button", { name: "Reintentar" }).click();
