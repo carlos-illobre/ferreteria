@@ -1,0 +1,1 @@
+import{F as e,m as t,s as n}from"./logo-R4IxRmLw.js";import{t as r}from"./useFilePick-N1Q_fkjR.js";var i=({variant:i=`default`,size:a=`sm`,shortcut:o,offWhy:s,children:c,...l})=>{let{open:u,input:d}=r(l);return t(e,{children:[t(n,{variant:i,size:a,offWhy:s,class:l.class,"data-shortcut":o,onClick:u,children:c}),d]})};export{i as t};
