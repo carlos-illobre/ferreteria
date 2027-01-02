@@ -19,6 +19,7 @@ it("RF-VE-18: the stock, the minimum, or both", () => {
   expect(stockTexts.corrected(onlyMin, { ...onlyMin, minStock: 25 })).toBe(
     "Estaba mal cargado: mínimo 1 kg → 25 kg",
   );
+  expect(stockTexts.kept(onlyMin)).toBe("Ahora trae otra cantidad: el mínimo queda en 1 kg");
 });
 
 it("nothing to ask of what was never counted nor has a minimum, nor of none", () => {
