@@ -1,1 +1,0 @@
-import{t as e}from"./CustomerForm-DKR1cKUt.js";import{m as t}from"./logo-D0p1FxbJ.js";var n=e=>({name:e,description:``,logoUrl:null,invoiceType:`B`,cuit:null,canUseAccount:!0}),r=({name:r,onSave:i,onClose:a})=>t(e,{title:`Nuevo cliente`,subtitle:`Para venderle con su factura o a cuenta`,value:n(r),onSave:i,onClose:a});export{r as t};

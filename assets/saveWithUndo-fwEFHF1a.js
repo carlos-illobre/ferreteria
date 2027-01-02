@@ -1,0 +1,1 @@
+import{sa as e}from"./index-DOQTQLjU.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};
