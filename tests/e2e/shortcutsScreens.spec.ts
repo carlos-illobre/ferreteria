@@ -40,7 +40,7 @@ test("RF-TE-21: Productos and a product: their letters, and Alt + X opens the wr
   page,
 }) => {
   // Tall enough for the foot of the side card: a button out of sight shows no letter.
-  await page.setViewportSize({ width: 1366, height: 1000 });
+  await page.setViewportSize({ width: 1366, height: 1080 });
   await open(page, "/catalog");
   await page.getByRole("button", { name: /^Silicona acética/ }).click();
   await expect.poll(() => lettersOf(page)).toBe("BHPSU");
