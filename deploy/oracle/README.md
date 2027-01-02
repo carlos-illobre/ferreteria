@@ -517,9 +517,12 @@ micrófono: con el archivo de antes, Chrome lo niega y la aplicación no muestra
    ```sh
    curl -sI https://<subdominio> | grep -i permissions-policy
    ```
-2. Traer el archivo nuevo y correr el instalador **con los mismos parámetros de siempre, sin `--commit`** (deja la versión que corre):
+2. Con el local cerrado: traer el archivo nuevo, poner la última versión con `switch.sh` (copia la base antes; si ya corre, no hace nada)
+   y correr el instalador **con los mismos parámetros de siempre, sin `--commit`**. El instalador toma la última versión sin copiar la
+   base: por eso va después, cuando ya es la que corre. Reinicia la aplicación: corta unos segundos.
    ```sh
    git -C <clon> pull
+   sudo <clon>/deploy/switch.sh
    sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --email-again <correo> \
      --ambiente <ambiente> --caddy-sites-dir <carpeta de sitios>
    ```
