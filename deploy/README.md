@@ -383,7 +383,8 @@ la aplicación sigue escuchando solo en su socket, y `switch.sh`, volver atrás,
 | `--sin-caddy no` | Vuelve a Caddy | |
 
 El instalador recuerda la elección (`/usr/local/lib/<app>-deploy/web-server`): las veces siguientes no hace falta repetirla. Dos
-instalaciones no pueden tener el mismo puerto ni la misma dirección, y si Caddy la servía, le saca su sitio. Un proxy que corre en un contenedor no
+instalaciones no pueden tener el mismo puerto ni la misma dirección, y si Caddy la servía, le saca su sitio recién
+cuando el camino nuevo responde: si algo falla, sigue el de antes. Un proxy que corre en un contenedor no
 llega al `127.0.0.1` de la máquina: tiene que usar la red de la máquina, o montar la carpeta del socket.
 
 **Qué tiene que hacer cualquier servidor web:**
@@ -395,9 +396,6 @@ llega al `127.0.0.1` de la máquina: tiene que usar la red de la máquina, o mon
 4. Dejar pasar cuerpos de hasta 20 MB (un poco más de margen: el que corta es la aplicación) y esperar 100 segundos una respuesta: leer una
    foto con IA puede tardar 90.
 5. No comprimir, no guardar en caché ni agregar cabeceras de seguridad: las pone la aplicación, y repetidas pueden anularse entre sí.
-
-**Con un balanceador adelante de ese servidor web**, su dirección o su red va en `TRUSTED_PROXIES`, en `env` (`10.0.0.2, 172.17.0.0/16`), y después
-`systemctl --user restart` del servicio. Si no, todos cuentan como el balanceador.
 
 **Ejemplo con nginx** (`/etc/nginx/sites-available/<app>`), instalado con `--sin-caddy www-data`:
 
@@ -430,10 +428,31 @@ server {
 Con `--sin-caddy <puerto>` cambia solo `proxy_pass http://127.0.0.1:<puerto>;`. Después, `sudo nginx -t && sudo systemctl reload nginx`. Una
 dirección que nginx no conoce la contesta con su primer sitio: no importa, la aplicación la rechaza.
 
+**Quién es el borde** decide qué va en `X-Forwarded-For`. Mal puesto, todos comparten un solo límite de intentos: unos pocos pedidos de
+cualquiera dejan a todo el local con «esperá un rato» (429).
+
+- **nginx recibe directo de internet:** `$remote_addr`, como en el ejemplo. Nada más.
+- **Hay un balanceador adelante** (del proveedor, Cloudflare, otro nginx): ahí `$remote_addr` es el balanceador. Una de estas dos, con la dirección o
+  la red del balanceador y **ninguna otra** (a quien esté en ese rango se le cree):
+  - que nginx averigüe quién pide, en el `server` de 443, y el resto del ejemplo igual:
+    ```nginx
+    set_real_ip_from <red del balanceador>;
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+    ```
+  - o que lo averigüe la aplicación: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` en nginx, y
+    `TRUSTED_PROXIES=<red del balanceador>` en `env` (varias, con coma: `10.0.0.2, 172.17.0.0/16`), y reiniciar el servicio `<app>`.
+- **Caddy con un balanceador adelante:** hacen falta las dos cosas, `trusted_proxies <red del balanceador>` dentro de `reverse_proxy` y
+  `TRUSTED_PROXIES` en `env`. Con una sola, todos cuentan como uno. El instalador escribe `site.caddy` sin eso: va también en el del clon.
+
+En los tres casos con balanceador, el firewall tiene que dejar entrar a 80 y 443 solo al balanceador.
+
 **Qué se probó de verdad** (enero de 2027, nginx 1.24 de Ubuntu, con la aplicación compilada y datos inventados, no en un servidor): ese archivo con un
 certificado propio, por el socket y por el puerto: una sola vez cada cabecera, los eventos al momento y sin comprimir, una planilla de 20 MB entera y una de un byte
-más rechazada por la aplicación, y el límite de intentos sin dejarse engañar por un `X-Forwarded-For` inventado. **Sin probar:** el
-instalador entero con `--sin-caddy` en una máquina con systemd (sus pruebas usan programas falsos), Let's Encrypt, Traefik, paneles y balanceadores.
+más rechazada por la aplicación, y el límite de intentos sin dejarse engañar por un `X-Forwarded-For` inventado. Y con un nginx
+de balanceador adelante de otro nginx y de Caddy 2.6: con lo de arriba cada cliente tiene su límite, aunque invente direcciones; con `$remote_addr` solo,
+o con `$proxy_add_x_forwarded_for` o `trusted_proxies` sin `TRUSTED_PROXIES`, el segundo cliente ya recibe 429. **Sin probar:** el
+instalador entero con `--sin-caddy` en una máquina con systemd (sus pruebas usan programas falsos), Let's Encrypt, Traefik, paneles y el balanceador de un proveedor.
 
 **Comprobarlo:**
 

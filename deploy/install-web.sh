@@ -57,25 +57,28 @@ check_port() {
     fail "El puerto $WITHOUT_CADDY ya lo usa otro programa (sudo ss -ltnp). No cambió nada."
 }
 
-# The user that opens the socket besides the app's own: the web server's; none by port, which systemd passes on as the app's.
-web_user() {
-  if by_port; then return 0; fi
-  if other_web_server; then
-    echo "$WITHOUT_CADDY"
-    return 0
-  fi
+caddy_user() {
   local user
   user=$(ps -o user:32= -p "$(systemctl show -p MainPID --value caddy)" | tr -d ' ')
   [[ -n $user ]] || fail "No encuentro el proceso de Caddy (systemctl show caddy)."
   echo "$user"
 }
 
-# Who opened the socket before a change of web server no longer does.
-drop_other_members() {
-  local keep=$1 member members
-  other_web_server || [[ -f $DEPLOY_HOME/web-server ]] || return 0
+# The user, and whose it is, into the socket's group; LET_IN is who was not there.
+let_in() {
+  LET_IN=""
+  [[ $1 != root ]] || return 0
+  ! id -nG "$1" | tr ' ' '\n' | grep -qxF "$APP_WEB_GROUP" || return 0
+  usermod -aG "$APP_WEB_GROUP" "$1"
+  LET_IN=$1
+  echo "$1 ($2) quedó en el grupo $APP_WEB_GROUP: es lo único que le da, abrir $APP_SOCKET."
+}
+
+# Last, once the new path answers: whoever opened the socket before a change of web server no longer does.
+keep_only() {
+  local member members
   IFS=, read -ra members < <(getent group "$APP_WEB_GROUP" | cut -d: -f4) || true
-  for member in "${members[@]}"; do [[ $member == "$keep" ]] || gpasswd -d "$member" "$APP_WEB_GROUP" >/dev/null; done
+  for member in "${members[@]}"; do [[ $member == "$1" ]] || gpasswd -d "$member" "$APP_WEB_GROUP" >/dev/null; done
 }
 
 install_web_port() {
@@ -140,16 +143,50 @@ E2
   fi
 }
 
-# The last steps of the install, where Caddy's site goes otherwise.
+# A step that a cut (Ctrl+C, TERM, the SSH session that ends) would leave with no path to the app: it goes to its end, also the
+# commands it runs, and only then can the install be cut again.
+uncut() {
+  trap '' INT TERM HUP
+  "$@"
+  trap - INT TERM HUP
+}
+
+# The last steps of the install, where Caddy's site goes otherwise. The path of before goes only once the new one answers;
+# if anything fails on the way, the new one goes instead (undo_web_path).
 finish_without_caddy() {
-  if by_port; then install_web_port; else remove_web_port; fi
+  LET_IN="" PORT_BEFORE=$(sed -n 's/^ListenStream=127.0.0.1://p' "$SYSTEMD/$APP_NAME-web.socket" 2>/dev/null) || true
+  trap undo_web_path EXIT
+  if by_port; then install_web_port; else let_in "$WITHOUT_CADDY" "tu servidor web"; fi
   verify_app
+  uncut change_to_web_path
+}
+
+change_to_web_path() {
   remove_caddy_site
+  trap - EXIT
   printf '%s %s\n' "$WITHOUT_CADDY" "$DOMAIN" >"$DEPLOY_HOME/web-server"
   remember_old_address
+  if by_port; then
+    keep_only ""
+  else
+    remove_web_port
+    keep_only "$WITHOUT_CADDY"
+  fi
 }
-# Back to Caddy, once its site serves.
+
+undo_web_path() {
+  trap '' INT TERM HUP
+  [[ -z $LET_IN ]] || gpasswd -d "$LET_IN" "$APP_WEB_GROUP" >/dev/null || true
+  by_port || return 0
+  if [[ -n $PORT_BEFORE ]]; then WITHOUT_CADDY=$PORT_BEFORE install_web_port; else remove_web_port; fi
+}
+
+# Back to Caddy, once its site answers.
 forget_other_web_server() {
+  local user
+  [[ -f $DEPLOY_HOME/web-server ]] || return 0
+  user=$(caddy_user) || exit 1
   remove_web_port
   rm -f -- "${DEPLOY_HOME:?}/web-server"
+  keep_only "$user"
 }

@@ -5,6 +5,7 @@
 // Anomalías (RF-AN-05). It serves on the Unix socket of LISTEN_SOCKET, the one only the
 // machine's web server can open (ADR-0043 §3), or else over TCP (development, tests, a container with a port); each request carries which.
 import { chmodSync, lstatSync, mkdirSync, rmSync } from "node:fs";
+import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import {
@@ -20,6 +21,7 @@ import { migrationFiles } from "@backend/db/migrationFiles";
 import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
 import { renewDatabaseId } from "./databaseId";
+import { earlyRefusals } from "./earlyRefusals";
 import type { AfterListen, FeatureModules, StartContext } from "./featureModules";
 import { startMetrics } from "./metrics";
 import type { ServerConfig } from "./readConfig";
@@ -123,8 +125,10 @@ export const startServer = async (
   });
   const server = createAdaptorServer({
     fetch: fetchOf(app, config),
-    serverOptions: { keepAliveTimeout: keepAliveMs },
+    // Without a Host it is the adapter that refuses, and not Node before anyone sees it (earlyRefusals).
+    serverOptions: { keepAliveTimeout: keepAliveMs, requireHostHeader: false },
   });
+  earlyRefusals(server as Server);
   const port = await listen(server, config);
   console.log(`Ferrebress: ${config.socket ?? `http://${config.host}:${String(port)}`}`);
   void runAfterListen(afterListen, start);
