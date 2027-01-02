@@ -31,20 +31,25 @@ export type TestOutcome = "done" | "failed" | "busy" | "noCopies" | "unconfigure
 
 type Failure = Pick<FailedCopy, "reason" | "count">;
 
-// RF-CF-32: the files it needs, once they were all sent; while some are left, they are told as that.
+// RF-CF-32: the files it needs, once they were all sent; while some are left, the test says it did not look at them.
 const lackIn = async (
   run: TestRun,
   { folder, manifest, file }: { folder: OpenedFolder; manifest: Buffer; file: string },
 ): Promise<Failure | null> => {
+  const kinds = fileKindsOf(manifest);
+  if (kinds.length === 0) return null;
   const left = await run.db
     .selectFrom("backup_drive_space")
     .select("files_pending")
     .where("slot", "=", folder.slot)
     .executeTakeFirst();
-  if (left?.files_pending !== 0) return null;
+  if (left?.files_pending !== 0) {
+    run.unchecked.isAny = true;
+    return null;
+  }
   const copy = openDatabase(file);
   try {
-    const count = await lackingFiles(copy, folder, fileKindsOf(manifest));
+    const count = await lackingFiles(copy, folder, kinds);
     return count > 0 ? { reason: "testFilesMissing", count } : null;
   } finally {
     await copy.destroy();
@@ -132,7 +137,7 @@ const startTest = async (
   });
   if (runId === null) return "busy";
   const work = join(dirname(context.filesDir), "restore-test");
-  return { ...context, target, runId, startedAt, work, migrations };
+  return { ...context, target, runId, startedAt, work, migrations, unchecked: { isAny: false } };
 };
 
 export const runRestoreTest = async (

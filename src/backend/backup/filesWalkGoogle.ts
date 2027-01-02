@@ -1,22 +1,22 @@
 // Tests only (RF-CF-32): what goes wrong at the invented Google of the random walk beyond what each Drive does by itself: a list that
-// does not show yet the last file that got there, and a Drive that refuses the copies and takes the files.
+// does not show yet the last file or copy that got there, and a Drive that refuses the copies and takes the files.
 import type { CopyBench } from "./copyFixtures";
 import type { FakeDrive } from "./drive/driveFixtures";
 
 export interface WalkGoogle {
-  // The next list of files is an old one.
+  // The next list, of files or of copies, is an old one.
   old: { isNext: boolean };
   refusing: Set<FakeDrive>;
 }
 
 const withoutLast = async (response: Response): Promise<Response> => {
   const { files } = (await response.json()) as { files: { name: string }[] };
-  const last = files.findLastIndex(({ name }) => name.endsWith(".webp"));
+  const last = files.findLastIndex(({ name }) => /\.(?:webp|db\.gz)$/.test(name));
   return Response.json({ files: files.filter((_, at) => at !== last) });
 };
 
 const isListOfFiles = async (url: string, response: Response): Promise<boolean> =>
-  url.includes("in+parents") && response.ok && (await response.clone().text()).includes(".webp");
+  url.includes("in+parents") && response.ok && /\.(?:webp|db\.gz)"/.test(await response.clone().text());
 
 export const walkGoogle = ({ context }: CopyBench): WalkGoogle => {
   const old = { isNext: false };

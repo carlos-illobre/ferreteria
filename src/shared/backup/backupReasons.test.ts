@@ -32,6 +32,7 @@ const texts: [BackupReason, object, string][] = [
     { ...copy, count: 3 },
     "La copia anual de 2027 necesita 3 archivos que no están en Google Drive.",
   ],
+  ["testFilesUnchecked", {}, "No se miraron los archivos de las copias: todavía faltan subir algunos."],
   ["testFailed", {}, "La prueba de restauración no se pudo terminar."],
   ["testSlow", { minutes: 45 }, "La prueba de restauración tardó 45 minutos."],
   ["uncopiedChanges", { hours: 6 }, "Hay cambios sin copiar desde hace 6 horas."],

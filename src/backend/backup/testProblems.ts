@@ -8,6 +8,20 @@ import { stoppedAnomaly, type StoppedRun, type StopReason } from "./stoppedAnoma
 import { copyWords } from "./testedCopies";
 import type { FailedCopy, TestRun } from "./testRun";
 
+// A test that did not look at the files says so. One that already ended with a failure stays as it is.
+const endWell = async (run: TestRun, now: Date): Promise<void> => {
+  const unchecked = { reason: "testFilesUnchecked", reason_params: "{}" };
+  await run.db
+    .updateTable("backup_run")
+    .set({
+      ...{ status: "done", busy: null, finished_at: now.toISOString() },
+      ...(run.unchecked.isAny && unchecked),
+    })
+    .where("id", "=", run.runId)
+    .where("busy", "=", 1)
+    .execute();
+};
+
 // The first copy that failed ends the run; another one is an alert of its own.
 export const endTest = async (run: TestRun, failed: FailedCopy[]): Promise<void> => {
   const now = run.clock();
@@ -27,12 +41,7 @@ export const endTest = async (run: TestRun, failed: FailedCopy[]): Promise<void>
     };
     await reportBackupProblem(run.db, index === 0 ? { ...problem, runId: run.runId } : problem);
   }
-  await run.db
-    .updateTable("backup_run")
-    .set({ status: "done", busy: null, finished_at: now.toISOString() })
-    .where("id", "=", run.runId)
-    .where("busy", "=", 1)
-    .execute();
+  await endWell(run, now);
 };
 
 export const alertSlow = async (run: TestRun, settings: BackupSettingValues): Promise<void> => {

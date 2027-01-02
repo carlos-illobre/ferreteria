@@ -523,13 +523,14 @@
     - **Cuándo se borra uno** (`freeFiles`): solo si se sabe que nadie lo necesita; lo que no se sabe, queda. Al hacer cada copia, antes de subir nada, se anota en cada
       Drive que esa copia está anotada (`backup_drive_noted`) y qué archivos necesita, de la primera a la última (`backup_drive_file`); las dos son técnicas. Va a la papelera si
       **todas** las copias que hay en la carpeta de ese Drive están anotadas y ninguna lo necesita, ni la última anotada. Con una sola copia de la que no se sabe (de antes
-      de una restauración o de otro servidor), no se borra nada hasta que esa copia se vaya: después de restaurar puede quedar de más, nunca de menos. Uno que una copia guardada
+      de una restauración o de otro servidor), no se borra nada hasta que esa copia se vaya: después de restaurar puede quedar de más, nunca de menos. Las copias de antes de
+      esta versión que la base conoce se anotan al migrar como que no necesitan ninguno: ningún archivo iba con ellas. Uno que una copia guardada
       necesita sube aunque el producto ya no lo tenga. Lo prueba una caminata al azar (`filesWalk.test.ts`): copias, fallas, restauraciones, y nunca falta nada.
     - **Qué hay en cada Drive lo dice su carpeta,** que se lista antes de subir: uno borrado o cambiado a mano se vuelve a subir, uno que la lista
-      todavía no muestra se pregunta por su id, y de uno repetido queda uno. Cada Drive tiene su propio tiempo.
+      todavía no muestra se pregunta por su id (también una copia, antes de darla por perdida), y de uno repetido queda uno. Cada Drive tiene su propio tiempo.
     - **Límite conocido:** si un archivo se borra del servidor antes de haber podido subir, la copia queda sin él; la prueba de restauración lo dice.
     - **Restaurar** trae a `data/files/` los que no están en el servidor, del primer Drive que los tenga, cada uno comprobado por su nombre y solo si al disco le queda su lugar mínimo; uno que no está no frena la
-      restauración. La **prueba de restauración** compara la lista de la carpeta con lo que la base nombra, sin bajarlos.
+      restauración. La **prueba de restauración** compara la lista de la carpeta con lo que la base nombra, sin bajarlos. Si faltan subir, no los mira y lo dice.
     - **El cálculo** (`estimateSpace`, la misma función pura en la pantalla y en sus pruebas): la última copia buena × las que se guardan, más los archivos una vez; a un año,
       con lo que crecieron las copias hechas (con menos de 14 días de historia, lo dice y no supone crecimiento).
 18. **La base, entera en cada copia.** Se midió una copia incremental contra la última completa, por páginas de la base, con datos inventados en el esquema real:

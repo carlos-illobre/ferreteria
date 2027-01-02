@@ -12,6 +12,8 @@ export interface TestRun extends CopyContext {
   // data/restore-test/: each downloaded copy while it is checked.
   work: string;
   migrations: Record<string, Migration>;
+  // RF-CF-32: a copy whose files were not looked at, since some are still to be sent.
+  unchecked: { isAny: boolean };
 }
 
 export interface FailedCopy {

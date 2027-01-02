@@ -77,12 +77,16 @@ const keepOne = async ({ drive }: FilesFolder, same: DriveFile[], known: string 
 type Row = Database["backup_drive_file"];
 
 // listed: the ones of its name. null: it is not there as it was sent. One the list does not show is asked for by its id.
-const idNow = async (folder: FilesFolder, listed: readonly DriveFile[], row: Row): Promise<string | null> => {
+const idNow = async (
+  folder: FilesFolder,
+  { folderId, listed }: { folderId: string; listed: readonly DriveFile[] },
+  row: Row,
+): Promise<string | null> => {
   const same = listed.filter(isSound);
   if (same.length > 0) return keepOne(folder, same, row.drive_file_id);
   const { drive_file_id: known } = row;
   if (known === null || listed.some(({ id }) => id === known)) return null;
-  return (await folder.drive.isThere(known)) ? known : null;
+  return (await folder.drive.isThere(known, folderId)) ? known : null;
 };
 
 const addUnknown = async (folder: FilesFolder, listed: readonly DriveFile[], rows: readonly Row[]) => {
@@ -100,7 +104,7 @@ export const matchFolder = async (folder: FilesFolder): Promise<string> => {
   await addUnknown(folder, listed, rows);
   const byName = groupBy(listed, ({ name }) => name);
   for (const row of rows) {
-    const id = await idNow(folder, byName.get(row.name) ?? [], row);
+    const id = await idNow(folder, { folderId, listed: byName.get(row.name) ?? [] }, row);
     if (id !== row.drive_file_id) await setFile(folder, row.name, id);
   }
   return folderId;

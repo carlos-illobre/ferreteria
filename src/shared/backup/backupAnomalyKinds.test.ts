@@ -62,6 +62,8 @@ describe("the anomalies of the copies", () => {
       ...alerts,
       // Shown with its Drive (RF-CF-32); it opens none.
       "fileUnreadable",
+      // Said in a test that went well.
+      "testFilesUnchecked",
     ];
     expect(covered.sort()).toEqual(Object.keys(backupReasons).sort());
   });

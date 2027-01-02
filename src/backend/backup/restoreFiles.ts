@@ -28,7 +28,6 @@ export const lackingFiles = async (
   folder: OpenedFolder,
   kinds: readonly BackupFileKind[],
 ): Promise<number> => {
-  if (kinds.length === 0) return 0;
   const there = await filesIn(folder);
   return (await filesNamed(copy, kinds)).filter((name) => !there.has(name)).length;
 };

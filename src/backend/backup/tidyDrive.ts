@@ -27,7 +27,7 @@ export const tidyDrive = async (
 ): Promise<void> => {
   try {
     const listed = await drive.list(folderId);
-    await compareDriveCopies(run, { slot, listed, lastId });
+    await compareDriveCopies(run, { slot, drive, folderId, listed, lastId });
     await compareAuditEnds(run, { drive, listed });
     await trimCopies(run, { slot, drive, listed, settings, lastId });
     await keepSpace(run, slot, await drive.space());

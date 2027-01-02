@@ -9,8 +9,9 @@ import type { Database } from "@backend/db/schema";
 import { leavePlace, placeCopy } from "./copyPlaces";
 import type { CopyTarget } from "./copyTarget";
 import type { CopyRun } from "./copyRun";
+import type { DriveClient } from "./drive/driveClient";
 import type { DriveFile } from "./drive/driveFile";
-import { keptCopies } from "./keptCopies";
+import { keptCopies, type KeptFile } from "./keptCopies";
 import { reportBackupProblem } from "./reportBackupProblem";
 
 const kinds = "frecuente|diaria|semanal|mensual|anual|manual";
@@ -63,6 +64,8 @@ const rebuiltRow = (file: DriveFile, copy: NamedCopy) => ({
 
 export interface ListedCopies {
   slot: number;
+  drive: DriveClient;
+  folderId: string;
   listed: readonly DriveFile[];
   // The copy that Drive just took.
   lastId: string;
@@ -118,9 +121,23 @@ const rebuild = async (run: CopyRun, asked: ListedCopies): Promise<void> => {
     await placeCopy(run.db, { runId: await runOf(run.db, file, copy), slot }, file.id);
 };
 
-const reportMissing = async (run: CopyRun, { slot, listed }: ListedCopies): Promise<void> => {
+// One the list does not show is asked for by its id: a list may take a while to show the last ones.
+const goneFrom = async (
+  run: CopyRun,
+  { slot, listed, drive, folderId }: ListedCopies,
+): Promise<KeptFile[]> => {
   const ids = new Set(listed.map(({ id }) => id));
-  const gone = (await keptCopies(run.db)).filter((copy) => copy.slot === slot && !ids.has(copy.driveFileId));
+  const unseen = (await keptCopies(run.db)).filter(
+    (copy) => copy.slot === slot && !ids.has(copy.driveFileId),
+  );
+  const gone: KeptFile[] = [];
+  for (const copy of unseen) if (!(await drive.isThere(copy.driveFileId, folderId))) gone.push(copy);
+  return gone;
+};
+
+const reportMissing = async (run: CopyRun, asked: ListedCopies): Promise<void> => {
+  const { slot } = asked;
+  const gone = await goneFrom(run, asked);
   const now = run.clock();
   for (const { id, kind: copyKind, startedAt: copyAt, fileName } of gone) {
     await reportBackupProblem(run.db, {

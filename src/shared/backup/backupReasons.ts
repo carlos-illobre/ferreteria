@@ -54,6 +54,8 @@ export const backupReasons = {
     v.object({ copy: copy.entries.copy, count }),
     ({ copy, count }) => `${copy} necesita ${count} archivos que no están en Google Drive.`,
   ),
+  // Of a test that went well: it says what it did not look at.
+  testFilesUnchecked: fixed("No se miraron los archivos de las copias: todavía faltan subir algunos."),
   // Anything else that stopped a restore test halfway (the server logs the detail).
   testFailed: fixed("La prueba de restauración no se pudo terminar."),
   // Alerts: nothing failed, but something should not have happened (ADR-0048 §11.10).

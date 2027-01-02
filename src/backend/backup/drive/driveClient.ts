@@ -37,8 +37,8 @@ export interface DriveClient {
   // Every file in the folder that is not in the trash.
   list(folderId: string): Promise<DriveFile[]>;
   file(fileId: string): Promise<DriveFile>;
-  // Whether it is there and not in the trash, also while a list does not show it yet.
-  isThere(fileId: string): Promise<boolean>;
+  // Whether it is in that folder and not in the trash, also while a list does not show it yet.
+  isThere(fileId: string, folderId: string): Promise<boolean>;
   download(fileId: string): Promise<Buffer>;
   trash(fileId: string): Promise<void>;
   // Bytes used in the owner's Drive, and its limit (null: none).
@@ -94,11 +94,14 @@ const list = async (s: DriveSender, folderId: string, pageToken?: string): Promi
 const file = (s: DriveSender, fileId: string): Promise<DriveFile> =>
   s.json(driveFileSchema, filesUrl(`/${validDriveId(fileId)}`, { fields: driveFileFields }));
 
-const isThere = async (s: DriveSender, fileId: string): Promise<boolean> => {
-  const url = filesUrl(`/${validDriveId(fileId)}`, { fields: "trashed" });
+const placeSchema = v.object({ trashed: v.boolean(), parents: v.optional(v.array(v.string()), []) });
+
+const isThere = async (s: DriveSender, fileId: string, folderId: string): Promise<boolean> => {
+  const url = filesUrl(`/${validDriveId(fileId)}`, { fields: "trashed,parents" });
   const response = await s.send({ url, init: {}, ok: [200, 404] });
   if (response.status === 404) return false;
-  return !parsedFromDrive(v.object({ trashed: v.boolean() }), await jsonOf(response)).trashed;
+  const { trashed, parents } = parsedFromDrive(placeSchema, await jsonOf(response));
+  return !trashed && parents.includes(folderId);
 };
 
 const download = async (s: DriveSender, fileId: string): Promise<Buffer> => {
@@ -126,7 +129,7 @@ export const driveClient = (deps: DriveDeps & { token: string }): DriveClient =>
     foldersWith: (fileName) => foldersWith(s, fileName),
     list: (folderId) => list(s, folderId),
     file: (fileId) => file(s, fileId),
-    isThere: (fileId) => isThere(s, fileId),
+    isThere: (fileId, folderId) => isThere(s, fileId, folderId),
     download: (fileId) => download(s, fileId),
     trash: (fileId) => trash(s, fileId),
     space: () => space(s),

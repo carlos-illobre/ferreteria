@@ -53,6 +53,7 @@ const metadataOf = (drive: FakeDrive, file: FakeDriveFile): object => ({
   name: file.name,
   mimeType: file.mimeType,
   trashed: file.trashed,
+  parents: file.parents,
   size: String(file.bytes.length),
   md5Checksum: hex("md5", file.bytes),
   ...(drive.reportsSha256 && { sha256Checksum: hex("sha256", file.bytes) }),

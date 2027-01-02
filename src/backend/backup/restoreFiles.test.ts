@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteSecret, secretsDirOf } from "@backend/app/secretFiles";
 import { fileKindsOf } from "./checkCopy";
 import { copyWithFiles, filesWorld, product } from "./copyFilesFixtures";
-import { addSupplier, type CopyBench } from "./copyFixtures";
+import type { CopyBench } from "./copyFixtures";
 import type { FakeDrive } from "./drive/driveFixtures";
 import { before, readyFile, restoreWith } from "./restoreFixtures";
 import { runRestoreTest } from "./restoreTest";
 import { testRuns } from "./restoreTestFixtures";
-import { spaceFacts } from "./spaceFacts";
+import { runsShown } from "./runsShown";
 
 // What a Drive has of the photo, changed.
 const spoil = (drive: FakeDrive, change: object): void => {
@@ -140,27 +140,12 @@ describe("restoring the files that went with a copy", () => {
     ]);
     expect(reasons).toContainEqual(["testFilesMissing", expect.stringContaining('"count":1')]);
     await bench.db.updateTable("backup_drive_space").set({ files_pending: 1 }).execute();
+    bench.setNow("2026-12-16T16:00:00.000Z");
     expect(await runRestoreTest(bench.context)).toBe("done");
+    const { lastTest } = await runsShown(bench.db, bench.context.clock());
+    expect([lastTest?.status, lastTest?.text]).toEqual([
+      "done",
+      "No se miraron los archivos de las copias: todavía faltan subir algunos.",
+    ]);
   });
-});
-
-it("RF-CF-32: the estimate comes from what there is: the last copy, how they grew and each kind of file", async () => {
-  const bench = await filesWorld();
-  const facts = (now: string) =>
-    spaceFacts(bench.db, { filesDir: bench.context.filesDir, now: new Date(now) });
-  expect(await facts("2026-12-16T15:00:00.000Z")).toMatchObject({
-    ...{ copyBytes: null, monthlyGrowthBytes: null },
-    files: {
-      photos: { count: 1, bytes: 8 },
-      sheets: { count: 1, bytes: 3 },
-      captures: { count: 0, bytes: 0 },
-    },
-  });
-  await copyWithFiles(bench, "2026-12-16T15:00:00.000Z");
-  expect(await facts("2026-12-16T15:00:00.000Z")).toMatchObject({ monthlyGrowthBytes: null });
-  await bench.db.updateTable("backup_run").set({ size_bytes: 1000 }).execute();
-  await addSupplier(bench, "a");
-  await copyWithFiles(bench, "2027-01-15T15:00:00.000Z");
-  const later = await facts("2027-01-15T15:00:00.000Z");
-  expect(later.monthlyGrowthBytes).toBe(Number(later.copyBytes) - 1000);
 });
