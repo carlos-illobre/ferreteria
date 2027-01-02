@@ -52,6 +52,7 @@ describe("productMatch", () => {
   it("RF-CO-10: the measures are strict: never one of another, whatever the other words", async () => {
     expect(await match("TORN. FIX 8X50")).toEqual({ id: "screw50", isGuess: true, options: ["screw50"] });
     expect((await match("TORNILLO FIX 8X70")).id).toBeNull();
+    expect((await match("CINTA AISL 1550 AZUL 10M")).id).toBeNull();
   });
 
   it("RF-CO-10: several alike: the ones to pick from, none chosen", async () => {
