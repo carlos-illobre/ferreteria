@@ -26,13 +26,18 @@ const BoxHelp = (): JSX.Element => (
         Escribí cada número y tocá <b>Cerrar la caja</b>.
       </li>
     </ol>
+    <p>
+      Si nadie la abre, se abre sola con la primera venta. Si nadie la cierra, se cierra sola con la primera
+      venta de otro día, <b>sin contar la plata</b>: queda en Anomalías y se puede contar después.
+    </p>
     <p>Si algo no coincide no pasa nada malo: la diferencia queda anotada en Anomalías para revisarla.</p>
   </Help>
 );
 
 // Closed, there is nothing left to say.
-const hintOf = ({ opening, close }: SalesDay): string | undefined => {
-  if (!opening) return "Se abre una vez por día, al empezar";
+const hintOf = ({ opening, close, uncounted }: SalesDay): string | undefined => {
+  if (!opening) return "Si no, se abre sola con la primera venta";
+  if (uncounted) return "Falta contar la plata de ese día";
   return close ? undefined : "Se cierra una vez por día, al terminar";
 };
 

@@ -17,6 +17,9 @@ test.describe("en el celular", () => {
     await openWith(page, "clave-paso", e2eConfirmedPhoneToken);
     await shoot(page);
     await seesItRead(page, "Confirmar y sumar");
+    await expect(page.getByRole("button", { name: "Cambiar", exact: true }).first()).not.toHaveAttribute(
+      "aria-disabled",
+    );
     expect(await fits(page)).toBe(true);
   });
 

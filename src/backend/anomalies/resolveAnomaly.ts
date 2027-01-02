@@ -77,7 +77,11 @@ export const resolveAnomaly = async (c: Context<AppEnv>, body: ResolveAnomaly): 
       return way?.(trx, { anomaly, userId, now, productId: body.productId, seen: body.seen }) ?? {};
     })
     .catch((error: unknown) => stillStopped(db, anomaly, error));
-  if (done.doneAt) c.set("actedAt", done.doneAt);
+  // A sale was recorded.
+  if (done.doneAt) {
+    c.set("actedAt", done.doneAt);
+    events.sendAll("saleRecorded", {});
+  }
   if (done.version !== undefined) events.sendAll("catalogChanged", { version: done.version });
   if (done.file) await deleteFile(filesDir, done.file);
   return { id: anomaly.id };

@@ -2,7 +2,7 @@
 // person typed or picked. One note at a time: of a photo that is of another one, only its own lines stay.
 import { paperOnSheet, type PaperOnSheet, type Sheet } from "@domain/LiveReading/paperOnSheet";
 import { seenOnSheet } from "@domain/LiveReading/seenOnSheet";
-import type { ReceivedLine, SeenNoteLine } from "@shared/receive/types";
+import type { DeliveryNote, ReceivedLine, SeenNoteLine } from "@shared/receive/types";
 import type { NoteLine, NoteRow, Receive } from "./createReceive";
 import { blankNote } from "./manualReceive";
 import { noteRow } from "./noteRow";
@@ -67,6 +67,12 @@ const takeHead = (receive: Receive, typed: Before, head: Head): void => {
   receive.isManual.value = false;
 };
 
+// Another note: neither the supplier nor the number of the one before are of it, also if this photo did not say them.
+const headOfAnother = ({ note, supplier }: Receive, head: Head): void => {
+  note.value = { ...(note.value as DeliveryNote), supplier: head.supplier, number: head.number };
+  supplier.value = head.supplier;
+};
+
 // Of the delivery note before this photo. Said, never in silence; what the person added by hand stays.
 const dropOthers = ({ lines, seen, dropped }: Receive, photo: Blob): void => {
   const others = new Set(seen.value.filter((one) => one.photo !== photo).map(({ id }) => id));
@@ -90,16 +96,25 @@ export const noteOnSheet = (receive: Receive, photo: Blob): NoteOnSheet => {
   });
   const isOtherSupplier = (): boolean =>
     before.readSupplier !== "" && receive.note.value?.supplier !== before.readSupplier;
+  // The last said by this photo; with a line there is always one.
+  const said: Head[] = [];
+  const turnAnother = (): void => {
+    dropOthers(receive, photo);
+    said.slice(-1).forEach((head) => headOfAnother(receive, head));
+  };
   return {
-    takeHead: (head) => takeHead(receive, before, head),
+    takeHead: (head) => {
+      said.push(head);
+      takeHead(receive, before, head);
+    },
     add: (line) => onSheet.add(asRead(line)),
     cut: () => {
       onSheet.cut();
-      if (isOtherSupplier()) dropOthers(receive, photo);
+      if (isOtherSupplier()) turnAnother();
     },
     settle: (read) => {
       const isAnother = onSheet.settle(read.filter((line) => !isMissing(line)).map(asRead));
-      if (isAnother || isOtherSupplier()) dropOthers(receive, photo);
+      if (isAnother || isOtherSupplier()) turnAnother();
       addMissing(receive, read);
     },
   };

@@ -1,22 +1,22 @@
 // POST /api/sales/close (CU-10, RF-VE-09; ADR-0022 §5): the cash register of a day closes with what was counted
 // in each method. The server works out what was expected with the same rule the screen shows (shared
 // cashTotals), keeps both and opens an anomaly with the differences; nothing different, nothing in Anomalías.
+// One that had closed by itself is counted the same way, and its anomaly closes.
 // The register is read locked: closing it twice at once closes it once.
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
+import { closeAnomaly } from "@backend/app/closeAnomaly";
+import { expectedCash } from "@backend/app/expectedCash";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
-import { expectedWith } from "@shared/sales/cashTotals";
-import { countedMethods, type CashClose, type CloseCash } from "@shared/sales/types";
+import { type CashClose, type CloseCash } from "@shared/sales/types";
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { toCents } from "@shared/units/toCents";
-import { cashMoves } from "./cashMoves";
 import { cashOfDay } from "./cashOfDay";
-import { daySales } from "./daySales";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 
 const openRegister = async (trx: Transaction<Database>, day: string): Promise<number> => {
@@ -30,15 +30,13 @@ const openRegister = async (trx: Transaction<Database>, day: string): Promise<nu
 };
 
 // Expected and counted in cents, by method; a method not counted counts as nothing.
-const countRows = async (trx: Transaction<Database>, { day, counted }: CloseCash, change: number) => {
-  const found = { sales: await daySales(trx, day), moves: await cashMoves(trx, day) };
-  return countedMethods.map((method) => ({
-    day,
-    payment_method: method,
-    expected_cents: toCents(expectedWith(found, method, change)),
-    counted_cents: toCents(counted.find(({ paymentMethod }) => paymentMethod === method)?.amount ?? 0),
+const countRows = async (trx: Transaction<Database>, { day, counted }: CloseCash, change: number) =>
+  (await expectedCash(trx, { day, change })).map((row) => ({
+    ...row,
+    counted_cents: toCents(
+      counted.find(({ paymentMethod }) => paymentMethod === row.payment_method)?.amount ?? 0,
+    ),
   }));
-};
 
 type CountRow = Awaited<ReturnType<typeof countRows>>[number];
 
@@ -66,6 +64,8 @@ export const closeCash = async (c: Context<AppEnv>, close: CloseCash): Promise<C
       .execute();
     await trx.deleteFrom("cash_count").where("day", "=", day).execute();
     await trx.insertInto("cash_count").values(rows).execute();
+    // Counted at last: what its closing by itself asked for is done.
+    await closeAnomaly(trx, { type: "cashAutoClosed", key: day, now });
     const off = rows.filter((row) => row.counted_cents !== row.expected_cents);
     if (!off.length) return;
     const expectedCents = sumBy(off, (row) => row.expected_cents);

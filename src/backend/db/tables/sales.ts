@@ -25,6 +25,19 @@ export interface SalesTables {
     change_cents: number;
     closed_at: string | null;
     closed_by: string | null;
+    // RF-VE-13: the sale that opened it by itself; null: a person did.
+    opening_sale_id: string | null;
+    // RF-VE-09: closed by itself, without counting: the last sale of the day, when it was really written and the sale of a later day that
+    // did it. closed_at is only for who counts: with it, this is how it was before.
+    auto_closed_at: string | null;
+    auto_written_at: string | null;
+    auto_closing_sale_id: string | null;
+  };
+  // RF-VE-09: what each method should have had when the cash register closed by itself.
+  cash_expected: {
+    day: string;
+    payment_method: PaymentMethodId;
+    expected_cents: number;
   };
   // RF-VE-09: what the close expected and what was counted, by payment method.
   cash_count: {

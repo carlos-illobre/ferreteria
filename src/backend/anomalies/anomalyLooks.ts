@@ -5,6 +5,7 @@ import { auditLooks } from "./auditLooks";
 import { auditTroubleLooks } from "./auditTroubleLooks";
 import { backupLooks } from "./backupLooks";
 import { backupTestLooks } from "./backupTestLooks";
+import { cashLooks } from "./cashLooks";
 import { genericLooks } from "./genericLooks";
 import { screenErrorLooks } from "./screenErrorLooks";
 import { listLooks } from "./listLooks";
@@ -27,6 +28,7 @@ export const anomalyLooks: Record<ShownKind, Look> = {
   ...listLooks,
   ...purchaseLooks,
   ...saleLooks,
+  ...cashLooks,
   ...offlineLooks,
   offlineForReview: offlineReviewLook,
   ...stockLooks,

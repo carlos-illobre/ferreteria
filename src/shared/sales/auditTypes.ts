@@ -35,6 +35,11 @@ export const auditTypes: AuditTypeDeclaration[] = [
   },
   { id: "sales.paperSaved", text: paperText, group, icon: "notebook-pen", tone: "plain" },
   { id: "sales.cashOpened", text: onCash("Abrió"), group, icon: "lock-open", tone: "plain" },
+  {
+    id: "sales.cashChangeCorrected",
+    text: onCash("Corrigió el cambio de"),
+    ...{ group, icon: "piggy-bank", tone: "plain" },
+  },
   { id: "sales.cashClosed", text: onCash("Cerró"), group, icon: "lock", tone: "plain" },
   { id: "sales.cashReopened", text: onCash("Volvió a abrir"), group, icon: "history", tone: "plain" },
 ];

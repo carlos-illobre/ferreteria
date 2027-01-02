@@ -1,13 +1,16 @@
 // CU-03: what the anomalies' data names and the screen shows by name: the products (and the suggested one of a
-// provisional product, RF-CO-08) and the parser asked for each sheet (RF-LP-02).
+// provisional product, RF-CO-08), the cash registers that closed by themselves (RF-VE-09) and the parser asked for each sheet (RF-LP-02).
 import type { Kysely } from "kysely";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { businessDay } from "@backend/app/businessDay";
+import { uncountedCash, type UncountedCash } from "@backend/app/uncountedCash";
 import type { Database } from "@backend/db/schema";
+import { cashAnomalyKinds } from "@shared/anomalies/kinds/cashAnomalyKinds";
 import type { ParserRequest } from "@shared/lists/types";
-import type { ProductFacts } from "./anomalyLook";
+import { parsed, type ProductFacts } from "./anomalyLook";
 
 export interface FactsLookup {
+  cash: Map<string, UncountedCash>;
   products: Map<string, ProductFacts>;
   requests: Map<string, ParserRequest>;
 }
@@ -54,7 +57,21 @@ const requestsOf = async (db: Kysely<Database>, ids: string[]): Promise<Map<stri
   );
 };
 
+const cashOf = async (db: Kysely<Database>, datas: unknown[]): Promise<Map<string, UncountedCash>> => {
+  const schema = cashAnomalyKinds.cashAutoClosed.data;
+  const days = datas.flatMap((data) => parsed(schema, data)?.day ?? []);
+  if (!days.length) return new Map();
+  const registers = await db.selectFrom("cash_register").selectAll().where("day", "in", days).execute();
+  const found = new Map<string, UncountedCash>();
+  for (const register of registers) {
+    // It closed by itself, or it would have no such anomaly.
+    found.set(register.day, (await uncountedCash(db, register)) as UncountedCash);
+  }
+  return found;
+};
+
 export const anomalyFacts = async (db: Kysely<Database>, datas: unknown[]): Promise<FactsLookup> => ({
+  cash: await cashOf(db, datas),
   products: await productsOf(db, idsOf(datas, ["productId", "suggestedId"])),
   requests: await requestsOf(db, idsOf(datas, ["sheetId"])),
 });

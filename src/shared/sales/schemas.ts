@@ -57,6 +57,9 @@ export const openCashSchema = v.object({
   change: amountSchema,
 });
 
+// RF-VE-13: the change of a cash register that opened by itself, as it really was.
+export const changeOpeningSchema = v.object({ day: isoDaySchema, change: amountSchema });
+
 // RF-VE-09: what was counted in each method; the server compares it with what it expects.
 export const closeCashSchema = v.object({
   day: isoDaySchema,

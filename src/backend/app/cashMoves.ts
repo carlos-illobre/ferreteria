@@ -1,7 +1,7 @@
 // RF-VE-09, RF-VE-08, RF-CC-03: the money that enters or leaves the cash of a day besides what it sold: what customers
 // paid of their accounts that day, and what was given back that day, of an account or of a sale of another day.
 import type { Kysely } from "kysely";
-import { dayEnd } from "@backend/app/dayEnd";
+import { dayEnd } from "./dayEnd";
 import type { Database } from "@backend/db/schema";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { sumBy } from "@shared/arrays/sumBy";

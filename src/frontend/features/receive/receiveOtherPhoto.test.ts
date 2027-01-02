@@ -13,7 +13,7 @@ import {
   textsOf,
   wrench,
 } from "./receiveTestReading";
-import { photo, resetEachTest } from "./receiveTestStore";
+import { loaded, photo, resetEachTest } from "./receiveTestStore";
 
 vi.mock("./mocks/api", { spy: true });
 resetEachTest();
@@ -80,6 +80,25 @@ describe("another photo", () => {
     store.retake();
     await reads(store, other).ends({ lines: [drill] });
     expect([texts(store), store.dropped.value, store.sheet.value]).toEqual([["", "TALADRO 13MM"], 2, "read"]);
+  });
+
+  it("RF-CO-02 RF-CO-07: of another note that does not say whose it is, nor supplier, number nor order of the one before", async () => {
+    const store = await cutWith(wrench, glue);
+    expect(store.order.value).not.toBeNull();
+    store.retake();
+    await reads(store, other).ends({ lines: [drill], supplier: "", number: "" });
+    expect([store.supplier.value, store.note.value?.number, store.order.value]).toEqual(["", "", null]);
+  });
+
+  it("RF-CO-02: the supplier picked by hand is of the note it was picked for", async () => {
+    const store = await loaded();
+    const first = reads(store, photo);
+    first.see([wrench], { supplier: "" });
+    await first.breaks();
+    store.supplier.value = "ERPA";
+    store.retake();
+    await reads(store, other).ends({ lines: [drill], supplier: "3GE" });
+    expect(store.supplier.value).toBe("3GE");
   });
 
   it("RF-CO-02: of another supplier, even cut, the lines of both are never together", async () => {

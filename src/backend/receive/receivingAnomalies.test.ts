@@ -121,6 +121,24 @@ describe("a receiving's anomalies in Anomalías", () => {
     });
   });
 
+  it("RF-CO-07: one product in two lines is one arrival: together they are what was ordered", async () => {
+    const app = await receiveApp();
+    const body = confirmed((await app.readNote()).document);
+    const tape = body.lines.find(({ productId }) => productId === receiveIds.tape);
+    if (!tape) throw new Error("The tape is in the note");
+    body.lines = [
+      { ...tape, quantity: 6 },
+      { ...tape, quantity: 4 },
+    ];
+    await app.save(body);
+    const found = await app.db
+      .selectFrom("anomaly")
+      .select("subject")
+      .where("type", "=", "receivingDifference")
+      .execute();
+    expect(found.map(({ subject }) => subject)).not.toContain("Cinta aisladora 20 m negra");
+  });
+
   it("RF-CO-07 RF-AN-03: a difference with the order and a corrected reading show to be reviewed", async () => {
     const app = await receiveApp();
     await received(app, true);

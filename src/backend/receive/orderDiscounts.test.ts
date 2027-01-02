@@ -52,6 +52,12 @@ describe("the invoice's prices against an order with several discounts", () => {
     expect(await tapeOf(app)).toMatchObject({ orderPrice: 829.35, orderPriceBefore: 1000 });
   });
 
+  it("RF-CO-09, ADR-0065: with the VAT the order was sent with, whatever its product pays now", async () => {
+    const app = await chained(12_100_000, { is_list_with_vat: 0, vat_rate_e2: 1050 });
+    await app.db.updateTable("purchase_order_line").set({ is_list_with_vat: 1, vat_rate_e2: 2100 }).execute();
+    expect(await tapeOf(app)).toMatchObject({ orderPrice: 829.35, orderPriceBefore: 1000 });
+  });
+
   it.each([
     ["the price before the discounts, which the invoice takes at the foot, is no difference", 1200, []],
     ["another one is", 1100, [995.22]],

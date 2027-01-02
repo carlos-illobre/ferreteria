@@ -1,7 +1,8 @@
-// CU-09 step 5: a charged sale with its lines, the stock, the manual prices, the markups kept and the anomalies, in the
+// CU-09 step 5: a charged sale (before it, the cash registers it opens and closes, RF-VE-13) with its lines, the stock, the manual prices, the markups kept and the anomalies, in the
 // transaction it is given: the charge's, or the one of a sale that arrives later (ADR-0060 §5).
 import type { Transaction } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { cashForSale } from "@backend/app/cashForSale";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
 import type { ChargeSale } from "@shared/sell/types";
@@ -40,6 +41,9 @@ export const writeSale = async (
   charged: ChargedSale,
   origin: SaleOrigin,
 ): Promise<void> => {
+  const { saleId, userId, now: soldAt } = origin;
+  const { total, writtenAt } = charged;
+  await cashForSale(trx, { saleId, userId, total, soldAt, writtenAt });
   await trx.insertInto("sale").values(saleRow(charged, origin)).execute();
   for (const [position, line] of charged.priced.entries())
     await writeSaleLine(

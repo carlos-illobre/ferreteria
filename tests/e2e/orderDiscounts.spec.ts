@@ -101,6 +101,13 @@ test("RF-CO-05: 10+5+3 en la computadora, con un producto con el suyo", async ({
   await page.getByRole("button", { name: "Listo" }).click();
   await expect(orderBox(page)).toBeHidden();
   await formulaSays(page, "− 14,5 % del último pedido (10+5)");
+
+  // As its order before this one had it, for the prices other tests read.
+  await page.goto(order);
+  await page.getByRole("button", { name: "Corregir" }).click();
+  await type(page, orderBox(page), "5");
+  await page.getByRole("button", { name: "Listo" }).click();
+  await formulaSays(page, "− 5 % del último pedido");
 });
 
 test("RF-CO-05 RNF-06: desde el celular, tocando el descuento", async ({ browser }) => {
