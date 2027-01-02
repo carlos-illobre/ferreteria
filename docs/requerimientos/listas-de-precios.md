@@ -63,6 +63,7 @@
   - Una respuesta vale para todas las filas con la misma causa, y dice cuántas son. Nunca escribe un valor: elige una celda o deja el producto con su precio de antes,
     marcado **«sin actualizar»**.
   - Lo contestado vale para lo que se vio. Cada mes no se pregunta otra vez por una columna, una hoja o una nota que no hace falta; por un producto, sí. Queda en Actividad quién contestó y qué.
+  - **«Deshacer».** La última respuesta se puede deshacer hasta que la lista se importa, y solo quien la dio. Después de la última hay 10 segundos antes de importar, sin otra confirmación.
   - Con más de diez causas distintas no se pregunta: se dice que no entendemos el formato.
 - **RF-LP-22** `[SI]` **Se comprueba contra la planilla.** La abren dos programas distintos: si no leen lo mismo, o uno no puede, espera y dice por qué (ADR-0067, punto 9). Con lo que quedó guardado se rehace la planilla y se compara celda por celda con la original, tal como se ve al
   abrirla. Si una sola no coincide, no se guarda nada. Planillas dice «Coinciden N celdas de datos». De cada precio se guarda la hoja, la fila y la columna.

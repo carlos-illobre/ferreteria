@@ -22,7 +22,17 @@ const movedOn = (): ApiError => new ApiError(409, "sheet_moved_on", "The sheet a
 const invalid = (): ApiError => new ApiError(400, "invalid_body", "That is no answer to this question.");
 
 // «Ninguno de estos» of a product leaves it with its price of before; of the whole sheet, its recipe is written again with it.
-const ofProducts = new Set<CauseKind>(["fault", "repeated", "odd", "unseen", "difference", "slide", "jump"]);
+const ofProducts = new Set<CauseKind>([
+  "fault",
+  "repeated",
+  "odd",
+  "unseen",
+  "difference",
+  "slide",
+  "jump",
+  "mark",
+  "renamed",
+]);
 
 const isItsRow = ({ place }: AskedVariant, { tab, row }: { tab: string; row: number }): boolean =>
   place?.tab === tab && place.row === row;

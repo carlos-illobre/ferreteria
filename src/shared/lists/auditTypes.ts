@@ -51,6 +51,14 @@ export const auditTypes: AuditTypeDeclaration[] = [
     tone: "plain",
   },
   {
+    id: "lists.answerUndone",
+    text: (entry) =>
+      `Deshizo su última respuesta sobre una planilla: ${targetName(entry, "listQuestion", "una respuesta")}`,
+    group,
+    icon: "arrow-left",
+    tone: "plain",
+  },
+  {
     id: "lists.decided",
     text: (entry) => `Decidió qué hacer con una planilla: ${targetName(entry, "listQuestion", "seguir")}`,
     group,

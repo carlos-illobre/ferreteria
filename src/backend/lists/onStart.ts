@@ -12,6 +12,7 @@ import type { SheetWithFile } from "@backend/db/tables/lists";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { askGithubLater, type AwaitingParser } from "./askGithubLater";
 import { dropUnreadable } from "./dropUnreadable";
+import { importTimer } from "./path/importTimer";
 import { movePath } from "./path/movePath";
 import { findPath, type StoredPath } from "./path/pathStore";
 import { newWork, type PathRun, type SheetRow, type ShownStep } from "./path/pathTypes";
@@ -36,8 +37,8 @@ const deleteUnnamed = async ({ db, filesDir }: StartContext): Promise<void> => {
 const isAwaitingParser = (sheet: SheetRow): sheet is SheetRow & { parser_issue_number: number } =>
   sheet.parser_request_state === "waiting" && sheet.parser_issue_number !== null;
 
-// One whose recipe is being written goes on where it was (writerQueue), and one that failed would only fail again.
-const atRest = new Set<ShownStep["kind"]>(["queued", "processing", "failed"]);
+// One whose recipe is being written goes on where it was (writerQueue), one answered waits what is left (importTimer), and one that failed would only fail again.
+const atRest = new Set<ShownStep["kind"]>(["queued", "processing", "failed", "importing"]);
 
 // One of before this path has done nothing yet.
 const startOf = (path: StoredPath | null): Pick<PathRun, "work" | "userId"> =>
@@ -74,6 +75,7 @@ const goOnAll = async (start: StartContext): Promise<void> => {
   // The files of the ones dropped.
   await deleteUnnamed(start);
   writerQueue.wake(start);
+  importTimer.wake(start);
   await askGithubLater(start, awaiting)();
 };
 

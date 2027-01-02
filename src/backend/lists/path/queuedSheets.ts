@@ -1,4 +1,9 @@
-// ADR-0067 §7: told that a sheet waits for its recipe to be written; writerQueue listens.
+// ADR-0067 §7: told that a sheet waits for its recipe to be written (writerQueue listens), or a little before it is imported (importTimer).
 import type { StartContext } from "@backend/app/featureModules";
 
-export const queuedSheets: { onQueued: (start: StartContext) => void } = { onQueued: () => undefined };
+type Told = (start: StartContext) => void;
+
+export const queuedSheets: { onQueued: Told; onImporting: Told } = {
+  onQueued: () => undefined,
+  onImporting: () => undefined,
+};

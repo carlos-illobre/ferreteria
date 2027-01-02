@@ -18,6 +18,7 @@ import {
   reportPriceSchema,
   settlePriceSchema,
   sheetToRedoSchema,
+  undoAnswerSchema,
 } from "@shared/lists/schemas";
 import { securityLimits } from "@shared/security/securityLimits";
 import { changeListVat } from "./changeListVat";
@@ -28,6 +29,7 @@ import { reportPrice, settlePrice } from "./productRow/priceDoubts";
 import { productRowData } from "./productRow/productRowData";
 import { listsData } from "./listsData";
 import { answerSheet, decideSheet, pathOfSheet, redoRecipe } from "./path/pathRoutes";
+import { undoAnswer } from "./path/undoAnswer";
 import { unanswered } from "./path/unfinished";
 import { seenLists } from "./seenLists";
 import { sheetViewData } from "./sheetViewData";
@@ -73,6 +75,9 @@ export const routes = new Hono<AppEnv>()
   )
   .post("/decide", allow("lists.import"), audit("lists.decided", { edits }), async (c) =>
     c.json(await decideSheet(c, await validBody(c, decideSheetSchema))),
+  )
+  .post("/undoAnswer", allow("lists.import"), audit("lists.answerUndone", { edits: [] }), async (c) =>
+    c.json(await undoAnswer(c, await validBody(c, undoAnswerSchema))),
   )
   .post("/redoRecipe", allow("lists.import"), audit("lists.recipeRedone", { edits: [] }), async (c) =>
     c.json(await redoRecipe(c, await validBody(c, sheetToRedoSchema))),

@@ -5,6 +5,7 @@ import type { SheetPath, SheetQuestion } from "@shared/lists/sheetPathTypes";
 import type { ImportAnswer, ImportSheet, ListsData, SupplierList } from "@shared/lists/types";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { Recipe } from "./recipe/recipeTypes";
+import { importWait } from "./path/importWait";
 import { rememberShipped } from "./recipeStore";
 import { shippedRecipes, type ShippedRecipe } from "./shippedRecipes";
 
@@ -118,6 +119,8 @@ const goOn = async (app: TestApp, begun: SheetPath, init: SheetSent): Promise<Im
 
 export const listsApp = async (): Promise<ListsApp> => {
   const app = await testApp();
+  // The wait after the last answer has its own tests (path/undoAnswer.test.ts).
+  importWait.seconds = 0;
   await rememberShipped(app.db, shippedRecipes, new Date("2026-12-16T15:00:00.000Z"));
   const upload: ListsApp["upload"] = (bytes, type = "text/csv") =>
     app.request("/api/lists/sheet", { method: "POST", body: bytes, headers: { "Content-Type": type } });

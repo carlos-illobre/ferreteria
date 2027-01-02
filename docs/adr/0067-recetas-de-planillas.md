@@ -72,6 +72,10 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
    servidor y las pantallas está en `src/shared/lists/sheetPathTypes.ts`.
    - Sobrevive a un reinicio y a la pantalla cerrada; cada paso se guarda y se avisa (`listSheetChanged`).
    - «No sé» deja la pregunta para cualquiera que importe listas, con el nombre de quien lo dijo y un número en el menú.
+   - **Deshacer la última respuesta.** Una respuesta es un toque y la última importa: por eso, después de ella, el servidor espera 10 segundos antes de importar
+     (`path/importWait.ts`). Hasta que se importa, quien la dio puede deshacerla, también mientras la IA rehace la receta, y vuelve la pregunta. Otra persona no: cambiaría lo que
+     dijo un compañero sin que se entere. «No sé» no se deshace, y las decisiones («importar la más vieja») sí. Se guarda cuándo termina la espera: con la pantalla cerrada o después
+     de un reinicio, al cumplirse se lee la planilla otra vez y se importa o, si la lista vigente cambió, pregunta. Una lista que no pregunta nada no espera. Una ya importada no se deshace.
    - Contestar una pregunta que ya no está se rechaza. Cada respuesta queda en Actividad con lo que se preguntó.
    - En estas pantallas los precios se ven aunque el ojo esté cerrado: sin ellos no se puede contestar.
    - «Rehacer la receta» trabaja sobre una copia: la lista y la receta vigentes siguen hasta que la nueva lee todo sin dudas.
