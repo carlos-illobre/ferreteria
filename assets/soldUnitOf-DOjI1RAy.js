@@ -1,0 +1,1 @@
+var e=(e,t)=>typeof e.content==`number`?e.unit??null:typeof t.content==`number`?null:t.unit??null;export{e as t};
