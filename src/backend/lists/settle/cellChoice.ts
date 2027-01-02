@@ -1,6 +1,6 @@
 // RF-LP-21 ADR-0067 §8: the value of the cell a person pointed at, in each of the rows it is about: as it is seen, never written.
 import type { Settling } from "./settling";
-import type { AmountPlace, CellPlace, ProductDatum } from "../parsedList";
+import type { AmountPlace, CellPlace, ProductDatum, ProductPlace } from "../parsedList";
 import { columnKey } from "../recipe/tableColumns";
 import { placeIn } from "../recipe/reading";
 import { shownNumbers } from "../seen/shownNumbers";
@@ -67,8 +67,8 @@ function withAmount(
   datum: "price" | "offer",
   { value, cell }: { value: number; cell: CellPlace },
 ): Product | null {
-  if (!(value > 0) || !product.place) return null;
-  const scale = scaleAt(product.place[datum], cell);
+  if (!(value > 0)) return null;
+  const scale = scaleAt((product.place as ProductPlace)[datum], cell);
   const e4 = Math.round(value * scale * 10_000);
   const amount = { [datum === "price" ? "listPriceE4" : "offerPriceE4"]: e4 };
   const from = { [datum]: { cells: [cell], scale }, columns: { [datum]: [cell.column] } };

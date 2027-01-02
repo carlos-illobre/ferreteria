@@ -85,7 +85,7 @@ it("RF-LP-16: the row of the offer says another product; no, and it goes without
 
 it("RF-LP-16: an offer that had ended when the list came out is asked about", () => {
   const until = (day: string): Record<string, Cells> => ({
-    Lista: [["Lista del 14/8/2026"], ...listOf(20)],
+    Lista: [["Lista del 14/8/2026 (45/13/2026)"], ...listOf(20)],
     Ofertas: [
       ["Código", "Producto", "Oferta", "Hasta"],
       ["A1", "Artículo 1", 190, day],

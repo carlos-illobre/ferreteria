@@ -8,7 +8,8 @@ export const ListsRead = (): JSX.Element => (
     nuevo se le manda una parte a la inteligencia artificial de Anthropic o de Google, para que aprenda a
     leerla: algunas filas con sus productos y precios, los títulos y lo que contestaron las personas del local
     sobre esa lista. Los teléfonos, correos, páginas web, CUIT, direcciones y nombres de personas que se
-    reconocen se cambian antes por datos inventados. No se mandan datos de clientes, de quienes usan el
-    sistema, de ventas ni de stock.
+    reconocen se cambian antes por datos inventados, y de las columnas que no hacen falta para leerla va el
+    título con letras sin sentido. No se mandan datos de clientes, de quienes usan el sistema, de ventas ni de
+    stock.
   </li>
 );

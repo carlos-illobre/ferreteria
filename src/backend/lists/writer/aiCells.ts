@@ -49,6 +49,9 @@ const asUsed: Record<ColumnUse, (text: string) => string> = {
   unused: shapeOf,
 };
 
+const cleanNumber = (cell: SheetCell, inventor: SampleInventor): SheetCell =>
+  isLongNumber(cell) ? Number(inventor.digits(String(cell))) : cell;
+
 export const cleanRow = (
   row: Row,
   { place, uses }: { place: RowPlace; uses: ColumnUse[] },
@@ -56,10 +59,10 @@ export const cleanRow = (
 ): Row => {
   const isContact = isContactRow(row);
   return row.map((cell, column) => {
-    if (typeof cell !== "string") return isLongNumber(cell) ? Number(inventor.digits(String(cell))) : cell;
+    if (typeof cell !== "string") return cleanNumber(cell, inventor);
     if (isContact) return sampleText.invented(cell, "contact", inventor);
-    const text = cleanText(cell, place, inventor);
-    return place === "product" ? asUsed[uses[column] ?? "names"](text) : text;
+    const use = place === "product" ? uses[column] : undefined;
+    return asUsed[use ?? "names"](cleanText(cell, place, inventor));
   });
 };
 

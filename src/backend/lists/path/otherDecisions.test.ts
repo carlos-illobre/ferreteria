@@ -125,7 +125,11 @@ describe("a product nobody can tell the price of (RF-LP-21)", reading, () => {
     expect((await say(app, sheetId, cell)).step).toMatchObject({
       question: { notice: expect.stringContaining("no es la columna") },
     });
-    expect((await say(app, sheetId, cell)).step.kind).toBe("imported");
+    // That column is the one of its offer.
+    expect((await say(app, sheetId, cell)).step).toMatchObject({
+      question: { ask: "¿La oferta de este producto está bien?" },
+    });
+    expect((await say(app, sheetId, "sin la oferta")).step.kind).toBe("imported");
     expect((await priceOf(app, "L3")).list_price_e4).toBe(550_000);
   });
 });

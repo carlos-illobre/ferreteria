@@ -22,12 +22,13 @@ export const readerList = (
   fileName: string,
 ): { formatId: string; list: ParsedList; format: ParserContract } | null => {
   try {
-    for (const format of parsers) {
+    const [found] = parsers.flatMap((format) => {
       const own = format.recognize(book, fileName) ? book : fromTitles(book, format);
-      if (format.recognize(own, fileName))
-        return { formatId: format.id, list: format.parse(own, fileName), format };
-    }
-    return null;
+      return format.recognize(own, fileName) ? [{ format, own }] : [];
+    });
+    return found
+      ? { formatId: found.format.id, list: found.format.parse(found.own, fileName), format: found.format }
+      : null;
   } catch {
     return null;
   }

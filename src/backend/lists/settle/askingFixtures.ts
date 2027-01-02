@@ -95,16 +95,20 @@ const pointed = ({ question: { piece } }: AskedVariant, title: string): Choice =
   return { kind: "cell", title, column: place };
 };
 
+const choiceOf = (variant: AskedVariant, said: string): Choice => {
+  if (said === "leave") return { kind: "leave" };
+  if (said.startsWith("cell ")) return pointed(variant, said.slice(5));
+  const texts = variant.question.options.map((one) => `${one.id}|${textsOf(one)}`);
+  const id = texts.find((text) => text.includes(said))?.split("|")[0];
+  expect([texts, id !== undefined]).toEqual([texts, true]);
+  return variant.choices[String(id)] as Choice;
+};
+
 // What a person says of the question there is now; «leave» is «Ninguno de estos».
 export const rulingFor = ({ asked }: ReadSheet, said: string): Ruling => {
   const { key, kind, rowKeys, titles, variants } = asked as AskedCause;
   const [variant] = variants as [AskedVariant];
-  const isPointed = said.startsWith("cell ");
-  const texts = variant.question.options.map((one) => `${one.id}|${textsOf(one)}`);
-  const id = texts.find((text) => text.includes(said))?.split("|")[0];
-  expect([texts, isPointed || said === "leave" || id !== undefined]).toEqual([texts, true]);
-  const option = said === "leave" ? { kind: "leave" as const } : (variant.choices[String(id)] as Choice);
-  const choice: Choice = isPointed ? pointed(variant, said.slice(5)) : option;
+  const choice = choiceOf(variant, said);
   return {
     ...{ key, kind, rowKeys, titles, choice, asked: variant.question.ask, answered: said },
     ...{ userId: null, at: "2026-12-16T15:00:00.000Z", place: variant.place },

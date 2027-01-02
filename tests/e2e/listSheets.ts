@@ -125,6 +125,7 @@ export const importErpa = async (page: Page, file: SheetFile): Promise<void> => 
       ...{ "ya no los vende": "Sí", "Casi todos los precios bajan": "Sí", "IVA tiene": "No" },
       // The seed's products say no pack, and some go by a shorter name.
       ...{ "trae otra cantidad": "Sí", "sigue siendo el mismo": "Sí", "otro código": "No" },
+      ...{ "El precio pasó": "Sí, vale", "estos textos": "ya están calculados así" },
     });
   await page.goto("/lists");
   await page.getByText("Importaciones anteriores").waitFor();

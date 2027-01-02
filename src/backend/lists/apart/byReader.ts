@@ -6,6 +6,7 @@ import type { ParsedList, ProductPlace } from "../parsedList";
 import { lostIn } from "../recipe/runRecipe";
 import { foldCell } from "../recipe/foldText";
 import type { RecipeReading } from "../recipe/runRecipe";
+import { groupBy } from "../settle/settling";
 import { readerLeft, type KnownFormat } from "./readerAccounts";
 import type { SeenBook, SeenCell } from "../seen/seenBook";
 import { showsAmount, showsCode } from "../seen/shownDatum";
@@ -30,14 +31,20 @@ const rowsByText = (book: SheetBook): Map<string, number[]> => {
   return found;
 };
 
-const placeIn = (seen: SeenBook, product: Product, row: number): ProductPlace | null => {
+// main: the column nearly all its prices are in; another cell with the same amount says nothing of what that one shows.
+const placeIn = (
+  seen: SeenBook,
+  product: Product,
+  { row, main }: { row: number; main?: number | undefined },
+): ProductPlace | null => {
   const { sheet: tab, code, listPriceE4 } = product;
   const cells = seen.rowAt(tab, row) ?? [];
   const shownOf = ({ text, column }: SeenCell) => [{ text, marks: seen.marksOf({ tab, row, column }) }];
   const codeCell = cells.find((cell) => showsCode(shownOf(cell), code));
-  const priceCell = cells.find(
-    (cell) => cell !== codeCell && showsAmount(shownOf(cell), { e4: listPriceE4, scale: 1 }),
-  );
+  const isOfPrices = (cell: SeenCell): boolean => cell !== codeCell && (main ?? cell.column) === cell.column;
+  const priceCell = cells
+    .filter(isOfPrices)
+    .find((cell) => showsAmount(shownOf(cell), { e4: listPriceE4, scale: 1 }));
   if (!codeCell || !priceCell) return null;
   const place = { tab, row, column: priceCell.column };
   // Its name may be put together from several.
@@ -62,13 +69,21 @@ const rowsOf = (products: Product[], rows: Map<string, number[]>): Map<string, S
   return found;
 };
 
+const mainColumn = (products: Product[]): number | undefined => {
+  const columns = products.flatMap(({ place }) => place?.price?.cells ?? []).map(({ column }) => column);
+  const [most] = [...groupBy(columns, String).values()].sort((one, other) => other.length - one.length);
+  return most?.[0];
+};
+
 export const byReader = ({ book, seen }: Seen, list: ParsedList, format: KnownFormat): RecipeReading => {
   const rows = rowsByText(book);
-  const products = list.products.map((product) => {
-    const own = rows.get(`${product.sheet} ${foldCell(product.code)}`) ?? [];
-    const [place] = own.flatMap((row) => placeIn(seen, product, row) ?? []);
-    return place ? { ...product, place } : product;
-  });
+  const placed = (main?: number): Product[] =>
+    list.products.map((product) => {
+      const own = rows.get(`${product.sheet} ${foldCell(product.code)}`) ?? [];
+      const [place] = own.flatMap((row) => placeIn(seen, product, { row, main }) ?? []);
+      return place ? { ...product, place } : product;
+    });
+  const products = placed(mainColumn(placed()));
   return {
     list: { ...list, products },
     ...readerLeft(book, format, rowsOf(products, rows)),

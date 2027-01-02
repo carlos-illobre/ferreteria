@@ -55,6 +55,18 @@ describe("a cell of another column (RF-LP-21)", () => {
     expect(pricesOf(twice)["A2"]).toBe(104);
   });
 
+  it("RF-LP-21: of a new product too; and of one more row, only the ones that were seen", () => {
+    const broken = withPrice("consultar");
+    const more = [...broken, [...(broken[3] as Cells[number]).with(1, "N1").with(2, "Nuevo")]] as Cells;
+    const first = talk(more, asking, other).sheet;
+    expect(questionOf(first)).toMatchObject({
+      notice: expect.stringContaining("no es la columna"),
+      solves: 2,
+    });
+    const { rulings } = talk(broken, asking, other);
+    expect(questionOf(readAsking(more, asking, rulings))).toMatchObject({ solves: 2 });
+  });
+
   it("RF-LP-21: «Ninguno de estos» says what happens then", () => {
     const fault = talk(withPrice("consultar"), asking, columnsAsked).sheet;
     expect(questionOf(fault).other?.example).toContain("sigue con $ 114,00");

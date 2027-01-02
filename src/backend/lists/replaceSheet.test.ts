@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readdirSync } from "node:fs";
 import { shownAnomalies } from "@backend/app/shownAnomalies";
+import { replaceSheet } from "./replaceSheet";
 import type { ShippedRecipe } from "./shippedRecipes";
 import {
   csvOf,
@@ -32,6 +33,14 @@ const anomalies = ({ db }: ListsApp) =>
 // Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
 // default 5 s under a loaded machine.
 const reading = { timeout: 20_000 };
+
+it("RF-LP-20: a sheet taken out while it was imported stops everything: no list is left without its sheet", async () => {
+  const app = await listsApp();
+  const sheet = { id: "no está", fileHash: "x", fileName: "x.csv" };
+  const facts = { supplierId: "s", vat: { isWithVat: true, source: "sheet" }, now: new Date() };
+  const replace = app.db.transaction().execute((trx) => replaceSheet(trx, sheet, facts as never));
+  await expect(replace).rejects.toThrow("not there any more");
+});
 
 describe("only the last sheet of each supplier (RF-LP-18)", reading, () => {
   it("RF-LP-18: the new sheet replaces the previous one and its file; it downloads as uploaded", async () => {

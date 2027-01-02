@@ -1,5 +1,6 @@
 // RF-LP-21 ADR-0067 §5: which cells of a product's row may be the datum that is asked about. A barcode, the number of the list, the VAT or a day are never
 // a price, however much they look like an amount.
+import type { SheetViewTab } from "@backend/app/sheetView";
 import type { ProductDatum, ProductPlace } from "../parsedList";
 import { listDay } from "../recipe/listDay";
 import { foldCell } from "../recipe/foldText";
@@ -25,7 +26,7 @@ interface Column {
 }
 
 const numbersIn = ({ seen }: Settling, { tab, column }: Column): number[] =>
-  (seen.tabs.find(({ name }) => name === tab)?.rows ?? []).slice(0, mostRows).flatMap(({ n }) => {
+  (seen.tabs.find(({ name }) => name === tab) as SheetViewTab).rows.slice(0, mostRows).flatMap(({ n }) => {
     const text = seen.textAt({ tab, row: n, column }) ?? "";
     const [only, another] = shownNumbers(text, seen.marksOf({ tab, row: n, column }));
     return only && !another ? [only.value] : [];
@@ -55,13 +56,20 @@ const isAmountColumn = (values: number[], isCounted: boolean): boolean =>
 const columnsOf = (place: ProductPlace, data: ProductDatum[]): Set<number> =>
   new Set(data.flatMap((datum) => place.columns[datum] ?? []));
 
-const mayBePrice = (settling: Settling, product: Product, at: Column): boolean => {
-  const place = product.place as ProductPlace;
-  if (place.price?.cells.some(({ column }) => column === at.column)) return true;
-  if (columnsOf(place, others).has(at.column)) return false;
-  if (listDay(settling.seen.textAt(at) ?? "")) return false;
+// A pack may be worked out from two prices: a column that says it is a price is one, whatever else was read from it.
+const isPriceColumn = (settling: Settling, product: Product, at: Column): boolean => {
   const title = foldCell(titleOver(settling, at));
-  return isTitled(title) ?? isAmountColumn(numbersIn(settling, at), counted.test(title));
+  const ofOthers = columnsOf(product.place as ProductPlace, others);
+  const looks = (): boolean =>
+    !ofOthers.has(at.column) && isAmountColumn(numbersIn(settling, at), counted.test(title));
+  return isTitled(title) ?? looks();
+};
+
+const mayBePrice = (settling: Settling, product: Product, at: Column): boolean => {
+  const { price } = product.place as ProductPlace;
+  if (price?.cells.some(({ column }) => column === at.column)) return true;
+  // The cell has an amount: it was read already.
+  return !listDay(settling.seen.textAt(at) as string) && isPriceColumn(settling, product, at);
 };
 
 const money = new Set<ProductDatum | "product">(["price", "offer"]);

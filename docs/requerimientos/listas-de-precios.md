@@ -60,6 +60,8 @@
     cualquiera que importe listas. No hay chat. También se puede señalar la celda correcta.
   - Con la primera lista de un proveedor se pregunta siempre, sin decir qué leyó el sistema: cuánto cuestan tres productos, si los precios incluyen IVA
     y, si hay bultos, de cuántas unidades es el precio. Se eligen los productos donde más se notaría un error.
+  - Un precio que salta se pregunta de cuánto a cuánto. Solo se ofrecen las columnas que pueden ser un precio, y lo que no encaja se pregunta una vez más.
+  - Cualquier texto nuevo fuera de los productos se pregunta una sola vez.
   - Una respuesta vale para todas las filas con la misma causa, y dice cuántas son. Nunca escribe un valor: elige una celda o deja el producto con su precio de antes,
     marcado **«sin actualizar»**.
   - Lo contestado vale para lo que se vio. Cada mes no se pregunta otra vez por una columna, una hoja o una nota que no hace falta; por un producto, sí. Queda en Actividad quién contestó y qué.

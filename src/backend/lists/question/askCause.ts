@@ -1,7 +1,7 @@
 // CU-04 RF-LP-21 ADR-0067 §7 §8: a cause as the question the screens show, over a few of its products.
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import type { SheetQuestion } from "@shared/lists/sheetPathTypes";
-import type { Cause, CauseCase, CauseKind } from "../settle/causeTypes";
+import type { Cause, CauseCase, CauseKind, Product } from "../settle/causeTypes";
 import { moneyText } from "../settle/datumText";
 import type { Settling } from "../settle/settling";
 import type { AskedCause, AskedVariant } from "./askedCause";
@@ -42,23 +42,30 @@ const noticeOf = ({ isAgain, kind }: Cause): string | null => {
   return kind.startsWith("new") ? again : otherColumn;
 };
 
+const pricesOf = (product: Product | undefined): number[] =>
+  product?.place?.price?.cells.map(({ column }) => column) ?? [];
+
 // The cells its options say or, if they are words, the one its price was read from.
 const markedOf = ({ products }: Settling, { code }: CauseCase, options: Option[]): number[] => {
   const cells = options.flatMap(({ choice }) => (choice.kind === "cell" ? [choice.column] : []));
-  const own = products.get(code ?? "")?.place?.price?.cells ?? [];
-  return cells.length ? cells : own.map(({ column }) => column);
+  return cells.length ? cells : pricesOf(products.get(code ?? ""));
+};
+
+const wordsIn = (settling: Settling, cause: Cause, shown: CauseCase) => {
+  const { hint = null, other = null, ...words } = wordsOf(cause, shown);
+  const columns = cause.kind === "recoded" ? [] : columnsOfCause(settling, cause, shown);
+  return { said: { ...words, hint, other }, pointable: columns };
 };
 
 const variantOf = (settling: Settling, cause: Cause, shown: CauseCase): AskedVariant => {
-  const { ask, hint = null, why, other = null } = wordsOf(cause, shown);
+  const { said, pointable } = wordsIn(settling, cause, shown);
   const options = optionsOf[cause.kind](settling, cause, shown);
-  const pointable = cause.kind === "recoded" ? [] : columnsOfCause(settling, cause, shown);
   const marked = markedOf(settling, shown, options);
   const question: SheetQuestion = {
-    ...{ id: "", turn: null, isBeforeImporting: !cause.kind.startsWith("new"), ask, hint, why },
+    ...{ id: "", turn: null, isBeforeImporting: !cause.kind.startsWith("new"), ...said },
     ...{ notice: noticeOf(cause), solves: cause.cases.length, product: productOf(shown) },
     ...{ hasAnotherProduct: false, changes: changesOf(cause), options: options.map(({ option }) => option) },
-    ...{ canPoint: pointable.length > 0, other, unknownNote, unknownBy: null },
+    ...{ canPoint: pointable.length > 0, unknownNote, unknownBy: null },
     piece: pieceOf(settling, shown, { marked, pointable }),
   };
   const choices = Object.fromEntries(options.map(({ option, choice }) => [option.id, choice]));

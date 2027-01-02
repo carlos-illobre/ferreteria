@@ -92,8 +92,7 @@ it("RF-LP-21: with a list before, no damaged file goes in without asking", { tim
 
 it("RF-LP-21: through the old reader, neither", { timeout: 300_000 }, () => {
   const found = silent(({ sample, bytes, before }) => byOldReader(sample, bytes, before));
-  // The price it loads is right: the cell beside it says the same one.
-  expect(found).toEqual([harmless, "a price a format shows as another"]);
+  expect(found).toEqual([harmless]);
 });
 
 it("RF-LP-21: without a list before, what nothing in the file gives away", { timeout: 300_000 }, () => {

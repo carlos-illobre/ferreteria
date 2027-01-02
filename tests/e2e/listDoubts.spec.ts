@@ -66,6 +66,7 @@ test("RF-LP-02 RF-LP-21: una planilla que nadie conoce: la IA la aprende, se con
   const asked = await answerOnScreen(page, {
     ...{ "precio nos cobra": "Gremio", "De qué proveedor": word, "Cuánto cuesta": "«Gremio»" },
     ...{ "incluyen IVA": "sin IVA", "Alguna de estas columnas": "No, ninguna" },
+    ...{ "estos textos": "ya están calculados así" },
   });
   expect(asked.filter((ask) => ask.includes("Cuánto cuesta"))).toHaveLength(3);
   await expect(page.getByText("Lista importada")).toBeVisible();

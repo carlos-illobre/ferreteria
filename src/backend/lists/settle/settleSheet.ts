@@ -104,6 +104,11 @@ const dayOf = ({ loose }: Settling): string | null =>
     .sort()
     .at(-1) ?? null;
 
+const readTexts = (settling: Settling, day: string | null): void => {
+  settling.loose = looseTexts(settling);
+  settling.listDay = day ?? dayOf(settling);
+};
+
 const askingOf = (causes: Cause[]): SettledState => {
   const isLost = causes.some(({ kind }) => kind === "lost");
   if (isLost || causes.length > importRules.mostCauses) return "notUnderstood";
@@ -152,8 +157,7 @@ export const settleSheet = (sheet: SheetToSettle): SettledSheet => {
   const { list } = sheet.reading;
   const second = secondOf(sheet);
   const said = [list.isWithVat, ...(second ? [second.list.isWithVat] : [])];
-  settling.loose = looseTexts(settling);
-  settling.listDay = sheet.day ?? dayOf(settling);
+  readTexts(settling, sheet.day);
   enterProducts(settling);
   const recoded = recodedCauses(settling);
   const asked = sheet.isNewFormat ? newFormatCauses(settling, said) : { facts: [], isWithVat: null };
