@@ -1,0 +1,1 @@
+import{Ot as e}from"./index-CmQi6VtM.js";var t=Array.from({length:e.backupDrives},(e,t)=>t+1),n=e=>e===1?`Google Drive`:`Google Drive ${e}`;export{t as n,n as t};
