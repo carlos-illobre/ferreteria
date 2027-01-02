@@ -92,6 +92,10 @@ const WhereAndHowLong = (): JSX.Element => (
       <li>Todo se guarda en un servidor de Ferrebress en Oracle Cloud, en Brasil.</li>
       <li>Antes de cada actualización se guarda una copia en el mismo servidor.</li>
       <li>
+        Si se recupera una copia, lo que había antes queda guardado en el mismo servidor, con sus fotos y
+        documentos, hasta que quien administra el sistema lo borra.
+      </li>
+      <li>
         El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del
         negocio y, si el negocio lo elige, también las fotos, los documentos leídos, las planillas y las
         capturas de Sugerencias) en el Google Drive del negocio. Las copias se guardan un tiempo y después se
