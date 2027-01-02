@@ -1,0 +1,1 @@
+import{m as e}from"./logo-Dxfl3Nz6.js";var t={pill:`_pill_1wh7l_2`,cash:`_cash_1wh7l_12`,transfer:`_transfer_1wh7l_17`,card:`_card_1wh7l_22`,account:`_account_1wh7l_27`},n=({tone:n,children:r,class:i=``})=>e(`span`,{class:`${t.pill} ${t[n]} ${i}`,children:r});export{n as t};

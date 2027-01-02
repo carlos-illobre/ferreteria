@@ -1,1 +1,0 @@
-import{D as e,m as t}from"./logo-mz4_bwDF.js";import{ci as n,li as r,yi as i}from"./index-DOQTQLjU.js";var a=({children:a})=>{let o=e(i);return t(`div`,{class:n.body,onFocusOut:e=>o?.leave(e.target.id),children:t(r,{isOneColumn:!0,children:a})})};export{a as t};
