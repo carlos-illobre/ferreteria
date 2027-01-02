@@ -26,13 +26,14 @@ La columna del nombre, que en el celular queda fija, es la de textos más largos
 productos por fila no hay una sola, y no se fija ninguna.
 
 ## 3. Medido
-En la máquina de desarrollo, compartida y cargada. Los tiempos son de lectura, sin arrancar el proceso aparte.
+En la máquina de desarrollo, compartida y cargada. Los tiempos son de lectura, sin arrancar el proceso aparte. Las listas de los
+proveedores se midieron enteras; no están en el repositorio, que solo tiene muestras inventadas más cortas.
 
 | Planilla | Archivo | Filas | Leerla | Lo que viaja, comprimido |
 |---|---|---|---|---|
-| Muestra 3GE | 91 KB | 2.255 | 0,2 s | 45 KB |
-| Muestra ERPA | 87 KB | 730 | 0,1 s | 32 KB |
-| Muestra IXNOVA, tres hojas | 348 KB | 4.499 | 0,35 s | 103 KB |
+| Lista de 3GE | 91 KB | 2.255 | 0,2 s | 45 KB |
+| Lista de ERPA | 87 KB | 730 | 0,1 s | 32 KB |
+| Lista de IXNOVA, tres hojas | 348 KB | 4.499 | 0,35 s | 103 KB |
 | Inventada, 15 columnas | 1,6 MB | 7.000 | 1,0 s | 310 KB |
 | Inventada, 15 columnas | 11,7 MB | 50.000 | 7,6 s (8,7 s con el tope de 256 MB de hoy) | 2,2 MB |
 
@@ -72,7 +73,7 @@ Con el procesador cuatro veces más lento, como un celular modesto, la primera l
 **«Cada vez que se abre» se revisa si** abrir una planilla real pasa de 2 s: ahí conviene guardar la primera lectura.
 
 ## 5. Unir la fila con el producto
-Medido con las tres muestras: los **7.005 productos** tienen su código en una sola fila, ninguno está repetido y ninguna
+Medido con las listas de los tres proveedores: los **7.005 productos** tienen su código en una sola fila, ninguno está repetido y ninguna
 fila une con un producto equivocado. Además quedan unidas 285 de las 310 filas de «Cambios de precios» y 54 de las 62 de
 «Ofertas vigentes»; las demás son títulos y resúmenes.
 
@@ -89,7 +90,7 @@ Probado con archivos inventados en .xlsx, .xls y .csv.
 |---|---|---|
 | Números | La librería los escribe a la manera de Estados Unidos: «1,234.50» | Se dan vuelta el punto y la coma, solo en celdas de número |
 | Fechas | «m/d/aa», y los meses en inglés («Dec») | Día/mes/año, siempre con números |
-| Número sin formato | Viene como está: «7399,9021» | Se muestra así, como en Excel |
+| Número sin formato | Viene como está: «7250,4183» | Se muestra así, como en Excel |
 | Fórmulas | — | El último resultado guardado. Si el programa que la hizo no lo guardó, celda vacía |
 | **.csv** | **La librería adivina y se equivoca:** «1.234,50» pasa a 1,2345; «0012» a 12; «1/9/2026» al 9 de enero | Todo como texto, tal como está escrito |
 | Celdas combinadas | — | El texto sigue sobre las celdas vacías de la derecha, como en Excel. A lo alto queda en la primera fila |
@@ -163,7 +164,7 @@ celdas combinadas · fórmulas con y sin resultado · fechas, porcentajes y peso
 con ceros adelante y códigos como número · .xls viejo · .csv con punto y coma, con acentos de Windows y con precios con
 coma · textos larguísimos · HTML y fórmulas en las celdas · una hoja que dice ocupar un millón de filas.
 
-- **Las tres muestras reales:** cada producto que lee su lector queda unido a su fila. La misma prueba corre con cada
+- **Las tres muestras inventadas de los lectores:** cada producto que lee su lector queda unido a su fila. La misma prueba corre con cada
   lector nuevo y falla si une menos del 95 %.
 - **Recorridos:** buscar, pasar de una a otra, ver solo esas, abrir el producto, volver con la búsqueda puesta; entero con
   el teclado; en el celular; sin permiso; pendiente; archivo que falta.

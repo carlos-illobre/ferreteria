@@ -14,7 +14,7 @@ describe("a draft (POST /api/orders/draft)", () => {
       {
         productId: ids.wrench,
         name: 'Llave ajustable profesional 6" serie 700 Cr-V',
-        code: "PZA AJ P6",
+        code: "LLV AJ P6",
         photoUrl: null,
         icon: null,
         listPrice: 9420.1,
@@ -28,7 +28,7 @@ describe("a draft (POST /api/orders/draft)", () => {
       },
       expect.objectContaining({
         productId: ids.superglue,
-        listPrice: 7399.9,
+        listPrice: 7250.4,
         offer: { price: 6500, until: "20/12" },
         quantity: 12,
         discount: 15,
@@ -40,7 +40,7 @@ describe("a draft (POST /api/orders/draft)", () => {
     const draft = await erpaDraft(await ordersApp(), {
       lines: [{ productId: ids.tape, quantity: 1, discount: null }],
     });
-    expect(draft.lines[0]).toMatchObject({ listPrice: 2198.25, offer: null });
+    expect(draft.lines[0]).toMatchObject({ listPrice: 2150.75, offer: null });
   });
 
   it("CU-12: «Deshacer» sends what it held before, lines included", async () => {

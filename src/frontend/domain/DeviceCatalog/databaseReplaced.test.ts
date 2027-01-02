@@ -26,12 +26,12 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-// The auditors' case: the device has 9999.99 at version 2; a copy at version 6 where it was always 2759.44 is
+// The auditors' case: the device has 9999.99 at version 2; a copy at version 6 where it was always 2815.2 is
 // restored, and the same account signs in again.
 it("RF-VE-01, RF-CF-14, ADR-0029 §4 (S7 UI-3): after a restore, even of a database ahead, it downloads everything again", async () => {
   const { api, db, device } = await fresh();
   const tried = { ...first, listPrice: 9999.99 };
-  const copied = { ...first, listPrice: 2759.44 };
+  const copied = { ...first, listPrice: 2815.2 };
   vi.mocked(db.readCatalog).mockResolvedValueOnce({ databaseId: "before", version: 2, rows: [tried] });
   vi.mocked(api.getChanges).mockResolvedValueOnce({
     databaseId: "restored",

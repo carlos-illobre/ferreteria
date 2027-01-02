@@ -14,7 +14,7 @@ describe("the VAT of the sale", () => {
   it("RF-PR-15: the sum of the products less their cost without VAT and its markup", async () => {
     const store = await loadedSell();
     store.lines.value = [line("p1", 2), line("p7", 10)];
-    const net = 2759.44 * 2 * 2 + 890 * 2 * 10;
+    const net = 2815.2 * 2 * 2 + 890 * 2 * 10;
     const [only, ...others] = store.vatOf(store.lines.value);
     expect([only?.rate, others]).toEqual([21, []]);
     expect(only?.vat).toBeCloseTo(store.subtotal.value - net, 6);

@@ -24,9 +24,9 @@ const buy = async (app: TestApp, bought: ChargeLine): Promise<void> => {
 const ordered = (app: TestApp, discountE2: number, number = 1): Promise<void> =>
   addOrder(app, { number, status: "sent", discountE2, sentDay: `2026-12-1${number}` });
 
-// 9 420,10 + 21 %, and 7 399,90 + 21 % less the supplier's 10 %.
+// 9 420,10 + 21 %, and 7 250,40 + 21 % less the supplier's 10 %.
 const wrenchCost = 11_398.321;
-const glueCost = 8058.4911;
+const glueCost = 7895.6856;
 
 describe("what a customer owes of a product sold by hand", () => {
   it("RF-CC-04: with the supplier's discount Vender offers, the cost did not rise that day", async () => {
@@ -56,7 +56,7 @@ describe("what a customer owes of a product sold by hand", () => {
     await shop.buy([bought]);
     await shop.order(ids.superglue, later);
     expect(await shop.debt()).toBe(Math.round(bought.unitPrice));
-    await shop.importList({ productId: ids.superglue, price: 7399.9 * 1.5, at: "2026-12-16T15:00:00.000Z" });
+    await shop.importList({ productId: ids.superglue, price: 7250.4 * 1.5, at: "2026-12-16T15:00:00.000Z" });
     expect(await shop.debt()).toBe(Math.round(bought.unitPrice * 1.5));
   });
 
@@ -72,7 +72,7 @@ describe("what a customer owes of a product sold by hand", () => {
     const { app } = await setUp();
     await ordered(app, 1000);
     await buy(app, line(ids.superglue, { manualPrice: 12_000, supplierDiscount: 10 }));
-    const list_price_e4 = Math.round(7399.9 * 1.5 * 10_000);
+    const list_price_e4 = Math.round(7250.4 * 1.5 * 10_000);
     await app.db.updateTable("product").set({ list_price_e4 }).where("id", "=", ids.superglue).execute();
     expect(await debtOf(app)).toBe(18_000);
   });

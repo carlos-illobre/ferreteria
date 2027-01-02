@@ -8,6 +8,7 @@
 
 ## Alcance
 Un parser por formato de [`../analisis/muestras/README.md`](../analisis/muestras/README.md): 3GE, ERPA e IXNOVA.
+Las muestras son inventadas, con la forma de la lista de cada proveedor: ninguna real entra al repositorio (ADR-0025).
 Cada uno:
 1. reconoce su formato sin efectos secundarios y declara el proveedor;
 2. extrae todo lo que identifica al producto: código, nombre, marca, presentación, unidades por

@@ -29,14 +29,14 @@ describe("ixnova", () => {
     expect(ixnova.recognize(others.threeGe, "Lista 3GE 26-08-26.xlsx")).toBe(false);
   });
 
-  it("CU-05 control table: 4.109 products; 0020250/1 · FIXNOVA ADHESIVOS · 2.759,44 · without VAT · 21 %", () => {
+  it("CU-05 control table: 38 products; 0096250/1 · FIXNOVA ADHESIVOS · 2.815,20 · without VAT · 21 %", () => {
     expect(list.supplier).toBe("IXNOVA");
-    expect(list.products).toHaveLength(4109);
+    expect(list.products).toHaveLength(38);
     expect(list.unreadRows).toBe(0);
     expect(list.isWithVat).toBe(false);
-    expect(product("0020250/1")).toMatchObject({
+    expect(product("0096250/1")).toMatchObject({
       brand: "FIXNOVA ADHESIVOS",
-      listPriceE4: 27_594_400,
+      listPriceE4: 28_152_000,
       vatRateE2: 2100,
       unitsPerPack: null,
       sheet: "Lista de precios",
@@ -44,12 +44,12 @@ describe("ixnova", () => {
   });
 
   it("RF-LP-05: each product carries its own rate, 21 % or 10,5 %", () => {
-    expect(product("00466-I")?.vatRateE2).toBe(1050);
-    expect(list.products.filter((item) => item.vatRateE2 === 1050)).toHaveLength(33);
+    expect(product("00977-I")?.vatRateE2).toBe(1050);
+    expect(list.products.filter((item) => item.vatRateE2 === 1050)).toHaveLength(4);
   });
 
   it("RF-LP-11: clean texts; no barcodes, presentation nor suggested price in this list", () => {
-    expect(product("00XGD6X1.3/4")).toMatchObject({
+    expect(product("00MAD6X1.3/4")).toMatchObject({
       name: "MADERA 6x1.3/4 D XX C5000",
       barcodes: [],
       presentation: null,
@@ -58,26 +58,31 @@ describe("ixnova", () => {
   });
 
   it("RF-IN-09: units per pack from the presentation and unit prices, the roundest when rounding blurs it", () => {
-    expect(product("00CDM001")).toMatchObject({ unitsPerPack: 6, listPriceE4: 13_826_700 });
-    expect(product("00XGD6X1.3/4")).toMatchObject({ unitsPerPack: 5000, listPriceE4: 200_500 });
-    expect(product("00XGD6X5/8")?.unitsPerPack).toBe(20_000);
-    expect(product("0080/238")?.unitsPerPack).toBe(24);
+    expect(product("00CVM001")).toMatchObject({ unitsPerPack: 6, listPriceE4: 14_025_400 });
+    expect(product("00MAD6X1.3/4")).toMatchObject({ unitsPerPack: 5000, listPriceE4: 196_300 });
+    expect(product("00MAD6X5/8")?.unitsPerPack).toBe(20_000);
+    expect(product("0085/238")?.unitsPerPack).toBe(24);
   });
 
   it("RF-LP-13: the quantity discount of the description, as written, apart from the name", () => {
-    expect(product("0020250/1")).toMatchObject({
+    expect(product("0096250/1")).toMatchObject({
       name: "CEMENTO DE CONTACTO FIXNOVA - 250 CC.",
       quantityNote: "Dcto. 10 x 6 Unds.",
     });
-    expect(product("0051310/2")?.quantityNote).toBe("DCTO X 12-24U");
-    expect(list.products.filter((item) => item.quantityNote)).toHaveLength(65);
+    expect(product("0097310/2")?.quantityNote).toBe("DCTO X 12-24U");
+    expect(list.products.filter((item) => item.quantityNote)).toHaveLength(9);
   });
 
   it("RF-LP-16: the sheet's offers with their last day, per unit like the list price", () => {
-    expect(product("0002GEL0001")).toMatchObject({ offerPriceE4: 10_029_900, offerUntilDay: "2026-09-01" });
-    expect(product("00XGD6X1.3/4")?.offerPriceE4).toBe(160_355);
-    expect(list.products.filter((item) => item.offerPriceE4 !== null)).toHaveLength(53);
-    expect(product("0020250/1")).toMatchObject({ offerPriceE4: null, offerUntilDay: null });
+    expect(product("0003GEL0001")).toMatchObject({ offerPriceE4: 10_499_200, offerUntilDay: "2026-09-01" });
+    expect(product("00MAD6X1.3/4")?.offerPriceE4).toBe(157_002);
+    expect(list.products.filter((item) => item.offerPriceE4 !== null)).toHaveLength(5);
+    expect(product("0096250/1")).toMatchObject({ offerPriceE4: null, offerUntilDay: null });
+    // The sample has one from 24 on, too.
+    expect(product("0080280/1")).toMatchObject({
+      offerPriceE4: null,
+      quantityNote: "24 u. o más: $ 2.415,00 c/u, hasta el 1/9/2026",
+    });
   });
 
   it("RF-LP-13 RF-LP-16: an offer from a quantity on is not the price of one: it is said with the quantity discounts", () => {

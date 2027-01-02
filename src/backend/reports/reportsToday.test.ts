@@ -32,9 +32,9 @@ describe("today's numbers", () => {
 
   it("RF-IN-10 RF-IN-03: the share of the last 30 days' sales already counted, the counted products and their value", async () => {
     // Sales by product since 17/11: cable 3, wrench 1, provisional 1 (counted); tape 3, the linked one 1 → 5 of 9.
-    // Value: 7 × 2759.44 + 3 × 9420.1 + 12 × 3136.6 × 0.9 + 85.5 × 890; below zero and without a price, nothing.
+    // Value: 7 × 2815.2 + 3 × 9420.1 + 12 × 3180.5 × 0.9 + 85.5 × 890; below zero and without a price, nothing.
     expect((await (await withToday()).screen()).today).toMatchObject({
-      ...{ countedShare: 56, countedProducts: 6, countedValue: 157_547 },
+      ...{ countedShare: 56, countedProducts: 6, countedValue: 158_411 },
     });
   });
 

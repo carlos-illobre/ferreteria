@@ -1,7 +1,8 @@
-// RF-LP-01 RF-LP-03 CU-05: the registered parsers through the import, with the real samples read by SheetJS: each
-// sample is recognised by exactly its own parser and imported; a CSV keeps its accents.
+// RF-LP-01 RF-LP-03 CU-05: the registered parsers through the import, with the invented samples read by SheetJS: each
+// sample is recognised by exactly its own parser and imported, and so is a list as long as a real one; a CSV keeps its accents.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { utils, write } from "xlsx";
 import { testApp } from "@backend/app/testApp";
 import type { ImportAnswer } from "@shared/lists/types";
 import { parsers } from "./parsers";
@@ -9,11 +10,15 @@ import { readBook } from "@backend/app/readBook";
 
 const samples = "docs/analisis/muestras";
 
-const importSample = async (fileName: string, isWithVat: boolean | null): Promise<ImportAnswer> => {
+const importList = async (
+  bytes: Uint8Array,
+  fileName: string,
+  isWithVat: boolean | null,
+): Promise<ImportAnswer> => {
   const { request } = await testApp();
   const sent = await request("/api/lists/sheet", {
     method: "POST",
-    body: readFileSync(`${samples}/${fileName}`),
+    body: bytes,
     headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
   });
   const { file } = (await sent.json()) as { file: string };
@@ -25,16 +30,33 @@ const importSample = async (fileName: string, isWithVat: boolean | null): Promis
   });
   return imported.json() as Promise<ImportAnswer>;
 };
+const importSample = (fileName: string, isWithVat: boolean | null): Promise<ImportAnswer> =>
+  importList(readFileSync(`${samples}/${fileName}`), fileName, isWithVat);
 
-// Each imports a whole real list (thousands of products): slower than the default 5 s under a loaded machine.
+// One imports thousands of products, and each reading is a process of its own: slower than the default 5 s under a loaded machine.
 describe("the registered parsers (CU-05)", { timeout: 20_000 }, () => {
   it.each([
-    ["Lista 3GE 26-08-26.xlsx", "3GE", 2167],
-    ["Lista ERPA.xlsx", "ERPA", 729],
+    ["Lista 3GE 26-08-26.xlsx", "3GE", 41],
+    ["Lista ERPA.xlsx", "ERPA", 98],
   ])("RF-LP-03: %s is imported as %s's list", async (fileName, supplier, productCount) => {
     expect(await importSample(fileName, false)).toMatchObject({
       kind: "imported",
       list: { supplier, productCount },
+    });
+  });
+
+  it("RF-LP-03, RNF-20: a list as long as the longest real one, over four thousand products", async () => {
+    const book = await readBook(readFileSync(`${samples}/Lista ERPA.xlsx`), "xlsx");
+    const [head = [], first = []] = book[0]?.rows ?? [];
+    const rows = Array.from({ length: 4200 }, (_, at) => first.with(2, `LARGO ${at}`).with(12, null));
+    const sheet = utils.aoa_to_sheet([head, ...rows]);
+    const bytes = write(
+      { SheetNames: ["Principal"], Sheets: { Principal: sheet } },
+      { type: "buffer" },
+    ) as Buffer;
+    expect(await importList(bytes, "larga.xlsx", false)).toMatchObject({
+      kind: "imported",
+      list: { supplier: "ERPA", productCount: 4200 },
     });
   });
 

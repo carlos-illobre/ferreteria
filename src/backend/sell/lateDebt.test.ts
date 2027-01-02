@@ -57,7 +57,7 @@ describe("a new list that also changes whether its prices include VAT", () => {
 
   it("RF-LP-07: a product no longer in the lists keeps the VAT of its last price", async () => {
     const shop = await debtShop();
-    await shop.importList({ productId: ids.superglue, price: 7399.9, at: before, isWithVat: true });
+    await shop.importList({ productId: ids.superglue, price: 7250.4, at: before, isWithVat: true });
     await shop.app.db
       .updateTable("product")
       .set({ status: "discontinued" })
