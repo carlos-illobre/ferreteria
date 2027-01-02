@@ -1,0 +1,1 @@
+import{m as e}from"./logo-DNMTrQW1.js";var t={stack:`_stack_3ttxa_3`,view:`_view_3ttxa_10`,sent:`_sent_3ttxa_20`,notTaken:`_notTaken_3ttxa_43`,fileRow:`_fileRow_3ttxa_54`,name:`_name_3ttxa_60`},n=({src:n,alt:r,caption:i})=>e(`figure`,{class:`${t.view} ${t.sent}`,children:[e(`img`,{src:n,alt:r}),i&&e(`figcaption`,{children:i})]});export{t as n,n as t};
