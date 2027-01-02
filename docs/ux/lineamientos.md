@@ -249,7 +249,10 @@
   dos modos; en el celular el papel es más fino. Entra creciendo desde la captura chica, salvo sin animaciones.
 - **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
   muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
-  «Marcar hecho» como acción principal.
+  «Marcar hecho» como acción principal, siempre a la vista debajo de lo demás, que se corre.
+- **[OK]** «Editar» está a la derecha del título del reporte. Los comentarios van al final, cada uno en su recuadro, y debajo la caja para
+  escribir otro con «Comentar», un botón suave: el fuerte sigue siendo «Marcar hecho» (RF-EM-05, RF-EM-06). Sin comentarios no se dice nada:
+  está solo la caja.
 
 ## Usuarios
 - **[SI]** Roles y permisos (CU-19): los roles los crea quien maneja el sistema; los únicos que trae son
@@ -284,9 +287,12 @@
 - **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)
   y «Factura A · Empresa con CUIT». No existe «sin factura». El botón dice solo «Factura B» o «Factura A»;
   «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
-- **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
+- **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258 con IVA»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
-  En la computadora se lee sin esfuerzo (14 px), pero en gris y más fino, para no competir con el precio, que va en el color del texto.
+- **[SI]** El costo y el precio, en colores distintos y los dos legibles (RF-PR-17). `[OK]` El precio por unidad y el total, en el color del
+  texto y en negrita; el costo, más fino y en `--cost-text`, un color solo para eso: azul, o violeta en las paletas cuya marca es
+  azul (Acero, Arcilla), para que tampoco se confunda con un precio a mano, que va en el de la marca. Los títulos de la tabla son
+  «Precio por unidad» y «Precio total»; donde no hay títulos (celular, letra grande con zoom), cada importe lo dice.
 - **[SI]** En la computadora, un renglón con ganancia la dice en un botón chico, «Ganancia 100 %», que abre las cinco
   opciones, con la de ahora marcada, y «Otro» con su caja de % (RF-PR-02). Enter o «Usar» aplica y cierra; Esc cierra.
   `[OK]` Con el ojo puesto, la caja no muestra el % guardado (RF-PR-12).
@@ -327,6 +333,14 @@
 - **[OK]** La fecha esperada tiene un solo atajo, «Mañana»; «Elegir…» abre el calendario. En el celular,
   el botón de la fecha abre directo el calendario con ese atajo.
 - **[OK]** En el pedido, «Descuento del pedido» lleva un título del tamaño de los de las tarjetas: de él sale después el precio de venta.
+- **[SI]** Los descuentos van en **una sola caja**, «10+5+3» (también con espacios, «10-5-3» o «10% + 5%»; la coma es decimal). Lo que tiene
+  queda seleccionado al entrar; «+5» le suma uno, y «Sumar otro» pone el «+», que en el celular puede no estar.
+  - Abajo, con más de uno, la cuenta: lista, lo que deja cada uno con su «✕», el descuento real y los totales. Si un producto
+    tiene los suyos, cada paso muestra solo el %, sin importes que no cerrarían.
+  - El renglón tiene la misma caja, con su % real abajo y «propio» si es suyo. En el celular, tocar el descuento abre una hoja
+    con lo mismo.
+  - Lo que no se entiende queda en la caja con el motivo («El IVA se suma solo al final»), no se guarda y no deja enviar.
+  - Enviado, se leen; «Corregir» vuelve a abrir las cajas y avisa que cambia el precio sugerido, no lo vendido.
 - **[OK]** «Cancelar el pedido» es un botón rojo suave, para que se note; no compite con el principal.
 
 ## Ventas del día
@@ -376,8 +390,9 @@
 
 ## Precio, ofertas y revisión
 - **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice
-  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo (RF-PR-08), + porcentaje, + IVA al final si
-  la lista no lo trae, y el precio por unidad; debajo, el sugerido del proveedor si la lista lo trae (RF-PR-09).
+  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo, con cada descuento si fueron varios: «(10+5+3)» (RF-PR-08),
+  + porcentaje, + IVA al final («IVA ya incluido en la lista» si lo trae, RF-PR-15), y el precio por unidad; debajo, el sugerido
+  del proveedor si la lista lo trae (RF-PR-09).
 - **[OK]** Un producto que nunca se vendió entra sin porcentaje (RF-PR-03): el renglón dice «Elegí el %» y
   el botón de cobrar también, hasta que se elige.
 - **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Productos muestran el precio de la fórmula.
@@ -450,7 +465,7 @@
 - **[OK]** En el celular, Vender hace lo mismo que la computadora (RNF-06): tocar un renglón abre una hoja con
   la ganancia, la fórmula, el descuento sugerido, «Precio a mano» y «Sacar».
 - **[OK]** Pedido: el buscador suma productos de la lista del proveedor del pedido, en la computadora y en el
-  celular. En el celular, tocar un renglón abre cantidad, descuento propio y «Sacar», y «Llega …» abre la fecha.
+  celular. En el celular, tocar un renglón abre cantidad, descuentos propios y «Sacar», y «Llega …» abre la fecha.
 - **[OK]** En la deuda del cliente, un renglón vendido con precio a mano dice «a mano», y su cuenta muestra el
   precio a mano de ese día más lo que subió el costo del proveedor desde entonces (RF-CC-04).
 - **[OK]** En el celular, los renglones de Vender y de Recibir llevan la foto del producto (o la cámara para
@@ -465,7 +480,7 @@
 - **[OK]** Las facturas de proveedores no se tipean: en Mercadería › Facturas se les saca una **foto**, la aplicación
   lee proveedor, número, total y vencimiento, y se revisa lo leído antes de guardar (como el remito en Recibir).
 - **[OK]** Recibir compara el precio de la factura con el del pedido (neto de descuento); la anomalía ofrece
-  usar el de la factura o dejar el del pedido (RF-CO-09, RF-AN-02).
+  usar el de la factura o dejar el del pedido (RF-CO-09, RF-AN-02). El de lista, sin los descuentos del pedido, también coincide.
 - **[OK]** El precio por unidad se muestra al peso; el total se calcula con el precio exacto y se redondea al
   final (RF-PR-06).
 - **[OK]** El aviso de precio a mano usa el umbral de Administración (30 %) y avisa para arriba y para abajo

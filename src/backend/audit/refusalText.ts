@@ -83,6 +83,11 @@ const texts: Readonly<Record<string, string>> = {
   setting_out_of_range: "El valor estaba fuera de lo permitido.",
   keeping_changed: "Otra persona cambió cuánto se guarda la actividad mientras tanto.",
   report_not_found: "El reporte ya no estaba.",
+  report_changed: "Otra persona lo editó mientras tanto.",
+  capture_not_uploaded: "Una captura no se había subido.",
+  comment_not_found: "El comentario ya no estaba.",
+  comment_not_own: "El comentario era de otra persona.",
+  too_many_comments: "El reporte ya tenía todos los comentarios que entran.",
   // Anomalías and the parser requests.
   anomaly_not_found: "La anomalía ya no estaba.",
   anomaly_not_open: "La anomalía ya estaba revisada.",

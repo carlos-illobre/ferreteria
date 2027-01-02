@@ -6,7 +6,7 @@
   .qty > span:empty {
     display: none;
   }
-  .discount {
-    width: 140px;
+  .back {
+    justify-self: start;
   }
 }

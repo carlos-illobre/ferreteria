@@ -52,7 +52,7 @@ describe("erpa", () => {
       unitsPerPack: 12,
       listPriceE4: 73_999_021,
       supplierPriceE4: 119_064_400,
-      vatRateE2: 2100,
+      vatRateE2: null,
       quantityNote: null,
       offerPriceE4: null,
       offerUntilDay: null,

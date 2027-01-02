@@ -64,14 +64,29 @@ describe("putting the draft together (CU-12, RF-CO-05)", () => {
     expect(api.saveDraft).toHaveBeenLastCalledWith(store.order.value);
   });
 
-  it("RF-CO-05: the order's discount, and a line's own; the order's one is no discount of its own", async () => {
+  it("RF-CO-05: the order's discount, and a line's own; the order's are not of its own", async () => {
     const store = await loadedOrder();
     const key = lineKey(store.order.value.lines[1] as never);
-    store.setDiscount(12);
-    store.setLineDiscount(key, 20);
-    expect(store.order.value.lines[1]?.discount).toBe(20);
-    store.setLineDiscount(key, 12);
+    store.setDiscounts([1200]);
+    store.setLineDiscounts(key, [2000]);
+    expect(store.order.value.lines[1]).toMatchObject({ discounts: [2000], discount: 20 });
+    store.setLineDiscounts(key, [1200]);
     expect(store.order.value).toMatchObject({ discount: 12, lines: [{}, { discount: null }, {}, {}, {}] });
+    // Worth the same, but others: its own.
+    store.setDiscounts([1000, 500]);
+    store.setLineDiscounts(key, [1450]);
+    expect(store.order.value.lines[1]?.discounts).toEqual([1450]);
+    expect(store.order.value).toMatchObject({ discounts: [1000, 500], discount: 14.5 });
+  });
+
+  it("RF-CO-05: what is being typed shows in the sum, and is not saved", async () => {
+    const store = await loadedOrder();
+    store.typedDiscounts.value = [1000, 500];
+    expect(store.steps.value.map(({ percent }) => percent)).toEqual([10, 5]);
+    expect(store.steps.value[1]?.net).toBe(store.totals.value.net);
+    expect(store.order.value.discounts).toEqual([1000]);
+    store.typedDiscounts.value = null;
+    expect(store.steps.value).toHaveLength(1);
   });
 
   it("CU-12: a line taken out; «Deshacer» puts it back", async () => {
@@ -113,7 +128,7 @@ describe("putting the draft together (CU-12, RF-CO-05)", () => {
     async (kind) => {
       const store = await loadedOrder();
       vi.mocked(api.saveDraft).mockRejectedValueOnce(httpFailure(kind));
-      store.setDiscount(30);
+      store.setDiscounts([3000]);
       await settled();
       expect(store.order.value.discount).toBe(30);
       expect(lastToast()?.text).toBe("No se pudo guardar el pedido");

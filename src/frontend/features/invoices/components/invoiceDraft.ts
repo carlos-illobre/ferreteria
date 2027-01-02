@@ -53,6 +53,20 @@ export const blankDraft = (today: string): InvoiceDraft => ({
   paidDate: today,
 });
 
+// Read with the form already open: what the person typed or picked stays, and the rest is what the photo says (RF-GE-09).
+export const filledDraft = (draft: InvoiceDraft, read: ReadInvoice, today: string): InvoiceDraft => {
+  const [blank, said] = [blankDraft(today), draftOf(read, today)];
+  const isTyped = (field: "supplier" | "number" | "total" | "dueDate"): boolean =>
+    draft[field] !== blank[field];
+  return {
+    ...draft,
+    supplier: isTyped("supplier") ? draft.supplier : said.supplier,
+    number: isTyped("number") ? draft.number : said.number,
+    total: isTyped("total") ? draft.total : said.total,
+    dueDate: isTyped("dueDate") ? draft.dueDate : said.dueDate,
+  };
+};
+
 // RF-GE-14: saved with its supplier, number and total (by hand they are typed).
 export const invoiceIds = { supplier: "invoice-supplier", number: "invoice-number", total: "invoice-total" };
 

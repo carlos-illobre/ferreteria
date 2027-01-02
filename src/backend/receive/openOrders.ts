@@ -15,6 +15,8 @@ export interface OpenOrderRow {
   supplier: string;
   status: OpenOrderStatus;
   discountE2: number;
+  // RF-CO-05: each one of them, as stored (app/storedChain).
+  discountChain: string | null;
 }
 
 // From the newest: the oldest of each supplier comes last.
@@ -23,7 +25,7 @@ const openOrders = (db: Db) =>
     .selectFrom("purchase_order")
     .innerJoin("supplier", "supplier.id", "purchase_order.supplier_id")
     .select(["purchase_order.id", "number", "supplier_id as supplierId", "supplier.name as supplier"])
-    .select(["status", "discount_e2 as discountE2"])
+    .select(["status", "discount_e2 as discountE2", "discount_chain as discountChain"])
     .where("status", "in", ["sent", "partial"])
     .orderBy("sent_day", "desc")
     .orderBy("number", "desc")

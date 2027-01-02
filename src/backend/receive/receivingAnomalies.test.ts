@@ -36,12 +36,12 @@ const keptCost = async ({ db }: ReceiveApp): Promise<number | undefined> =>
 const withVatList = async ({ db }: ReceiveApp): Promise<void> => {
   await db
     .updateTable("product")
-    .set({ is_list_with_vat: 1, list_price_e4: 14_520_000 })
+    .set({ is_list_with_vat: 1, list_price_e4: 14_641_000 })
     .where("id", "=", receiveIds.tape)
     .execute();
   await db
     .updateTable("purchase_order_line")
-    .set({ list_price_e4: 14_520_000 })
+    .set({ list_price_e4: 14_641_000 })
     .where("product_id", "=", receiveIds.tape)
     .execute();
 };
@@ -56,9 +56,9 @@ describe("a receiving's anomalies in Anomalías", () => {
       what: "Cinta aisladora 20 m negra",
       detail: {
         type: "compare",
-        expected: ["En el pedido P-0038", "$ 1.080"],
+        expected: ["En el pedido P-0038", "$ 1.089"],
         found: ["En la factura A 0001-00005678", "$ 1.200"],
-        note: expect.stringMatching(/^Sube 11 % sobre lo pedido/),
+        note: expect.stringMatching(/^Sube 10 % sobre lo pedido/),
       },
       fix: "Usar el precio de la factura",
     });
@@ -71,7 +71,7 @@ describe("a receiving's anomalies in Anomalías", () => {
     await withVatList(app);
     await received(app);
     const invoice = await titled(app, INVOICE);
-    expect(invoice?.detail).toMatchObject({ expected: ["En el pedido P-0038", "$ 1.080"] });
+    expect(invoice?.detail).toMatchObject({ expected: ["En el pedido P-0038", "$ 1.089"] });
     await resolve(app, invoice?.id ?? "");
     expect(await keptCost(app)).toBe(14_520_000);
   });
@@ -82,7 +82,7 @@ describe("a receiving's anomalies in Anomalías", () => {
     const { document } = await app.readNote();
     const body = confirmed(document);
     body.lines = body.lines.map((line) =>
-      line.productId === receiveIds.tape ? { ...line, price: 1080 } : line,
+      line.productId === receiveIds.tape ? { ...line, price: 1089 } : line,
     );
     await app.save(body);
     expect(await titled(app, INVOICE)).toBeUndefined();
@@ -119,6 +119,24 @@ describe("a receiving's anomalies in Anomalías", () => {
       fix: "Marcar revisada",
       alt: "Ver el producto",
     });
+  });
+
+  it("RF-CO-07: one product in two lines is one arrival: together they are what was ordered", async () => {
+    const app = await receiveApp();
+    const body = confirmed((await app.readNote()).document);
+    const tape = body.lines.find(({ productId }) => productId === receiveIds.tape);
+    if (!tape) throw new Error("The tape is in the note");
+    body.lines = [
+      { ...tape, quantity: 6 },
+      { ...tape, quantity: 4 },
+    ];
+    await app.save(body);
+    const found = await app.db
+      .selectFrom("anomaly")
+      .select("subject")
+      .where("type", "=", "receivingDifference")
+      .execute();
+    expect(found.map(({ subject }) => subject)).not.toContain("Cinta aisladora 20 m negra");
   });
 
   it("RF-CO-07 RF-AN-03: a difference with the order and a corrected reading show to be reviewed", async () => {

@@ -5,8 +5,33 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 0 var(--s5);
   }
+  .missing {
+    color: var(--text-3);
+  }
   .title.title {
     margin-right: auto;
+  }
+  /* A long number of a delivery note stays in its box. */
+  .number.number {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .sheet {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet > * {
+    flex: none;
+  }
+  .invoice {
+    align-self: flex-start;
+    margin: var(--s3) var(--s5) 0;
+  }
+  .strip {
+    padding: 0 var(--s5) var(--s2);
   }
   .notes {
     display: grid;

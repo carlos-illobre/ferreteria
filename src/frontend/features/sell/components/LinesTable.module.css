@@ -11,6 +11,10 @@
   .amount {
     text-align: right;
   }
+  /* Only where the table has no head (below). */
+  .which {
+    display: none;
+  }
   .acts {
     display: inline-flex;
     gap: 2px;
@@ -21,8 +25,22 @@
       padding-left: 4px;
       padding-right: 8px;
     }
+    /* As wide as what it says: of «10000» nothing may be missing. */
     .qty input {
-      width: 40px;
+      width: auto;
+      min-width: 40px;
+      max-width: 76px;
+      field-sizing: content;
+    }
+    /* «Precio por unidad» and the cost fold in two lines, so the product keeps its room. */
+    .lines.lines th {
+      white-space: normal;
+      line-height: var(--l16);
+      vertical-align: bottom;
+    }
+    .lines th:nth-child(3),
+    .lines th:nth-child(4) {
+      width: 1%;
     }
     .qty input + span {
       display: none;
@@ -48,7 +66,8 @@
   }
   @container screen (min-width: 1px) {
     .qty input {
-      width: 50px;
+      min-width: 50px;
+      max-width: 96px;
     }
     .lines td {
       padding-block: 9px;
@@ -59,6 +78,10 @@
   @container screen (max-width: 54em) {
     .lines thead {
       display: none;
+    }
+    .which {
+      display: block;
+      font-weight: 600;
     }
     .lines :is(table, tbody) {
       display: block;

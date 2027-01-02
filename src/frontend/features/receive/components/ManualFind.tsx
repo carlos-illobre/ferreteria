@@ -6,10 +6,11 @@ import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { useReceive } from "../useReceive";
 import styles from "./ManualFind.module.css";
 
-// Loaded by hand: why (the month's AI cap, when so) and the finder that adds each product that came.
+// Loaded by hand, or what a cut reading left out: why (the month's AI cap, when so) and the finder that adds each product that came.
 export const ManualFind = (): JSX.Element | null => {
   const receive = useReceive();
-  if (!receive.isManual.value || receive.step.value !== "verify") return null;
+  const isByHand = receive.isManual.value || receive.sheet.value === "kept";
+  if (!isByHand || receive.step.value !== "verify") return null;
   return (
     <div class={styles.manual}>
       {aiSpend.value === "over" && <ReadProblem kind="over" />}

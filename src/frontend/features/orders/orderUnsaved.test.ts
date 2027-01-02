@@ -23,10 +23,10 @@ it("RF-GE-02: of two changes that failed, either «Reintentar» saves the last o
   vi.mocked(api.saveDraft)
     .mockRejectedValueOnce(httpFailure("offline"))
     .mockRejectedValueOnce(httpFailure("offline"));
-  store.setDiscount(30);
+  store.setDiscounts([3000]);
   await settled();
   const first = lastToast();
-  store.setDiscount(35);
+  store.setDiscounts([3500]);
   await settled();
   await retry(first);
   expect(vi.mocked(api.saveDraft).mock.lastCall?.[0].discount).toBe(35);
@@ -35,13 +35,13 @@ it("RF-GE-02: of two changes that failed, either «Reintentar» saves the last o
 it("RF-GE-02: a change made while «Reintentar» saves the one before is not taken as saved", async () => {
   const store = await loadedOrder();
   vi.mocked(api.saveDraft).mockRejectedValueOnce(httpFailure("offline"));
-  store.setDiscount(30);
+  store.setDiscounts([3000]);
   await settled();
   const answer: { late?: (order: Order) => void } = {};
   const slow = new Promise<Order>((done) => (answer.late = done));
   vi.mocked(api.saveDraft).mockReturnValueOnce(slow).mockRejectedValueOnce(httpFailure("offline"));
   const retried = retry(lastToast());
-  store.setDiscount(35);
+  store.setDiscounts([3500]);
   await settled();
   answer.late?.(store.order.value);
   await retried;
@@ -54,8 +54,8 @@ it("S11 S-2: a change counts as being saved while it waits its turn too", async 
   const store = await loadedOrder();
   const answer: { late?: (order: Order) => void } = {};
   vi.mocked(api.saveDraft).mockReturnValueOnce(new Promise<Order>((done) => (answer.late = done)));
-  store.setDiscount(30);
-  store.setDiscount(35);
+  store.setDiscounts([3000]);
+  store.setDiscounts([3500]);
   expect(unsaved().map(({ state }) => state)).toEqual(["waiting", "waiting"]);
   await settled();
   expect(api.saveDraft).toHaveBeenCalledTimes(1);

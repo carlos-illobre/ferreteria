@@ -1,11 +1,8 @@
-// CU-13 RF-CO-02 RF-CO-04 RF-CO-07
+// CU-13 RF-CO-02 RF-CO-07
 import type { ComponentChildren, JSX } from "preact";
-import { Help, Input, MiniStat, Pill, Stack } from "@modules/ui-kit/client/ui/index";
-import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { Input, MiniStat, Pill, Stack } from "@modules/ui-kit/client/ui/index";
 import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { isUnread } from "@domain/ReceiptUpload/aiSpend";
-import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import type { DeliveryNote } from "@shared/receive/types";
 import { useReceive } from "../useReceive";
@@ -34,34 +31,6 @@ const OrderBox = (): JSX.Element => {
   );
 };
 
-// RF-CO-04: the invoice read from the same photo goes to Facturas once confirmed.
-const InvoiceBox = ({ invoice }: { invoice: NonNullable<DeliveryNote["invoice"]> }): JSX.Element => (
-  <MiniStat
-    label={
-      <>
-        Factura{" "}
-        <Help title="La factura">
-          <p>
-            {isUnread()
-              ? "Si la factura vino con la mercadería, cargá su número, total y vencimiento mirando la misma foto."
-              : "Si la factura vino con la mercadería, se lee de la misma foto: número, total y vencimiento."}
-          </p>
-          <p>
-            Al confirmar, pasa sola a <b>Facturas</b>, para pagar. Si no vino, se fotografía después desde
-            Facturas.
-          </p>
-        </Help>
-      </>
-    }
-    note={
-      <span class={text.num}>{`${formatMoney(invoice.total)} · vence ${dayMonth(invoice.dueDate)}`}</span>
-    }
-    size="sm"
-  >
-    <span class={`${text.row} ${text.num}`}>{invoice.number}</span>
-  </MiniStat>
-);
-
 // The delivery note's number; loaded by hand it is typed, and optional.
 const NumberBox = ({ number }: { number: string }): JSX.Element => {
   const receive = useReceive();
@@ -78,14 +47,14 @@ const NumberBox = ({ number }: { number: string }): JSX.Element => {
         />
       ) : (
         <Value>
-          <span class={text.num}>{number}</span>
+          <span class={`${text.num} ${styles.number}`}>{number}</span>
         </Value>
       )}
     </MiniStat>
   );
 };
 
-// What was read on top: supplier (tap to correct it), number, date, the open order and the invoice.
+// What was read on top: supplier (tap to correct it), number, date and the open order.
 export const ReadBoxes = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const receive = useReceive();
   return (
@@ -103,7 +72,6 @@ export const ReadBoxes = ({ note }: { note: DeliveryNote }): JSX.Element => {
         <Value>{dayMonthYear(note.date)}</Value>
       </MiniStat>
       <OrderBox />
-      {note.invoice && <InvoiceBox invoice={note.invoice} />}
     </Stack>
   );
 };

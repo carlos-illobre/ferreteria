@@ -1,6 +1,6 @@
 // ADR-0039 §2, RF-CC-04, RF-SC-15, RF-VE-05: what priced a product when a sale was made: its list price, in pesos, whether it
 // included VAT, its VAT rate and the discount it had by then (discountAt). One written later (without internet, from the
-// notebook) may find another list or another order. Each import keeps what the price and the rate were before it (RF-LP-07)
+// notebook) may find another list or another order. Each import keeps what the price and the rate were before it (RF-LP-07; vatRateAt)
 // and whether its own prices include VAT (RF-LP-06).
 import type { Kysely } from "kysely";
 import { fromE2 } from "@shared/units/fromE2";
@@ -8,6 +8,7 @@ import type { Database } from "@backend/db/schema";
 import { toE4 } from "@shared/units/toE4";
 import { discountAt } from "./discountAt";
 import type { SellProduct } from "./sellProducts";
+import { vatRateAt } from "./vatRateAt";
 
 type Db = Kysely<Database>;
 type ListFacts = Pick<SellProduct, "listPrice" | "listIncludesVat" | "vatRate" | "lastOrderDiscount">;
@@ -25,17 +26,13 @@ const priceBefore = async (db: Db, productId: string, at: string): Promise<numbe
   return next?.before_e4 ?? null;
 };
 
-const rateBefore = async (db: Db, productId: string, at: string): Promise<number | undefined> => {
-  const next = await db
-    .selectFrom("vat_rate_change as change")
-    .innerJoin("list_import", "list_import.id", "change.import_id")
-    .select("change.before_e2")
-    .where("change.product_id", "=", productId)
-    .where("list_import.imported_at", ">", at)
-    .orderBy("list_import.imported_at")
-    .limit(1)
-    .executeTakeFirst();
-  return next?.before_e2;
+const rateOf = async (db: Db, productId: string, at: string): Promise<number> => {
+  const { rate } = await db
+    .selectFrom("product")
+    .select((eb) => vatRateAt(eb.val(at)).as("rate"))
+    .where("product.id", "=", productId)
+    .executeTakeFirstOrThrow();
+  return rate / 100;
 };
 
 // The supplier's list in force then.
@@ -69,12 +66,12 @@ const includedVat = async (
 export const listAt = async (db: Db, product: SellProduct, when: Date): Promise<ListFacts> => {
   const at = when.toISOString();
   const { id } = product;
-  const [before, rate] = [await priceBefore(db, id, at), await rateBefore(db, id, at)];
+  const before = await priceBefore(db, id, at);
   const listE4 = before ?? toE4(product.listPrice);
   return {
     listPrice: listE4 / 10_000,
     listIncludesVat: await includedVat(db, product, { before, at }),
-    vatRate: rate === undefined ? product.vatRate : rate / 100,
+    vatRate: await rateOf(db, id, at),
     lastOrderDiscount: fromE2(await discountAt(db, { id, listE4, at: when })),
   };
 };

@@ -27,7 +27,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | [CU-14](CU-14-cuenta-corriente.md) | Cuenta corriente | CC-01 a 07, VE-04 (parcial) | CU-07, CU-09 | — |
 | [CU-15](CU-15-egresos.md) | Facturas de proveedores y costos fijos | CO-04, RE-03 | — | CU-02, CU-13 |
 | [CU-16](CU-16-reportes.md) | Reportes y panel | RE-01, 02, 04, 05 | — | CU-09 a CU-15 |
-| [CU-17](CU-17-errores-y-mejoras.md) | Sugerencias | EM-01 a 03 | — | CU-01 |
+| [CU-17](CU-17-errores-y-mejoras.md) | Sugerencias | EM-01 a 08 | — | CU-01 |
 | [CU-18](CU-18-comportamiento-comun.md) | Comportamiento común | GE-01 a 09 | — | CU-01 |
 | [CU-19](CU-19-roles-y-permisos.md) | Roles y permisos (ampliación del MVP) | US-03, 15 a 30 | CU-01 | Todos (cada uno declara sus permisos) |
 | [CU-20](CU-20-copias-de-seguridad.md) | Copias de seguridad (ampliación) | CF-05 a 15, 18 a 20 | CU-19 | CU-02 |

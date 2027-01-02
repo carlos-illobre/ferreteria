@@ -3,6 +3,7 @@
 import type { Insertable, Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import { productSearchText } from "@shared/catalog/productSearchText";
+import { paramCatalog } from "@shared/admin/paramCatalog";
 import { toE4 } from "@shared/units/toE4";
 import type { Database } from "../schema";
 import { commonIds } from "./commonIds";
@@ -12,6 +13,12 @@ import { commonProducts, type SeedProduct } from "./commonProducts";
 type Row<Table extends keyof Database> = Insertable<Database[Table]>;
 
 const supplierNames = { erpa: "ERPA", threeGe: "3GE", ixnova: "IXNOVA" };
+
+// Of the three, only IXNOVA's list says each product's rate; the others' take the general one (RF-PR-16).
+const vatOf = ({ supplierId }: SeedProduct): Pick<Row<"product">, "vat_rate_e2" | "is_vat_general"> =>
+  supplierId === commonIds.suppliers.ixnova
+    ? { vat_rate_e2: 2100, is_vat_general: 0 }
+    : { vat_rate_e2: paramCatalog.vat.initial * 100, is_vat_general: 1 };
 
 const productRow = (product: SeedProduct, now: string): Row<"product"> => ({
   id: product.id,
@@ -24,7 +31,7 @@ const productRow = (product: SeedProduct, now: string): Row<"product"> => ({
   units_per_pack: product.unitsPerPack,
   list_price_e4: toE4(product.listPrice),
   is_list_with_vat: 0,
-  vat_rate_e2: 2100,
+  ...vatOf(product),
   unit: product.unit,
   status: "listed",
   stock_milli: Math.round((product.stock ?? 0) * 1000),

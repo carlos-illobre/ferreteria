@@ -1,4 +1,5 @@
 // What Vender exchanges with the backend (CU-09, CU-07). Amounts in pesos, percentages as 0–100.
+import type { DiscountChain } from "../orders/discountChain";
 import type { InferOutput } from "valibot";
 import type { chargeSaleSchema, checkPricesSchema, paymentMethodIds } from "./schemas";
 
@@ -32,6 +33,8 @@ export interface Product {
   vatRate: number;
   // Discount of the last order to the supplier (RF-PR-08); null when there was none.
   lastOrderDiscount: number | null;
+  // RF-CO-05: each of that order's, when they are several, in hundredths of a percent.
+  lastOrderChain?: DiscountChain;
   // null: never sold, so no markup is preselected (RF-PR-03).
   lastMarkup: number | null;
   unit: SaleUnit | null;

@@ -45,7 +45,7 @@ for (const mode of ["light", "dark"] as const) {
   test(`the menu with its letters, ${mode}`, async ({ page }) => {
     await openWithKeyboard(page, "/sell", { mode, ready: "Lo que lleva" });
     await press(page, "Alt+0", "ArrowDown");
-    await expect(page.locator("[data-marked]")).toHaveAccessibleName("Listas de precios");
+    await expect(page.locator("[data-marked]")).toHaveAccessibleName("Mercadería");
     await shot(page, "keyboard-menu");
   });
 

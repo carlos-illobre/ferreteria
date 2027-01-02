@@ -28,8 +28,8 @@ it("RF-US-22: a screen by its entry, one opened from a list by its list's, and o
   ]);
 });
 
-it("RF-TE-27: whoever has nothing sees only the shortcuts of screens anyone opens", () => {
+it("RF-TE-27, RF-EM-07: whoever has nothing opens, of the screens with shortcuts, only Sugerencias", () => {
   myPermissions.value = new Set();
   const places = keyTable.map(({ id }) => id).filter((id) => !["app", "product", "order"].includes(id));
-  expect(places.filter(canOpenPlace)).toEqual([]);
+  expect(places.filter(canOpenPlace)).toEqual(["feedback"]);
 });

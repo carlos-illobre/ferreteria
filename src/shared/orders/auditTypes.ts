@@ -37,6 +37,13 @@ export const auditTypes: AuditTypeDeclaration[] = [
     tone: "plain",
   },
   {
+    id: "orders.discountsCorrected",
+    text: (entry) => `Corrigió los descuentos del pedido ${orderOf(entry)}`,
+    group,
+    icon: "percent",
+    tone: "plain",
+  },
+  {
     id: "orders.statusChanged",
     text: (entry) => `Cambió el estado del pedido ${orderOf(entry)}`,
     group,

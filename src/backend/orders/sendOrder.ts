@@ -14,7 +14,7 @@ import type { Order } from "@shared/orders/types";
 import { mustHaveChanged, orderToChange, type OrderToChange } from "./orderToChange";
 import { writeLines } from "./pricedLines";
 import { readOrder } from "./readOrders";
-import { toCents } from "@shared/units/toCents";
+import { storedLines } from "./storedLines";
 
 interface Send {
   orderId: string;
@@ -27,12 +27,7 @@ const repriceLines = async (
   order: OrderToChange,
   now: Date,
 ): Promise<string[]> => {
-  const lines = await trx
-    .selectFrom("purchase_order_line")
-    .select(["product_id as productId", "quantity_milli as quantityMilli", "discount_e2 as discountE2"])
-    .where("order_id", "=", order.id)
-    .orderBy("position")
-    .execute();
+  const lines = await storedLines(trx, order.id);
   if (!lines.length) throw new ApiError(409, "order_empty", "An empty order is not sent.");
   await writeLines(trx, { order, lines, today: businessDay(now), now });
   return lines.map(({ productId }) => productId);
@@ -48,10 +43,10 @@ const markSent = async (trx: Transaction<Database>, { send, now }: { send: Send;
     .executeTakeFirstOrThrow();
   mustHaveChanged(numUpdatedRows);
   const productIds = await repriceLines(trx, order, now);
-  const { net, lines } = orderTotals(await readOrder(trx, order.number));
+  const { netCents, lines } = orderTotals(await readOrder(trx, order.number));
   await trx
     .updateTable("purchase_order")
-    .set({ sent_total_cents: toCents(net), sent_line_count: lines })
+    .set({ sent_total_cents: netCents, sent_line_count: lines })
     .where("id", "=", order.id)
     .execute();
   // RF-PR-08: its discount is now its products' price base (ADR-0029 §2).

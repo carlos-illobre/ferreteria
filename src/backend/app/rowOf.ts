@@ -8,6 +8,7 @@ import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { fromE2 } from "@shared/units/fromE2";
 import { fromE4 } from "@shared/units/fromE4";
 import { fileUrl } from "./fileUrl";
+import type { LastDiscount } from "./lastOrderDiscounts";
 
 export interface RowFacts {
   product: Selectable<Database["product"]>;
@@ -16,7 +17,7 @@ export interface RowFacts {
   listedAt: string;
   // The associated barcode first, then the list's (RF-VE-10).
   barcodes: string[];
-  lastOrderDiscountE2: number | null;
+  lastDiscount: LastDiscount | null;
 }
 
 const stockOf = ({ is_counted, stock_milli }: RowFacts["product"]): number | null =>
@@ -29,13 +30,13 @@ const textsOf = (product: RowFacts["product"]): Pick<CatalogRow, "brand" | "pres
   code: product.code ?? "",
 });
 
-export const rowOf = ({
-  product,
-  supplier,
-  listedAt,
-  barcodes,
-  lastOrderDiscountE2,
-}: RowFacts): CatalogRow => ({
+// RF-CO-05: each of the order's, only when they are several.
+const discountOf = (last: LastDiscount | null): Pick<CatalogRow, "lastOrderDiscount" | "lastOrderChain"> => ({
+  lastOrderDiscount: last && last.e2 / 100,
+  ...(last && last.chain.length > 1 ? { lastOrderChain: last.chain } : {}),
+});
+
+export const rowOf = ({ product, supplier, listedAt, barcodes, lastDiscount }: RowFacts): CatalogRow => ({
   id: product.id,
   name: product.name,
   ...textsOf(product),
@@ -48,7 +49,7 @@ export const rowOf = ({
   listDate: `del ${dayMonth(businessDay(new Date(listedAt)))}`,
   quantityNote: product.quantity_note,
   vatRate: product.vat_rate_e2 / 100,
-  lastOrderDiscount: fromE2(lastOrderDiscountE2),
+  ...discountOf(lastDiscount),
   lastMarkup: fromE2(product.last_markup_e2),
   unit: product.unit,
   saleStep: product.sale_step_milli === null ? null : product.sale_step_milli / 1000,

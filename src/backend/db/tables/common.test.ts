@@ -24,6 +24,7 @@ const expected: ColumnKinds<CommonTables> = {
     list_price_e4: "integer null",
     is_list_with_vat: "integer",
     vat_rate_e2: "integer",
+    is_vat_general: "integer",
     supplier_price_e4: "integer null",
     quantity_note: "text null",
     offer_price_e4: "integer null",

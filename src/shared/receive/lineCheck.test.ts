@@ -15,6 +15,7 @@ const line = (patch: Partial<ReceivedLine>): ReceivedLine => ({
   price: 100.4,
   orderedQuantity: 6,
   orderPrice: 100,
+  ...{ match: null, options: [] },
   ...patch,
 });
 const noOrder = line({ orderedQuantity: null, orderPrice: null });
@@ -37,6 +38,18 @@ describe("lineCheck", () => {
     {
       name: "RF-CO-09: another price than ordered is a difference",
       each: line({ price: 101 }),
+      openOrder: order,
+      check: "diff",
+    },
+    {
+      name: "RF-CO-09: the order's price before its discounts is no difference",
+      each: line({ price: 120.01, orderPriceBefore: 120 }),
+      openOrder: order,
+      check: "ok",
+    },
+    {
+      name: "RF-CO-09: near that one it is",
+      each: line({ price: 121, orderPriceBefore: 120 }),
       openOrder: order,
       check: "diff",
     },

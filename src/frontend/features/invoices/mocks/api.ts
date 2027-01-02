@@ -2,6 +2,7 @@
 // tests).
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
+import type { ReadingStage } from "@shared/reading/types";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
 import { isDeviceCamera } from "@domain/CameraSample/mocks/isDeviceCamera";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
@@ -35,8 +36,13 @@ export const invoiceCameraSample = (): CameraSample | null =>
 const READING_MS = 1100;
 
 // Reading the photo takes a moment (ADR-0034); the mock always reads the same IXNOVA invoice.
-export const readInvoice: (photo: Blob) => Promise<ReadInvoice> = async () =>
-  mockDelay(READING_MS, { ...photographedInvoice, readingId: null });
+export const readInvoice: (
+  photo: Blob,
+  onStage: (stage: ReadingStage<never>) => void,
+) => Promise<ReadInvoice> = async (_, onStage) => {
+  onStage({ stage: "looking" });
+  return mockDelay(READING_MS, { ...photographedInvoice, readingId: null });
+};
 
 export const discardReading: (readingId: string) => Promise<void> = async () => undefined;
 

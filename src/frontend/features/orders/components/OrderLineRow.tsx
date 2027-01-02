@@ -3,13 +3,13 @@ import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Stepper, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { lineDiscount, lineListPrice, lineNet } from "@shared/orders/orderTotals";
+import { lineListPrice, lineNet } from "@shared/orders/orderTotals";
 import type { OrderLine } from "@shared/orders/types";
 import { lineKey } from "../lineKey";
 import { useOrder } from "../useOrder";
+import { LineDiscount } from "./LineDiscount";
 import { LineTags } from "./LineTags";
 import { LineThumb } from "./LineThumb";
-import { PercentInput } from "./PercentInput";
 import styles from "./OrderLinesTable.module.css";
 
 export interface OrderLineRowProps {
@@ -31,23 +31,6 @@ const Product = ({ line }: OrderLineRowProps): JSX.Element => (
   </>
 );
 
-// RF-CO-05: the order's discount, or one of its own (outlined).
-const Discount = ({ line }: OrderLineRowProps): JSX.Element => {
-  const order = useOrder();
-  const isOwn = line.discount !== null;
-  return (
-    <PercentInput
-      value={lineDiscount(line, order.order.value.discount)}
-      label="Descuento"
-      isLine
-      isOwn={isOwn}
-      isReadOnly={!order.isDraft.value}
-      tip={isOwn ? "Descuento propio de este renglón" : "El del pedido"}
-      onChange={(value) => order.setLineDiscount(lineKey(line), value)}
-    />
-  );
-};
-
 const Remove = ({ line }: OrderLineRowProps): JSX.Element => {
   const order = useOrder();
   return (
@@ -68,7 +51,6 @@ export const OrderLineRow = ({ line, isLatest = false }: OrderLineRowProps): JSX
   const order = useOrder();
   const key = lineKey(line);
   const isDraft = order.isDraft.value;
-  const { discount } = order.order.value;
   return (
     <TableRow isMarkable={isDraft} isLatest={isLatest}>
       <TableCell isLead>
@@ -90,10 +72,10 @@ export const OrderLineRow = ({ line, isLatest = false }: OrderLineRowProps): JSX
         {formatMoney(lineListPrice(line))}
       </TableCell>
       <TableCell isRight>
-        <Discount line={line} />
+        <LineDiscount line={line} />
       </TableCell>
       <TableCell isRight class={`${text.row} ${text.num} ${styles.small}`}>
-        {formatMoney(lineNet(line, discount))}
+        {formatMoney(lineNet(line, order.discounts.value))}
       </TableCell>
       {isDraft && (
         <TableCell>

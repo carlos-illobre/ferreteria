@@ -85,3 +85,50 @@ describe("what it does not give", () => {
     expect(seen([long], { mostLetters: 40 })).toEqual([{ a: 1 }]);
   });
 });
+
+describe("what goes before the list", () => {
+  const fields = (pieces: string[]): [string, unknown][] => {
+    const given: [string, unknown][] = [];
+    const limits = { key: "lines", mostElements: 200, mostLetters: 60 };
+    const onField = (name: string, value: unknown): void => void given.push([name, value]);
+    pieces.forEach(listReader({ ...limits, onElement: () => given.push(["line", null]), onField }));
+    return given;
+  };
+  const note = {
+    supplier: 'Casa "Prueba", S.A. {1}: \\',
+    number: null,
+    total: -1234.5,
+    isPaid: true,
+    inner: { no: 1 },
+    others: [1, "dos"],
+    last: "3",
+    lines: [{ a: "1" }],
+    after: "4",
+  };
+  const said = [
+    ["supplier", note.supplier],
+    ...[
+      ["number", null],
+      ["total", -1234.5],
+    ],
+    ...[
+      ["isPaid", true],
+      ["last", "3"],
+    ],
+    ["line", null],
+  ];
+
+  it("ADR-0034 §9: each text and each number, whole, before the first line; no list nor object", () => {
+    for (const text of [JSON.stringify(note), JSON.stringify(note, null, 2)]) {
+      expect(fields([text])).toEqual(said);
+      expect(fields(text.split(""))).toEqual(said);
+    }
+  });
+
+  it("ADR-0034 §9: the last one, without a list; half a number, or one longer than it keeps, never", () => {
+    expect(fields(['{"total":15}'])).toEqual([["total", 15]]);
+    expect(fields(['{"total":15'])).toEqual([]);
+    expect(fields([JSON.stringify({ long: "x".repeat(70), lines: [{}] })])).toEqual([]);
+    expect(fields(['{"total":1.,"lines":[{}]}'])).toEqual([]);
+  });
+});

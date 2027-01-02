@@ -4,9 +4,9 @@ import { Button, Tile } from "@modules/ui-kit/client/ui/index";
 import styles from "./ReadProblem.module.css";
 
 export interface ReadProblemProps {
-  // failed: the reading broke or did not answer in 30 s (RF-GE-09); over: the month's AI cap is used up
+  // failed: the reading broke or did not answer in 30 s (RF-GE-09); cut: it broke once it had begun; stopped: «Dejar de leer»; over: the month's AI cap is used up
   // (RF-GE-08), so the form to fill by hand is already open below.
-  kind: "failed" | "over";
+  kind: "failed" | "cut" | "stopped" | "over";
   // Reads the same photo again (the backend does not pay twice).
   onRetry?: (() => void) | undefined;
   onManual?: (() => void) | undefined;
@@ -20,6 +20,18 @@ const LOOK = {
     tone: "danger",
     title: "No se pudo leer la foto",
     note: "Probá de nuevo o cargá los datos a mano.",
+  },
+  cut: {
+    icon: "circle-alert",
+    tone: "danger",
+    title: "La lectura se cortó",
+    note: "Probá de nuevo o cargá los datos a mano.",
+  },
+  stopped: {
+    icon: "circle-slash",
+    tone: "muted",
+    title: "Dejaste de leer la foto",
+    note: "Cargá los datos a mano, o seguí leyéndola.",
   },
   over: {
     icon: "circle-slash",

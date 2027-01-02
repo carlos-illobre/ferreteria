@@ -6,5 +6,5 @@ export interface MenuScreen extends MenuOpener {
   id: string;
 }
 
-export const menuScreens = ({ id, tabs, permissions }: MenuSection<MenuOpener>): readonly MenuScreen[] =>
-  tabs ?? [{ id, permissions }];
+export const menuScreens = (section: MenuSection<MenuOpener>): readonly MenuScreen[] =>
+  section.tabs ?? [section];

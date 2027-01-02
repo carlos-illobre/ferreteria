@@ -2,6 +2,7 @@
 // bars and their edges in Argentina's days, the fixed costs paid by category, purchases with VAT, payments to
 // suppliers and collections.
 import { describe, expect, it } from "vitest";
+import { postJson } from "@backend/app/postJson";
 import { withPeriods } from "./periodsFixtures";
 
 describe("the week, the month and the year", () => {
@@ -55,6 +56,13 @@ describe("the week, the month and the year", () => {
         result: "−57.340 % que noviembre a esta altura",
       },
     });
+  });
+
+  it("RF-PR-16 RF-RE-02: the general VAT rate changes today: what came in before keeps the one it had", async () => {
+    const app = await withPeriods();
+    await app.request("/api/admin/params", postJson({ values: { vat: 10.5 } }));
+    const { periods } = await app.screen();
+    expect([periods.month.purchases, periods.year.purchases]).toEqual([2420, 3025]);
   });
 
   it("RF-RE-01: the year by month from 1 January at 00:00; RF-RE-05: against last year up to today; RF-RE-04: nominal amounts", async () => {

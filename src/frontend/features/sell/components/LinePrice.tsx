@@ -5,8 +5,8 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Icon, useFlash } from "@modules/ui-kit/client/ui/index";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
+import { CostText } from "./CostText";
 import { OldPrice } from "./OldPrice";
-import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./LinePrice.module.css";
 
 export interface LinePriceProps {
@@ -41,11 +41,8 @@ export const LinePrice = ({ line }: LinePriceProps): JSX.Element => {
         {shown}
         <Icon name="pencil" size="s" class={styles.pencil} />
       </button>
-      <span
-        class={`${styles.cost} ${text.quieter} ${text.num}`}
-        data-tip="Costo con IVA, para verificar el cálculo"
-      >
-        {`Costo ${formatMoney(sell.costOf(line))}`}
+      <span class={styles.cost} data-tip="Para verificar el cálculo">
+        <CostText cost={sell.costOf(line)} />
       </span>
     </>
   );

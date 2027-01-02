@@ -1,7 +1,8 @@
 // RF-US-19 RF-US-24, ADR-0047 §3, ADR-0026 §6 (audit S1: SRV-5, UI-5): who may read a stored file. Its owners are
 // the rows that name it, so nothing is recorded at upload and a permission taken away rules on the next request.
 // Files are named by their content, so one file may have several owners: the permission of any screen that shows
-// one of them is enough. A file no row names is nobody's.
+// one of them is enough. A file no row names is nobody's. RF-EM-07: whoever sent a report sees its captures without any
+// permission.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { readerPermissions } from "@backend/reading/readerPermissions";
@@ -19,15 +20,19 @@ const shownBy = {
   supplierSheet: ["lists.import"],
 } satisfies Record<string, readonly PermissionId[]>;
 
-// Whoever holds none of these sees no file at all (the route's guard).
-export const everyFileReader: PermissionId[] = [
-  ...new Set([...Object.values(shownBy).flat(), ...Object.values(readerPermissions)]),
-];
-
 export interface FileReaders {
   readers: PermissionId[];
   // A product's photo or a customer's logo, which the browser keeps for good.
   isCatalogImage: boolean;
+  // This person sent a report that names it.
+  isOfOwnReport: boolean;
+}
+
+// The file, and who asks for it.
+export interface FileAsked {
+  hash: string;
+  kind: StoredFileKind;
+  userId: string;
 }
 
 interface Owner {
@@ -76,16 +81,26 @@ const sheetOwners = (
     { readers: shownBy.supplierSheet, isCatalogImage: false },
   );
 
-export const fileReaders = async (
-  db: Kysely<Database>,
-  hash: string,
-  kind: StoredFileKind,
-): Promise<FileReaders> => {
+const isOfOwnReport = async (db: Kysely<Database>, { hash, kind, userId }: FileAsked): Promise<boolean> => {
+  if (kind !== "webp") return false;
+  const own = await db
+    .selectFrom("feedback_shot")
+    .innerJoin("feedback_report", "feedback_report.id", "feedback_shot.report_id")
+    .select("feedback_report.id")
+    .where("file_hash", "=", hash)
+    .where("user_id", "=", userId)
+    .executeTakeFirst();
+  return own !== undefined;
+};
+
+export const fileReaders = async (db: Kysely<Database>, asked: FileAsked): Promise<FileReaders> => {
+  const { hash, kind } = asked;
   const owners = (
     await Promise.all(kind === "webp" ? imageOwners(db, hash) : [sheetOwners(db, hash, kind)])
   ).flat();
   return {
     readers: [...new Set(owners.flatMap((owner) => owner.readers))],
     isCatalogImage: owners.some((owner) => owner.isCatalogImage),
+    isOfOwnReport: await isOfOwnReport(db, asked),
   };
 };

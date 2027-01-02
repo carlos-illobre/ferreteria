@@ -19,6 +19,8 @@ export interface TableRowProps {
   isWhole?: boolean;
   // The last one added: what is done to a row goes to it while none is marked.
   isLatest?: boolean;
+  // It is there, but what it has inside cannot be used yet.
+  isLocked?: boolean;
 }
 
 const classOf = ({ isOpen, tone, onClick, class: className = "" }: TableRowProps): string =>
@@ -38,6 +40,7 @@ export const TableRow = (props: TableRowProps): JSX.Element => (
     class={`${useRowAdded()} ${classOf(props)}`}
     data-view-item={props.viewItem}
     data-mark={props.onClick || props.isMarkable ? "" : undefined}
+    inert={props.isLocked}
     onClick={props.onClick}
   >
     {props.children}

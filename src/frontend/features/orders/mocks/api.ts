@@ -7,6 +7,7 @@ import { suppliers } from "@domain/mocks/suppliers";
 import { today } from "@domain/mocks/today";
 import { replaceById } from "@shared/arrays/replaceById";
 import { addDays } from "@modules/es-ar/shared/addDays";
+import { type DiscountChain, singleChain } from "@shared/orders/discountChain";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type {
   Order,
@@ -16,6 +17,7 @@ import type {
   OrdersSettings,
   SupplierSuggestions,
 } from "@shared/orders/types";
+import { discountsOf } from "../discountsOf";
 import { offers } from "./offers";
 import { orders as mockOrders } from "./orders";
 import { suggestions as mockSuggestions } from "./suggestions";
@@ -28,6 +30,9 @@ const change = (id: string, edit: (order: Order) => Order): Order => {
   stored.set(replaceById(all(), id, edit));
   return all().find((each) => each.id === id) as Order;
 };
+
+const lastDiscounts = (supplier: string): DiscountChain =>
+  singleChain((pricingSettings.supplierDiscounts[supplier] ?? 0) * 100);
 
 // RF-IN-07: a product already in an open order is no longer suggested.
 const suggestions = (): SupplierSuggestions[] => {
@@ -55,7 +60,13 @@ export const getOrder = async (id: string): Promise<OrderScreenData | null> => {
   const order = all().find((each) => each.id === id);
   if (!order) return null;
   const group = suggestions().find(({ supplier }) => supplier === order.supplier);
-  return { settings, order, suggestions: group?.products ?? [], offers };
+  return {
+    settings,
+    order,
+    lastDiscounts: lastDiscounts(order.supplier),
+    suggestions: group?.products ?? [],
+    offers,
+  };
 };
 
 const nextId = (): string => {
@@ -70,7 +81,7 @@ export const saveNewOrder: (supplier: string, key: string) => Promise<Order> = a
     id: nextId(),
     supplier,
     status: "draft",
-    discount: pricingSettings.supplierDiscounts[supplier] ?? 0,
+    ...discountsOf(lastDiscounts(supplier)),
     lines: [],
     createdOn: today,
     sentOn: null,
@@ -85,6 +96,8 @@ export const saveNewOrder: (supplier: string, key: string) => Promise<Order> = a
 };
 
 export const saveDraft = async (order: Order): Promise<Order> => change(order.id, () => order);
+
+export const saveDiscounts = async (order: Order): Promise<Order> => change(order.id, () => order);
 
 // Marking it as sent waits for the backend a moment.
 export const saveSent: (orderId: string, expectedOn: string | null, key: string) => Promise<Order> = async (

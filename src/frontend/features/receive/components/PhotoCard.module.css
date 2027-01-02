@@ -6,9 +6,10 @@
   .foot {
     padding: 0 var(--s4) var(--s4);
     display: flex;
+    flex-wrap: wrap;
     gap: var(--s2);
   }
   .foot > * {
-    flex: 1;
+    flex: 1 1 auto;
   }
 }

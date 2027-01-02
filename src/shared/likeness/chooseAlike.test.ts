@@ -6,7 +6,9 @@ import { isNearPrice } from "./isNearPrice";
 import { likeliest } from "./likeliest";
 import { likenessRules as rules } from "./likenessRules";
 
-const alike = (product: string, score: number, isSure = true): Alike<string> => ({ product, score, isSure });
+const alike = (product: string, score: number, isSure = true): Alike<string> => ({
+  ...{ product, score, isSure, hasAll: isSure },
+});
 const hints = { sellsAt: () => 1, isNearPrice: () => false };
 
 describe("choosing", () => {

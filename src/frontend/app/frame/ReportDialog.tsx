@@ -1,29 +1,24 @@
 // CU-17 RF-EM-01 RF-EM-02 RF-EM-04
-import { signal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { windowsApart } from "@domain/WindowsApart/windowsApart";
 import { sentReports } from "@domain/ReportShot/sentReports";
+import { useReportShots } from "@domain/ReportShot/useReportShots";
+import { useShotsField } from "@domain/ReportShot/useShotsField";
+import { ReportFields } from "@features/feedback/components/ReportFields";
+import { reportLooks } from "@features/feedback/reportLooks";
 import { reportSend } from "@features/feedback/reportSend";
 import type { ReportDraft } from "@features/feedback/reportDraft";
 import {
-  Field,
   FormDialog,
   Icon,
-  Input,
   Notice,
-  Segmented,
   showFailure,
   showToast,
   useViewport,
 } from "@modules/ui-kit/client/ui/index";
 import type { Report, ReportKind } from "@shared/feedback/types";
-import type { OpenShot } from "./MarkShot";
 import { routePath } from "../routePath";
-import { ReportShots } from "./ReportShots";
-import { type ReportShotsState, useReportShots } from "./useReportShots";
-import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./ReportDialog.module.css";
 
 export interface ReportDialogProps {
@@ -34,13 +29,6 @@ export interface ReportDialogProps {
   hasSalaries: boolean;
   onClose: () => void;
 }
-
-const kinds = [
-  { value: "error" as const, label: "Un error", icon: "bug" as const },
-  { value: "idea" as const, label: "Una mejora", icon: "lightbulb" as const },
-];
-
-const asked = { error: "Qué pasó", idea: "Qué te gustaría" };
 
 const sentText = {
   error: "Se mandó el error. Gracias por avisar",
@@ -76,50 +64,6 @@ const useSend = (draft: ReportDraft, onClose: () => void): [boolean, () => void]
   return [isSending, () => void send()];
 };
 
-const MessageField = (props: {
-  kind: ReportKind;
-  message: string;
-  onInput: (text: string) => void;
-}): JSX.Element => (
-  <Field label={asked[props.kind]} for="report-message">
-    <Input
-      id="report-message"
-      rows={4}
-      isRoomy
-      maxLength={textLimits.report}
-      value={props.message}
-      placeholder="Contalo como se lo contarías a alguien del negocio"
-      onInput={props.onInput}
-    />
-  </Field>
-);
-
-// Fetched when a capture is opened: few reports are drawn on.
-const MarkShot = windowsApart.of(
-  () => import("./MarkShot"),
-  (file) => file.MarkShot,
-);
-
-// The captures, and the one opened big to mark it, over the report. Drawn again when the report changes to the phone's form or back: it is
-// always the last window, and its drawing goes on.
-const useShotsField = (shots: ReportShotsState, isPhone: boolean): [JSX.Element, JSX.Element | null] => {
-  const [open, setOpen] = useState<OpenShot | null>(null);
-  const field = (
-    <Field label="Capturas">
-      <ReportShots
-        shots={shots.shots}
-        onAdd={shots.add}
-        onRemove={shots.remove}
-        onOpen={(shot, cameFrom) => setOpen({ shot, cameFrom, drawing: signal(shot.drawing) })}
-      />
-      {shots.shots.length > 0 && <p class={styles.hint}>Tocá una captura para agrandarla y marcarla.</p>}
-    </Field>
-  );
-  const close = (): void => setOpen(null);
-  const big = open && <MarkShot key={String(isPhone)} {...open} onMarked={shots.mark} onClose={close} />;
-  return [field, big];
-};
-
 // The screen the report comes from, as a path of the app («/sell»), without the folder the app is served from.
 const useFromPath = (): string => useLocation().path.slice(routePath("").length) || "/";
 
@@ -132,7 +76,7 @@ export const ReportDialog = ({ from, screenShot, hasSalaries, onClose }: ReportD
   const shots = useReportShots(screenShot && { name: from, image: screenShot }, isPhone);
   const draft = { kind, message: message.trim(), from, fromPath, shots: shots.shots };
   const [isSending, send] = useSend(draft, onClose);
-  const [shotsField, bigShot] = useShotsField(shots, isPhone);
+  const [shotsField, bigShot] = useShotsField({ shots, isPhone });
   return (
     <>
       <FormDialog
@@ -140,13 +84,12 @@ export const ReportDialog = ({ from, screenShot, hasSalaries, onClose }: ReportD
         icon="message-square-text"
         saveText="Mandar"
         saveLook={{ variant: "primary", icon: "send", isBusy: isSending }}
-        problems={draft.message ? [] : [{ id: "report-message", name: `«${asked[kind]}»` }]}
+        problems={draft.message ? [] : [{ id: "report-message", name: `«${reportLooks[kind].asked}»` }]}
         onSave={send}
         onClose={onClose}
       >
         <div class={styles.form}>
-          <Segmented options={kinds} value={kind} label="Qué es" isBlock onChange={setKind} />
-          <MessageField kind={kind} message={message} onInput={setMessage} />
+          <ReportFields kind={kind} message={message} onKind={setKind} onMessage={setMessage} />
           {hasSalaries && (
             <Notice isInline icon="eye-off">
               Esta pantalla muestra sueldos: su captura no se suma sola. Contalo con palabras, sin importes.
