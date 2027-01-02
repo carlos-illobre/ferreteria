@@ -101,4 +101,13 @@ test("RF-LP-02 RF-LP-21: una planilla que nadie conoce: la IA la aprende, se con
   await expect(page.getByText("Precio en duda")).toHaveCount(0);
   await side.getByRole("button", { name: "Ver en la planilla" }).click();
   await expect(page.getByRole("grid").locator('[aria-rowindex="6"]')).toBeInViewport();
+
+  // The next month it asks nothing. It is the newest one in Historial from here on, and it has prices that changed.
+  const dearer = buffer.toString().replace(/;(\d+),25$/gm, (_, price: string) => `;${Number(price) + 9},25`);
+  await page.goto("/lists");
+  await page.getByText("Importaciones anteriores").waitFor();
+  const file = { name: `${word} enero.csv`, mimeType: "text/csv", buffer: Buffer.from(dearer) };
+  expect((await sendSheet(page, file)).kind).toBe("imported");
+  await page.goto("/price-history");
+  await expect(page.getByPlaceholder("Buscá un producto")).toBeVisible();
 });

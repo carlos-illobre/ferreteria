@@ -16,4 +16,11 @@ describe("newId", () => {
     const later = newId(new Date("2026-12-16T15:00:00.001Z"));
     expect([later, earlier].sort()).toEqual([earlier, later]);
   });
+
+  it("ADR-0022 §3: also the ones of the same millisecond, as thousands of a list are", () => {
+    const now = new Date("2026-12-16T15:00:00.000Z");
+    const made = Array.from({ length: 5000 }, () => newId(now));
+    expect(made.toSorted()).toEqual(made);
+    expect(new Set(made).size).toBe(5000);
+  });
 });
