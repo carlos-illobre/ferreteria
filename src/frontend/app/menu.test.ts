@@ -3,6 +3,7 @@
 // fails here. CU-03 RF-AN-01, CU-12 RF-CO-06: the badges follow their counts, none at zero.
 import { describe, expect, it, vi } from "vitest";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
+import { unansweredSheets } from "@domain/Lists/unansweredSheets";
 import { keyTable } from "@domain/Shortcuts/keyTable";
 import { comingGroups } from "@shared/roles/comingGroups";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
@@ -80,5 +81,15 @@ describe("menu", () => {
     counts.awaitingOrders = 2;
     expect(shown()).toEqual([3, 3, 2]);
     openAnomalyCount.value = 0;
+  });
+
+  it("RF-LP-21: el número de planillas por contestar, en Listas de precios y en Planillas, y nada en cero", () => {
+    const section = menu.find(({ id }) => id === "prices");
+    const shown = (): unknown[] =>
+      [section, section?.tabs?.find(({ id }) => id === "lists")].map((one) => one?.count);
+    expect(shown()).toEqual([undefined, undefined]);
+    unansweredSheets.value = 2;
+    expect(shown()).toEqual([2, 2]);
+    unansweredSheets.value = 0;
   });
 });
