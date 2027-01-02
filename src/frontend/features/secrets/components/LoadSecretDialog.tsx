@@ -57,6 +57,8 @@ const steps: Record<SecretId, [where: string, Steps: (props: { repo: string | nu
   githubIssuesToken: ["GitHub", ({ repo }) => <NewKeySteps repo={repo} isFieldHere />],
   photoGeminiKey: ["Google", GoogleKeySteps],
   photoClaudeKey: ["Anthropic", AnthropicKeySteps],
+  recipeGeminiKey: ["Google", GoogleKeySteps],
+  recipeClaudeKey: ["Anthropic", AnthropicKeySteps],
 };
 
 const HowToGet = ({ id, repo }: { id: SecretId; repo: string | null }): JSX.Element => {

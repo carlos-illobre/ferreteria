@@ -46,6 +46,9 @@ const product: AuditTable = {
       photo_hash: "Foto",
       thumb_hash: "Foto chica",
       list_sheet: "Hoja de la lista",
+      list_row: "Fila de la lista",
+      is_price_kept: "Precio sin actualizar",
+      is_price_doubted: "Precio en duda",
       linked_product_id: "Producto vinculado",
       created_at: "Creado",
     },
@@ -53,7 +56,7 @@ const product: AuditTable = {
   // S4 UI-18: the unit and the state as Productos says them.
   values: { unit: saleUnitNames, status: productStatusNames },
   targetsOf: (row) => [{ kind: "product", id: String(row["id"]), name: String(row["name"]) }],
-  ignore: ["catalog_version", "search_text"],
+  ignore: ["catalog_version", "search_text", "list_cells"],
   notPersonal: [
     "id",
     "supplier_id",
@@ -82,6 +85,9 @@ const product: AuditTable = {
     "photo_hash",
     "thumb_hash",
     "list_sheet",
+    "list_row",
+    "is_price_kept",
+    "is_price_doubted",
     "linked_product_id",
     "created_at",
   ],

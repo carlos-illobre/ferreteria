@@ -32,6 +32,14 @@ it("ADR-0034 §1: kept, the window closes, the row shows it and it says «Modelo
   expect(lastToast()).toMatchObject({ text: "Modelo guardado." });
 });
 
+it("ADR-0067 §8: the one of the suppliers' lists is kept apart, and says the same", async () => {
+  const store = await asking();
+  await store.saveRecipeModel({ model: "claude-opus-5-6" });
+  expect(api.saveAiModel).not.toHaveBeenCalled();
+  expect(store.data.value.recipeModel).toBe("claude-opus-5-6");
+  expect(lastToast()).toMatchObject({ text: "Modelo guardado." });
+});
+
 it("ADR-0034 §1: refused, the window stays and says why", async () => {
   vi.mocked(api.saveAiModel).mockResolvedValueOnce({ isSaved: false, refusal: "noModel" });
   const store = await asking();

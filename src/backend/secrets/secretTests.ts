@@ -12,6 +12,8 @@ import { aiChoice } from "@backend/reading/aiInUse";
 import { aiAdapters } from "@backend/reading/aiAdapters";
 import { aiModelIds, aiModels, type AiModelId } from "@shared/reading/aiModels";
 import type { AiProviderId } from "@shared/reading/aiProviders";
+import { recipeModel } from "@backend/reading/writerInUse";
+import { recipeModelIds, recipeModels, type RecipeModelId } from "@shared/reading/recipeModels";
 import { testGithubToken } from "./testGithubToken";
 
 // RF-CF-27: heard is told when the value expires, if its service says so.
@@ -27,7 +29,17 @@ const aiKeyTest =
     const own = aiModelIds.filter((id) => aiModels[id].provider === provider);
     const chosen = (await aiChoice(c.var.db))?.model;
     const model = own.find((id) => id === chosen) ?? (own[0] as AiModelId);
-    return aiAdapters[provider].testKey({ key, model });
+    return aiAdapters[provider].testKey({ key, model, thinking: aiModels[model].thinking });
+  };
+
+// ADR-0067 §9: the same of the recipes' own model.
+const recipeKeyTest =
+  (provider: AiProviderId): SecretTest =>
+  async (c, key) => {
+    const own = recipeModelIds.filter((id) => recipeModels[id].provider === provider);
+    const chosen = await recipeModel(c.var.db);
+    const model = own.find((id) => id === chosen) ?? (own[0] as RecipeModelId);
+    return aiAdapters[provider].testKey({ key, model, thinking: recipeModels[model].thinking });
   };
 
 export const secretTests: Record<SecretId, SecretTest> = {
@@ -37,4 +49,6 @@ export const secretTests: Record<SecretId, SecretTest> = {
   },
   photoGeminiKey: aiKeyTest("google"),
   photoClaudeKey: aiKeyTest("anthropic"),
+  recipeGeminiKey: recipeKeyTest("google"),
+  recipeClaudeKey: recipeKeyTest("anthropic"),
 };

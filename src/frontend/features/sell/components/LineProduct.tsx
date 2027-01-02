@@ -4,6 +4,7 @@
 import type { JSX } from "preact";
 import { Thumb } from "@modules/ui-kit/client/ui/index";
 import { BarcodeButton } from "@domain/BarcodeButton/BarcodeButton";
+import { DoubtPill } from "@domain/ProductRow/DoubtPill";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -77,6 +78,7 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
           {product.supplier && `${product.supplier} · `}
           {product.stock !== 0 && "Stock: "}
           <StockLabel product={product} /> <DeviationPill line={line} hasDot class={styles.pill} />
+          <DoubtPill product={product} />
         </span>
         <MarkupOrManual line={line} />
       </span>

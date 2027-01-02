@@ -10,6 +10,7 @@ import { secretExpiryOf } from "@backend/app/secretExpiry";
 import { readSecret, secretFile, secretsDirOf, type SecretName } from "@backend/app/secretFiles";
 import { aiFiguresOf } from "@backend/reading/aiFiguresOf";
 import { aiChoice } from "@backend/reading/aiInUse";
+import { recipeModel } from "@backend/reading/writerInUse";
 import { secretCatalog, secretIds, type SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretShown, SecretsData, SecretState } from "@shared/secrets/types";
 
@@ -48,6 +49,7 @@ export const secretsOf = async (c: Context<AppEnv>): Promise<SecretsData> => {
     secrets: await Promise.all(secretIds.map((id) => withExpiry(c, id))),
     issuesRepo: await publicSetting(db, "issuesRepo"),
     ai: await aiOf(c),
+    recipeModel: await recipeModel(db),
     notices: await noticesOf(db, { permissions, now: c.var.clock(), places: ["secrets"] }),
   };
 };

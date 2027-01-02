@@ -59,6 +59,11 @@ export const securityLimits = {
   sheetReaderMb: 256,
   // RNF-30: seconds the sheet reader may take.
   sheetReaderSeconds: 30,
+  // RNF-30, ADR-0067 §5: megabytes the second program that opens a sheet may use: never while the first one runs, and the server needs the
+  // rest of its 768. A list of 50,000 products in 10 columns takes less.
+  otherReaderMb: 500,
+  // RNF-30: bytes of what it answers (that same list: 9 MB).
+  otherReaderBytes: 32 * mib,
   // RNF-30, RNF-20: rows a file may have, over all its sheets.
   sheetRows: 100_000,
   // RNF-30: sheets a file may have.
@@ -125,6 +130,8 @@ export const securityLimits = {
   // RNF-30, ADR-0049 §3.5: times an hour one account may have a service's key tested, by each way (loading it, changing the model or the
   // project): a few tries to get it right, never to guess one.
   keyTestsPerAccountHour: 10,
+  // RF-LP-24, RNF-30: prices one account may say are wrong in an hour.
+  priceDoubtsPerAccountHour: 60,
   // RF-AN-07, ADR-0052 §5: reports of screen errors one account may send in an hour; past it they are not kept and the
   // account opens «Demasiados reportes de errores desde una cuenta».
   screenErrorsPerAccountHour: 20,

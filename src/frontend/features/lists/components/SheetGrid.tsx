@@ -58,7 +58,7 @@ export const SheetGrid = ({ sheet }: { sheet: Sheet }): JSX.Element => {
         at={at}
         columns={columns}
         words={matched.has(at) ? words.value : undefined}
-        isCurrent={current.value === at}
+        isCurrent={current.value === at || sheet.askedRow.value === at}
         isCursor={sheet.cursor.value === line}
         isOpen={sheet.opened.value?.at === at}
         onOpen={(column) => {

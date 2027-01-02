@@ -37,6 +37,14 @@ afterEach(() => {
 });
 
 describe("the product on screen (CU-06)", () => {
+  it("RF-LP-24: its price in doubt, and not any more", async () => {
+    const store = await loaded();
+    store.markDoubt(true);
+    expect(store.file.value.product.isPriceDoubted).toBe(true);
+    store.markDoubt(false);
+    expect(store.file.value.product.isPriceDoubted).toBeUndefined();
+  });
+
   it("CU-06: every piece of its screen reads the same store", async () => {
     const store = await loaded();
     const around = (inner: preact.ComponentChildren) =>

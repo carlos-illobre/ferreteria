@@ -69,6 +69,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # El segundo programa que abre las planillas (ADR-0067 §5): la imagen de Playwright no trae Python con pip.
+      - name: Python de las planillas
+        run: |
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 python3-pip
+          pnpm python
       - name: Recorridos completos
         run: pnpm exec playwright test -c tests/e2e --shard=${{ matrix.parte }}/4
       - name: Informe con la traza

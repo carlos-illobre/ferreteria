@@ -15,5 +15,5 @@ export const seenLists = async (db: Kysely<Database>, now: Date): Promise<ListsD
   lists: (await supplierLists(db, now)).map(withoutFile),
   pastImports: [],
   lastImport: null,
-  vatQuestion: null,
+  unfinished: [],
 });

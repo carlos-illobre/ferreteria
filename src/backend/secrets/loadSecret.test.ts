@@ -25,6 +25,12 @@ const github = { id: "githubIssuesToken", name: "la clave de GitHub de los pedid
 const ais = [
   { id: "photoGeminiKey", name: "la clave de Google de la lectura de fotos", state: "missing" },
   { id: "photoClaudeKey", name: "la clave de Anthropic de la lectura de fotos", state: "missing" },
+  {
+    id: "recipeClaudeKey",
+    name: "la clave de Anthropic de las listas de proveedores",
+    state: "missing",
+  },
+  { id: "recipeGeminiKey", name: "la clave de Google de las listas de proveedores", state: "missing" },
 ] as const;
 const screen = async (app: Awaited<ReturnType<typeof secretsApp>>): Promise<SecretsData> =>
   (await app.request("/api/secrets/secrets")).json() as Promise<SecretsData>;
@@ -36,6 +42,7 @@ describe("the secrets screen", () => {
       secrets: [{ ...github, state: "missing" }, ...ais],
       issuesRepo: "someone/somewhere",
       ai: null,
+      recipeModel: null,
       notices: [],
     });
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-env-token");

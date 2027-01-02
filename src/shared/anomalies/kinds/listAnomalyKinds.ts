@@ -40,6 +40,17 @@ export const listAnomalyKinds = {
     title: "Un proveedor subió mucho los costos",
     text: ({ averageChangeE2 }) => `Sube ${averageChangeE2 / 100} % en promedio`,
   }),
+  // RF-LP-24: somebody said that a product's price is not the one of its supplier's sheet; closes once settled.
+  priceDoubted: declareKind({
+    ...businessKind,
+    id: "priceDoubted",
+    data: v.object({
+      ...{ productId: v.string(), supplier: v.string(), priceE4: v.nullable(v.number()) },
+      ...{ sheet: v.nullable(v.string()), row: v.nullable(v.number()), note: v.nullable(v.string()) },
+    }),
+    title: "Avisaron que un precio está mal",
+    text: ({ supplier, row }) => (row === null ? supplier : `${supplier}, fila ${row}`),
+  }),
   // Many rows of the list could not be read.
   unreadRows: declareKind({
     ...businessKind,

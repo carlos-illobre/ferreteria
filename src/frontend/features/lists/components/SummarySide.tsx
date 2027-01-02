@@ -7,7 +7,7 @@ import type { ImportSummary } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import { LastImport } from "./LastImport";
 import { SumBox } from "./SumBox";
-import { VatAsk } from "./VatAsk";
+import { ReceivedCard } from "./ReceivedCard";
 import styles from "./SummarySide.module.css";
 
 // The first list: nothing to compare with yet (lineamientos «Planillas»).
@@ -44,9 +44,9 @@ const NoLists = (): JSX.Element => (
   </div>
 );
 
-const sides = { summary: LastImport, vat: VatAsk, first: FirstImport, empty: NoLists };
+const sides = { summary: LastImport, received: ReceivedCard, first: FirstImport, empty: NoLists };
 
-// What the last import changed, or the question it is waiting for (P-12). The card pops in once;
+// What the last import changed, or the sheet being processed (P-12). The card pops in once;
 // when what it shows changes, the new content fades up in its place.
 export const SummarySide = (): JSX.Element => {
   const side = useLists().side.value;

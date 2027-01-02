@@ -2,7 +2,6 @@
 // is written
 // (https://aistudio.google.com/docs/structured-output?generate-content=true). Not the Interactions API, which keeps what is
 // sent unless told not to. The key goes only in its header.
-import { aiModels } from "@shared/reading/aiModels";
 import type { SecretRefusal } from "@shared/secrets/types";
 import {
   askProvider,
@@ -15,9 +14,11 @@ import {
 import { followAnswer } from "./followAnswer";
 import { geminiEar } from "./geminiEar";
 import { geminiCodes, geminiFault } from "./geminiFault";
-import { photoAsk } from "./photoAsk";
 
-const bodyOf = (model: AiAccess["model"], { rules, photo, text, schema }: AiAsk): string =>
+const bodyOf = (
+  { thinking }: AiAccess,
+  { rules, photo, text, schema, mostOutput = maxOutputTokens }: AiAsk,
+): string =>
   JSON.stringify({
     systemInstruction: { parts: [{ text: rules }] },
     contents: [
@@ -27,21 +28,21 @@ const bodyOf = (model: AiAccess["model"], { rules, photo, text, schema }: AiAsk)
       },
     ],
     generationConfig: {
-      maxOutputTokens,
-      thinkingConfig: { thinkingLevel: aiModels[model].thinking },
+      maxOutputTokens: mostOutput,
+      thinkingConfig: { thinkingLevel: thinking },
       responseFormat: { text: { mimeType: "APPLICATION_JSON", schema } },
     },
   });
 
 const askGemini = (
-  { key, model }: AiAccess,
+  access: AiAccess,
   ask: AiAsk & { isStreamed?: boolean },
   signal: AbortSignal,
 ): Promise<Response> => {
   const method = ask.isStreamed ? "streamGenerateContent?alt=sse" : "generateContent";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:${method}`;
-  const headers = { "x-goog-api-key": key, "Content-Type": "application/json" };
-  return askProvider("Google", url, { headers, body: bodyOf(model, ask), signal });
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${access.model}:${method}`;
+  const headers = { "x-goog-api-key": access.key, "Content-Type": "application/json" };
+  return askProvider("Google", url, { headers, body: bodyOf(access, ask), signal });
 };
 
 // Not always JSON.
@@ -56,13 +57,10 @@ const refusalOf = async (response: Response): Promise<SecretRefusal> =>
   (geminiCodes(await bodyOfRefusal(response)).includes("API_KEY_INVALID") ? "rejected" : "noAccess");
 
 export const gemini: AiAdapter = {
-  reader: (use) => ({
-    read: async (kind, image, follow) => {
-      const ask = { ...photoAsk(kind, image, use.today), isStreamed: true };
-      const response = await askGemini(use, ask, follow.signal);
-      if (!response.ok) throw geminiFault(response.status, await bodyOfRefusal(response));
-      return followAnswer({ provider: "Google", use, response, hear: geminiEar(), follow });
-    },
-  }),
+  answering: (use) => async (ask, follow) => {
+    const response = await askGemini(use, { ...ask, isStreamed: true }, follow.signal);
+    if (!response.ok) throw geminiFault(response.status, await bodyOfRefusal(response));
+    return followAnswer({ provider: "Google", use, response, hear: geminiEar(), follow });
+  },
   testKey: (access) => testKeyWith((ask, signal) => askGemini(access, ask, signal), refusalOf),
 };

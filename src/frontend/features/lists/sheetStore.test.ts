@@ -50,6 +50,31 @@ describe("loadSheet", () => {
 });
 
 describe("createSheet", () => {
+  it("RF-LP-23: opened for a row, its tab, with that row in sight and marked until another tab", () => {
+    const data = {
+      supplier: "ERPA",
+      file: "x.xlsx",
+      when: "25/11",
+      tabs: [tabOf(5, 0), { ...tabOf(9, 1), name: "Otra" }],
+    };
+    const sheet = createSheet(data, { tab: "Otra", row: 5 });
+    expect([sheet.tabAt.value, sheet.askedRow.value, sheet.cursor.value]).toEqual([1, 4, 2]);
+    sheet.chooseTab(0);
+    expect([sheet.askedRow.value, sheet.cursor.value]).toEqual([null, null]);
+  });
+
+  it("RF-LP-23: a row or a tab that is not there opens it as always", () => {
+    const data = { supplier: "ERPA", file: "x.xlsx", when: "25/11", tabs: [tabOf(5, 0)] };
+    for (const place of [
+      { tab: "Lista", row: 99 },
+      { tab: "Lista", row: 1 },
+      { tab: "Ya no", row: 99 },
+    ]) {
+      const sheet = createSheet(data, place);
+      expect([sheet.tabAt.value, sheet.askedRow.value, sheet.cursor.value]).toEqual([0, null, null]);
+    }
+  });
+
   it("RF-VP-09: the lines are the rows under the header; without one, all of them", () => {
     expect(sheetWith(tabOf(5, 1)).lines.value).toEqual([2, 3, 4]);
     expect(sheetWith(tabOf(3, null)).lines.value).toEqual([0, 1, 2]);

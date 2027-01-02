@@ -1,6 +1,7 @@
 // CU-27 RF-VP-01 RF-VP-04 RF-VP-07 RF-VP-09 RF-VP-26 RF-VP-31: a supplier's sheet opened from Planillas, against the real
 // server: one imported, one nobody can read yet, and what somebody who only sees them finds.
 import { expect, test, type Page } from "@playwright/test";
+import { importErpa } from "./listSheets";
 import { signedIn } from "./signedIn";
 
 interface Upload {
@@ -18,8 +19,9 @@ const upload = async (page: Page, file: string | Upload): Promise<void> => {
 // The one list these tests import: the server is the same for every spec, and another one would fill their catalogue.
 const openErpa = async (page: Page): Promise<void> => {
   await signedIn(page, "/lists");
-  await upload(page, "docs/analisis/muestras/Lista ERPA.xlsx");
-  await page.getByRole("button", { name: "Confirmar e importar" }).click();
+  await page.getByText("Importaciones anteriores").waitFor();
+  // Already in force by another test, it is not imported again (RF-LP-20).
+  await importErpa(page, "docs/analisis/muestras/Lista ERPA.xlsx");
   await page.getByRole("button", { name: "ERPA Lista ERPA.xlsx", exact: true }).click();
 };
 
@@ -51,7 +53,7 @@ test("RF-VP-04: una que ningún lector reconoce, con las letras de las columnas"
     Array.from({ length: 147 }, (_, at) => `${word} ${at + 4}`).join(";");
   const text = `Bulonera de ejemplo;;\nMedida;Precio;<b>Nota</b>;${wide("Título")}\n1/4;1.234,50;sin IVA;${wide("Dato")};Remate`;
   await upload(page, { name: "bulones.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
-  await page.getByRole("button", { name: "¿? bulones.csv", exact: true }).first().click();
+  await page.getByRole("button", { name: "bulones.csv", exact: true }).first().click();
   const sheet = page.getByRole("grid");
   await expect(sheet.getByRole("columnheader", { name: "B", exact: true })).toBeVisible();
   await expect(sheet.getByText("1.234,50")).toBeVisible();
@@ -81,7 +83,7 @@ test("RF-VP-16: buscar en la planilla solo con el teclado", async ({ page }) => 
 
   await page.keyboard.press("Control+f");
   await page.keyboard.type("adhesivo suprabond");
-  const count = page.getByRole("status").filter({ hasText: / de / });
+  const count = page.getByRole("status").filter({ hasText: /\d de / });
   await expect(count).toHaveText(/^1 de \d+$/);
   await expect(sheet.locator("mark").first()).toBeInViewport();
   await page.keyboard.press("Enter");

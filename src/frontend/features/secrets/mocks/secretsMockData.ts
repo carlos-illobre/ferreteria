@@ -20,6 +20,8 @@ const name = "la clave de GitHub de los pedidos de lectores";
 const noAi: SecretShown[] = [
   { id: "photoGeminiKey", name: secretCatalog.photoGeminiKey.name, state: "missing" },
   { id: "photoClaudeKey", name: secretCatalog.photoClaudeKey.name, state: "missing" },
+  { id: "recipeClaudeKey", name: secretCatalog.recipeClaudeKey.name, state: "missing" },
+  { id: "recipeGeminiKey", name: secretCatalog.recipeGeminiKey.name, state: "missing" },
 ];
 
 // The GitHub key loaded, and the AI in one of its states.
@@ -34,6 +36,7 @@ const withAi = (ai: AiChosen, loaded: SecretId[]): SecretsData => ({
   ],
   issuesRepo: "usuario-de-prueba/pedidos",
   ai,
+  recipeModel: null,
   notices: [],
 });
 
@@ -43,6 +46,7 @@ const withExpiry = (expiry: SecretExpiry): SecretsData => ({
     ...noAi,
   ],
   ai: null,
+  recipeModel: null,
   issuesRepo: "usuario-de-prueba/pedidos",
   notices: [],
 });
@@ -54,6 +58,7 @@ export const secretsMockData = {
       ...noAi,
     ],
     ai: null,
+    recipeModel: null,
     issuesRepo: "usuario-de-prueba/pedidos",
     notices,
   }),
@@ -61,6 +66,7 @@ export const secretsMockData = {
   server: (): SecretsData => ({
     secrets: [{ id: "githubIssuesToken", name, state: "server" }, ...noAi],
     ai: null,
+    recipeModel: null,
     issuesRepo: "usuario-de-prueba/pedidos",
     notices: [],
   }),
@@ -68,6 +74,7 @@ export const secretsMockData = {
   missing: (): SecretsData => ({
     secrets: [{ id: "githubIssuesToken", name, state: "missing" }, ...noAi],
     ai: null,
+    recipeModel: null,
     issuesRepo: "usuario-de-prueba/pedidos",
     notices: [],
   }),
@@ -75,6 +82,7 @@ export const secretsMockData = {
   empty: (): SecretsData => ({
     secrets: [{ id: "githubIssuesToken", name, state: "missing" }, ...noAi],
     ai: null,
+    recipeModel: null,
     issuesRepo: null,
     notices: [],
   }),

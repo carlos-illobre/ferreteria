@@ -44,9 +44,9 @@ test("ADR-0034 §1 y §7: se elige el modelo, se carga la clave y el cuaderno se
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await signedIn(page, "/secrets", e2eConfirmedToken);
-  await expect(page.getByRole("button", { name: "Elegir el modelo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Elegir el modelo" }).first()).toBeVisible();
   await expect(page.getByText(/^La clave de (Google|Anthropic)$/)).toHaveCount(0);
-  await page.getByRole("button", { name: "Elegir el modelo" }).click();
+  await page.getByRole("button", { name: "Elegir el modelo" }).first().click();
   const model = page.getByRole("dialog", { name: "Elegir el modelo que lee las fotos" });
   await expect(model.getByText(warning)).toBeVisible();
   await model.getByRole("button", { name: "Guardar" }).click();
@@ -76,7 +76,7 @@ test("ADR-0034 §1: con Claude se ve su clave; la de Google, que no se usa, se p
   page,
 }) => {
   await signedIn(page, "/secrets", e2eConfirmedToken);
-  await page.getByRole("button", { name: "Cambiar el modelo" }).click();
+  await page.getByRole("button", { name: "Cambiar el modelo" }).first().click();
   const model = page.getByRole("dialog", { name: "Cambiar el modelo que lee las fotos" });
   await model.getByRole("button", { name: "El modelo" }).click();
   await page.getByText("Claude Haiku 5.5", { exact: true }).click();

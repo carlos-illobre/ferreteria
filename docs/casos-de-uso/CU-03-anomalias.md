@@ -16,7 +16,7 @@ haber pasado según lo previsto.
 4. Según su tipo, la resuelve con un toque, lo que también la marca revisada:
    - precio facturado distinto: «Usar el precio de la factura» lo guarda como costo del producto, base del
      precio y del margen hasta la próxima lista o el próximo pedido; «Dejar el del pedido» no cambia nada;
-   - planilla sin parser: «Pedir el parser nuevo» (queda «Pedido» con la fecha, CU-04) o descartar la planilla;
+   - planilla sin receta: «Pedir el lector nuevo» (queda «Pedido» con la fecha, CU-04) o descartar la planilla;
    - diferencia de conteo: «Quedarse con lo contado», o «Volver a contar», que pone el producto primero entre
      las sugerencias de Inventario (CU-11) hasta que se lo cuente;
    - producto provisorio: vincularlo con el producto sugerido, o «Elegir otro» con el buscador de productos;

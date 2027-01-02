@@ -4,6 +4,7 @@
 import type { PermissionId } from "@modules/access/shared/types";
 import type { MenuSection } from "@modules/ui-kit/client/frame/types";
 import { administrationSection } from "./administrationSection";
+import { unansweredSheets } from "@domain/Lists/unansweredSheets";
 import { hrSection } from "./hrSection";
 import { menuCounts } from "./menuCounts";
 
@@ -22,9 +23,18 @@ export const menu: MenuSection<MenuOpener>[] = [
     short: "Listas",
     icon: "search",
     key: "L",
+    // RF-LP-21: the sheets with something to answer.
+    get count(): number | undefined {
+      return unansweredSheets.value || undefined;
+    },
     tabs: [
       { id: "catalog", name: "Productos", permissions: ["products.view"] },
-      { id: "lists", name: "Planillas", permissions: ["lists.view"] },
+      {
+        ...{ id: "lists", name: "Planillas", permissions: ["lists.view"] },
+        get count(): number | undefined {
+          return unansweredSheets.value || undefined;
+        },
+      },
       { id: "price-history", name: "Historial", permissions: ["lists.import"] },
     ],
   },

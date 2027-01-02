@@ -17,7 +17,9 @@ import { secretsOf } from "./secretsOf";
 const tested = async (c: Context<AppEnv>, { model }: SaveAiModel): Promise<SecretRefusal | null> => {
   if ((await aiChoice(c.var.db))?.model === model) return null;
   const key = await aiKey(c.var.filesDir, model);
-  return key ? aiAdapters[aiModels[model].provider].testKey({ key, model }) : null;
+  return key
+    ? aiAdapters[aiModels[model].provider].testKey({ key, model, thinking: aiModels[model].thinking })
+    : null;
 };
 
 const keep = async (c: Context<AppEnv>, { model }: SaveAiModel): Promise<void> => {

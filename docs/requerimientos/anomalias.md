@@ -13,7 +13,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   - precio facturado distinto: «Usar el precio de la factura» lo guarda como costo del producto: es la base
     del precio de venta y del margen de las ventas siguientes (RF-PR-08) hasta que cambie su precio de lista o
     se envíe otro pedido con él. «Dejar el del pedido» no cambia nada;
-  - planilla sin parser: pedir el parser nuevo (RF-LP-02; después muestra «Pedido» con la fecha) o
+  - planilla sin receta: pedir el lector nuevo (RF-LP-02; después muestra «Pedido» con la fecha) o
     descartar la planilla;
   - diferencia de conteo: «Quedarse con lo contado» deja el stock contado. «Volver a contar» pone el producto
     primero entre las sugerencias de Inventario (RF-IN-13) hasta que se lo vuelva a contar;
@@ -28,11 +28,12 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Anomalía | Origen | Acción que queda en la auditoría |
   |---|---|---|
   | Movimiento (venta, baja) que deja en negativo el stock de un producto inventariado | RF-IN-02 | La venta o la baja |
-  | Planilla sin parser que la reconozca (se cierra sola al importarse) | RF-LP-02, RF-LP-04 | Importar la planilla |
-  | Planilla que reconocen dos parsers (no se importa; se marca revisada con comentario) | RF-LP-02 | Importar la planilla |
+  | Planilla sin receta que la lea (se cierra sola al importarse) | RF-LP-02, RF-LP-04 | Importar la planilla |
+  | Planilla que leen dos recetas (no se importa; se marca revisada con comentario) | RF-LP-02 | Importar la planilla |
   | Cambio en la respuesta del selector de IVA de un formato | RF-LP-06 | Guardar la respuesta |
   | Aumento de costo de un proveedor mayor al umbral (aumento fuera de lo previsto o lista mal leída) | RF-AN-03 | Importar la planilla |
   | Lista con muchas filas que no se pudieron leer | RF-AN-03 | Importar la planilla |
+  | Precio en duda: alguien avisó que no es el de la planilla (se cierra sola al resolverse) | RF-LP-24 | El aviso |
   | Precio manual que difiere del sugerido más que el umbral | RF-PR-10 | El cobro |
   | Venta por debajo del costo (con el descuento habitual del proveedor), y siempre que el total sea $ 0 | RF-AN-03 | El cobro |
   | Descuento del proveedor lejos del habitual | RF-PR-14 | El cobro |

@@ -85,6 +85,7 @@
 | P-29 | Empleados, Comercio y Escala | Costos | CU-26 |
 | P-30 | Mi recibo de sueldo (la abre el empleado en su celular) | — (pública, desde el correo o el QR) | CU-26 |
 | P-31 | Copias de seguridad | Administración | CU-20 |
+| P-32 | Una planilla sin terminar: sus preguntas y cómo terminó | Listas de precios | CU-04 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
@@ -169,20 +170,33 @@
 - **Acciones:** **cobrar** (total o parcial) · bloquear/desbloquear · editar.
 
 ### P-12 Planillas
-- **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos); planillas pendientes de parser.
+- **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos, si incluyen IVA, cuántas celdas coinciden); «Sin terminar», con cada planilla que todavía no
+  se importó, qué espera, quién puede seguir y su botón (RF-LP-21); mientras se procesa una, «Recibida, la estamos procesando», con lo que sigue (RF-LP-02).
 - **Acciones:** **importar archivo** · ver una planilla tocando su nombre (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
-  discontinuados, filas no leídas) · responder el selector de IVA cuando aparece.
-- **Estados:** importando · importada · pendiente (sin parser) · rechazada (dos parsers la reconocen) · solo para ver (con
+  discontinuados, filas no leídas) · «Contestar» lo que pregunta una planilla sin terminar (P-32), cargar la clave que le falta o quitarla (RF-LP-21) · corregir el IVA de una lista, en una ventana (RF-LP-06).
+- **Estados:** importando · importada · pendiente (sin lector) · procesando · falta una respuesta · se importa enseguida · falta la clave de la IA · no se pudo leer · más vieja que la vigente (ventana: «Dejar la de ahora» o «Importar la vieja») · ya importada (ventana) · rechazada (dos la leen) · solo para ver (con
   «Ver las planillas» y nada más: las listas, que se abren).
 
 ### P-26 Planilla de un proveedor
 - **Muestra:** la última planilla del proveedor como él la mandó, con sus hojas, columnas y filas; que son los precios del
   proveedor y no los de venta; la fecha y el nombre del archivo.
 - **Acciones:** buscar y pasar de una coincidencia a otra · ver solo esas filas · cambiar de hoja · tocar una fila: nuestro
-  producto con precio de venta y stock, y la fila completa · agregarlo a la venta · abrir su ficha · descargar.
-- **Se llega:** tocando el nombre de la planilla, en Planillas. Vuelve con «‹ Planillas».
+  producto con precio de venta y stock, y la fila completa · agregarlo a la venta · abrir su ficha · descargar ·
+  «Rehacer la receta», que pregunta antes (RF-LP-02).
+- **Se llega:** tocando el nombre de la planilla, en Planillas; o con «Ver en la planilla», desde la ficha de un producto, ya en su fila (RF-LP-23). Vuelve con «‹ Planillas».
 - **Estados:** con encabezado conocido · sin lector (letras A, B, C) · ninguna fila coincide, acá o en otra hoja · la fila no
   es un producto · no se pudo abrir · ya no está.
+
+### P-32 Una planilla sin terminar
+- **Muestra:** una pregunta por vez (RF-LP-21): qué se pregunta, el producto, las opciones con los valores de su fila, para cuántas filas vale, quién dijo «No sé» y el pedazo de
+  la planilla con la fila y las columnas en duda marcadas. Los precios se ven aunque el ojo esté cerrado. Después de la última respuesta espera unos segundos, con la cuenta a la vista y que todavía no cambió ningún precio, y se importa sola, sin otra confirmación. Muestra
+  cómo terminó: cuántos productos, nuevos, subieron, bajaron, siguen igual y ya no están; las filas sin leer, por qué y dónde; «Coinciden N celdas de datos»; y los que
+  siguen con su precio de antes.
+- **Acciones:** contestar con un toque · «Deshacer» la última respuesta, solo quien la dio y hasta que se importa: en la pregunta siguiente y durante la espera · «Ninguno de estos», con una línea · tocar la celda correcta de la fila y confirmarla · «No sé» · «Ver otro producto» · ver la
+  planilla · quitarla · «Probar otra vez» · «Importar con el lector de antes» · cargar la clave · ver los precios que cambiaron.
+- **Se llega:** sola, al subir una planilla que pregunta algo; con «Contestar», en Planillas; o desde el aviso que aparece en cualquier pantalla. «Listas de precios» lleva en
+  el menú cuántas esperan una respuesta.
+- **Estados:** procesando · pregunta · la misma pregunta otra vez, con otro producto · por importarse · sin la clave de la IA · no se pudo leer · importada · ya no está.
 
 ### P-12b Historial de precios `[OK: a confirmar si entra en el MVP]`
 - **Muestra:** las importaciones de cada proveedor (fecha, archivo, cuánto subieron en promedio). De la
@@ -425,7 +439,7 @@ Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Confi
 
 ## Cobertura
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16c, P-19) · CU-02 (P-16, P-16b, P-17) · CU-03 (P-15) ·
-CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
+CU-04 (P-12, P-32) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
 P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16c) · CU-20 (P-31) · CU-21 (P-21) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora) · CU-25 (P-04, P-01, P-15, P-17) · CU-26 (P-27, P-28, P-29, P-20) · CU-27 (P-26, P-12) · CU-28 (P-23, P-28).
 
@@ -465,6 +479,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-14 | P-01 y todas (demo) | «Probar la demo» en el ingreso real; en la demo, entrar de un toque y la banda con «Empezar de nuevo» |
 | RF-LP-01, RF-LP-08 | P-12, P-02 | Subir una lista; buscar en el catálogo |
 | RF-LP-02 a RF-LP-07, RF-LP-09 a RF-LP-12 | P-12 (estados) · sin pantalla | Parsers, IVA, reemplazo de listas, formatos, pesos |
+| RF-LP-02, RF-LP-06, RF-LP-20 a RF-LP-22 | P-12, P-32, P-26 | «Sin terminar», las preguntas y cómo terminó; «más vieja», «ya importada» y el IVA en ventanas; «Rehacer la receta» |
+| RF-LP-23, RF-LP-24 | P-02, P-03, P-04 | «En la planilla de ERPA · fila 214», plegada en la ficha; «Está mal» y «Precio en duda» |
 | RF-LP-13 | P-02, P-03 | «Por cantidad», tal cual lo dice la lista |
 | RF-LP-14 | P-03 | Caso «No vendible»; no aparece al vender |
 | RF-LP-15 | P-02 | «Al pedido de PROVEEDOR» |

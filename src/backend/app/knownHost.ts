@@ -11,7 +11,9 @@ const refusal =
 export const knownHost =
   (hosts: readonly string[]): MiddlewareHandler<AppEnv> =>
   async (c, next) => {
-    const isKnown = hosts.length === 0 || hosts.includes(new URL(c.req.url).hostname);
+    // A name written whole ends in a dot: the same address.
+    const asked = new URL(c.req.url).hostname.replace(/\.$/, "");
+    const isKnown = hosts.length === 0 || hosts.includes(asked);
     if (!isKnown && c.req.path !== "/api/health") return c.text(refusal, 421);
     return next();
   };

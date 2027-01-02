@@ -5,6 +5,7 @@ import { Pill, RowName, TableCell, TableRow, Thumb } from "@modules/ui-kit/clien
 import { BarcodeButton } from "@domain/BarcodeButton/BarcodeButton";
 import { MarkedName } from "@domain/ProductFinder/MarkedName";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
+import { DoubtPill } from "@domain/ProductRow/DoubtPill";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
@@ -48,6 +49,7 @@ const Name = ({ product }: { product: Product }): JSX.Element => (
           <Pill tone="urgent">Discontinuado</Pill>
         </>
       )}
+      <DoubtPill product={product} />
     </span>
   </span>
 );

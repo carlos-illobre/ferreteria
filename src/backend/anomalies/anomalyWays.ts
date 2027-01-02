@@ -11,7 +11,7 @@ import { anomalyKindsById as kinds } from "@shared/anomalies/anomalyCatalog";
 import { askRecount } from "./askRecount";
 import { parsed } from "./anomalyLook";
 import type { ShownKind } from "./anomalyLooks";
-import { discardSheet } from "./discardSheet";
+import { discardSheet } from "@backend/app/discardSheet";
 import { decideOffline } from "./decideOffline";
 import { keepInvoicePrice } from "./keepInvoicePrice";
 import { DISCARD } from "./listLooks";

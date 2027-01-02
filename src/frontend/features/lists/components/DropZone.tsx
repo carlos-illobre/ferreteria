@@ -72,8 +72,7 @@ export const DropZone = (): JSX.Element => {
         icon="folder-open"
         class={styles.pick}
         data-mark-main
-        // Alt + P is the question's while there is one (VatAsk).
-        data-shortcut={lists.side.value === "vat" ? undefined : "lists.choose"}
+        data-shortcut="lists.choose"
         onClick={picker.open}
       >
         Elegir archivo

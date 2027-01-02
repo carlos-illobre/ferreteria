@@ -78,6 +78,8 @@ export const rowOf = ({ product, supplier, listedAt, barcodes, lastDiscount }: R
   stock: stockOf(product),
   isCounted: product.is_counted === 1,
   isDiscontinued: product.status === "discontinued",
+  ...(product.is_price_kept ? { isPriceKept: true as const } : {}),
+  ...(product.is_price_doubted ? { isPriceDoubted: true as const } : {}),
   status: product.status,
   // Vender brings the last manual price with its sales (CU-09).
   lastManualPrice: null,

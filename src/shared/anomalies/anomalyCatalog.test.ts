@@ -45,6 +45,10 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
   ],
   costRise: [{ averageChangeE2: 1250 }, "Sube 12.5 % en promedio"],
   unreadRows: [{ unreadRows: 40, rows: 100 }, "40 de 100 filas sin leer"],
+  priceDoubted: [
+    { productId: "p1", supplier: "ERPA", priceE4: 200_000, sheet: "Lista", row: 214, note: null },
+    "ERPA, fila 214",
+  ],
   lateOrder: [{ supplier: "ERPA", expectedOn: "2026-12-14" }, "ERPA: llegaba el 2026-12-14"],
   receivingDifference: [
     { orderCode: "P-0045", productId: "p1", ordered: 6, received: 5 },
@@ -86,6 +90,11 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
 };
 
 describe("the anomaly catalog", () => {
+  it("RF-LP-24: a price in doubt of a product whose row nobody knows says only whose it is", () => {
+    const data = { productId: "p1", supplier: "ERPA", priceE4: null, sheet: null, row: null, note: null };
+    expect(anomalyKindsById.priceDoubted.text(data)).toBe("ERPA");
+  });
+
   it("RF-AN-03, ADR-0052 §2: the 16 kinds of the MVP that stay, the copies' and the ones without internet, each under its own id", () => {
     const ids = [...Object.keys(samples), ...Object.keys(testedApart)];
     expect(Object.keys(anomalyKindsById).sort()).toEqual(ids.sort());

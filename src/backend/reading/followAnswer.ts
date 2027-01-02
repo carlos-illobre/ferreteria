@@ -2,8 +2,7 @@
 // counts. What each event means is its adapter's (hear), which also throws when the provider says it failed. Cut before its
 // end it is a failure that may be charged (RNF-23): with what the provider had counted or, without it, unknown. Nothing it
 // said goes in the failure.
-import { aiCostUsdE6, type AiTokens } from "@shared/reading/aiPrice";
-import type { AiModelId } from "@shared/reading/aiModels";
+import { aiCostUsdE6, type AiTokens, type AnyModelId } from "@shared/reading/aiPrice";
 import { jsonOf } from "./aiAdapter";
 import type { ReaderAnswer, ReadingFollow } from "./reader";
 import { ReadingFault, type Spent } from "./readingFault";
@@ -21,7 +20,7 @@ export interface Heard {
 
 export interface FollowedAnswer {
   provider: string;
-  use: { model: AiModelId; today: string };
+  use: { model: AnyModelId; today: string };
   response: Response;
   hear: (event: unknown) => Heard;
   follow: ReadingFollow;

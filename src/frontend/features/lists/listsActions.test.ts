@@ -1,5 +1,4 @@
-// The store of Planillas (CU-04; ADR-0046 «Stores del frontend»): the VAT question, a list's state and its file.
-import { httpFailure } from "@lib/http/httpFailure";
+// The store of Planillas (CU-04; ADR-0046 «Stores del frontend»): a list's state and its file.
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,8 +7,8 @@ import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { myPermissions } from "@domain/Access/myPermissions";
 import type { SupplierList } from "@shared/lists/types";
 import * as api from "./api";
-import { ListsContext, type ListsStore } from "./ListsContext";
-import { data, failures, file, loaded, pending, question } from "./listsTestStore";
+import { ListsContext } from "./ListsContext";
+import { file, go, loaded, pending } from "./listsTestStore";
 import { useListFile } from "./components/useListFile";
 
 vi.mock("./mocks/api", { spy: true });
@@ -19,62 +18,6 @@ afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
   toastList.value = [];
-});
-
-describe("the VAT question (RF-LP-06)", () => {
-  const asked = async (previousHasVat: boolean | null): Promise<ListsStore> => {
-    vi.mocked(api.importSheet).mockResolvedValueOnce({
-      kind: "vat",
-      question: { ...question, previousHasVat },
-    });
-    const store = await loaded();
-    store.startImport(file);
-    await vi.advanceTimersByTimeAsync(0);
-    return store;
-  };
-
-  it.each([
-    ["the same answer only confirms", { previous: false, hasVat: false }, "sin IVA, como la vez anterior"],
-    [
-      "a different one is noted in Anomalías",
-      { previous: false, hasVat: true },
-      "con IVA: quedó anotado en Anomalías",
-    ],
-    ["the format's first list just imports", { previous: null, hasVat: true }, "con IVA"],
-  ])("RF-LP-06: %s", async (_, { previous, hasVat }, said) => {
-    const text = `Se importó IXNOVA · ${said}`;
-    const store = await asked(previous);
-    store.hasVat.value = hasVat;
-    await store.confirmVat();
-    expect(api.saveVatAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({ file: "IXNOVA lista 49.xlsx" }),
-      hasVat,
-      expect.any(String),
-    );
-    expect([store.side.value, lastToast()?.text]).toEqual(["summary", text]);
-  });
-
-  it.each(failures)(
-    "RF-GE-02: an answer not saved (%s) keeps the question; «Reintentar» imports it",
-    async (kind) => {
-      const store = await asked(false);
-      vi.mocked(api.saveVatAnswer).mockRejectedValueOnce(httpFailure(kind));
-      await store.confirmVat();
-      expect(store.side.value).toBe("vat");
-      expect(lastToast()).toMatchObject({ text: "No se pudo importar la planilla" });
-      expect(await lastToast()?.failure?.onRetry()).toBe(true);
-      expect(store.side.value).toBe("summary");
-    },
-  );
-
-  it("RF-LP-04 RF-LP-06: a waiting sheet's question comes with the lists; answered, it goes", async () => {
-    const waiting = { ...question, previousHasVat: null };
-    vi.mocked(api.getListsData).mockResolvedValueOnce({ ...(await data()), vatQuestion: waiting });
-    const store = await loaded();
-    expect([store.side.value, store.vatQuestion.value, store.hasVat.value]).toEqual(["vat", waiting, false]);
-    await store.confirmVat();
-    expect([store.side.value, store.vatQuestion.value]).toEqual(["summary", null]);
-  });
 });
 
 describe("a list's state and its file", () => {
@@ -106,6 +49,12 @@ describe("a list's state and its file", () => {
     store.tellState(waiting);
     myPermissions.value = null;
     expect(lastToast()?.action?.label).toBe("Ver");
+  });
+
+  it("RF-AN-04: «Ver» goes to Anomalías", async () => {
+    (await loaded()).tellState(pending({ state: "rejected" }));
+    lastToast()?.action?.onClick();
+    expect(go).toHaveBeenCalledWith("/anomalies");
   });
 
   it("RF-US-22: without «Anomalías del negocio» it says why, without «Ver»", async () => {

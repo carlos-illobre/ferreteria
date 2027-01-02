@@ -19,7 +19,7 @@ restando descuentos, sumando un % de ganancia y redondeando hacia arriba.
 | Usuario | Uso principal |
 |---|---|
 | Vendedor | Vende, recibe mercadería, cuenta stock, arma pedidos. No se le piden conocimientos informáticos. |
-| Administrador | Mantiene el sistema, autoriza usuarios, gestiona parsers y parámetros globales. |
+| Administrador | Mantiene el sistema, autoriza usuarios, gestiona recetas y parámetros globales. |
 | Dueño | Consulta indicadores del negocio. |
 
 Lo que cada uno puede ver y hacer lo deciden los roles que se arman en la pantalla Roles, con permisos fijos
@@ -66,7 +66,8 @@ con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el sistema.
 | Término | Definición |
 |---|---|
 | Lista de precios | Planilla Excel de un proveedor con sus productos y precios. |
-| Parser | Código que lee un formato de lista de precios y lo convierte al modelo común. |
+| Receta | Datos que dicen cómo leer un formato de lista de precios; los lee el motor de la aplicación (ADR-0067). En pantalla, también «lector». |
+| Parser | Lector programado de antes (3GE, ERPA, IXNOVA): ya no importa, controla a las recetas mientras se prueban. |
 | Catálogo | Productos ofrecidos por los proveedores, según las listas importadas. |
 | Producto | Artículo que vende la ferretería: un ítem de la lista de algún proveedor, o un producto **provisorio** recibido antes de estar en una lista. |
 | Stock | Cantidad del producto en el local. |

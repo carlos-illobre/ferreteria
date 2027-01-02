@@ -13,6 +13,7 @@ import type {
   DeleteSecret,
   SaveAiModel,
   SaveIssuesRepo,
+  SaveRecipeModel,
   SaveSecret,
   SaveSecretAnswer,
   SecretRefusal,
@@ -77,6 +78,15 @@ export const saveIssuesRepo: (sent: SaveIssuesRepo, key: string) => Promise<Save
 export const saveAiModel: (sent: SaveAiModel, key: string) => Promise<SaveSecretAnswer> = async (sent) => {
   await mockDelay(500);
   state.set({ ...state.get(), ai: { ...sent, figures: null } });
+  return { isSaved: true, data: state.get() };
+};
+
+// ADR-0067 §9.
+export const saveRecipeModel: (sent: SaveRecipeModel, key: string) => Promise<SaveSecretAnswer> = async ({
+  model,
+}) => {
+  await mockDelay(500);
+  state.set({ ...state.get(), recipeModel: model });
   return { isSaved: true, data: state.get() };
 };
 

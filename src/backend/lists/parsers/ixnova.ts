@@ -5,12 +5,13 @@ import type { SheetBook } from "@backend/app/readBook";
 import type { ParserContract } from "../parserContract";
 import { ixnovaOffers, type IxnovaOffer } from "./ixnovaOffers";
 import { ixnovaRow } from "./ixnovaRow";
-import { cellText } from "./cellText";
+import { cellText } from "../cellText";
 
 type Sheet = SheetBook[number];
 type ParsedProduct = ParsedList["products"][number];
 
-const header = "Marca|Cod Articulo|Descripción|Precio IXNOVA|Precio Unitario|IVA";
+const titles = ["Marca", "Cod Articulo", "Descripción", "Precio IXNOVA", "Precio Unitario", "IVA"];
+const header = titles.join("|");
 
 const isHeader = (row: Sheet["rows"][number]): boolean => row.map(cellText).join("|") === header;
 
@@ -41,6 +42,9 @@ const isWithVat = (book: SheetBook): boolean | null =>
 export const ixnova: ParserContract = {
   id: "ixnova",
   codeTitle: "Cod Articulo",
+  titles,
+  // The changes since the list before, and the offers it reads apart.
+  otherTabs: ["Cambios de precios", "Ofertas vigentes"],
   recognize: (book) => book.some(hasHeader),
   parse: (book) => {
     const offers = ixnovaOffers(book);

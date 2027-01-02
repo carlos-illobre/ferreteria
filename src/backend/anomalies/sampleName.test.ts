@@ -1,7 +1,7 @@
 // ADR-0025 §3, RF-LP-02: the names of the file and of the sheets in a parser's issue keep the words of the list and
 // the sheet, and nothing that may name someone or break the issue. Every name here is invented.
 import { describe, expect, it } from "vitest";
-import { sampleInventor } from "./sampleInventor";
+import { sampleInventor } from "@backend/app/sampleInventor";
 import { sampleName } from "./sampleName";
 
 const namesOf = (names: string[]): string[] => {

@@ -2,11 +2,29 @@
 // «factura‮gnp.exe» is kept as «facturagnp.exe», never shown as «facturaexe.png».
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import { importSheetSchema } from "./schemas";
+import { answerSheetSchema, importSheetSchema, otherAnswerLetters } from "./schemas";
 
 describe("importSheetSchema", () => {
   it("S5 UI-3: the file name loses its direction marks", () => {
-    const sheet = { file: `${"a".repeat(64)}.xlsx`, fileName: "factura\u202Egnp.exe", isWithVat: null };
+    const sheet = { file: `${"a".repeat(64)}.xlsx`, fileName: "factura\u202Egnp.exe" };
     expect(v.parse(importSheetSchema, sheet).fileName).toBe("facturagnp.exe");
+  });
+});
+
+describe("a sheet on its way (ADR-0067 §7)", () => {
+  const answer = (said: unknown): boolean =>
+    v.safeParse(answerSheetSchema, { sheetId: "s", questionId: "price", answer: said }).success;
+
+  it("RF-LP-02: an option, a few words or «No sé»: never a chat", () => {
+    expect(answer({ kind: "option", id: "4" })).toBe(true);
+    expect(answer({ kind: "other", text: "x".repeat(otherAnswerLetters) })).toBe(true);
+    expect(answer({ kind: "other", text: "x".repeat(otherAnswerLetters + 1) })).toBe(false);
+    expect(answer({ kind: "other", text: " " })).toBe(false);
+    expect(answer({ kind: "unknown" })).toBe(true);
+  });
+
+  it("RF-LP-21: the right cell is pointed at in the sheet, never written", () => {
+    expect(answer({ kind: "cell", tab: "Lista", row: 240, column: 5 })).toBe(true);
+    expect(answer({ kind: "cell", tab: "Lista", row: -1, column: 5 })).toBe(false);
   });
 });

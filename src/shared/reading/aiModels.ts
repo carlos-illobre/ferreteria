@@ -17,8 +17,8 @@ export interface AiModel {
   name: string;
   // Oldest first.
   prices: readonly [AiPrice, ...AiPrice[]];
-  // How much it thinks first, in its provider's words: little, for somebody waits.
-  thinking: "minimal" | "low" | "medium";
+  // How much it thinks first, in its provider's words: little of a photo, for somebody waits.
+  thinking: "minimal" | "low" | "medium" | "high";
 }
 
 export const aiModels = {

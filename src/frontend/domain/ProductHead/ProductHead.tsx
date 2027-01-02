@@ -5,6 +5,7 @@ import type { Product } from "@shared/sell/types";
 import { BarcodeButton } from "../BarcodeButton/BarcodeButton";
 import { BarcodeText } from "../BarcodeText/BarcodeText";
 import { photoTap } from "../ProductPhoto/photoTap";
+import { DoubtPill } from "../ProductRow/DoubtPill";
 import styles from "./ProductHead.module.css";
 
 export interface ProductHeadProps {
@@ -26,6 +27,7 @@ export const ProductHead = ({ product, sub, onPhoto, onBarcode }: ProductHeadPro
       <div class={styles.text}>
         <div class={styles.name}>{product.name}</div>
         <div class={styles.sub}>{sub}</div>
+        <DoubtPill product={product} />
       </div>
       <BarcodeButton product={product} isWide onClick={onBarcode} />
       <span ref={flash} class={styles.code}>

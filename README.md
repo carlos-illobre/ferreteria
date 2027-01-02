@@ -45,11 +45,12 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 
 ## Frontend
 
-Necesita Node 22 y pnpm 10 (`corepack enable`).
+Necesita Node 22 y pnpm 10 (`corepack enable`); para importar listas, también Python 3.10 o más nuevo con pip.
 
 | Comando | Qué hace |
 |---|---|
 | `pnpm install` | Instala las dependencias |
+| `pnpm python` | Instala en `.python/` las librerías que comprueban las planillas (ADR-0067 §5). Hace falta para importar listas con `pnpm dev:full` y para sus pruebas |
 | `pnpm dev` | Levanta la aplicación en `http://localhost:5173`, con los datos de prueba |
 | `pnpm build:mocks` | Arma la aplicación con los datos de prueba, sin servidor (GitHub Pages y pruebas visuales) |
 | `pnpm check` | Corre lo mismo que la revisión automática de cada PR: lint, tipos, formato, build y peso |

@@ -13,7 +13,7 @@ const holds = new Set<Hold>();
 
 export const holdSpend = async (
   run: StartContext,
-  { mostUsdE6 }: ReaderInUse,
+  { mostUsdE6 }: Pick<ReaderInUse, "mostUsdE6">,
 ): Promise<(() => void) | null> => {
   // One let go while the sum is read may not be in it yet: it counts too.
   const before = [...holds];

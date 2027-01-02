@@ -5,10 +5,10 @@
 // (securityLimits) rows a sheet.
 import type { SheetBook, SheetCell } from "@backend/app/readBook";
 import { securityLimits } from "@shared/security/securityLimits";
-import { sampleDigits } from "./sampleDigits";
-import { sampleInventor, type SampleInventor } from "./sampleInventor";
+import { sampleDigits } from "@backend/app/sampleDigits";
+import { sampleInventor, type SampleInventor } from "@backend/app/sampleInventor";
 import { sampleName } from "./sampleName";
-import { sampleText, type TextPlace } from "./sampleText";
+import { sampleText, type TextPlace } from "@backend/app/sampleText";
 
 type Row = SheetCell[];
 

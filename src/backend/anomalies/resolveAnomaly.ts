@@ -10,11 +10,13 @@ import { ApiError } from "@modules/request-guard/server/apiError";
 import { anomalySetup, viewerOf } from "@backend/app/anomalies";
 import type { AppEnv } from "@backend/app/appEnv";
 import { deleteFile } from "@backend/app/deleteFile";
+import { sheetLock } from "@backend/app/sheetLock";
 import { events } from "@backend/app/events";
 import type { Database } from "@backend/db/schema";
+import { anomalyKindsById as kinds } from "@shared/anomalies/anomalyCatalog";
 import type { AnomalyResolved, ResolveAnomaly } from "@shared/anomalies/types";
 import { anomalyFacts } from "./anomalyFacts";
-import { MARK_REVIEWED } from "./anomalyLook";
+import { MARK_REVIEWED, parsed } from "./anomalyLook";
 import { anomalyLooks, type ShownKind } from "./anomalyLooks";
 import { anomalyWay, type Done, type Open } from "./anomalyWays";
 import { reviewableAnomaly } from "./reviewableAnomaly";
@@ -61,6 +63,12 @@ const checkWay = (
     throw new ApiError(400, "comment_required", "Marking it reviewed needs a comment.");
 };
 
+// A sheet may be being imported at this moment.
+const inTurn = ({ type, data }: Open, act: () => Promise<Done>): Promise<Done> => {
+  const sheet = type === "sheetWithoutParser" ? parsed(kinds.sheetWithoutParser.data, data) : null;
+  return sheet ? sheetLock(sheet.sheetId, act) : act();
+};
+
 export const resolveAnomaly = async (c: Context<AppEnv>, body: ResolveAnomaly): Promise<AnomalyResolved> => {
   const { db, filesDir } = c.var;
   const now = c.var.clock();
@@ -70,13 +78,12 @@ export const resolveAnomaly = async (c: Context<AppEnv>, body: ResolveAnomaly): 
   const label = await wayLabel(db, anomaly, { way: body.way, now });
   checkWay(anomaly, { way: body.way, comment: body.comment, label });
   const way = anomalyWay(anomaly, label);
-  const done = await db
-    .transaction()
-    .execute(async (trx): Promise<Done> => {
+  const act = (): Promise<Done> =>
+    db.transaction().execute(async (trx): Promise<Done> => {
       await markReviewed(trx, anomalySetup, { id: anomaly.id, comment: body.comment || label, viewer, now });
       return way?.(trx, { anomaly, userId, now, productId: body.productId, seen: body.seen }) ?? {};
-    })
-    .catch((error: unknown) => stillStopped(db, anomaly, error));
+    });
+  const done = await inTurn(anomaly, act).catch((error: unknown) => stillStopped(db, anomaly, error));
   // A sale was recorded.
   if (done.doneAt) {
     c.set("actedAt", done.doneAt);

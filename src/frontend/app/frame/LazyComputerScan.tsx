@@ -1,9 +1,10 @@
 // RF-US-02 RF-US-29: the phone reads a computer's code also from inside the app («Más»), not only from Ingreso: who
 // confirms a change is usually already in. Fetched when asked, so it does not weigh on the first load.
-import type { ComponentType, JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
-import type { ComputerScanSheetProps } from "@features/login/components/ComputerScanSheet";
+import type { JSX } from "preact";
+import { useApart } from "@lib/apart/useApart";
 import { frameAlerts } from "./frameAlerts";
+
+const load = () => import("@features/login/components/ComputerScanSheet").then((m) => m.ComputerScanSheet);
 
 const close = (): void => void (frameAlerts.isScanningComputer.value = false);
 
@@ -11,13 +12,7 @@ const close = (): void => void (frameAlerts.isScanningComputer.value = false);
 const stay = (): void => undefined;
 
 export const LazyComputerScan = (): JSX.Element | null => {
-  const [Sheet, setSheet] = useState<ComponentType<ComputerScanSheetProps> | null>(null);
   const isAsked = frameAlerts.isScanningComputer.value;
-  useEffect(() => {
-    if (isAsked && !Sheet)
-      void import("@features/login/components/ComputerScanSheet").then((m) =>
-        setSheet(() => m.ComputerScanSheet),
-      );
-  }, [isAsked]);
+  const Sheet = useApart(load, isAsked);
   return Sheet && isAsked ? <Sheet onClose={close} onIn={stay} /> : null;
 };

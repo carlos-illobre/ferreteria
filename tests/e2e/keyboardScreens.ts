@@ -13,7 +13,16 @@ const openSheet = async (page: Page): Promise<void> => {
   await (
     await chooser
   ).setFiles({ name: "sin-lector.csv", mimeType: "text/csv", buffer: Buffer.from("Uno,1\nDos,2") });
-  await page.getByRole("button", { name: "¿? sin-lector.csv", exact: true }).first().click();
+  await page.getByRole("button", { name: "sin-lector.csv", exact: true }).first().click();
+};
+
+// RF-LP-21: one nobody could read, by its button in «Sin terminar».
+const openPath = async (page: Page): Promise<void> => {
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Elegir archivo" }).click();
+  const buffer = Buffer.from(`Tres,${crypto.randomUUID()}\nCuatro,2`);
+  await (await chooser).setFiles({ name: "sin-tabla.csv", mimeType: "text/csv", buffer });
+  await page.getByRole("button", { name: "Ver por qué: sin-tabla.csv", exact: true }).first().click();
 };
 
 // Each screen by its route; the ones of one thing (a customer), from the list that opens them.
@@ -27,6 +36,7 @@ interface Way {
 export const screens: Record<string, Way> = {
   "/sell": { main: "Buscá un producto para sumarlo" },
   "/lists": {},
+  "/lists/path/:id": { from: "/lists", open: openPath },
   "/lists/sheet/:id": { from: "/lists", open: openSheet, main: "Buscá en la planilla" },
   "/catalog": { main: "Buscá por nombre, marca o código" },
   "/price-history": { main: "Buscá un producto" },

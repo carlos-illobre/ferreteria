@@ -1,5 +1,6 @@
 // CU-03 RF-AN-02 RF-LP-02: «Descartar la planilla» deletes the file, so it asks first.
 import { expect, test } from "@playwright/test";
+import { sendUnreadable } from "./listSheets";
 import { signedIn } from "./signedIn";
 
 test("RF-LP-02: descartar una planilla pregunta antes; «Volver» la deja", async ({ page }) => {
@@ -10,12 +11,8 @@ test("RF-LP-02: descartar una planilla pregunta antes; «Volver» la deja", asyn
   );
   await signedIn(page, "/lists");
   await page.getByText("Importaciones anteriores").waitFor();
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Elegir archivo" }).click();
-  const imported = page.waitForResponse((response) => response.url().endsWith("/api/lists/import"));
-  await (await chooser).setFiles({ name, mimeType: "text/csv", buffer });
-  await imported;
-
+  await sendUnreadable(page, { name, mimeType: "text/csv", buffer });
+  await expect(page.getByText("La planilla no tiene una tabla con códigos y precios.").first()).toBeVisible();
   await page.goto("/anomalies");
   await page.getByText(name).first().click();
   const discard = page.getByRole("complementary").getByRole("button", { name: "Descartar la planilla" });

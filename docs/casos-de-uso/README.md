@@ -15,7 +15,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | [CU-02](CU-02-parametros-y-preferencias.md) | Parámetros y preferencias | CF-01 a 04, 16, 17 | — | CU-01 |
 | [CU-03](CU-03-anomalias.md) | Anomalías | AN-01 a 09 | CU-19 | CU-01, CU-02 |
 | [CU-04](CU-04-importacion-de-listas.md) | Importación de listas (core) | LP-01 a 07, 09, 10, 12, 14, 18 | CU-03 | CU-02 |
-| [CU-05](CU-05-parsers-iniciales.md) | Parsers de las muestras | LP-11, 13 | CU-04 (contrato) | — |
+| [CU-05](CU-05-parsers-iniciales.md) | Lectura de las listas de muestra | LP-11, 13, 20 | CU-04 (motor de recetas) | — |
 | [CU-06](CU-06-busqueda-de-productos.md) | Búsqueda y códigos de barras | LP-08, LP-19, VE-01, VE-10, US-04, 06, 07, IN-11, 14 | CU-04 | CU-01 |
 | [CU-07](CU-07-calculo-de-precio.md) | Cálculo del precio | PR-01 a 04, 07 a 09, 11, 12, LP-17 | CU-04 | CU-02, CU-12 |
 | [CU-08](CU-08-stock.md) | Stock y valorización | IN-01 a 03, 09 | CU-04 | — |
@@ -53,7 +53,7 @@ graph LR
   CU19 --> CU03
   CU02 -.-> CU03
   CU03 --> CU04[CU-04 Importación]
-  CU04 --> CU05[CU-05 Parsers]
+  CU04 --> CU05[CU-05 Listas de muestra]
   CU04 --> CU06[CU-06 Búsqueda]
   CU04 --> CU07[CU-07 Precio]
   CU04 --> CU08[CU-08 Stock]

@@ -4,6 +4,7 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { ListItem, Pill, Thumb } from "@modules/ui-kit/client/ui/index";
 import { MarkedName } from "@domain/ProductFinder/MarkedName";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
+import { DoubtPill } from "@domain/ProductRow/DoubtPill";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
@@ -48,6 +49,7 @@ export const PhoneItem = ({ product }: PhoneItemProps): JSX.Element => {
             <Pill tone="urgent">Discontinuado</Pill>
           </>
         )}
+        <DoubtPill product={product} />
       </span>
     </ListItem>
   );

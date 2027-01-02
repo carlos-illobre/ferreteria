@@ -13,6 +13,7 @@ import { ListTile } from "./ListTile";
 import { DownloadButton, canDownload } from "./DownloadButton";
 import { ListStatePill } from "./ListStatePill";
 import { SheetLink } from "./SheetLink";
+import { VatButton } from "./VatButton";
 import { StateHelp } from "./StateHelp";
 import local from "./listsText.module.css";
 import styles from "./ListsTable.module.css";
@@ -55,13 +56,16 @@ const Name = ({ list }: { list: SupplierList }): JSX.Element => (
 );
 
 // Whether its prices include VAT and where that comes from (RF-LP-05, RF-LP-06).
-const Vat = ({ vat }: Pick<SupplierList, "vat">): JSX.Element => (
+const Vat = ({ list }: { list: SupplierList }): JSX.Element => (
   <TableCell>
-    <span class={`${text.row} ${styles.vat}`}>{vat?.label ?? "—"}</span>
-    {vat && (
+    <span class={`${text.row} ${styles.vat}`}>
+      {list.vat?.label ?? "—"}
+      <VatButton list={list} />
+    </span>
+    {list.vat && (
       <>
         <br />
-        <span class={text.quieter}>{vat.source}</span>
+        <span class={text.quieter}>{list.vat.source}</span>
       </>
     )}
   </TableCell>
@@ -98,7 +102,7 @@ const Row = ({ list, hasDownloads }: RowProps): JSX.Element => {
       <Name list={list} />
       <TableCell class={text.quiet}>{list.importedAt}</TableCell>
       <Products list={list} />
-      <Vat vat={list.vat} />
+      <Vat list={list} />
       <State list={list} />
       {hasDownloads && <TableCell isRight>{canDownload(list) && <DownloadButton list={list} />}</TableCell>}
     </TableRow>
@@ -108,7 +112,7 @@ const Row = ({ list, hasDownloads }: RowProps): JSX.Element => {
 // One list per supplier, the last one imported, and the files waiting for a parser (P-12). «Descargar» (RF-LP-18) has the
 // last column, which is not there for whoever may download none.
 export const ListsTable = (): JSX.Element => {
-  const lists = useLists().lists.value;
+  const lists = useLists().inTable.value;
   const hasDownloads = lists.some(canDownload);
   return (
     <Table

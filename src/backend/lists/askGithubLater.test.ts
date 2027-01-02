@@ -4,10 +4,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { saveIssuesRepo } from "@backend/app/issuesRepoFixtures";
 import { onStart } from "./onStart";
-import type { ParserContract } from "./parserContract";
 import { listsApp, sheetOf, type ListsApp } from "./testLists";
 
-vi.mock("./parsers", () => ({ parsers: [] as ParserContract[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes: [] }));
 // RF-CF-27: the task of the day asks GitHub about the key too: not what is counted here.
 vi.mock("@backend/app/checkSecretExpiry", () => ({ checkSecretExpiry: async () => undefined }));
 
@@ -53,14 +52,15 @@ describe("GitHub after listening (S3 SRV-4)", { timeout: 20_000 }, () => {
   });
 
   it("S3 SRV-4: asked again meanwhile (another issue), the old issue's late answer changes nothing", async () => {
+    const app = await waitingApp();
     vi.stubGlobal(
       "fetch",
-      vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ state: "closed" }), { status: 200 })),
+      vi.fn<typeof fetch>(async () => {
+        await app.db.updateTable("supplier_sheet").set({ parser_issue_number: 8 }).execute();
+        return new Response(JSON.stringify({ state: "closed" }), { status: 200 });
+      }),
     );
-    const app = await waitingApp();
-    const afterListen = await startOf(app);
-    await app.db.updateTable("supplier_sheet").set({ parser_issue_number: 8 }).execute();
-    await afterListen();
+    await startOf(app).then((afterListen) => afterListen());
     const sheet = await app.db.selectFrom("supplier_sheet").select("parser_request_state").executeTakeFirst();
     expect(sheet).toEqual({ parser_request_state: "waiting" });
   });

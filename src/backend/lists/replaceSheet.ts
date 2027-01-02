@@ -1,18 +1,25 @@
 // RF-LP-18, ADR-0025 §5: only the last imported sheet of each supplier is kept. The imported one becomes the
-// supplier's sheet in force (a pending one imported by a new parser keeps its row, RF-LP-04) and the previous
+// supplier's sheet in force (it keeps the row it had while it waited, RF-LP-04) and the previous
 // one is deleted; its file goes once no sheet names it (returned, to delete after the transaction).
 import type { Transaction } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { SheetWithFile, VatSource } from "@backend/db/tables/lists";
-import { newId } from "@backend/app/newId";
+import type { ReadSheet } from "./apart/jobTypes";
 
+// The row it has since it was uploaded.
 export interface ImportedSheet {
-  // A pending sheet imported at start (RF-LP-04).
-  pendingId: string | null;
+  id: string;
   fileHash: string;
-  fileKind: Database["supplier_sheet"]["file_kind"];
   fileName: string;
-  uploadedAt: string;
+}
+
+// RF-LP-21 RF-LP-22: how a list was checked and what was left out of it, kept with its sheet.
+export interface CheckedSheet extends Pick<
+  ReadSheet,
+  "secondBy" | "differenceCount" | "unread" | "kept" | "looseTexts"
+> {
+  cellCount: number;
+  gone: { code: string; name: string }[];
 }
 
 export interface SheetFacts {
@@ -21,6 +28,9 @@ export interface SheetFacts {
   productCount: number;
   offerCount: number;
   vat: { isWithVat: boolean; source: VatSource };
+  // null: an old reader read it.
+  recipeId: string | null;
+  checked: CheckedSheet;
   now: Date;
 }
 
@@ -35,39 +45,20 @@ const storedNames = (files: StoredFile[], kept: Set<string>): string[] =>
     file_hash === null || kept.has(file_hash) ? [] : [`${file_hash}.${file_kind}`],
   );
 
-const keepNew = async (
-  trx: Transaction<Database>,
-  sheet: ImportedSheet,
-  facts: SheetFacts,
-): Promise<void> => {
-  const values = {
-    supplier_id: facts.supplierId,
-    state: "current" as const,
-    parser_id: facts.parserId,
-    imported_at: facts.now.toISOString(),
-    product_count: facts.productCount,
-    offer_count: facts.offerCount,
-    is_with_vat: facts.vat.isWithVat ? (1 as const) : (0 as const),
-    vat_source: facts.vat.source,
-  };
-  if (sheet.pendingId) {
-    await trx.updateTable("supplier_sheet").set(values).where("id", "=", sheet.pendingId).execute();
-    return;
-  }
-  await trx
-    .insertInto("supplier_sheet")
-    .values({
-      ...values,
-      id: newId(facts.now),
-      file_hash: sheet.fileHash,
-      file_kind: sheet.fileKind,
-      file_name: sheet.fileName,
-      uploaded_at: sheet.uploadedAt,
-      parser_requested_at: null,
-      parser_request_state: null,
-      parser_issue_number: null,
+const keepNew = async (trx: Transaction<Database>, id: string, facts: SheetFacts): Promise<void> => {
+  const { supplierId, parserId, now, vat } = facts;
+  const { numUpdatedRows } = await trx
+    .updateTable("supplier_sheet")
+    .set({
+      ...{ supplier_id: supplierId, state: "current", parser_id: parserId, imported_at: now.toISOString() },
+      ...{ product_count: facts.productCount, offer_count: facts.offerCount, recipe_id: facts.recipeId },
+      ...{ is_with_vat: vat.isWithVat ? 1 : 0, vat_source: vat.source },
+      checked: JSON.stringify(facts.checked),
     })
-    .execute();
+    .where("id", "=", id)
+    .executeTakeFirst();
+  // Taken out meanwhile: nothing of it is left in force without its sheet.
+  if (!numUpdatedRows) throw new Error("The sheet is not there any more: nothing was imported.");
 };
 
 // Returns the stored names of the files no sheet uses any more.
@@ -82,16 +73,12 @@ export const replaceSheet = async (
     .where("supplier_id", "=", facts.supplierId)
     .where("state", "=", "current")
     .execute();
-  if (previous.length)
-    await trx
-      .deleteFrom("supplier_sheet")
-      .where(
-        "id",
-        "in",
-        previous.map(({ id }) => id),
-      )
-      .execute();
-  await keepNew(trx, sheet, facts);
+  const ids = previous.map(({ id }) => id);
+  if (ids.length) {
+    await trx.deleteFrom("sheet_path").where("sheet_id", "in", ids).execute();
+    await trx.deleteFrom("supplier_sheet").where("id", "in", ids).execute();
+  }
+  await keepNew(trx, sheet.id, facts);
   const used = await trx
     .selectFrom("supplier_sheet")
     .select("file_hash")

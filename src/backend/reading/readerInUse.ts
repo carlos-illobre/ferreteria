@@ -7,6 +7,7 @@ import { aiModels } from "@shared/reading/aiModels";
 import { aiCostUsdE6, mostTokens } from "@shared/reading/aiPrice";
 import { aiInUse } from "./aiInUse";
 import { aiAdapters } from "./aiAdapters";
+import { photoAsk } from "./photoAsk";
 import { reader, type Reader } from "./reader";
 
 export interface ReaderInUse {
@@ -30,5 +31,9 @@ export const readerInUse = async (run: StartContext): Promise<"notChosen" | "noK
   const { provider } = aiModels[model];
   const today = businessDay(run.clock());
   const mostUsdE6 = aiCostUsdE6({ model, today }, mostTokens);
-  return { reader: aiAdapters[provider].reader({ ...ai, today }), provider, model, mostUsdE6 };
+  const answer = aiAdapters[provider].answering({ ...ai, thinking: aiModels[model].thinking, today });
+  const photoReader: Reader = {
+    read: (kind, image, follow) => answer(photoAsk(kind, image, today), follow),
+  };
+  return { reader: photoReader, provider, model, mostUsdE6 };
 };

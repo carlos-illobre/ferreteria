@@ -7,7 +7,8 @@ import type { DocumentKind } from "@shared/reading/types";
 export interface ReadingTables {
   ai_reading: {
     id: string;
-    kind: DocumentKind;
+    // listRecipe: no photo, but how a supplier's list is read (ADR-0067 §9): its cost counts in the month all the same.
+    kind: DocumentKind | "listRecipe";
     // The hash of the photo (its file is <hash>.webp), until the reading is confirmed or discarded.
     file_hash: string | null;
     bytes: number;

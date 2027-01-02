@@ -1,9 +1,9 @@
 // What Planillas and Historial de precios exchange with the backend (CU-04, CU-05, RF-LP-07).
 import type { InferOutput } from "valibot";
 import type { importSheetSchema } from "./schemas";
+import type { SheetPath, SheetStep, UnfinishedSheet } from "./sheetPathTypes";
 
-// RF-LP-06: a sheet already uploaded, to import; isWithVat is the answer to the VAT question, null while
-// not asked.
+// A sheet already uploaded, to import.
 export type ImportSheet = InferOutput<typeof importSheetSchema>;
 
 // new: the one just imported; current: in force; pending: no reader knows its format yet (RF-LP-04);
@@ -28,6 +28,10 @@ export interface SupplierList {
   // RF-LP-18: where the file is downloaded from, as it was uploaded; absent when the file was missing at start
   // (RF-CF-07).
   fileUrl?: string;
+  // ADR-0067 §7: where one that is not imported yet is; absent for a list in force.
+  step?: SheetStep["kind"];
+  // RF-LP-22: «Coinciden N de N celdas de datos»: how many of the sheet were checked against what was saved; absent: before this.
+  checkedCells?: number;
 }
 
 // A new reader asked for an unknown format: waiting for it, it arrived and does not recognise the
@@ -80,33 +84,20 @@ export interface ImportSummary {
   topRises: PriceChange[];
 }
 
-// The question when a file does not say whether its prices include VAT (CU-04 step 3).
-export interface VatQuestion {
-  supplier: string;
-  file: string;
-  readCount: number;
-  // The answer given for the previous list of this format, marked from the start; null on its first list.
-  previousHasVat: boolean | null;
-  previousNote: string;
-  // A few rows of the file: code and what was read.
-  sample: [string, string][];
-  // The file as the server stored it, to import it with the answer.
-  upload?: string;
-}
-
 // Planillas (P-12): the lists in force and the files waiting, the past imports and what the last one changed.
 export interface ListsData {
   lists: SupplierList[];
   pastImports: PriceImport[];
   // null while nothing was imported.
   lastImport: ImportSummary | null;
-  // RF-LP-04, RF-LP-06: a waiting sheet a new parser reads, but whose VAT nobody answered for its format yet.
-  vatQuestion: VatQuestion | null;
+  // «Sin terminar» (ADR-0067 §7): the sheets on their way, newest first.
+  unfinished: UnfinishedSheet[];
 }
 
-// What an import ends in (CU-04): imported, waiting for the VAT answer (step 3), or not read (no parser or two,
-// alternative flows); list is the file as Planillas now shows it.
+// What an import ends in (CU-04): imported; the sheet already in force, so nothing was done; or received: it is on its way, because nobody
+// knows its format («Recibida, la estamos procesando») or it has something to ask. The rest comes by listSheetChanged.
 export type ImportAnswer =
   | { kind: "imported"; data: ListsData; list: SupplierList; changedCount: number }
-  | { kind: "vat"; question: VatQuestion }
-  | { kind: "unread"; data: ListsData; list: SupplierList };
+  // inForce: who uploaded it, if it is known, and when, «02/12».
+  | { kind: "same"; data: ListsData; list: SupplierList; inForce: { by: string | null; on: string } }
+  | { kind: "received"; data: ListsData; path: SheetPath };

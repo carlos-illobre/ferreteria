@@ -2,6 +2,7 @@
 // (a dollar per million tokens is a millionth per token). Always the paid price: nothing tells the app whether the account is
 // free, so what is counted is an estimate, never less than what is spent (ADR-0034 §6).
 import { aiModels, type AiModelId, type AiPrice } from "./aiModels";
+import { recipeModels, type RecipeModelId } from "./recipeModels";
 
 export interface AiTokens {
   input: number;
@@ -13,13 +14,20 @@ export interface AiTokens {
 // cut, which is no document.
 export const mostTokens: AiTokens = { input: 8000, output: 8192 };
 
-export const aiPriceOn = (model: AiModelId, day: string): AiPrice => {
-  const prices: readonly [AiPrice, ...AiPrice[]] = aiModels[model].prices;
+// ADR-0067 §9: the most one answer about a list may use: the sheet's sample with the guide, and a long recipe with what it thinks.
+export const mostRecipeTokens: AiTokens = { input: 90_000, output: 32_000 };
+
+export type AnyModelId = AiModelId | RecipeModelId;
+// The same model costs the same whatever it is for.
+const everyModel = { ...recipeModels, ...aiModels };
+
+export const aiPriceOn = (model: AnyModelId, day: string): AiPrice => {
+  const prices: readonly [AiPrice, ...AiPrice[]] = everyModel[model].prices;
   return prices.findLast(({ since }) => since <= day) ?? prices[0];
 };
 
 export const aiCostUsdE6 = (
-  { model, today }: { model: AiModelId; today: string },
+  { model, today }: { model: AnyModelId; today: string },
   { input, output }: AiTokens,
 ): number => {
   const price = aiPriceOn(model, today);

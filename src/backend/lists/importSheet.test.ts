@@ -1,7 +1,7 @@
 // Importing a list against the real server with made-up parsers (CU-04 steps 2–5, RF-LP-01, RF-LP-03, RF-LP-07).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { zipBomb } from "@backend/app/zipBomb";
-import type { ParserContract } from "./parserContract";
+import type { ShippedRecipe } from "./shippedRecipes";
 import {
   firstRows as first,
   listed,
@@ -9,14 +9,14 @@ import {
   secondRows as second,
   postJson,
   sheetOf,
-  testParser,
+  testRecipe,
   type ListsApp,
 } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => void shippedRecipes.splice(0));
 
 const products = ({ db }: ListsApp) =>
   db
@@ -29,7 +29,7 @@ const products = ({ db }: ListsApp) =>
 // default 5 s under a loaded machine.
 describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
   it("RF-LP-01 RF-LP-03: the parser declares the supplier; its products go into the catalog", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     const answer = await app.importSheet(sheetOf("erpa", first), { fileName: "Lista ERPA.csv" });
     expect(answer).toMatchObject({
@@ -45,7 +45,7 @@ describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
     });
     expect(answer.kind === "imported" && answer.list.vat).toEqual({
       label: "Sin IVA",
-      source: "lo dice la planilla",
+      source: "respondido al importar",
     });
     expect(await products(app)).toEqual([
       {
@@ -76,7 +76,7 @@ describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
   });
 
   it("CU-04 step 5: the supplier's first list has nothing to compare with", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", first));
     expect((await listed(app)).lastImport).toEqual({
@@ -93,7 +93,7 @@ describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
   });
 
   it("RF-LP-07: the next list replaces it: risen, fallen, new and discontinued, with the history", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", [...first, ["L5", "Martillo", 50]]), { fileName: "noviembre.csv" });
     app.setNow("2026-12-17T15:00:00.000Z");
@@ -126,7 +126,7 @@ describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
   });
 
   it("RF-LP-07: a next list with no product of the previous one rose 0 % on average", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", first));
     app.setNow("2026-12-17T15:00:00.000Z");
@@ -137,10 +137,7 @@ describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
   it("RNF-30: a sheet that unpacks past the limits answers 422 and nothing is kept", async () => {
     const app = await listsApp();
     const { file } = (await (await app.upload(zipBomb())).json()) as { file: string };
-    const response = await app.request(
-      "/api/lists/import",
-      postJson({ file, fileName: "x.xlsx", isWithVat: null }),
-    );
+    const response = await app.request("/api/lists/import", postJson({ file, fileName: "x.xlsx" }));
     expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({ code: "sheet_unreadable" });
     expect(await app.db.selectFrom("supplier_sheet").select("id").execute()).toEqual([]);

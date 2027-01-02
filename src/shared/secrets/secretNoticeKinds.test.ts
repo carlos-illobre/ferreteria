@@ -6,7 +6,7 @@ import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { secretNoticeKinds } from "./secretNoticeKinds";
 
 const kinds = Object.values(secretNoticeKinds);
-const { issuesRepoChanged, aiModelChanged, ...ofSecrets } = secretNoticeKinds;
+const { issuesRepoChanged, aiModelChanged, recipeModelChanged, ...ofSecrets } = secretNoticeKinds;
 const params = { who: "Usuario de prueba", secret: "githubIssuesToken" } as const;
 
 describe("secretNoticeKinds", () => {
@@ -61,5 +61,12 @@ describe("secretNoticeKinds", () => {
       "Usuario de prueba eligió Gemini 3.5 Flash-Lite para leer las fotos.",
     );
     expect(v.safeParse(aiModelChanged.params, { ...chosen, model: "otro" }).success).toBe(false);
+  });
+
+  it("ADR-0067 §9: the AI model of the suppliers' lists", () => {
+    const chosen = v.parse(recipeModelChanged.params, { who: "Usuario de prueba", model: "claude-opus-5-6" });
+    expect(recipeModelChanged.text(chosen)).toBe(
+      "Usuario de prueba eligió Claude Opus 5.6 para las listas de proveedores nuevas.",
+    );
   });
 });

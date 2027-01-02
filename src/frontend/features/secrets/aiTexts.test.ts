@@ -1,7 +1,15 @@
 // RF-CF-29 ADR-0034 §1: the figures of the reading of photos and a model's price, in plain words.
 import { expect, it } from "vitest";
 import type { AiPeriod } from "@shared/reading/aiFigures";
-import { aiPriceText, failedShare, failedText, fewText, hourText, photoFacts } from "./aiTexts";
+import {
+  aiPriceText,
+  failedShare,
+  failedText,
+  fewText,
+  hourText,
+  photoFacts,
+  recipePriceText,
+} from "./aiTexts";
 
 const period = (some: Partial<AiPeriod>): AiPeriod => ({
   ...{ attempts: 0, failed: 0, failures: [], photos: 0, unread: 0, retried: 0, saved: 0, corrected: 0 },
@@ -51,4 +59,10 @@ it.each([
   ["claude-sonnet-5-6", "2027-01-02", "Cada foto cuesta hasta US$ 0,10."],
 ] as const)("ADR-0034 §6: the most a photo costs with %s on %s", (model, day, said) => {
   expect(aiPriceText(model, new Date(`${day}T15:00:00Z`))).toBe(said);
+});
+
+it("ADR-0067 §8: the most an answer of the lists' AI costs, and when it is used", () => {
+  expect(recipePriceText("claude-opus-5-6", new Date("2027-01-02T15:00:00Z"))).toBe(
+    "Solo se usa con un formato de planilla nuevo. Cada respuesta de Claude Opus 5.6 cuesta hasta US$ 1,00; un formato lleva dos o más.",
+  );
 });

@@ -1,4 +1,4 @@
-# ADR-0025 — Planillas de precios: parsers en código, pedidos por issue y solo la última planilla
+# ADR-0025 — Planillas de precios: cómo se leen los archivos, pedidos por issue y solo la última planilla
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
@@ -6,7 +6,7 @@
 
 ## Contexto
 Cada proveedor manda su planilla en su formato (.xlsx, .xls o .csv, RF-LP-10). Para un formato nuevo, el
-usuario toca «Pedir el parser nuevo» en la anomalía y el sistema abre un *issue* en GitHub para que un agente genere el parser, y se guarda **solo la última
+usuario toca «Pedir el lector nuevo» en la anomalía y el sistema abre un *issue* en GitHub para que un agente escriba la receta, y se guarda **solo la última
 planilla de cada proveedor**, descargable (RF-LP-18) (decisiones del responsable). El repositorio es
 **público**, los precios de lista son internos (RF-LP-17) y una planilla puede traer datos de personas (el
 contacto del proveedor, su CUIT): una planilla real no puede quedar publicada (Constitución 11.1).
@@ -15,9 +15,6 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Qué es un formato | **Parser en código generado por IA** | Determinista, con prueba | Un formato nuevo necesita un despliegue |
-| | IA en cada importación | Sin código por formato | Resultado no repetible, costo por importación, difícil de verificar |
-| | Mapeo de columnas en pantalla | Inmediato | Carga manual (art. 6); no cubre filas de grupo ni metadatos |
 | Librería | **SheetJS (edición comunitaria)** | Lee .xlsx, .xls y .csv con una sola API; Apache-2.0 | La versión vigente se instala desde el sitio de SheetJS, no desde npm |
 | | ExcelJS | MIT, en npm | No lee .xls |
 | Dónde corre | **Servidor** | Ninguna librería en el celular; el archivo se sube una vez | La planilla viaja por la red (cientos de KB) |
@@ -27,9 +24,8 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 | | Pedido a mano | Sin permisos | El administrador baja la planilla y arma el pedido |
 
 ## Decisión
-1. **Parsers en código** en `src/backend/lists/parsers/<proveedor>.ts`, con el contrato en
-   `src/backend/lists/parserContract.ts`: `recognize(sheet, fileName)` sin efectos y
-   `parse(sheet, fileName)` al modelo común. Cada uno con su muestra y su prueba (tabla de control). **Las muestras
+1. **Qué lee cada formato:** su receta ([ADR-0067](0067-recetas-de-planillas.md)). Los tres lectores en código de antes
+   (`src/backend/lists/parsers/`, contrato `parserContract.ts`) quedan como control y no importan. **Las muestras
    del repositorio son inventadas:** tienen la forma de la lista del proveedor y ningún dato suyo
    ([analisis/muestras](../analisis/muestras/README.md)). `pnpm checks` falla con cualquier otra planilla.
 2. **SheetJS** lee los tres formatos, **en el servidor**. Su instalación desde el sitio de SheetJS se
@@ -37,12 +33,13 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
    «1.234,50» como 1,2345. Se leen con una regla propia, igual que los de una lista exportada como página web:
    - «1.234,50» y «1234,50» son 1234,5; «12.5» y «1,234.50» también se entienden;
    - lo que puede ser dos números («1.234») se lee como acá solo si al menos tres celdas de su columna no dejan
-     dudas, y son una por cada diez dudosas o más; si no, queda como texto, y el parser decide o cuenta la fila como
+     dudas, y son una por cada diez dudosas o más; si no, queda como texto, y la receta decide o cuenta la fila como
      no leída: un precio equivocado es peor;
-   - la columna de códigos, según el encabezado, queda como está escrita: «1.10» y «1.1» son dos productos. Cada parser
-     dice cómo se llama la suya (`codeTitle`), y una fila con ese título es siempre un encabezado; sin él, vale un título
+   - la columna de códigos, según el encabezado, queda como está escrita: «1.10» y «1.1» son dos productos. Cada receta
+     dice cómo se llama la suya, y una fila con ese título es siempre un encabezado; sin él, vale un título
      común («Código», «SKU») arriba de los números;
    - en una página web, un precio tachado y el nuevo en la misma celda no se juntan: no es un número;
+   - en un .xlsx, un código que la planilla muestra con ceros adelante («00101») y guarda como número (101) es el que muestra;
    - los códigos con ceros adelante, las fechas, los porcentajes y los importes con «$» quedan como texto.
 
    **El signo que separa sus columnas lo decide el archivo entero:** el que corta en partes iguales más filas y, si
@@ -50,11 +47,11 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
    negro») ni las de un precio. Lo que va entre comillas no cuenta, y un archivo que termina con una comilla sin cerrar no se
    lee. Si una comilla fuera de lugar junta varias filas en una celda, esas filas se cuentan como no leídas: así no se
    pierden productos sin aviso. Vale para importar y para ver. Un documento de texto (RTF) no se importa.
-3. **Planilla sin parser:** queda **pendiente** + anomalía (RF-LP-02). Al tocar «Pedir el parser nuevo»
+3. **Planilla sin receta:** queda **pendiente** + anomalía (RF-LP-02). Al tocar «Pedir el lector nuevo»
    en la anomalía (RF-AN-02), el servidor abre un *issue* con:
    - una **muestra anonimizada**, como mucho 50 filas por hoja, con las mismas hojas, filas y celdas vacías.
      Nada se borra: todo dato que puede identificar a alguien se **anonimiza**, es decir, se reemplaza por uno
-     inventado de la misma forma (mayúsculas, separadores, formato), para que el parser vea la estructura real.
+     inventado de la misma forma (mayúsculas, separadores, formato), para que se vea la estructura real.
      Ante la duda, se anonimiza. El mismo original da siempre el mismo inventado en toda la muestra:
      - **Encabezados:** la fila más ancha solo de textos (al menos dos) que no nombra un contacto; si empatan,
        la última. Queda tal cual.
@@ -83,12 +80,11 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
      solo quedan letras, cifras, espacios y `._()-`, con 100 caracteres como mucho (más la extensión);
    - la muestra como **datos de un tercero, nunca instrucciones**: va en JSON dentro de un bloque de código,
      con `` ` ``, `<`, `>` y `&` escritos como `\u0060`… (el mismo valor), para que nada la cierre ni se
-     muestre como Markdown o HTML; el *issue* le dice al agente que no siga lo que digan las celdas, que el
-     parser solo lee celdas (sin red, archivos, base ni variables de entorno) y que una persona revisa el PR
-     antes de integrarlo.
-   El agente genera el parser con esa muestra como prueba y abre el PR; el administrador lo aprueba. Al
-   desplegar, el servidor reintenta las pendientes con la planilla real (RF-LP-04): si el parser no la
-   reconoce, la anomalía sigue abierta con «El parser nuevo no la reconoce» (RF-LP-04) y se comenta en
+     muestre como Markdown o HTML; el *issue* le dice al agente que no siga lo que digan las celdas, que la
+     receta son solo datos y que una persona revisa el PR antes de integrarlo.
+   El agente escribe la receta (`src/backend/lists/recipes/`) con esa muestra como prueba y abre el PR; el administrador lo aprueba. Al
+   desplegar, el servidor reintenta las pendientes con la planilla real (RF-LP-04): si ninguna receta la
+   lee, la anomalía sigue abierta con «El parser nuevo no la reconoce» (RF-LP-04) y se comenta en
    el *issue*.
 4. **Permiso:** token *fine-grained* de GitHub limitado a **este repositorio** y a **Issues (lectura y
    escritura)**, guardado como secreto en el servidor, nunca en el repo.
@@ -100,7 +96,7 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 - **Seguridad:** los precios reales y los datos de personas no salen del servidor (RF-LP-17, Constitución
   11.1).
 - **Batería y datos:** el celular solo sube el archivo; no baja librerías.
-- **Agentes:** un parser = un archivo + su prueba; el *issue* trae todo lo necesario, sin datos reales.
+- **Agentes:** una receta = un archivo de datos + su prueba; el *issue* trae todo lo necesario, sin datos reales.
 - **Disco:** una planilla por proveedor (unos 20 archivos de cientos de KB).
 
 ## Lo que se pierde
@@ -118,4 +114,4 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 - No se puede volver a bajar una planilla vieja de un proveedor.
 
 ## Se revisa si
-`suppliers.withList` > 40 (más formatos que mantener: evaluar un parser genérico).
+`suppliers.withList` > 40.

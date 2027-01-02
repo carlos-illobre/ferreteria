@@ -5,8 +5,11 @@ import { apiVersion } from "../../src/shared/api-version";
 import { button, done, sale } from "./chargeSteps";
 import { chargeSale } from "./confirmCharge";
 import { e2eAnaPhoneToken, e2eAnaToken, e2eBetoToken, e2eToken } from "./e2eSession";
+import { expectReadable, inLargeText } from "./largeTextMeasure";
+import { expectReachable } from "./largeTextReach";
 import { phoneContext } from "./phoneContext";
 import { signedIn } from "./signedIn";
+import { atEveryZoom } from "./zooms";
 
 const [ana, beto] = ["Ana Prueba", "Beto Prueba"];
 
@@ -68,6 +71,18 @@ test("RF-VE-19 RF-VE-20: en la compu, quién vendió cada venta y lo que vendió
   expect(await box.innerText()).toBe(cash);
   await rows.first().click();
   await expect(page.getByRole("dialog").getByText(`Vendió ${beto}`)).toBeVisible();
+});
+
+test("RF-CF-28 RF-VE-20: con letra grande y con cada zoom, «Todos los vendedores» entero", async ({
+  page,
+}) => {
+  await inLargeText(page);
+  await signedIn(page, "/sales", e2eAnaToken);
+  await expect(page.getByRole("button", { name: "Quién vendió" })).toHaveText("Todos los vendedores");
+  await atEveryZoom(page, async () => {
+    await expectReadable(page);
+    await expectReachable(page);
+  });
 });
 
 test("RF-VE-19 RF-VE-20: en el celular", async ({ browser }) => {

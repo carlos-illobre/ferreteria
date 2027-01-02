@@ -5,7 +5,7 @@
 // loaded) and the screen that writes it.
 import type { GenericSchema } from "valibot";
 import { mailClientIdSchema } from "../mail/schemas";
-import { aiModelSchema } from "../reading/aiChoiceSchemas";
+import { aiModelSchema, recipeModelSchema } from "../reading/aiChoiceSchemas";
 import { contactEmailSchema, issuesRepoOrEmptySchema } from "./schemas";
 
 export interface PublicSetting {
@@ -18,6 +18,8 @@ export const publicSettings = {
   contactEmail: { env: "CONTACT_EMAIL", schema: contactEmailSchema, screen: "admin" },
   issuesRepo: { env: "GITHUB_ISSUES_REPO", schema: issuesRepoOrEmptySchema, screen: "secrets" },
   photoAiModel: { env: null, schema: aiModelSchema, screen: "secrets" },
+  // ADR-0067 §9: the AI model that writes the recipes of the suppliers' lists.
+  recipeAiModel: { env: null, schema: recipeModelSchema, screen: "secrets" },
   gmailClientId: { env: null, schema: mailClientIdSchema, screen: "secrets" },
 } as const satisfies Record<string, PublicSetting>;
 

@@ -98,6 +98,10 @@ const useMatch = (boxes: Boxes, props: SheetBoxProps): void => {
   }, [current.value, words.value, lines]);
 };
 
+// RF-LP-23: the row it was opened for comes with some over it.
+const scrollFor = ({ askedRow, lines }: Sheet, line: number): typeof scrollToLine =>
+  askedRow.value !== null && askedRow.value === lines.value[line] ? scrollToMatch : scrollToLine;
+
 // RF-VP-26: the arrows go from row to row, and the box follows them.
 const useKeys = (boxes: Boxes, props: SheetBoxProps): ((event: KeyboardEvent) => void) => {
   const { sheet, sizes } = props;
@@ -105,7 +109,7 @@ const useKeys = (boxes: Boxes, props: SheetBoxProps): ((event: KeyboardEvent) =>
   useLayoutEffect(() => {
     const sight = sightOf(boxes, props);
     if (cursor === null || !sight) return;
-    const top = scrollToLine(cursor, sight, sizes.headHeight);
+    const top = scrollFor(sheet, cursor)(cursor, sight, sizes.headHeight);
     if (top !== null) boxes.box.current?.scrollTo({ top: top + sight.start });
   }, [cursor]);
   return (event) => {

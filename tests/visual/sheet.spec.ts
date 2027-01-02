@@ -20,7 +20,7 @@ for (const mode of ["light", "dark"] as const) {
 // RF-VP-09, RF-VP-24: the header stays; a row that is no product, in grey.
 test("scrolled", async ({ page }) => {
   await openSheet(page, "ixnova");
-  await page.getByRole("grid").evaluate((grid) => (grid.scrollTop = 1200));
+  await page.getByRole("grid").evaluate((grid) => (grid.scrollTop = 1260));
   await expect(page.getByText("consultar", { exact: true })).toBeVisible();
   await shot(page, "sheet-scrolled");
 });

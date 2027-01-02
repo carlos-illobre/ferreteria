@@ -20,7 +20,7 @@ describe("the issue of a new parser (ADR-0025 §3)", () => {
     const issue = parserIssue("lista-precios-dic.xlsx", book);
     expect(issue.title).toBe("Lector nuevo: lista-precios-dic.xlsx");
     expect(issue.body).toContain("- **Archivo:** `lista-precios-dic.xlsx` (anonimizado)");
-    expect(issue.body).toContain("`src/backend/lists/parserContract.ts`");
+    expect(issue.body).toContain("`src/backend/lists/recipe/recipeTypes.ts`");
     const sample = issue.body.split("```json\n")[1]?.split("\n```")[0] ?? "";
     expect(JSON.parse(sample)).toEqual(book);
   });

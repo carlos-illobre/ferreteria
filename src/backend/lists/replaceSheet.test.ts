@@ -3,7 +3,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readdirSync } from "node:fs";
 import { shownAnomalies } from "@backend/app/shownAnomalies";
-import type { ParserContract } from "./parserContract";
+import { replaceSheet } from "./replaceSheet";
+import type { ShippedRecipe } from "./shippedRecipes";
 import {
   csvOf,
   firstRows as first,
@@ -11,14 +12,14 @@ import {
   listsApp,
   secondRows as second,
   sheetOf,
-  testParser,
+  testRecipe,
   type ListsApp,
 } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => void shippedRecipes.splice(0));
 
 const products = ({ db }: ListsApp) =>
   db
@@ -33,9 +34,17 @@ const anomalies = ({ db }: ListsApp) =>
 // default 5 s under a loaded machine.
 const reading = { timeout: 20_000 };
 
+it("RF-LP-20: a sheet taken out while it was imported stops everything: no list is left without its sheet", async () => {
+  const app = await listsApp();
+  const sheet = { id: "no está", fileHash: "x", fileName: "x.csv" };
+  const facts = { supplierId: "s", vat: { isWithVat: true, source: "sheet" }, now: new Date() };
+  const replace = app.db.transaction().execute((trx) => replaceSheet(trx, sheet, facts as never));
+  await expect(replace).rejects.toThrow("not there any more");
+});
+
 describe("only the last sheet of each supplier (RF-LP-18)", reading, () => {
   it("RF-LP-18: the new sheet replaces the previous one and its file; it downloads as uploaded", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", first));
     await app.importSheet(sheetOf("erpa", second));
@@ -47,7 +56,7 @@ describe("only the last sheet of each supplier (RF-LP-18)", reading, () => {
   });
 
   it("RF-LP-18: the same file imported again keeps its file", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", first));
     await app.importSheet(sheetOf("erpa", first));
@@ -55,7 +64,7 @@ describe("only the last sheet of each supplier (RF-LP-18)", reading, () => {
   });
 
   it("RF-LP-18, RF-CF-07: a new sheet replaces one in force that lost its file, and keeps its own", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     await app.importSheet(sheetOf("erpa", first));
     await app.db.updateTable("supplier_sheet").set({ file_hash: null }).execute();
@@ -69,13 +78,15 @@ describe("only the last sheet of each supplier (RF-LP-18)", reading, () => {
 
 describe("files no parser can take (CU-04 alternative flows)", reading, () => {
   it("RF-LP-02: no parser recognises it: pending, with its anomaly", async () => {
-    parsers.push(testParser("erpa", "ERPA"));
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();
     const answer = await app.importSheet(sheetOf("otro", first), { fileName: "precios.csv" });
     expect(answer).toMatchObject({
-      kind: "unread",
-      list: { supplier: null, file: "precios.csv", state: "pending", vat: null, productCount: 0 },
+      kind: "received",
+      // Nobody loaded the key of the AI that would learn it.
+      path: { supplier: null, file: "precios.csv", step: { kind: "noKey", canUseReader: false } },
     });
+    expect((await listed(app)).lists).toMatchObject([{ state: "pending", vat: null, productCount: 0 }]);
     expect(await anomalies(app)).toEqual([
       { type: "sheetWithoutParser", subject: "precios.csv", closed_at: null },
     ]);
@@ -92,11 +103,20 @@ describe("files no parser can take (CU-04 alternative flows)", reading, () => {
     expect(await products(app)).toEqual([]);
   });
 
+  it("RF-LP-02: one of a known format without a product that can be read is pending too", async () => {
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
+    const app = await listsApp();
+    expect(await app.importSheet(sheetOf("erpa", []))).toMatchObject({
+      ...{ kind: "received", path: { step: { kind: "noKey" } } },
+    });
+  });
+
   it("CU-04: two parsers recognise it: rejected, not imported, with its anomaly", async () => {
-    parsers.push(testParser("erpa", "ERPA"), { ...testParser("erpa", "3GE"), id: "3ge" });
+    shippedRecipes.push(testRecipe("erpa", "ERPA"), { ...testRecipe("erpa", "3GE"), formatId: "3ge" });
     const app = await listsApp();
     const answer = await app.importSheet(sheetOf("erpa", first), { fileName: "dudosa.csv" });
-    expect(answer).toMatchObject({ kind: "unread", list: { state: "rejected", file: "dudosa.csv" } });
+    expect(answer).toMatchObject({ kind: "received", path: { step: { kind: "failed" } } });
+    expect((await listed(app)).lists).toMatchObject([{ state: "rejected", file: "dudosa.csv" }]);
     expect(await anomalies(app)).toEqual([
       { type: "sheetTwoParsers", subject: "dudosa.csv", closed_at: null },
     ]);

@@ -92,6 +92,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 |---|---|
 | El catálogo del dispositivo y sus cambios (buscador), con los más vendidos en orden y sin cantidades (RF-VE-14) | `products.view`, `sell.charge`, `count.save`, `orders.manage` o `receive.save` |
 | Los clientes que ofrece Vender, con su deuda | `sell.charge` |
+| La fila de un producto en la planilla de su proveedor, y «Está mal» (RF-LP-23, RF-LP-24) | `products.view` o `sell.charge`; abrir la planilla, `lists.view`; descargarla y resolver la duda, `lists.import` |
 | La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security`, `backups.view`, `secrets.manage` o `payroll.manage` |
 | Parámetros (P-16): cada parámetro, solo con el suyo | `params.business` o `params.edit` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |

@@ -217,7 +217,7 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
     del ingreso) se carga solo por la terminal, en el archivo de configuración del servidor, que la aplicación nunca
     escribe. Así ni un error ni una sesión robada dejan a todos afuera o cambian el ingreso.
   - **Los demás secretos que usa la aplicación** (el token de GitHub, las claves de IA, el acceso a Google Drive) se
-    cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`» y, de las de leer fotos, los últimos 4 caracteres, RF-CF-29;
+    cargan desde Administración, con estos resguardos (la IA que lee las listas de proveedores tiene su modelo y su clave, aparte de la de las fotos): nunca se muestran de vuelta (solo «Cargada el `<fecha>`» y, de las de leer fotos, los últimos 4 caracteres, RF-CF-29;
     «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
     confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», en la pantalla de
     secretos (P-23, la pestaña «Claves de servicios» de Administración; en la computadora, a la derecha de las claves; en el celular, arriba), a todas las personas con ese permiso; se prueban antes de guardarlos.

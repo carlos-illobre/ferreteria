@@ -11,6 +11,8 @@ export type SheetBook = {
   rows: SheetCell[][];
   // Rows of a .csv that a quote out of place swallowed, if any: the parsers do not see them (parseList).
   lostRows?: number;
+  // Where its first row and its first column are in the file, from 0; absent: the first ones.
+  start?: { row: number; column: number };
 }[];
 
 export interface BookLimits extends SheetLimits {

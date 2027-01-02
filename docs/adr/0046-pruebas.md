@@ -37,7 +37,7 @@ agentes antes que recursos.
    | Casos de uso del backend | Cada GET y POST (ADR-0028): camino normal, datos inválidos, guardado repetido (`Idempotency-Key`), sin sesión | `app.request()` de Hono contra SQLite en memoria con datos inventados, sin red | 100 % |
    | Stores del frontend | Estado de cada pantalla: agregar, sacar, guardar, error al guardar, sesión vencida, sin conexión | El `api.ts` de la pantalla se reemplaza por sus `mocks/` en memoria; relojes simulados de Vitest para esperas (ADR-0027) | 100 % |
    | Seguridad | **Una prueba que recorre todas las rutas** y exige 401 sin sesión; origen distinto rechazado; límite de intentos de login; tamaños máximos (ADR-0043) | Vitest con `app.request()` | — |
-   | Parsers de planillas | Cada parser con una planilla de ejemplo anonimizada y su resultado esperado (ADR-0025) | Vitest | 100 % |
+   | Recetas de planillas | Cada pieza del motor; cada receta con su muestra inventada, igual que su lector de antes (ADR-0067) | Vitest | 100 % |
    | Base de datos | Todas las migraciones sobre una base vacía; los tipos del código coinciden con el esquema (ADR-0022) | Vitest con SQLite en memoria | — |
    | Pruebas visuales | Diseño aprobado de cada pantalla (ADR-0016) | Playwright contra la aplicación con los `mocks/` | — |
    | Recorridos completos (E2E), entre 5 y 8 | Vender y cobrar, recibir un pedido, contar stock, cobrar a un cliente, entrar con QR | Playwright contra el backend real con datos inventados y reloj fijo | — |

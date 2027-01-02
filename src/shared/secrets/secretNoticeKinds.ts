@@ -7,7 +7,8 @@ import * as v from "valibot";
 import { declareNoticeKind } from "@modules/notices/shared/declareNoticeKind";
 import type { NoticePlace } from "@shared/notices/types";
 import { issuesRepoSchema } from "../admin/schemas";
-import { aiModelSchema } from "../reading/aiChoiceSchemas";
+import { aiModelSchema, recipeModelSchema } from "../reading/aiChoiceSchemas";
+import { recipeModels } from "../reading/recipeModels";
 import { aiModels } from "../reading/aiModels";
 import { secretCatalog, secretIds } from "./secretCatalog";
 
@@ -49,5 +50,11 @@ export const secretNoticeKinds = {
     ...shown,
     params: v.object({ who, model: aiModelSchema }),
     text: ({ who, model }) => `${who} eligió ${aiModels[model].name} para leer las fotos.`,
+  }),
+  recipeModelChanged: declareNoticeKind({
+    ...shown,
+    params: v.object({ who, model: recipeModelSchema }),
+    text: ({ who, model }) =>
+      `${who} eligió ${recipeModels[model].name} para las listas de proveedores nuevas.`,
   }),
 };

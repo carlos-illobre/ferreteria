@@ -2,7 +2,7 @@
 // already had «Listas de precios» loses nothing.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
-import type { ParserContract } from "./parserContract";
+import type { ShippedRecipe } from "./shippedRecipes";
 import {
   csvOf,
   firstRows,
@@ -11,17 +11,17 @@ import {
   postJson,
   secondRows,
   sheetOf,
-  testParser,
+  testRecipe,
   type ListsApp,
 } from "./testLists";
 
-const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
-vi.mock("./parsers", () => ({ parsers }));
+const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
+vi.mock("./shippedRecipes", () => ({ shippedRecipes }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => void shippedRecipes.splice(0));
 
 const withTwoImports = async (): Promise<ListsApp> => {
-  parsers.push(testParser("erpa", "ERPA"));
+  shippedRecipes.push(testRecipe("erpa", "ERPA"));
   const app = await listsApp();
   await app.importSheet(sheetOf("erpa", firstRows));
   await app.importSheet(sheetOf("erpa", secondRows));
@@ -40,7 +40,7 @@ describe("the permissions of Planillas", { timeout: 20_000 }, () => {
       lists: [list],
       pastImports: [],
       lastImport: null,
-      vatQuestion: null,
+      unfinished: [],
     });
   });
 
@@ -48,14 +48,20 @@ describe("the permissions of Planillas", { timeout: 20_000 }, () => {
     const app = await withTwoImports();
     const file = (await listed(app)).lists[0]?.fileUrl as string;
     await holdOnly(app, ["lists.view"]);
-    const sheet = { file: `${"a".repeat(64)}.csv`, fileName: "x.csv", isWithVat: null };
+    const sheet = { file: `${"a".repeat(64)}.csv`, fileName: "x.csv" };
     const answers = await Promise.all([
       app.upload(csvOf([["erpa"]])),
       app.request("/api/lists/import", postJson(sheet)),
       app.request(file),
       app.request("/api/price-history/history"),
+      app.request("/api/lists/unanswered"),
+      app.request("/api/lists/path/x"),
+      app.request("/api/lists/answer", postJson({})),
+      app.request("/api/lists/decide", postJson({})),
+      app.request("/api/lists/redoRecipe", postJson({})),
+      app.request("/api/lists/vat", postJson({})),
     ]);
-    expect(answers.map(({ status }) => status)).toEqual([403, 403, 403, 403]);
+    expect(answers.map(({ status }) => status)).toEqual(answers.map(() => 403));
   });
 
   it("RF-VP-30: a role that had only «Listas de precios» sees all it saw", async () => {

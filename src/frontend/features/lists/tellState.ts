@@ -10,18 +10,25 @@ import { listStageOf, type ListStage } from "./listStage";
 // RF-LP-02, RF-LP-04).
 const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
   rejected: () => "Quedó en Anomalías: dos lectores la reconocen",
+  asking: () => "Tiene una pregunta para contestar",
+  processing: () => "La estamos procesando",
+  importing: () => "Se importa sola en unos segundos: todavía no cambió ningún precio",
   unasked: () => "Avisado en Anomalías: desde ahí se pide el lector nuevo",
   waiting: (list) =>
     `Lector pedido el ${(list.parserRequest as ParserRequest).on}: cuando esté, la planilla se importa sola`,
   notRecognized: () => "El lector nuevo no la reconoce: sigue en Anomalías",
 };
 
+// One on its way is told in Planillas itself: it has no anomaly.
+const onItsWay: ListStage[] = ["asking", "processing", "importing"];
+const canSee = (stage: ListStage): boolean =>
+  !onItsWay.includes(stage) &&
+  canDo(anomalySeerOf(stage === "rejected" ? "sheetTwoParsers" : "sheetWithoutParser"));
+
 export const tellState = (list: SupplierList, openAnomalies: () => void): void => {
   const stage = listStageOf(list);
   const text = stateNotes[stage]?.(list);
   if (!text) return;
-  const see = canDo(anomalySeerOf(stage === "rejected" ? "sheetTwoParsers" : "sheetWithoutParser")) && {
-    action: { label: "Ver", onClick: openAnomalies },
-  };
+  const see = canSee(stage) && { action: { label: "Ver", onClick: openAnomalies } };
   showToast({ text, icon: "triangle-alert", ...see });
 };

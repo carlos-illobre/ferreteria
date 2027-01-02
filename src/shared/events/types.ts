@@ -1,5 +1,6 @@
 // What the server tells a user's open screens through GET /api/events (ADR-0030): event name → data. A
 // feature that sends an event adds its line here.
+import type { SheetStep } from "../lists/sheetPathTypes";
 import type { PhotoAskId } from "../phonePhoto/types";
 
 export interface ServerEvents {
@@ -29,6 +30,13 @@ export interface ServerEvents {
   phonePhoto: PhotoAskId & { photo: string | null };
   // CU-20 RF-CF-12: a copy or a restore test ended; «Copias de seguridad» asks for its state again.
   backupChanged: Record<string, never>;
+  // CU-04, ADR-0067 §7: a sheet on its way is in another step; who has it open asks for it again, and Planillas and the menu for their
+  // numbers. notice: what to tell whoever is in another screen («Una pregunta sobre la lista de …», «Contestar»); null: nothing.
+  listSheetChanged: {
+    sheetId: string;
+    step: SheetStep["kind"];
+    notice: { text: string; action: string } | null;
+  };
   // RF-CF-33: a copy is being put in place: every screen waits for the server to come back; or it was left, and goes on.
   recovering: { isOn: boolean };
   // RF-RS-67: the employee's phone read the QR this person shows, or was linked.

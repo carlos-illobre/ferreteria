@@ -23,6 +23,8 @@ import { ListStatePill } from "./ListStatePill";
 import { PhonePast } from "./PhonePast";
 import { PhoneSummary } from "./PhoneSummary";
 import { SheetLink } from "./SheetLink";
+import { UnfinishedSheets } from "./UnfinishedSheets";
+import { VatButton } from "./VatButton";
 import { useListFile } from "./useListFile";
 import styles from "./ListsPhone.module.css";
 
@@ -30,6 +32,7 @@ import styles from "./ListsPhone.module.css";
 const detailOf = (list: SupplierList): string =>
   [
     list.importedAt,
+    list.vat?.label ?? "",
     list.productCount ? countText(list.productCount, "producto", { hasThousands: true }) : "",
     (listStageNote(list) ?? "").toLowerCase(),
   ]
@@ -40,7 +43,10 @@ const detailOf = (list: SupplierList): string =>
 const End = ({ list }: { list: SupplierList }): JSX.Element => (
   <span class={styles.end}>
     {list.state !== "current" && <ListStatePill list={list} />}
-    {canDownload(list) && <DownloadButton list={list} />}
+    <span class={styles.buttons}>
+      <VatButton list={list} />
+      {canDownload(list) && <DownloadButton list={list} />}
+    </span>
   </span>
 );
 
@@ -84,7 +90,7 @@ const ImportBar = (): JSX.Element => {
 };
 
 const Lists = (): JSX.Element | null => {
-  const lists = useLists().lists.value;
+  const lists = useLists().inTable.value;
   if (!lists.length) return null;
   return (
     <List>
@@ -107,6 +113,7 @@ const ImportedLists = (): JSX.Element => (
         <PhoneSummary />
       </CardBody>
     </Card>
+    <UnfinishedSheets />
     <Lists />
     <PhonePast />
     <ImportBar />

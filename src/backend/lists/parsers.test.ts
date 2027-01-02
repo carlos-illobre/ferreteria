@@ -1,47 +1,43 @@
-// RF-LP-01 RF-LP-03 CU-05: the registered parsers through the import, with the invented samples read by SheetJS: each
-// sample is recognised by exactly its own parser and imported, and so is a list as long as a real one; a CSV keeps its accents.
+// RF-LP-01 RF-LP-03 CU-05, ADR-0067 §3 §6: the recipes that come with the application through the import, with the invented samples
+// read by SheetJS: each is imported and compared with its old reader, and so is a list as long as a real one; 3GE's waits for
+// its recipe. Each sample is known by exactly one old reader; a CSV keeps its accents.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { utils, write } from "xlsx";
-import { testApp } from "@backend/app/testApp";
 import type { ImportAnswer } from "@shared/lists/types";
 import { parsers } from "./parsers";
+import { listsApp, type SheetSent } from "./testLists";
 import { readBook } from "@backend/app/readBook";
 
 const samples = "docs/analisis/muestras";
 
-const importList = async (
-  bytes: Uint8Array,
-  fileName: string,
-  isWithVat: boolean | null,
-): Promise<ImportAnswer> => {
-  const { request } = await testApp();
-  const sent = await request("/api/lists/sheet", {
-    method: "POST",
-    body: bytes,
-    headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
-  });
-  const { file } = (await sent.json()) as { file: string };
-  const body = JSON.stringify({ file, fileName, isWithVat });
-  const imported = await request("/api/lists/import", {
-    method: "POST",
-    body,
-    headers: { "Content-Type": "application/json" },
-  });
-  return imported.json() as Promise<ImportAnswer>;
-};
-const importSample = (fileName: string, isWithVat: boolean | null): Promise<ImportAnswer> =>
-  importList(readFileSync(`${samples}/${fileName}`), fileName, isWithVat);
+const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+const importList = async (bytes: Uint8Array, init: SheetSent): Promise<ImportAnswer> =>
+  (await listsApp()).importFile(bytes, { ...init, type: xlsx });
+const importSample = (fileName: string, priceColumn: number): Promise<ImportAnswer> =>
+  importList(readFileSync(`${samples}/${fileName}`), { fileName, priceColumn });
 
 // One imports thousands of products, and each reading is a process of its own: slower than the default 5 s under a loaded machine.
-describe("the registered parsers (CU-05)", { timeout: 20_000 }, () => {
+describe("the lists of the samples (CU-05)", { timeout: 60_000 }, () => {
   it.each([
-    ["Lista 3GE 26-08-26.xlsx", "3GE", 41],
-    ["Lista ERPA.xlsx", "ERPA", 98],
-  ])("RF-LP-03: %s is imported as %s's list", async (fileName, supplier, productCount) => {
-    expect(await importSample(fileName, false)).toMatchObject({
-      kind: "imported",
-      list: { supplier, productCount },
+    { fileName: "lista_precios_ixnova_14-8-2026.xlsx", supplier: "IXNOVA", productCount: 38, priceColumn: 4 },
+    { fileName: "Lista ERPA.xlsx", supplier: "ERPA", productCount: 98, priceColumn: 9 },
+  ])(
+    "RF-LP-03 RF-LP-22: $fileName is imported as $supplier's list, the same as its old reader and with its cells checked",
+    async ({ fileName, supplier, productCount, priceColumn }) => {
+      expect(await importSample(fileName, priceColumn)).toMatchObject({
+        kind: "imported",
+        list: { supplier, productCount, checkedCells: expect.any(Number) },
+      });
+    },
+  );
+
+  it("ADR-0067 §3: 3GE's waits for its recipe: its old reader no longer imports it", async () => {
+    expect(await importSample("Lista 3GE 26-08-26.xlsx", 2)).toMatchObject({
+      kind: "received",
+      // Without the AI's key, a person may still choose it.
+      path: { supplier: null, step: { kind: "noKey", canUseReader: true } },
     });
   });
 
@@ -54,21 +50,13 @@ describe("the registered parsers (CU-05)", { timeout: 20_000 }, () => {
       { SheetNames: ["Principal"], Sheets: { Principal: sheet } },
       { type: "buffer" },
     ) as Buffer;
-    expect(await importList(bytes, "larga.xlsx", false)).toMatchObject({
+    expect(await importList(bytes, { fileName: "larga.xlsx", priceColumn: 9 })).toMatchObject({
       kind: "imported",
       list: { supplier: "ERPA", productCount: 4200 },
     });
   });
 
-  it("RF-LP-05: IXNOVA's list says its prices are without VAT", async () => {
-    const answer = await importSample("lista_precios_ixnova_14-8-2026.xlsx", null);
-    expect(answer.kind === "imported" && answer.list.vat).toEqual({
-      label: "Sin IVA",
-      source: "lo dice la planilla",
-    });
-  });
-
-  it("RF-LP-02: one sample, one parser", async () => {
+  it("RF-LP-02: one sample, one old reader", async () => {
     const book = await readBook(readFileSync(`${samples}/Lista ERPA.xlsx`), "xlsx");
     expect(parsers.filter((parser) => parser.recognize(book, "Lista ERPA.xlsx")).map(({ id }) => id)).toEqual(
       ["erpa"],

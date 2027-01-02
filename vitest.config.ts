@@ -2,21 +2,25 @@
 // of the backend, the reusable modules, the shared rules, the HTTP client, the screens' stores and rules (every
 // feature's .ts) and the pieces listed, the requests (api.ts) and the mocks aside: the end-to-end tests cover those.
 import { configDefaults, defineConfig } from "vitest/config";
+import { apartCode } from "./tools/vite/apartCode.ts";
 import { mocksMode } from "./tools/vite/mocksMode.ts";
 import viteConfig from "./vite.config.ts";
 
 const dir = (path: string): string => new URL(path, import.meta.url).pathname;
 const features = "src/frontend/features";
 
+const alias = { ...viteConfig.resolve?.alias, "@backend": dir("./src/backend") };
+
 export default defineConfig({
-  plugins: [mocksMode()],
-  resolve: { alias: { ...viteConfig.resolve?.alias, "@backend": dir("./src/backend") } },
+  plugins: [mocksMode(), apartCode(alias)],
+  resolve: { alias },
   test: {
     include: ["src/**/*.test.ts"],
     // The tests that time a requirement's number (*Speed.test.ts) run apart, without coverage, which slows the code
     // several times over (vitest.speed.config.ts); every line they run is covered by the others.
     exclude: [...configDefaults.exclude, "src/**/*Speed.test.ts"],
     passWithNoTests: true,
+    globalSetup: ["./tools/python/tellMissing.ts"],
     coverage: {
       provider: "v8",
       include: [
@@ -72,6 +76,9 @@ export default defineConfig({
         // What any screen changes of a product, and a product to its supplier's order.
         "src/frontend/domain/ProductEdits/**/*.ts",
         "src/frontend/domain/OrderAdd/**/*.ts",
+        // RF-LP-23 RF-LP-24: a product in its supplier's sheet, and its price in doubt.
+        "src/frontend/domain/ProductRow/**/*.ts",
+        "src/frontend/app/sheetNotices.ts",
         `${features}/**/*.ts`,
       ],
       exclude: [
@@ -79,6 +86,7 @@ export default defineConfig({
         `${features}/*/api.ts`,
         "src/frontend/domain/ProductEdits/productEditsApi.ts",
         "src/frontend/domain/OrderAdd/orderAddApi.ts",
+        "src/frontend/domain/ProductRow/productRowApi.ts",
         "**/mocks/**",
       ],
       thresholds: { 100: true },

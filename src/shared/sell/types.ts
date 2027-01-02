@@ -58,6 +58,10 @@ export interface Product {
   isDiscontinued: boolean;
   supplierSuggestedPrice: number | null;
   lastManualPrice: ManualPriceRecord | null;
+  // RF-LP-21: «Sin actualizar»: its price is the one of a list before; absent: it is not.
+  isPriceKept?: true;
+  // RF-LP-24: «Precio en duda»: somebody said it is wrong; absent: nobody did. It is sold all the same.
+  isPriceDoubted?: true;
   photoUrl: string | null;
 }
 

@@ -35,7 +35,7 @@ frenar el desarrollo). Supuesto (RNF-20): `db.nonPortablePoints` ≤ 10.
    aplicadas al arrancar. Solo usan los **tipos de columna permitidos**:
    | Tipo permitido | SQLite (tablas `STRICT`) | PostgreSQL |
    |---|---|---|
-   | Identificador | `TEXT` (UUID v7 que genera la aplicación) | `text` |
+   | Identificador | `TEXT` (UUID v7 que genera la aplicación, en orden también dentro del mismo milisegundo) | `text` |
    | Entero (montos, cantidades, ADR-0023) | `INTEGER` | `bigint` (el driver lo devuelve como número) |
    | Texto | `TEXT` | `text` |
    | Booleano | `INTEGER` 0/1, convertido a `boolean` al leer | `boolean` |

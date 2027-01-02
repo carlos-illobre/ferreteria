@@ -5,6 +5,7 @@ import { changeSaleUnit } from "@domain/ProductEdits/changeSaleUnit";
 import { photoSaver } from "@domain/ProductEdits/photoSaver";
 import { saveMarkup, saveStockPlace } from "@domain/ProductEdits/productEditsApi";
 import { removeBarcode } from "@domain/ProductEdits/removeBarcode";
+import { withDoubt } from "@domain/ProductRow/markDoubted";
 import { saveProductChange } from "@domain/ProductEdits/saveProductChange";
 import { sendWriteOff } from "@domain/ProductEdits/sendWriteOff";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
@@ -29,6 +30,8 @@ export interface ProductRecordActions {
   // RF-VE-10: one of its codes taken off, with «Deshacer».
   removeBarcode: (code: string) => void;
   savePhoto: (photoUrl: string | null) => void;
+  // RF-LP-24: its price is in doubt, or not any more: saved already.
+  markDoubt: (isDoubted: boolean) => void;
 }
 
 const patchFile = (store: ProductRecord, patch: Partial<ProductFile>): void => {
@@ -141,4 +144,5 @@ export const productRecordActions = (store: ProductRecord): ProductRecordActions
   saveBarcode: barcodeSaver(store),
   removeBarcode: barcodeRemover(store),
   savePhoto: photoChanger(store),
+  markDoubt: (isDoubted) => patchFile(store, { product: withDoubt(store.file.value.product, isDoubted) }),
 });

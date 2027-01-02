@@ -2,7 +2,7 @@
 // description, presentation price, unit price, VAT rate), or null when its prices or rate cannot be read.
 import type { ParsedList } from "../parsedList";
 import { toE4 } from "@shared/units/toE4";
-import { cellText } from "./cellText";
+import { cellText } from "../cellText";
 
 type Cell = string | number | null | undefined;
 type ParsedProduct = ParsedList["products"][number];

@@ -10,22 +10,28 @@ const statusOf = async (url: string, own: readonly string[] = hosts): Promise<nu
 };
 
 describe("knownHost", () => {
-  it.each(["http://tienda.example", "http://antes.example", "http://TIENDA.example:443"])(
-    "ADR-0068 §5: %s is the installation's",
-    async (origin) => expect(await statusOf(`${origin}/api/nothing`)).toBe(401),
+  it.each([
+    "http://tienda.example",
+    "http://antes.example",
+    "http://TIENDA.example:443",
+    "http://tienda.example.",
+  ])("ADR-0068 §5: %s is the installation's", async (origin) =>
+    expect(await statusOf(`${origin}/api/nothing`)).toBe(401),
   );
 
-  it.each(["http://otra.example", "http://127.0.0.1:8081", "http://tienda.example.otra.example"])(
-    "ADR-0068 §5: %s is not: neither a screen nor the API, and it says what to look at",
-    async (origin) => {
-      const { app } = await testApp({ hosts });
-      for (const path of ["/", "/api/login/installation"]) {
-        const response = await app.request(origin + path);
-        expect([response.status, response.headers.get("X-Content-Type-Options")]).toEqual([421, "nosniff"]);
-        expect(await response.text()).toContain("Host");
-      }
-    },
-  );
+  it.each([
+    "http://otra.example",
+    "http://127.0.0.1:8081",
+    "http://tienda.example.otra.example",
+    "http://tienda.example..",
+  ])("ADR-0068 §5: %s is not: neither a screen nor the API, and it says what to look at", async (origin) => {
+    const { app } = await testApp({ hosts });
+    for (const path of ["/", "/api/login/installation"]) {
+      const response = await app.request(origin + path);
+      expect([response.status, response.headers.get("X-Content-Type-Options")]).toEqual([421, "nosniff"]);
+      expect(await response.text()).toContain("Host");
+    }
+  });
 
   it("ADR-0041 §6: the health check is asked from the machine, with any", async () => {
     expect(await statusOf("http://localhost/api/health")).toBe(200);

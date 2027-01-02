@@ -64,6 +64,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   kysely_migration_lock: "business",
   list_import: "business",
   list_price_change: "business",
+  // ADR-0067 §3: without them no list could be read until someone taught them again.
+  list_recipe: "business",
   vat_rate_change: "business",
   // RF-CR-10: which mails were sent, to whom and how each ended.
   mail: "business",
@@ -89,6 +91,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   payslip_scale: "business",
   payslip_setting: "business",
   permission_notice: "technical",
+  price_doubt: "business",
   product: "business",
   product_barcode: "business",
   // ADR-0049 §4: the public settings come back with the database.
@@ -111,6 +114,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   stock_movement: "business",
   supplier: "business",
   supplier_invoice: "business",
+  // A sheet half done goes on after a restore.
+  sheet_path: "business",
   supplier_sheet: "business",
   // Of this machine: a restored copy starts to know its clock again (RNF-33).
   sure_clock: "technical",

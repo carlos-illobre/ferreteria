@@ -6,7 +6,7 @@ import { Help, MiniStat } from "@modules/ui-kit/client/ui/index";
 import { useProductRecord } from "../useProductRecord";
 import styles from "./card.module.css";
 
-// RF-PR-09, RF-PR-05: the price the supplier suggests and the last one put by hand, to compare.
+// RF-PR-09, RF-PR-05: the price the supplier suggests and the last one put by hand, with when and who under it: a long name never leaves its box.
 export const PriceCompare = (): JSX.Element | null => {
   const { product } = useProductRecord().file.value;
   const { supplierSuggestedPrice: suggested, lastManualPrice: manual, supplier } = product;
@@ -29,16 +29,14 @@ export const PriceCompare = (): JSX.Element | null => {
       {manual && (
         <MiniStat
           label="Último a mano"
+          note={`${manual.date} · ${manual.by}`}
           help={
             <Help title="Precio a mano">
               La última vez que alguien cambió el precio en la venta. Queda guardado y se vuelve a ofrecer.
             </Help>
           }
         >
-          <span class={`${text.row} ${text.num}`}>
-            {`${formatMoney(manual.price)} `}
-            <span class={text.quieter}>{`· ${manual.date} · ${manual.by}`}</span>
-          </span>
+          <span class={`${text.row} ${text.num}`}>{formatMoney(manual.price)}</span>
         </MiniStat>
       )}
     </div>

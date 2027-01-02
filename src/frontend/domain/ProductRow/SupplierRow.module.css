@@ -1,0 +1,62 @@
+/* RF-LP-23: a product's row in its supplier's sheet: each cell with the supplier's title, and the price's marked. */
+@layer components {
+  .part,
+  .row,
+  .tell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+  }
+  .part {
+    gap: var(--s3);
+  }
+  .cells {
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .cells > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--s2);
+    padding: 7px var(--s3);
+    font-size: var(--t14);
+    line-height: var(--l20);
+    overflow-wrap: anywhere;
+  }
+  .cells > div + div {
+    border-top: 1px solid var(--rule);
+  }
+  .cells dt {
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .cells dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--s2);
+    margin: 0;
+    font-weight: 650;
+  }
+  .cells .isPrice {
+    background: var(--brand-soft);
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+  .doubt {
+    display: grid;
+    gap: var(--s1);
+  }
+  /* Clear of the fade at the foot of what scrolls. */
+  .tell {
+    scroll-margin-block: var(--s6);
+    padding: var(--s3);
+    border-radius: 14px;
+    background: var(--sunken);
+  }
+}

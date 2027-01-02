@@ -3,8 +3,8 @@
 // «Hoja1»), the dates, the months and the short numbers stay; every other word is invented («Texto 1»), and mails, webs and
 // phones change as in any kept text. Only letters, digits, spaces and «._()-» stay, so the name can't break the
 // issue's Markdown nor its title; at most 100 characters, the extension apart.
-import type { SampleInventor } from "./sampleInventor";
-import { sampleText } from "./sampleText";
+import type { SampleInventor } from "@backend/app/sampleInventor";
+import { sampleText } from "@backend/app/sampleText";
 
 const maxLength = 100;
 

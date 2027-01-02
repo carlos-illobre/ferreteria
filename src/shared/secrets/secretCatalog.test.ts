@@ -13,7 +13,10 @@ const github: SecretDeclaration = {
 
 describe("secretCatalog", () => {
   it("RF-CF-16: the GitHub token, in its file and with its env fallback (§3.6)", () => {
-    expect(secretIds).toEqual(["githubIssuesToken", "photoGeminiKey", "photoClaudeKey"]);
+    expect(secretIds).toEqual([
+      ...["githubIssuesToken", "photoGeminiKey", "photoClaudeKey"],
+      ...["recipeClaudeKey", "recipeGeminiKey"],
+    ]);
     expect(secretCatalog.githubIssuesToken).toEqual(github);
   });
 
