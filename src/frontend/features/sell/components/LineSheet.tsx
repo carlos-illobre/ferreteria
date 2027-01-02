@@ -6,6 +6,8 @@ import { Button, Field, Overlay, OverlayFoot, Stack, Thumb } from "@modules/ui-k
 import { canDo } from "@domain/Access/canDo";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
 import { PriceFormula } from "@domain/PriceFormula/PriceFormula";
+import { DoubtPill } from "@domain/ProductRow/DoubtPill";
+import { SupplierRow } from "@domain/ProductRow/SupplierRow";
 import { SaleUnitField } from "@domain/SaleUnit/SaleUnitField";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
@@ -61,9 +63,26 @@ const LineSheetHead = ({ line }: { line: SaleLine }): JSX.Element => {
         <br />
         <span class={text.quieter}>
           <StockLabel product={product} />
+          <DoubtPill product={product} />
         </span>
       </span>
     </div>
+  );
+};
+
+const BarcodeOf = ({ line }: { line: SaleLine }): JSX.Element | null => {
+  const sell = useSell();
+  if (!canDo("products.edit")) return null;
+  return (
+    <Button
+      variant="soft"
+      size="sm"
+      icon="barcode"
+      class={styles.barcode}
+      onClick={() => (sell.barcodeId.value = line.productId)}
+    >
+      {sell.productOf(line).barcode ? "Ver el código" : "Ponerle el código de barras"}
+    </Button>
   );
 };
 
@@ -92,17 +111,8 @@ export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
         <LineSheetHead line={line} />
         <SaleUnitField product={sell.productOf(line)} onChoose={(chosen) => sell.chooseUnit(line, chosen)} />
         {line.manualPrice === null ? <LinePricing line={line} /> : <LineSheetManual line={line} />}
-        {canDo("products.edit") && (
-          <Button
-            variant="soft"
-            size="sm"
-            icon="barcode"
-            class={styles.barcode}
-            onClick={() => (sell.barcodeId.value = line.productId)}
-          >
-            {sell.productOf(line).barcode ? "Ver el código" : "Ponerle el código de barras"}
-          </Button>
-        )}
+        <SupplierRow product={sell.productOf(line)} isInCard={false} />
+        <BarcodeOf line={line} />
       </Stack>
     </Overlay>
   );

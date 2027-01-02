@@ -379,7 +379,7 @@
       padding-block: var(--s2);
     }
     .outs > button {
-      flex: 1;
+      flex: 1 0 auto;
     }
     .outsNote {
       flex: 1 0 100%;

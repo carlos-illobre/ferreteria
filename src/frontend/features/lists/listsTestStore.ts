@@ -9,10 +9,11 @@ import { createLists } from "./createLists";
 import type { ListsStore } from "./ListsContext";
 import { listsActions } from "./listsActions";
 
-export const openAnomalies = vi.fn();
+// Where the screen was taken.
+export const go = vi.fn();
 export const loaded = async (): Promise<ListsStore> => {
   const lists = createLists(await api.getListsData());
-  return { ...lists, ...listsActions(lists, openAnomalies) };
+  return { ...lists, ...listsActions(lists, go) };
 };
 export const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offline"];
 export const file = new File(["x"], "lista.xlsx");

@@ -75,6 +75,9 @@ export default defineConfig({
         // What any screen changes of a product, and a product to its supplier's order.
         "src/frontend/domain/ProductEdits/**/*.ts",
         "src/frontend/domain/OrderAdd/**/*.ts",
+        // RF-LP-23 RF-LP-24: a product in its supplier's sheet, and its price in doubt.
+        "src/frontend/domain/ProductRow/**/*.ts",
+        "src/frontend/app/sheetNotices.ts",
         `${features}/**/*.ts`,
       ],
       exclude: [

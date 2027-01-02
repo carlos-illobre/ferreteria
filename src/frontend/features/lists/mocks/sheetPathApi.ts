@@ -1,11 +1,12 @@
 // The mock backend of a sheet's path (ADR-0067 §7): what api.ts asks of it, answered in memory. It stands for the AI too: «Planilla
 // nueva» (id «new») goes on with each answer, in the order of the approved drawings; the others stay as they are.
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { HttpError } from "@lib/http/HttpError";
 import type { AnswerSheet, DecideSheet, SheetPath, UnfinishedSheet } from "@shared/lists/sheetPathTypes";
 import { newSheetSteps, otherSheets } from "./sheetPaths";
 
 type Step = keyof typeof newSheetSteps;
-let step: Step = "processing";
+let step = (sessionValue.read("mock-step") ?? "processing") as Step;
 
 // Where «Planilla nueva» is: a screen or a test that wants to see one step puts it there.
 export const showNewSheet = (shown: Step): void => void (step = shown);
@@ -43,21 +44,25 @@ export const decideSheet: (decision: DecideSheet, key: string) => Promise<SheetP
 export const redoRecipe: (sheetId: string, key: string) => Promise<SheetPath> = async () =>
   goTo("processing");
 
-export const getUnanswered: () => Promise<number> = async () => 1;
+// «Sin terminar» of Planillas, as drawings 1 and 7 have it: only for whoever asks for it (the visual tests, in the browser's storage of the page).
+const processingSheet: UnfinishedSheet = {
+  ...{ sheetId: "new", name: newSheetSteps.processing.file, file: newSheetSteps.processing.file },
+  ...{ uploadedAt: "Hoy, 10:00", step: "processing" },
+  ...{ text: "La estamos procesando.", next: "Avisamos cuando termine." },
+};
 
-// «Sin terminar» of Planillas, as drawing 7 has it: not in the lists' mock until its screen draws it.
-export const unfinishedSheets: UnfinishedSheet[] = [
+const waitingSheets: UnfinishedSheet[] = [
   {
     ...{ sheetId: "unanswered", name: "Distribuidora Industrial del Oeste", file: newSheetSteps.price.file },
     ...{ uploadedAt: "Hoy, 10:00", step: "question" },
-    text: "«¿Cuál es el precio que pagamos nosotros?» Ana Pérez contestó «No sé».",
+    text: "¿Cuál es el precio que pagamos nosotros? Ana Pérez no sabe.",
     next: "La puede contestar cualquiera que importe listas.",
   },
   {
     ...{ sheetId: "noKey", name: "Precios Bulonera Norte.xls", file: "Precios Bulonera Norte.xls" },
     ...{ uploadedAt: "Hoy, 09:30", step: "noKey" },
-    text: "Sin la clave no podemos aprender a leer listas nuevas.",
-    next: "La carga quien maneja el sistema, que ya tiene el aviso. Después sigue sola.",
+    text: "Falta la clave de la inteligencia artificial para aprender este formato.",
+    next: "Quien administra las claves de servicios la puede cargar.",
   },
   {
     ...{
@@ -70,3 +75,10 @@ export const unfinishedSheets: UnfinishedSheet[] = [
     next: "Pedile al proveedor la lista en Excel y subila acá.",
   },
 ];
+
+export const unfinishedSheets = (): UnfinishedSheet[] =>
+  ({ processing: [processingSheet], waiting: waitingSheets })[sessionValue.read("mock-unfinished") ?? ""] ??
+  [];
+
+export const getUnanswered: () => Promise<number> = async () =>
+  unfinishedSheets().filter(({ step }) => step === "question").length;

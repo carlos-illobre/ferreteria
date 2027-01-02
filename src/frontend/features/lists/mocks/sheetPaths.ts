@@ -152,7 +152,7 @@ const downQuestion = question({
   ],
   options: [
     option("yes", "Sí, bajaron", "Se importa así"),
-    option("no", "No, algo está mal", "Te mostramos cinco productos para corregirlo"),
+    option("no", "No, algo está mal", "No se importa, y volvemos a leerla desde cero"),
   ],
   unknownNote: "Si no sabés, le preguntamos a otra persona. Mientras tanto siguen los precios del 02/12.",
 });

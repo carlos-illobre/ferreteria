@@ -21,6 +21,7 @@ export const screenNames: Readonly<Record<string, string>> = {
   "/feedback": "Sugerencias",
   "/invoices": "Facturas",
   "/lists": "Planillas",
+  "/lists/path/:id": "Planilla",
   "/lists/sheet/:id": "Planilla",
   "/order/:id": "Pedido",
   "/orders": "Pedidos",

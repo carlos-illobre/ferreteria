@@ -8,7 +8,7 @@ import type { SupplierList } from "@shared/lists/types";
 import * as api from "./api";
 import { listStageNote, listStageOf } from "./listStage";
 import type { ListsStore } from "./ListsContext";
-import { data, file, loaded, openAnomalies, pending, waiting } from "./listsTestStore";
+import { data, file, loaded, go, pending, waiting } from "./listsTestStore";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -18,53 +18,86 @@ afterEach(() => {
 });
 
 // Planillas with that sheet on its way, as an upload leaves it.
-const uploaded = async (sheetId = "unanswered"): Promise<ListsStore> => {
-  const all = { ...(await data()), unfinished: [waiting] };
+const uploaded = async (
+  sheetId = "unanswered",
+  sheet = waiting,
+  isInBackground = false,
+): Promise<ListsStore> => {
+  const all = { ...(await data()), unfinished: [sheet] };
   const path = await api.getSheetPath(sheetId);
   vi.mocked(api.importSheet).mockResolvedValueOnce({ kind: "received", data: all, path });
   const store = await loaded();
   store.startImport(file);
-  await vi.waitFor(() => expect(store.side.value).toBe("wait"));
+  if (isInBackground) store.isImportShown.value = false;
+  await vi.waitFor(() => expect(store.unfinished.value).toEqual([sheet]));
   return store;
 };
 
 describe("a sheet that is not imported yet (RF-LP-21)", () => {
-  it("RF-LP-21: one with something to say waits at the side; one nobody knows goes on by itself", async () => {
+  it("RF-LP-21: one with something to say opens its question, and waits in «Sin terminar»", async () => {
     const store = await uploaded();
     expect(store.unfinished.value).toEqual([waiting]);
     expect(store.isImportShown.value).toBe(false);
+    expect(go).toHaveBeenCalledWith("/lists/path/unanswered");
+  });
+
+  it("RF-LP-02: one nobody knows is said at the side while it is processed", async () => {
+    const store = await uploaded("new", { ...waiting, step: "processing" });
+    expect(store.side.value).toBe("received");
+    expect(go).not.toHaveBeenCalled();
+  });
+
+  it("RF-LP-20: one older than the list in force opens its window", async () => {
+    const store = await uploaded("older", { ...waiting, step: "older" });
+    expect(store.window.value).toMatchObject({ kind: "older", path: { sheetId: "older" } });
+    store.closeWindow();
+    expect(store.window.value).toBeNull();
+  });
+
+  it("CU-04: in the background, a notice says it and takes there", async () => {
+    await uploaded("unanswered", waiting, true);
+    expect(go).not.toHaveBeenCalled();
     expect(lastToast()?.text).toBe("Recibida: falta algo para poder importarla");
-    await uploaded("new");
+    lastToast()?.action?.onClick();
+    expect(go).toHaveBeenCalledWith("/lists/path/unanswered");
+    await uploaded("new", { ...waiting, step: "processing" }, true);
     expect(lastToast()?.text).toBe("Recibida, la estamos procesando");
   });
 
-  it("RF-LP-21: «Sacar de la lista» takes it away", async () => {
+  it("RF-LP-21: a sheet in «Sin terminar» is not in the table too", async () => {
+    const store = await loaded();
+    const [first] = store.lists.value as [SupplierList];
+    store.refresh({ ...(await data()), unfinished: [{ ...waiting, sheetId: String(first.sheetId) }] });
+    expect(store.inTable.value).not.toContain(first);
+    expect(store.inTable.value).toHaveLength(store.lists.value.length - 1);
+  });
+
+  it("RF-LP-21: «Quitar» takes it away", async () => {
     const store = await uploaded();
     store.discard(waiting);
     await vi.waitFor(() => expect(lastToast()?.text).toBe("No se importó «precios.xlsx»"));
-    expect(store.side.value).toBe("summary");
+    expect(store.unfinished.value).toEqual([]);
   });
 
   it("RF-GE-02: what fails leaves it waiting, and «Reintentar» does it", async () => {
     const store = await uploaded();
     vi.mocked(api.discardSheet).mockRejectedValueOnce(httpFailure("saveFailed"));
     store.discard(waiting);
-    await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo sacar la planilla"));
-    expect(store.side.value).toBe("wait");
+    await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo quitar la planilla"));
+    expect(store.unfinished.value).toEqual([waiting]);
     expect(await lastToast()?.failure?.onRetry()).toBe(true);
-    expect(store.side.value).toBe("summary");
+    expect(store.unfinished.value).toEqual([]);
   });
 
-  it("RF-LP-20: the sheet in force again says it is already imported", async () => {
+  it("RF-LP-20: the sheet in force again says it is already imported, who uploaded it and when", async () => {
     const all = await data();
     const [list] = all.lists as [SupplierList];
     const inForce = { by: "Ana Pérez", on: "02/12" };
     vi.mocked(api.importSheet).mockResolvedValueOnce({ kind: "same", data: all, list, inForce });
-    (await loaded()).startImport(file);
-    await vi.waitFor(() =>
-      expect(lastToast()?.text).toBe(`La planilla de ${list.supplier} ya está importada`),
-    );
-    expect(openAnomalies).not.toHaveBeenCalled();
+    const store = await loaded();
+    store.startImport(file);
+    await vi.waitFor(() => expect(store.window.value).toEqual({ kind: "same", list, inForce }));
+    expect(go).not.toHaveBeenCalled();
   });
 
   it("RF-LP-21: told that it moved on, the lists change; not while an import is being shown", async () => {

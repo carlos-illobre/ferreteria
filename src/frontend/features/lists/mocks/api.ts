@@ -9,11 +9,17 @@ import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types"
 import { lastImport } from "./lastImport";
 import { pastImports } from "./pastImports";
 import { sheetViews } from "./sheetViews";
+import { unfinishedSheets } from "./sheetPathApi";
 import { firstList, supplierLists } from "./supplierLists";
 
 export { answerSheet, decideSheet, getSheetPath, getUnanswered, redoRecipe } from "./sheetPathApi";
 
-const all = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, unfinished: [] });
+const all = (): ListsData => ({
+  lists: supplierLists,
+  pastImports,
+  lastImport,
+  unfinished: unfinishedSheets(),
+});
 
 // RF-VP-31: what the server sends whoever only sees the sheets.
 const seen = (): ListsData => ({
@@ -31,13 +37,15 @@ const data = (): ListsData => (canDo("lists.import") ? all() : seen());
 
 export const getListsData = async (): Promise<ListsData> => data();
 
-// Any file reads as 3GE's sample list (2.180 products, 1.204 prices changed); the screen keeps what it shows.
-export const importSheet: (file: File, key: string) => Promise<ImportAnswer> = async () => ({
-  kind: "imported",
-  data: data(),
-  list: firstList,
-  changedCount: 1204,
-});
+// Any file reads as 3GE's sample list (2.180 products, 1.204 prices changed), but one called «repetida», which is the one in force; the screen
+// keeps what it shows.
+export const importSheet: (file: File, key: string) => Promise<ImportAnswer> = async ({ name }) =>
+  name.startsWith("repetida")
+    ? {
+        ...{ kind: "same", data: data(), list: supplierLists[1] as SupplierList },
+        inForce: { by: "Ana Pérez", on: "02/12" },
+      }
+    : { kind: "imported", data: data(), list: firstList, changedCount: 1204 };
 
 // RF-LP-21: the server's event: nothing moves by itself here.
 export const listenListsChanged: (listener: (data: ListsData) => void) => () => void = () => () => undefined;

@@ -36,25 +36,30 @@ const SeenLists = (): JSX.Element => (
   </Columns>
 );
 
+const usualRows = "auto auto minmax(0, max-content) minmax(150px, 1fr)";
+// «Sin terminar» takes what it needs, and the lists keep their height.
+const longRows = "auto auto auto minmax(190px, max-content) minmax(150px, 1fr)";
+
 // The file goes in at the top; the lists in force and the past imports under it (both scroll when the
 // files waiting for a parser make the lists long); what the last one
 // changed on the right.
-const ImportedLists = (): JSX.Element => (
-  <Columns
-    side={<SummarySide />}
-    sideWidth="clamp(320px, 26vw, 380px)"
-    mainRows="auto auto auto minmax(0, max-content) minmax(150px, 1fr)"
-    class={styles.lists}
-    canStack
-  >
-    <DropZone />
-    <div>
-      <UnfinishedSheets />
-    </div>
-    <Tools />
-    <ListsTable />
-    <PastImports />
-  </Columns>
-);
+const ImportedLists = (): JSX.Element => {
+  const hasUnfinished = useLists().unfinished.value.length > 0;
+  return (
+    <Columns
+      side={<SummarySide />}
+      sideWidth="clamp(320px, 26vw, 380px)"
+      mainRows={hasUnfinished ? longRows : usualRows}
+      class={hasUnfinished ? styles.hasUnfinished : styles.lists}
+      canStack
+    >
+      <DropZone />
+      {hasUnfinished && <UnfinishedSheets />}
+      <Tools />
+      <ListsTable />
+      <PastImports />
+    </Columns>
+  );
+};
 
 export const ListsDesktop = (): JSX.Element => (canDo("lists.import") ? <ImportedLists /> : <SeenLists />);
