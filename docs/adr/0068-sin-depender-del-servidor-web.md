@@ -17,6 +17,9 @@ balanceador (decisión del responsable). Las cabeceras de seguridad, los topes d
 | | Llevar un proxy propio dentro del contenedor | Nada que cambiar en el código | Otro programa que actualizar, para lo que son pocas líneas |
 | Compresión | **gzip, con lo que trae Hono** | Ninguna librería; lo aceptan todos | Algo más grande que brotli o zstd |
 | | brotli o zstd | Menos datos | Código propio que mantener, para respuestas de pocos KB |
+| Instalar con otro servidor web | **El socket de siempre, para el usuario de ese servidor web** | Nadie más de la máquina lo abre: nada que perder frente a Caddy | El servidor web tiene que saber usar un socket y volver a cargarse una vez |
+| | **Un puerto de `127.0.0.1` que systemd pasa al socket** | Lo entiende cualquier servidor web; el contenedor, la salud y volver atrás no cambian | Cualquier programa de la máquina lo abre y puede inventar de dónde viene |
+| | Publicar el puerto del contenedor | Una pieza menos | La dirección de quien se conecta se pierde en la red de Podman; dos formas de preguntar la salud |
 
 ## Decisión
 1. **Cabeceras:** `src/shared/security/siteHeaders.ts` es el único lugar que las dice, y `src/backend/app/siteAnswer.ts` las pone en
@@ -40,6 +43,11 @@ balanceador (decisión del responsable). Las cabeceras de seguridad, los topes d
    la máquina, no la mira.
 6. **Tiempos:** una conexión sin uso se deja abierta 130 s, más que lo que la guardan los servidores web: si la cerrara antes la aplicación, un pedido recién
    mandado por ahí se perdería con un 502. Un pedido que no termina de llegar lo corta Node: 1 minuto para sus encabezados (16 KB como mucho) y 5 para todo.
+7. **Instalar sin Caddy** (`deploy/install-web.sh`): `--sin-caddy <usuario>` le abre el socket al servidor web de la máquina en vez de a Caddy;
+   `--sin-caddy <puerto>`, para el que no sabe usar un socket, abre `127.0.0.1:<puerto>`, que `systemd-socket-proxyd` pasa a ese mismo socket.
+   Nunca otra dirección. La aplicación escucha siempre solo en su socket, así que `switch.sh`, volver atrás, la salud y `uninstall.sh` no
+   cambian. El instalador no toca el servidor web: comprueba la salud y las cabeceras como las va a pedir él, y dice qué le falta hacer.
+   Recuerda la elección; sin la opción, todo es como siempre, con Caddy. Dos instalaciones no comparten puerto ni dirección.
 
 ## Lo que sigue siendo del servidor web
 HTTPS y su certificado, pasar de HTTP a HTTPS, HTTP/2, conservar el `Host`, escribir `X-Forwarded-For` y no poner un tope de tamaño
@@ -50,6 +58,9 @@ menor a 20 MB. Lista completa y ejemplo: [deploy/README.md](../../deploy/README.
 - **KISS:** ninguna librería nueva, y `site.caddy` pasa de 90 líneas a 20.
 
 ## Lo que se pierde
+- Con `--sin-caddy <puerto>`, un programa de la misma máquina puede esquivar el límite de intentos de ingreso inventando direcciones
+  (el hallazgo L2 de la auditoría, que el socket cierra). El instalador lo avisa.
+- nginx comprime sin mirar `no-transform` si se lo configuran para todo: el ejemplo lleva `gzip off`.
 - Un pedido grande llega a Node antes de cortarse; lo que pasa del tope no se guarda.
 - Las respuestas que pueden llevar un secreto viajan sin comprimir: son chicas.
 - Volviendo a una versión de antes de esta, con el `site.caddy` de ahora, el JSON sale sin comprimir; lo demás anda igual.

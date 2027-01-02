@@ -51,7 +51,7 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 3. **Un contenedor** `ferrebress`, servicio de systemd del usuario, con topes para no molestar a la otra
    aplicación:
    - **ningún puerto publicado:** escucha en un socket Unix, `/run/ferrebress-web/http.sock`, que solo abren su
-     usuario y Caddy (ADR-0043 §3; la estrategia de todas las aplicaciones de la máquina, en `deploy/README.md`,
+     usuario y Caddy, o el servidor web que haya (`--sin-caddy`, ADR-0068 §7; ADR-0043 §3; la estrategia de todas las aplicaciones de la máquina, en `deploy/README.md`,
      «Cómo se conecta Caddy con cada aplicación: socket»); `data/` montada; `EnvironmentFile` con `env`;
    - `Restart=on-failure`: actúa solo cuando el proceso termina con error (no es un temporizador) y evita
      que una excepción no prevista deje el local sin sistema hasta que el responsable se entere;
@@ -212,14 +212,14 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
       **Límite:** con el disco de la máquina lleno, Caddy no puede renovar certificados ni el sistema guardar registros.
     - **Sacar una** (`deploy/uninstall.sh --instalacion <nombre> --borrar-datos`): solo lo suyo, y Caddy se recarga.
     - **Caddy lo instala el instalador** si no hay, de su repositorio oficial, comprobando la huella de su clave. Con otro
-      programa en 80 o 443, frena.
+      programa en 80 o 443, frena: si ese es el servidor web de la máquina, va `--sin-caddy` (ADR-0068 §7).
     - Las pruebas (`deploy/several_test.sh`) comparan archivo por archivo una instalación antes y después de instalar,
       cambiar de versión, volver atrás, cambiar la dirección y sacar la otra.
 
 13. **Cambiar la dirección** (`deploy/install-address.sh`). Es seguro que va a pasar: producción empieza con un nombre de DuckDNS y
     pasa a un dominio comprado. El instalador con `--domain <nueva> --domain-viejo <vieja>` hace que **las dos abran la
-    aplicación**: la aplicación no tiene escrita su dirección en ningún lado (la huella, las vueltas de Google y el control de
-    origen salen del pedido). Después, con `--viejo redirige`, la vieja solo dice cuál es la nueva; un enlace de recibo sigue
+    aplicación**: la huella, las vueltas de Google y el control de origen salen del pedido, y la aplicación abre con las dos
+    (`SITE_HOSTS`, que escribe el instalador: ADR-0068 §5). Sin Caddy, la página que dice la dirección nueva la pone el servidor web. Después, con `--viejo redirige`, la vieja solo dice cuál es la nueva; un enlace de recibo sigue
     a la misma página en la nueva. El instalador recuerda la vieja; `--domain-viejo ninguno` la saca.
     - **Por qué las dos un tiempo:** lo vendido sin internet está en el navegador, atado a la dirección vieja, y solo sale de
       ahí (ADR-0060). Con un simple cambio quedaría encerrado.

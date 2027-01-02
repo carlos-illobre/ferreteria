@@ -1,0 +1,10 @@
+# The port a web server that cannot open a Unix socket reaches the app on (ADR-0068 §7), generic: install-web.sh fills it in
+# and installs it as <APP_NAME>-web.socket with --sin-caddy <port>. Only this machine: never another address.
+[Unit]
+Description=@APP@: puerto local para el servidor web
+
+[Socket]
+ListenStream=127.0.0.1:@PORT@
+
+[Install]
+WantedBy=sockets.target

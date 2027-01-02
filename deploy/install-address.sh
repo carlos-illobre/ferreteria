@@ -6,9 +6,14 @@
 
 valid_domain() { [[ $1 =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]]; }
 
-# The domain the installed Caddy site serves (its first line, «<domain>[, <the one before>] {»), empty if there is none.
+# The domain the installation has: the one noted with another web server (install-web.sh), or the one its Caddy site serves (its
+# first line, «<domain>[, <the one before>] {»), empty if there is none.
 installed_domain() {
   local site
+  if [[ -f $DEPLOY_HOME/web-server ]]; then
+    cut -d' ' -f2 "$DEPLOY_HOME/web-server"
+    return 0
+  fi
   site=$(dirname "$CADDYFILE")/$APP_NAME.caddy
   [[ ! -f $DEPLOY_HOME/caddy-site ]] || site=$(<"$DEPLOY_HOME/caddy-site")
   [[ -f $site ]] || return 0
@@ -48,22 +53,32 @@ remember_old_address() {
   fi
 }
 
-# Two sites with one address would leave Caddy with neither.
+# The addresses another installation has, one per line: its Caddy site's, or the noted ones with another web server.
+addresses_of() {
+  local site
+  if [[ -f $1/web-server ]]; then
+    cut -d' ' -f2 "$1/web-server"
+    [[ ! -f $1/old-domain ]] || cut -d' ' -f1 "$1/old-domain"
+  elif [[ -f $1/caddy-site ]]; then
+    site=$(<"$1/caddy-site")
+    [[ ! -f $site ]] || sed -nE 's/^([a-z0-9., -]+) \{$/\1/p' "$site" | tr -d ' ' | tr ',' '\n'
+  fi
+}
+
+# Two sites with one address would leave the web server with neither.
 check_domain() {
-  local noted site address
-  for noted in "$(dirname "$DEPLOY_HOME")"/*-deploy/caddy-site; do
-    [[ -f $noted && $(dirname "$noted") != "$DEPLOY_HOME" ]] || continue
-    site=$(<"$noted")
-    [[ -f $site ]] || continue
+  local other address
+  for other in "$(dirname "$DEPLOY_HOME")"/*-deploy; do
+    [[ $other != "$DEPLOY_HOME" ]] || continue
     for address in "$DOMAIN" "$OLD_DOMAIN"; do
       [[ -n $address ]] || continue
-      ! sed -nE 's/^([a-z0-9., -]+) \{$/\1/p' "$site" | tr -d ' ' | tr ',' '\n' | grep -qxF "$address" ||
-        fail "$address ya es la dirección de otra instalación de esta máquina ($(basename "$(dirname "$noted")" -deploy)): cada una tiene la suya. No cambió nada."
+      ! addresses_of "$other" | grep -xF "$address" >/dev/null ||
+        fail "$address ya es la dirección de otra instalación de esta máquina ($(basename "$other" -deploy)): cada una tiene la suya. No cambió nada."
     done
   done
 }
 
-# The addresses of site.caddy's first line.
+# The addresses that open the app: site.caddy's first line and the container's SITE_HOSTS.
 site_addresses() {
   echo "$DOMAIN$([[ ${OLD_MODE:-} != sirve ]] || echo ", $OLD_DOMAIN")"
 }

@@ -57,7 +57,8 @@ anonimizadas en los *issues* (ADR-0025).
      limita),
      `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy: camera=(self), microphone=(self)`
      (el micrófono, para buscar por voz, ADR-0066; el resto de los permisos, apagados). La página con que un empleado abre su recibo lleva además las suyas, más estrictas (ADR-0063 §5);
-   - **Caddy llega a la aplicación por un socket Unix**, `/run/ferrebress-web/http.sock`, nunca por un puerto:
+   - **Caddy llega a la aplicación por un socket Unix**, `/run/ferrebress-web/http.sock`, nunca por un puerto (con otro servidor
+     web, ADR-0068 §7):
      la carpeta es del usuario `ferrebress` y del grupo `ferrebress-web` (`2710`, setgid), el socket `660`, y el
      único miembro del grupo es el usuario de Caddy, que no entra al grupo `ferrebress` ni a su carpeta (no lee
      la base, `env` ni las copias). Ningún otro proceso de la máquina se conecta. Es la estrategia de todas las
@@ -122,8 +123,8 @@ anonimizadas en los *issues* (ADR-0025).
 - El límite de intentos se reinicia al desplegar.
 - Caddy se reinicia una vez por aplicación, para tomar el grupo de su socket: un corte de segundos para todos los
   sitios de la máquina.
-- El socket sirve solo en la misma máquina: un Caddy en otra necesitaría otra defensa (por ejemplo, el
-  encabezado secreto).
+- El socket sirve solo en la misma máquina: un servidor web en otra iría por TCP, declarado en `TRUSTED_PROXIES`
+  (ADR-0068 §4) y con la red entre las dos cerrada.
 - Leer una planilla arranca un proceso: unas décimas de segundo más por importación.
 - Volver a cargar la página no cubre **otra pestaña que quedó abierta**: las de la aplicación también se cargan de nuevo,
   pero código escrito a propósito en una puede impedirlo y usar la sesión de quien entra después. Tampoco cubre lo que

@@ -73,7 +73,7 @@ load_keys() {
   installation_exists || fail "$APP_NAME no está instalada: primero el instalador."
   DOMAIN=$(installed_domain)
   ENVIRONMENT=$(installed_environment)
-  [[ -n $DOMAIN ]] || fail "$APP_NAME no tiene su sitio de Caddy: volvé a correr el instalador."
+  [[ -n $DOMAIN ]] || fail "$APP_NAME no tiene anotada su dirección: volvé a correr el instalador."
   ask_keys
   ask_owner
   google_takes "$ID" "$SECRET"

@@ -13,10 +13,11 @@
 # every name gets -<ambiente>, so several live on one machine. Only --ambiente pruebas follows main by itself;
 # produccion takes the version the owner approves (RNF-18, switch.sh); any other needs --commit the first time and
 # changes version by hand. Without Caddy on the machine, it installs it.
-# --domain-viejo and --viejo: changing the address (install-address.sh). Run from a clone of the repository:
+# --domain-viejo and --viejo: changing the address (install-address.sh). --sin-caddy: another web server (install-web.sh). Run from a clone of the repository:
 #   sudo deploy/install-common.sh --domain <name> [--ambiente produccion|pruebas|preproduccion] [--commit <sha of main>] \
 #     [--domain-viejo <name>|ninguno] [--viejo sirve|redirige] \
-#     [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>] [<options of app-setup.sh>]
+#     [--caddyfile /etc/caddy/Caddyfile] [--caddy-sites-dir <folder it imports>] \
+#     [--sin-caddy <user of the web server>|<port>|no] [<options of app-setup.sh>]
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 DEPLOY_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -25,6 +26,7 @@ source "$DEPLOY_DIR/app-user.sh"
 CADDYFILE=/etc/caddy/Caddyfile
 TMPFILES=/etc/tmpfiles.d
 CADDY_SITES_DIR=""
+WITHOUT_CADDY=""
 COMMIT=""
 ENVIRONMENT=""
 OLD_DOMAIN=""
@@ -32,7 +34,7 @@ OLD_MODE=""
 APP_SETUP=$DEPLOY_DIR/app-setup.sh
 # Any other --option value pair belongs to app-setup.sh, the app's own install steps (if it has any).
 APP_ARGS=()
-usage() { fail "Uso: sudo $0 --domain <nombre> [--ambiente produccion|pruebas|preproduccion] [--commit <sha>] [--domain-viejo <nombre>|ninguno] [--viejo sirve|redirige] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [opciones de deploy/app-setup.sh]"; }
+usage() { fail "Uso: sudo $0 --domain <nombre> [--ambiente produccion|pruebas|preproduccion] [--commit <sha>] [--domain-viejo <nombre>|ninguno] [--viejo sirve|redirige] [--caddyfile <ruta>] [--caddy-sites-dir <carpeta>] [--sin-caddy <usuario del servidor web>|<puerto>|no] [opciones de deploy/app-setup.sh]"; }
 parse_args() {
   while [[ $# -gt 0 ]]; do
     [[ $# -ge 2 ]] || usage
@@ -44,7 +46,7 @@ parse_args() {
         OLD_MODE=$2
         ;;
       # Caddy reaches the app on its socket since ADR-0043 §3: no port to choose, and none kept as a fallback.
-      --port) fail "--port ya no existe: Caddy llega a la aplicación por su socket (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»). Sacalo del comando." ;;
+      --port) fail "--port ya no existe: Caddy llega a la aplicación por su socket (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»). Sacalo del comando, o usá --sin-caddy si el servidor web es otro." ;;
       --commit) COMMIT=$2 ;;
       # The copies' folder in Drive is named after it (ADR-0048 §2 capa 2); preproduction has none (ADR-0057 §5).
       --ambiente)
@@ -53,6 +55,7 @@ parse_args() {
         ;;
       --caddyfile) CADDYFILE=$2 ;;
       --caddy-sites-dir) CADDY_SITES_DIR=$2 ;;
+      --sin-caddy) WITHOUT_CADDY=$2 ;;
       --[a-z]*) APP_ARGS+=("$1" "$2") ;;
       *) usage ;;
     esac
@@ -140,6 +143,7 @@ preflight() {
   [[ -z $COMMIT || $COMMIT =~ ^[0-9a-f]{40}$ ]] || fail "--commit: el SHA completo de 40 caracteres"
   check_clone
   choose_old_address
+  choose_web_server
   check_existing
   check_domain
   check_first_commit
@@ -148,7 +152,7 @@ preflight() {
   elif [[ ${#APP_ARGS[@]} -gt 0 ]]; then
     usage
   fi
-  check_caddy
+  check_web_server
   # The socket's folder, if it exists, is this installation's: never a link, never another user's.
   if [[ -L $APP_SOCKET_DIR ]] || [[ -e $APP_SOCKET_DIR && $(stat -c %U "$APP_SOCKET_DIR") != "$APP_USER" ]]; then
     fail "$APP_SOCKET_DIR ya existe y no es de $APP_USER: otra aplicación con el mismo nombre?"
@@ -247,20 +251,20 @@ fill_files() {
 }
 
 # The socket's folder (ADR-0043 §3): /run/<app>-web, the app user's, group <app>-web, 2710 and setgid, so the socket
-# the container creates there belongs to that group and Caddy, its only member, can open it; nobody else can,
+# the container creates there belongs to that group and the web server, its only member, can open it; nobody else can,
 # and the group reaches nothing else of the app (its home stays 700). systemd-tmpfiles makes it again on each boot,
-# before any user service. Caddy's user, the one its running process has, joins the group; the running Caddy only
+# before any user service. Caddy's user, the one its running process has, or the web server's of --sin-caddy, joins the group; the running Caddy only
 # gets it once it starts again (install_caddy_site).
 prepare_socket() {
-  local caddy_user conf=$TMPFILES/$APP_WEB_GROUP.conf
+  local user conf=$TMPFILES/$APP_WEB_GROUP.conf
   getent group "$APP_WEB_GROUP" >/dev/null || groupadd --system "$APP_WEB_GROUP"
-  caddy_user=$(ps -o user:32= -p "$(systemctl show -p MainPID --value caddy)" | tr -d ' ')
-  [[ -n $caddy_user ]] || fail "No encuentro el proceso de Caddy (systemctl show caddy)."
-  if [[ $caddy_user != root ]] && ! id -nG "$caddy_user" | tr ' ' '\n' | grep -qxF "$APP_WEB_GROUP"; then
-    usermod -aG "$APP_WEB_GROUP" "$caddy_user"
-    echo "$caddy_user (Caddy) quedó en el grupo $APP_WEB_GROUP: es lo único que le da, abrir $APP_SOCKET."
+  user=$(web_user) || exit 1
+  drop_other_members "$user"
+  if [[ -n $user && $user != root ]] && ! id -nG "$user" | tr ' ' '\n' | grep -qxF "$APP_WEB_GROUP"; then
+    usermod -aG "$APP_WEB_GROUP" "$user"
+    echo "$user ($(if other_web_server; then echo tu servidor web; else echo Caddy; fi)) quedó en el grupo $APP_WEB_GROUP: es lo único que le da, abrir $APP_SOCKET."
   fi
-  printf '# %s (deploy/install-common.sh): the folder of its socket, which only Caddy opens (ADR-0043 §3).\nd %s 2710 %s %s -\n' \
+  printf '# %s (deploy/install-common.sh): the folder of its socket, which only the web server opens (ADR-0043 §3).\nd %s 2710 %s %s -\n' \
     "$APP_NAME" "$APP_SOCKET_DIR" "$APP_USER" "$APP_WEB_GROUP" >"$conf"
   systemd-tmpfiles --create "$conf"
 }
@@ -350,7 +354,7 @@ approved_image() {
 start_container() {
   local dir=$APP_HOME/.config/containers/systemd
   as_app install -d -m 700 "$APP_HOME/.config" "$APP_HOME/.config/containers" "$dir"
-  render app.container | write_as_app "$(quadlet)"
+  HOSTS=$(site_addresses | tr -d " ") render app.container | write_as_app "$(quadlet)"
   # shellcheck disable=SC2016 # expanded by that sh
   as_app sh -c '[ ! -f "$1" ] || sed -i "/^BACKUP_APP=/d; /^BACKUP_ENVIRONMENT=/d" "$1"' _ "$APP_HOME/env"
   as_app systemctl --user daemon-reload
@@ -495,6 +499,7 @@ report_host() {
 
 source "$DEPLOY_DIR/install-caddy.sh"
 source "$DEPLOY_DIR/install-room.sh"
+source "$DEPLOY_DIR/install-web.sh"
 
 main() {
   parse_args "$@"
@@ -505,7 +510,7 @@ main() {
   [[ -z ${PROVIDER_STEP:-} ]] || "$PROVIDER_STEP"
   write_clone_environment
   install_packages
-  install_caddy
+  other_web_server || install_caddy
   install_cosign
   check_podman
   own_disk
@@ -519,7 +524,14 @@ main() {
   # Before the deploy listener: a notice it gets would restart the container under app_setup (DEP-13).
   app_setup
   deploy_units
+  if other_web_server; then
+    finish_without_caddy
+    report_host
+    say_web_server
+    return 0
+  fi
   install_caddy_site
+  forget_other_web_server
   remember_old_address
   verify_site
   report_host

@@ -9,10 +9,12 @@ Description=@APP@
 ContainerName=@APP@
 Image=@IMAGE@
 # No published port: the app listens on a Unix socket in @SOCKET_DIR@ (the app user's, group @APP@-web, 2710),
-# which only the shared Caddy can open, so it is the only way in (ADR-0043 §1, §3; deploy/README.md, «Cómo se
+# which only the machine's web server can open, so it is the only way in (ADR-0043 §1, §3; deploy/README.md, «Cómo se
 # conecta Caddy con cada aplicación: socket»). Inside the container the folder is /run/web.
 Volume=@SOCKET_DIR@:/run/web
 Environment=LISTEN_SOCKET=/run/web/http.sock
+# The installation's addresses: no other opens the app, whatever web server is in front (ADR-0068 §5).
+Environment=SITE_HOSTS=@HOSTS@
 # %h is the user's home: data/ (all the app's state, 700) and env (settings and secrets, 600).
 Volume=%h/data:@DATA_DIR@
 EnvironmentFile=%h/env

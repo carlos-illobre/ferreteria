@@ -1,7 +1,7 @@
 // ADR-0068 §1: what every answer carries, whatever web server is in front: pages, files, the API, refusals and failures. The
 // security headers of siteHeaders, but where the answer brings a stricter one of its own (the receipt's page, ADR-0063 §5), and
 // Strict-Transport-Security when the site's address is https. A stream says that nobody in between may hold it back: nginx
-// obeys X-Accel-Buffering, and no-transform keeps a proxy from compressing it (ADR-0030 §1).
+// obeys X-Accel-Buffering, and no-transform asks a proxy not to compress it (ADR-0030 §1).
 import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { siteOrigin } from "@modules/signin/server/siteOrigin";

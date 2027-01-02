@@ -134,7 +134,8 @@ No lleva `--port`: Caddy llega a Ferrebress por su socket, y el instalador frena
 de sitios (el Caddyfile principal se puede tocar), sin `--caddy-sites-dir`. Otras opciones, para
 casos raros: `--commit <commit>` (una imagen que no es `:main`, solo en la primera instalación: con una versión ya
 instalada frena y manda a [`switch.sh`](#volver-atrás), que copia la base y vuelve atrás si no arranca) y
-`--caddyfile <ruta>` (otro Caddyfile que `/etc/caddy/Caddyfile`).
+`--caddyfile <ruta>` (otro Caddyfile que `/etc/caddy/Caddyfile`); `--sin-caddy …`, si el servidor web es otro
+([deploy/README.md](../README.md#con-otro-servidor-web)).
 
 Es la instalación, la restauración y la puesta al día: correrlo de nuevo con los mismos parámetros repara sin
 perder nada (la base, las fotos y los valores de `env` no se tocan).
@@ -653,7 +654,7 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
 | «falló solo esta verificación: Caddy no sirve https://…» | La verificación no llegó a Caddy. Caddy puede escuchar en una sola dirección (`default_bind`): el instalador ya la toma de `caddy adapt` y prueba ahí, en `127.0.0.1` y por la IP pública | El contenedor y el sitio quedaron instalados. Probar desde afuera con `curl -sI https://<subdominio>/api/health`; si no responde, ver que el subdominio apunte a la máquina, que 80 y 443 estén abiertos y `sudo journalctl -u caddy -n 50` |
 | Hay un `ferrebress.caddy` junto al Caddyfile principal y una línea `import …/ferrebress.caddy` en él, en una máquina con carpeta de sitios | Una instalación anterior corrió sin `--caddy-sites-dir` | Volver a correr con `--caddy-sites-dir <carpeta de sitios>`: escribe el sitio en la carpeta y borra el archivo viejo, la línea `import` y su comentario, todo validado; si Caddy rechaza, todo vuelve a como estaba |
 | Se corrió el instalador por error (otros parámetros, o sin la carpeta de sitios) | — | Lo que pudo cambiar: reglas de 80 y 443 (solo si estaban cerradas; copia en `rules.v4.before-ferrebress`), paquetes, el usuario `ferrebress` y sus archivos, el contenedor, las dos unidades y el sitio de Caddy (y, sin carpeta de sitios, una línea `import` al final del Caddyfile). No toca otros usuarios, contenedores ni sitios. Es seguro volver a correrlo con los parámetros correctos: deja todo como corresponde. Si no había que instalar, ver [Sacar Ferrebress](#sacar-ferrebress-de-la-máquina) |
-| «--port ya no existe: Caddy llega a la aplicación por su socket…» | El comando es de antes del socket | Correrlo igual, sin `--port` |
+| «--port ya no existe: Caddy llega a la aplicación por su socket…» | El comando es de antes del socket | Correrlo igual, sin `--port`. Si el servidor web no es Caddy, [`--sin-caddy`](../README.md#con-otro-servidor-web) |
 | «Ferrebress pide --email <correo del dueño> --email-again <el mismo correo>…» | El comando es de antes de pedir el correo dos veces | Agregar `--email-again <correo>`, escrito a mano |
 | «--email y --email-again no son el mismo correo.» o «--email: la aplicación no lo toma como correo…» | Un error al escribirlo | Escribirlo bien las dos veces. No cambió nada |
 | «AVISO: --email no se agregó: ya había usuarios autorizados…» | La base ya tiene cuentas: el `--email` solo sirve la primera vez | Nada, si es el mismo dueño de siempre. Otro correo se autoriza desde Administración; el dueño se cambia con [Cambiar el correo del dueño](#cambiar-el-correo-del-dueño) |
