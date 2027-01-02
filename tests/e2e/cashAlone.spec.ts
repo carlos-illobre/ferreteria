@@ -1,33 +1,38 @@
 // CU-09 CU-10 RF-VE-13 RF-VE-09: nobody opened today's cash register nor closed the one of two days ago (db/seed/sales.ts): the first sale does
 // both. Another test may have sold before: what is looked at here holds either way.
 import { expect, test, type Page } from "@playwright/test";
-import { chargeSale } from "./confirmCharge";
-import { chooseMarkup } from "./markupSteps";
+import { apiVersion } from "../../src/shared/api-version";
 import { phoneContext } from "./phoneContext";
 import { e2ePhoneToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
+// As Vender sends it, at a price by hand, so no product keeps a markup other tests need to be missing.
 const sell = async (page: Page): Promise<void> => {
-  await signedIn(page, "/sell");
-  await page.getByPlaceholder("Buscá un producto para sumarlo").fill("silicona acetica");
-  await page.getByRole("option", { name: /Silicona acética/ }).click();
-  await chooseMarkup(page, 100);
-  const charged = page.waitForResponse((response) => response.url().endsWith("/api/sell/charge"));
-  await chargeSale(page);
-  expect((await charged).ok()).toBe(true);
+  const line = { productId: "00000000-0000-7000-8000-000000000101", quantity: 1, markup: null };
+  const response = await page.request.post("/api/sell/charge", {
+    data: {
+      lines: [{ ...line, manualPrice: 8000, unitPrice: 8000, supplierDiscount: null }],
+      ...{ paymentMethod: "cash", invoiceType: "B", customerId: null },
+    },
+    headers: {
+      "Idempotency-Key": crypto.randomUUID(),
+      "X-Api-Version": String(apiVersion),
+      Origin: String(test.info().project.use.baseURL),
+    },
+  });
+  expect(response.status()).toBe(200);
 };
 
 const openedAlone = (page: Page) => page.getByText(/Se abrió sola con la primera venta · \d\d:\d\d/);
 
 test("RF-VE-13: a screen of the day that was open sees the sale and how the cash register opened", async ({
   page,
-  context,
 }) => {
   await signedIn(page, "/sales");
   const rows = page.locator("tbody tr");
   await expect(rows.first()).toBeVisible();
   const before = await rows.count();
-  await sell(await context.newPage());
+  await sell(page);
   // Without reloading.
   await expect(rows).toHaveCount(before + 1);
   await expect(openedAlone(page)).toBeVisible();
@@ -35,6 +40,7 @@ test("RF-VE-13: a screen of the day that was open sees the sale and how the cash
 });
 
 test("RF-VE-13: on the phone it says so too, and its change is corrected", async ({ page, browser }) => {
+  await signedIn(page, "/sales");
   await sell(page);
   const phone = await (await phoneContext(browser)).newPage();
   await signedIn(phone, "/sales", e2ePhoneToken);
@@ -52,6 +58,7 @@ test("RF-VE-13: on the phone it says so too, and its change is corrected", async
 test("RF-VE-09 RF-AN-01: the day left open closed by itself, uncounted; from its anomaly it is counted", async ({
   page,
 }) => {
+  await signedIn(page, "/sales");
   await sell(page);
   await page.goto("/anomalies");
   const item = page.getByText("La caja se cerró sola, sin contar").first();
@@ -62,7 +69,7 @@ test("RF-VE-09 RF-AN-01: the day left open closed by itself, uncounted; from its
   await expect(
     page
       .getByRole("dialog")
-      .getByText(/Silicona|silicona/)
+      .getByText(/8\.000/)
       .first(),
   ).toBeVisible();
   await page.goBack();
