@@ -1,12 +1,15 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-09 RF-VE-12 RF-VE-13 CU-18: Ventas del día y caja against the backend (ADR-0028);
 // mocks/api.ts has the same exports.
+import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import { type OnStage, readPhoto } from "@domain/ReceiptUpload/readPhoto";
 import type {
   AccountPaid,
   CashClose,
   CashOpening,
+  ChangeOpening,
   CloseCash,
+  DayCash,
   DaySale,
   NotebookLine,
   NotebookPage,
@@ -41,6 +44,13 @@ export const saveReturn = (body: ReturnSale, key: string): Promise<DaySale> =>
 
 export const saveOpening = (body: OpenCash, key: string): Promise<CashOpening> =>
   http.post("/api/sales/open", body, key);
+
+export const saveChange = (body: ChangeOpening, key: string): Promise<DayCash> =>
+  http.post("/api/sales/changeOpening", body, key);
+
+// RF-VE-13: another device sold, which may have opened or closed the cash register. Also when the channel was cut meanwhile.
+export const onSaleRecorded = (listener: () => void): (() => void) =>
+  listenServerEvent("saleRecorded", listener, { onMissed: listener });
 
 export const saveClose = (body: CloseCash, key: string): Promise<CashClose> =>
   http.post("/api/sales/close", body, key);

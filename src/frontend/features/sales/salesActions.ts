@@ -3,6 +3,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { PaperSales } from "@shared/sales/types";
 import { getSalesDay, savePaperSales } from "./api";
@@ -13,6 +14,7 @@ import { saleBackActions, type SaleBackActions } from "./saleBackActions";
 export interface SalesActions extends CashActions, SaleBackActions {
   showDay: (date?: string) => Promise<void>;
   savePaper: (paper: PaperSales) => void;
+  refresh: () => Promise<void>;
 }
 
 // Resolves whether the day came.
@@ -35,6 +37,14 @@ const showDay = async (sales: Sales, date?: string): Promise<void> => {
     isClosable: true,
     onRetry: () => isShown(sales, date),
   });
+};
+
+// RF-VE-13: a sale was recorded somewhere. The same day again, with its filter and its window as they are; not while something done
+// here waits for its «Deshacer», which the server does not know yet.
+const refresh = async (sales: Sales): Promise<void> => {
+  const { date } = sales.day.value;
+  const day = await getSalesDay(date).catch(() => null);
+  if (day && !waitingSends.size && sales.day.value.date === date) sales.day.value = day;
 };
 
 // RF-VE-05: the paper sales are saved with their day, marked «En papel», once «Deshacer» goes by; the day shown
@@ -65,4 +75,5 @@ export const salesActions = (sales: Sales): SalesActions => ({
   ...saleBackActions(sales),
   showDay: (date) => showDay(sales, date),
   savePaper: (paper) => savePaper(sales, paper),
+  refresh: () => refresh(sales),
 });

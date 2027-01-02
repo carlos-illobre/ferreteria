@@ -46,5 +46,6 @@ export const chargeSale = async (c: Context<AppEnv>, sale: ChargeSale): Promise<
   // The stock of each product sold moved (RF-AU-05: what the system changed, as a count).
   auditSummary({ counts: { products } });
   events.sendAll("catalogChanged", { version: await catalogVersion(c.var.db) });
+  events.sendAll("saleRecorded", {});
   return { saleId: origin.saleId, total };
 };

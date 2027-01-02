@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import type { SalesLayer } from "../createSales";
 import { useSales } from "../useSales";
+import { ChangeDialog } from "./ChangeDialog";
 import { CloseDialog } from "./CloseDialog";
 import { OpenDialog } from "./OpenDialog";
 import { OtherDay } from "./OtherDay";
@@ -22,6 +23,7 @@ const SaleLayer = ({ layer }: { layer: Extract<SalesLayer, { saleId: string }> }
 const Layer = ({ layer }: { layer: SalesLayer }): JSX.Element => {
   if ("saleId" in layer) return <SaleLayer layer={layer} />;
   if (layer.kind === "open") return <OpenDialog />;
+  if (layer.kind === "change") return <ChangeDialog />;
   return layer.kind === "close" ? <CloseDialog /> : <PaperDialog />;
 };
 

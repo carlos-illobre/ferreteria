@@ -3,6 +3,9 @@
   .note {
     margin: 0 0 var(--s1);
   }
+  .link {
+    justify-self: start;
+  }
   .more {
     margin-top: var(--s1);
   }

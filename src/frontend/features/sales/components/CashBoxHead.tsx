@@ -3,7 +3,9 @@ import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Notice, Pill } from "@modules/ui-kit/client/ui/index";
 import { useSales } from "../useSales";
+import { ClosedAlone } from "./ClosedAlone";
 import { CloseDifferences } from "./CloseDifferences";
+import { OpenedAlone } from "./OpenedAlone";
 import { LateNotice } from "./LateNotice";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CashBox.module.css";
@@ -28,9 +30,9 @@ const Closed = (): JSX.Element | null => {
   );
 };
 
-// Not opened yet, open since when and with how much change, or closed and how it went.
+// Not opened yet, open since when and with how much change, or closed and how it went, or by itself and still to count.
 export const CashBoxHead = (): JSX.Element => {
-  const { opening, close } = useSales().day.value;
+  const { opening, close, uncounted } = useSales().day.value;
   if (!opening)
     return (
       <div class={styles.head}>
@@ -40,14 +42,25 @@ export const CashBoxHead = (): JSX.Element => {
       </div>
     );
   if (close) return <Closed />;
+  if (uncounted)
+    return (
+      <>
+        <ClosedAlone />
+        <OpenedAlone />
+      </>
+    );
+  const change = `cambio ${formatMoney(opening.change).replace(" ", "\u00a0")}`;
   return (
-    <div class={styles.head}>
-      <Pill tone="success" icon="circle-check">
-        Caja abierta
-      </Pill>
-      <span
-        class={text.quieter}
-      >{`desde las ${opening.time} · cambio ${formatMoney(opening.change).replace(" ", "\u00a0")}`}</span>
-    </div>
+    <>
+      <div class={styles.head}>
+        <Pill tone="success" icon="circle-check">
+          Caja abierta
+        </Pill>
+        <span class={text.quieter}>
+          {opening.isAutomatic ? change : `desde las ${opening.time} · ${change}`}
+        </span>
+      </div>
+      <OpenedAlone />
+    </>
   );
 };

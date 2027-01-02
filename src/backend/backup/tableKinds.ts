@@ -39,6 +39,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   bpmn_diagram: "business",
   bpmn_diagram_version: "business",
   cash_count: "business",
+  cash_expected: "business",
   cash_register: "business",
   counter: "business",
   customer: "business",

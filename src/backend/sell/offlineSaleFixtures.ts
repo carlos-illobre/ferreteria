@@ -29,7 +29,12 @@ interface Opened {
 }
 
 export const anomalies = async ({ db }: TestApp): Promise<Opened[]> => {
-  const rows = db.selectFrom("anomaly").select(["type", "subject", "data", "occurrences"]).orderBy("id");
+  // The cash register the sale opened is told apart: cashAlone.test.ts.
+  const rows = db
+    .selectFrom("anomaly")
+    .select(["type", "subject", "data", "occurrences"])
+    .where("type", "!=", "cashAutoOpened")
+    .orderBy("id");
   return (await rows.execute()).map((row) => ({ ...row, data: JSON.parse(String(row.data)) as unknown }));
 };
 

@@ -245,6 +245,7 @@ src/modules/anomalies/
     openAnomaly.ts       openAnomaly(db, setup, { kind, key, data, subject, originId, userId, now }): once or count;
                          typed by the kind's data; never fails the operation that found it
     closeAnomaly.ts      closeAnomaly(db, { kind, key, now }): what closes by itself
+    reopenAnomaly.ts     reopenAnomaly(db, { kind, key }): of a once kind, when what closed it is undone
     listAnomalies.ts     listAnomalies(db, setup, viewer) → AnomalyRow[] of the visible kinds, open first, newest first
     countOpen.ts         countOpen(db, setup, viewer) → number (menu and reports)
     readAnomaly.ts       readAnomaly(db, setup, { id, viewer }) → AnomalyRow; 404 if not visible

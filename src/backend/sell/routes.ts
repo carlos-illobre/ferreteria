@@ -14,6 +14,9 @@ export const routes = new Hono<AppEnv>()
   .post("/checkPrices", allow("sell.charge"), async (c) =>
     c.json(await checkPrices(c.var.db, c.var.clock(), await validBody(c, checkPricesSchema))),
   )
-  .post("/charge", allow("sell.charge"), audit("sell.charged", { edits: ["sale"] }), async (c) =>
-    c.json(await chargeSale(c, await validBody(c, chargeSaleSchema))),
+  .post(
+    "/charge",
+    allow("sell.charge"),
+    audit("sell.charged", { edits: ["sale", "cash_register"] }),
+    async (c) => c.json(await chargeSale(c, await validBody(c, chargeSaleSchema))),
   );

@@ -17,13 +17,16 @@
   atrás); queda marcada como diferida. La lectura de la foto sigue CU-18.
 - **Ventas del día:** se filtran por medio de pago (efectivo, digitales, a cuenta) y se ven las
   anuladas; se pueden ver las ventas y la caja de otro día eligiendo la fecha.
-- **Apertura de caja:** se registra la hora y el fondo de cambio; el cierre lo tiene en cuenta.
+- **Apertura de caja:** se registra la hora y el fondo de cambio; el cierre lo tiene en cuenta. Si nadie la abre, se abre sola con la
+  primera venta (RF-VE-13) y la pantalla lo dice; su cambio se corrige desde ahí.
 - **Cierre de caja:** al final del día el sistema muestra lo esperado por medio de pago; el vendedor
   informa lo contado y el sistema registra las diferencias. Lo esperado cuenta también lo que se cobró y se devolvió ese día
   de cuentas corrientes, y lo que se devolvió ese día de ventas de otro (RF-VE-09).
+- **Caja que nadie cerró:** se cierra sola, sin contar, con la primera venta de otro día (RF-VE-09). Desde su anomalía, o eligiendo ese
+  día, se cuenta la plata y se cierra como siempre.
 
 ## Anomalías que genera
-Diferencia en el cierre de caja. La anulación, la devolución y la venta diferida quedan en la auditoría (RF-AN-03).
+Diferencia en el cierre de caja · la caja se abrió sola · la caja se cerró sola, sin contar. La anulación, la devolución y la venta diferida quedan en la auditoría (RF-AN-03).
 
 ## Parámetros
 Días máximos para cargar ventas diferidas.

@@ -27,6 +27,7 @@ export const tables: Record<keyof Database, true> = {
   bpmn_diagram: true,
   bpmn_diagram_version: true,
   cash_count: true,
+  cash_expected: true,
   cash_register: true,
   counter: true,
   customer: true,

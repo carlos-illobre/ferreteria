@@ -86,15 +86,15 @@ describe("a sale that arrives later", () => {
     expect(totals).toMatchObject([{ type: "offlineTotal", data: { ...data, ...surcharges } }]);
   });
 
-  it("SC3-4: only what is recorded tells every screen that the products changed", async () => {
+  it("SC3-4: only what is recorded tells every screen that the products changed and something was sold", async () => {
     const { device } = await setUp();
     const told = vi.spyOn(events, "sendAll");
     const entry = device.seal({ data: wrenchSale });
     await device.send(entry);
-    expect(told).toHaveBeenCalledOnce();
+    expect(told.mock.calls.map(([name]) => name)).toEqual(["catalogChanged", "saleRecorded"]);
     await device.send(entry);
     await sendSale(device, { lines: [] });
-    expect(told).toHaveBeenCalledOnce();
+    expect(told).toHaveBeenCalledTimes(2);
     told.mockRestore();
   });
 

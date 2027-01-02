@@ -11,6 +11,7 @@ import { auditTroubleKinds } from "../audit/auditTroubleKinds";
 import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
 import { mailAnomalyKinds } from "../mail/mailAnomalyKinds";
 import { secretAnomalyKinds } from "../secrets/secretAnomalyKinds";
+import { cashAnomalyKinds } from "./kinds/cashAnomalyKinds";
 import { listAnomalyKinds } from "./kinds/listAnomalyKinds";
 import { offlineAnomalyKinds } from "./kinds/offlineAnomalyKinds";
 import { payslipAnomalyKinds } from "./kinds/payslipAnomalyKinds";
@@ -24,6 +25,7 @@ export const anomalyKindsById = {
   ...listAnomalyKinds,
   ...purchaseAnomalyKinds,
   ...saleAnomalyKinds,
+  ...cashAnomalyKinds,
   ...offlineAnomalyKinds,
   ...stockAnomalyKinds,
   ...payslipAnomalyKinds,

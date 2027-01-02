@@ -22,7 +22,7 @@ export interface Picked {
 export type SalesLayer =
   | { kind: "sale"; saleId: string }
   | { kind: ReasonKind; saleId: string; picked?: Picked }
-  | { kind: "open" | "close" | "paper" };
+  | { kind: "open" | "change" | "close" | "paper" };
 
 export interface Sales {
   data: SalesData;
