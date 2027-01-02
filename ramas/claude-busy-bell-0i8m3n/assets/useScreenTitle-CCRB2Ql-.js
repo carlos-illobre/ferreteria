@@ -1,0 +1,1 @@
+import{A as e}from"./logo-DOatSpge.js";import{$r as t}from"./index-DK2P7iCp.js";var n=n=>{e(()=>(t.value=n,()=>{t.value=null}),[n])};export{n as t};

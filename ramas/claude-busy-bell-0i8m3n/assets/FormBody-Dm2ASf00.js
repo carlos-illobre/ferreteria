@@ -1,0 +1,1 @@
+import{O as e,m as t}from"./logo-DOatSpge.js";import{Ci as n,fi as r,pi as i}from"./index-DK2P7iCp.js";var a=({children:a})=>{let o=e(n);return t(`div`,{class:r.body,onFocusOut:e=>o?.leave(e.target.id),children:t(i,{isOneColumn:!0,children:a})})};export{a as t};
