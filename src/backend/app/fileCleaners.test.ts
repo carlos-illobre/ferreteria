@@ -7,19 +7,23 @@ import { expect, it } from "vitest";
 
 const backend = fileURLToPath(new URL("..", import.meta.url));
 
-// What they delete is never a stored file: folders of work, secrets, sockets, the databases themselves and a file half written.
+// What they delete is never a stored file: folders of work, secrets, sockets, the databases themselves, the last full copy and a file half written.
 const others = [
   "app/deleteFile.ts",
   "app/secretFiles.ts",
   "app/startServer.ts",
   "backup/befores.ts",
   "backup/drillRestore.ts",
+  "backup/localBase.ts",
+  "backup/packIncremental.ts",
+  "backup/pageDelta.ts",
   "backup/prepareBefore.ts",
   "backup/prepareCopy.ts",
   "backup/prepareRestore.ts",
   "backup/restoreFiles.ts",
   "backup/restoreTest.ts",
   "backup/runCopy.ts",
+  "backup/wholeCopy.ts",
   "db/databaseOrder.ts",
   "db/dialect.ts",
 ];
