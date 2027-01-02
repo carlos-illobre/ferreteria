@@ -1,6 +1,8 @@
 // RF-LP-24: «Está mal»: whoever sees the row says that the price is not that one, with a line if they want; then it is in doubt until somebody who imports
 // lists settles it.
 import type { ComponentChildren, JSX } from "preact";
+import { useEffect, useRef } from "preact/hooks";
+import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, ForeignText, Input, Notice } from "@modules/ui-kit/client/ui/index";
 import { useUnsaved } from "@lib/router/useUnsaved";
@@ -39,9 +41,19 @@ const Doubted = ({ doubt, store }: { doubt: PriceDoubt; store: ProductRowStore }
 );
 
 const Telling = ({ store }: { store: ProductRowStore }): JSX.Element => {
+  const form = useRef<HTMLDivElement>(null);
   useUnsaved(() => (store.note.value ?? "").trim() !== "");
+  // The whole of it in sight, its buttons too: the cursor in the box brings only the box.
+  useEffect(
+    () =>
+      form.current?.scrollIntoView({
+        block: "nearest",
+        behavior: isMotionReduced() ? "auto" : "smooth",
+      }),
+    [],
+  );
   return (
-    <div class={styles.tell}>
+    <div ref={form} class={styles.tell}>
       <label class={text.row} for={noteId}>
         ¿Qué está mal? <span class={text.quieter}>· opcional</span>
       </label>

@@ -89,6 +89,8 @@ test("RF-LP-02 RF-LP-21: una planilla que nadie conoce: la IA la aprende, se con
   await expect(side.getByText("fila 6")).toBeVisible();
   await expect(side.getByText("El precio que usamos")).toBeVisible();
   await side.getByRole("button", { name: "Está mal" }).click();
+  await expect(side.getByRole("textbox")).toBeInViewport({ ratio: 1 });
+  await expect(side.getByRole("button", { name: "Avisar que está mal" })).toBeInViewport({ ratio: 1 });
   await side.getByRole("textbox").fill("En la factura vino otro");
   await side.getByRole("button", { name: "Avisar que está mal" }).click();
   await expect(side.getByText(/«En la factura vino otro»/)).toBeVisible();

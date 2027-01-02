@@ -1,5 +1,5 @@
 // RF-LP-23 RF-LP-24: a product's row in its supplier's sheet, and «Está mal», from its own screen, from Productos and from Vender.
-import { test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open } from "./open";
 import { shot } from "./shot";
@@ -35,7 +35,8 @@ test("RF-LP-24: saying that it is wrong, and the price in doubt", async ({ page 
   await openRow(page);
   await page.getByRole("button", { name: "Está mal" }).click();
   await page.getByRole("textbox", { name: /Qué está mal/ }).fill("En la factura vino a $ 8.400");
-  await settleAt(page.getByRole("textbox", { name: /Qué está mal/ }));
+  // As it opens: the whole form in sight, over «Agregar a la venta».
+  await expect(page.getByRole("button", { name: "Avisar que está mal" })).toBeInViewport({ ratio: 1 });
   await shot(page, "product-row-wrong");
   await page.getByRole("button", { name: "Avisar que está mal" }).click();
   await settleAt(page.getByRole("button", { name: "Ya se corrigió" }));

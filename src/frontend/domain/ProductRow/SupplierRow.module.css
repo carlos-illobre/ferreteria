@@ -52,7 +52,9 @@
     display: grid;
     gap: var(--s1);
   }
+  /* Clear of the fade at the foot of what scrolls. */
   .tell {
+    scroll-margin-block: var(--s6);
     padding: var(--s3);
     border-radius: 14px;
     background: var(--sunken);
