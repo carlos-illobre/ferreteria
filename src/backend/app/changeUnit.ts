@@ -1,12 +1,12 @@
 // RF-VE-18, ADR-0023 §8, CU-08: what a product is sold by, and how much of it what the list says brings, chosen by a person. Its stock and its
 // minimum are converted by exactly that, in a movement of the ledger that says the new unit; what was sold and moved
-// keeps its own. Taken back with nothing moved meanwhile («Deshacer»), the stock is again the one it was, also where the sum does not
-// come out even. The unit the list gives is the list's: 409.
+// keeps its own. Taken back with nothing moved meanwhile («Deshacer»), the stock and the minimum are again the ones they were, also where the sum does
+// not come out even. The unit the list gives is the list's: 409.
 import type { Transaction } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
-import { productUnits } from "@shared/sell/productUnits";
+import { unitTimes } from "@shared/sell/unitTimes";
 import { bumpCatalogVersion } from "./bumpCatalogVersion";
 import { businessDay } from "./businessDay";
 import { newId } from "./newId";
@@ -16,6 +16,7 @@ import { type OwnUnit, type UnitColumns, unitOfRow } from "./unitOfRow";
 type Trx = Transaction<Database>;
 
 export interface UnitChange extends OwnUnit {
+  isCorrection?: boolean | undefined;
   productId: string;
   userId: string;
   now: Date;
@@ -25,7 +26,7 @@ const lockedProduct = async (trx: Trx, productId: string) => {
   const product = await forUpdate(
     trx
       .selectFrom("product")
-      .select(["unit", "unit_content_milli", "stock_milli", "min_stock_milli"])
+      .select(["unit", "unit_content_milli", "stock_milli", "min_stock_milli", "is_counted"])
       .where("id", "=", productId)
       .where("linked_product_id", "is", null),
   ).executeTakeFirst();
@@ -38,24 +39,45 @@ const lockedProduct = async (trx: Trx, productId: string) => {
 const isSame = (a: UnitColumns, b: UnitColumns): boolean =>
   a.unit === b.unit && a.unit_content_milli === b.unit_content_milli;
 
-// The stock a change that left the one there is came from: as converting it, but for what the thousandths took (33,333 bags of 3 kg came from
-// 100 kg, not from 99,999). Whatever the order of the ledger, one that does not convert to what there is, is not it.
-const stockBefore = async (
-  trx: Trx,
-  { productId, stockMilli, times }: { productId: string; stockMilli: number; times: number },
-): Promise<number | undefined> => {
-  const changes = await trx
+type Locked = Awaited<ReturnType<typeof lockedProduct>>;
+
+// What it brings, in the same unit, says nothing of what there is: whoever changes it says whether it was wrong.
+const hasSome = ({ min_stock_milli: min, is_counted, stock_milli: stock }: Locked): boolean =>
+  Boolean(min) || (is_counted === 1 && stock !== 0);
+
+const mustSayStock = (before: Locked, { unit, isCorrection }: UnitChange): void => {
+  if (unit === before.unit && isCorrection === undefined && hasSome(before))
+    throw new ApiError(409, "stock_unsaid", "Whether what it brought was wrong has to be said.");
+};
+
+// What a change before left as it is now (the stock, the minimum) came from: the same as converting it, but for what the thousandths took (33,333
+// bags of 3 kg came from 100 kg, not from 99,999). Whatever the order of the ledger, one that does not convert to what there is, is not it.
+const converted = (now: number, times: number, came: (number | null)[]): number =>
+  came.find((before): before is number => before !== null && Math.round(before / times) === now) ??
+  Math.round(now * times);
+
+const changesBefore = (trx: Trx, productId: string) =>
+  trx
     .selectFrom("stock_movement")
-    .select("quantity_milli")
+    .select(["quantity_milli", "stock_after_milli", "min_before_milli"])
     .where("product_id", "=", productId)
     .where("kind", "=", "unit")
-    .where("stock_after_milli", "=", stockMilli)
     .orderBy("created_at", "desc")
     .orderBy("id", "desc")
     .execute();
-  return changes
-    .map(({ quantity_milli }) => stockMilli - quantity_milli)
-    .find((before) => Math.round(before / times) === stockMilli);
+
+const convertedOf = async (trx: Trx, before: Locked, change: UnitChange) => {
+  const times = unitTimes(unitOfRow(before), change);
+  const changes = await changesBefore(trx, change.productId);
+  const { stock_milli: stock, min_stock_milli: min } = before;
+  const stocks = changes
+    .filter(({ stock_after_milli }) => stock_after_milli === stock)
+    .map(({ quantity_milli }) => stock - quantity_milli);
+  const mins = changes.map(({ min_before_milli }) => min_before_milli);
+  return {
+    stock_milli: converted(stock, times, stocks),
+    min_stock_milli: min === null ? null : converted(min, times, mins),
+  };
 };
 
 export const changeUnit = async (trx: Trx, change: UnitChange): Promise<void> => {
@@ -63,13 +85,11 @@ export const changeUnit = async (trx: Trx, change: UnitChange): Promise<void> =>
   const before = await lockedProduct(trx, productId);
   const next = unitColumns(change);
   if (isSame(before, next)) return;
-  const times = productUnits(unitOfRow(before), change);
-  const stockMilli = before.stock_milli;
-  const stock = (await stockBefore(trx, { productId, stockMilli, times })) ?? Math.round(stockMilli * times);
-  const min = before.min_stock_milli;
+  mustSayStock(before, change);
+  const kept = await convertedOf(trx, before, change);
   await trx
     .updateTable("product")
-    .set({ ...next, stock_milli: stock, min_stock_milli: min === null ? null : Math.round(min * times) })
+    .set({ ...next, ...kept })
     // Its own step was of the unit it had (RF-VE-07).
     .set({ sale_step_milli: null })
     .where("id", "=", productId)
@@ -78,7 +98,8 @@ export const changeUnit = async (trx: Trx, change: UnitChange): Promise<void> =>
     .insertInto("stock_movement")
     .values({
       ...{ id: newId(now), product_id: productId, kind: "unit", origin_id: null, ...next },
-      ...{ quantity_milli: stock - before.stock_milli, stock_after_milli: stock },
+      ...{ quantity_milli: kept.stock_milli - before.stock_milli, stock_after_milli: kept.stock_milli },
+      ...{ min_before_milli: before.min_stock_milli },
       ...{ write_off_reason: null, reason_text: null, user_id: userId },
       ...{ created_at: now.toISOString(), day: businessDay(now) },
     })

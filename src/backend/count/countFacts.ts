@@ -1,6 +1,7 @@
 // CU-11, RF-IN-06, RF-IN-07: what Inventario shows of each product besides its stock: where it is and its
 // minimum, how much it sold in the progress' days and when it was last counted («Hoy, 10:42», «14/11»).
 import type { Kysely } from "kysely";
+import { chosenUnit } from "@backend/app/chosenUnit";
 import { importedWhen } from "@backend/app/importedWhen";
 import { written } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
@@ -13,13 +14,13 @@ type Db = Kysely<Database>;
 export const countPlaces = async (db: Db): Promise<Record<string, StockPlace>> => {
   const rows = await db
     .selectFrom("product")
-    .select(["id", "location", "min_stock_milli"])
+    .select(["id", "location", "min_stock_milli", "unit", "unit_content_milli"])
     .where((eb) => eb.or([eb("location", "is not", null), eb("min_stock_milli", "is not", null)]))
     .execute();
   return Object.fromEntries(
-    rows.map(({ id, location, min_stock_milli }) => [
+    rows.map(({ id, location, min_stock_milli, ...row }) => [
       id,
-      { location, minStock: min_stock_milli === null ? null : min_stock_milli / 1000 },
+      { location, minStock: min_stock_milli === null ? null : min_stock_milli / 1000, ...chosenUnit(row) },
     ]),
   );
 };

@@ -8,31 +8,28 @@ import type { Product, SaleLine } from "@shared/sell/types";
 import { type ChosenUnit, unitPatch } from "@shared/sell/unitPatch";
 import type { Sell } from "../createSell";
 
+// From the number there was, also when the catalog came before the answer and the line was converted (followUnits): 1 un. is 1 kg, not 25.
+// Written meanwhile, what was written.
+const numberOf = (line: SaleLine, before: SaleLine, product: Product): number =>
+  line.quantity === lineInUnit(before, product).quantity ? before.quantity : line.quantity;
+
 export const chooseUnit = (store: Sell, { productId }: SaleLine, to: ChosenUnit): void => {
-  const find = <One>(all: One[], isIt: (one: One) => boolean): One | undefined => all.find(isIt);
-  const product = find(store.products.value, ({ id }) => id === productId);
-  if (!product) return;
-  const quantityNow = (): number =>
-    find(store.lines.value, (one) => one.productId === productId)?.quantity ?? 1;
-  const before = quantityNow();
-  const show = (now: ChosenUnit, quantityOf: (changed: Product) => number): void => {
-    const change = (one: Product): Product => ({ ...one, ...unitPatch(one, now) });
+  const product = store.products.value.find(({ id }) => id === productId);
+  const before = store.lines.value.find((line) => line.productId === productId);
+  if (!product || !before) return;
+  const quantityOf = (line: SaleLine, changed: Product): number =>
+    quantityInSteps(numberOf(line, before, changed), changed, store.data.settings.unitSteps);
+  const show = (now: ChosenUnit, isBack: boolean): void =>
     batch(() => {
-      store.products.value = store.products.value.map((one) => (one.id === productId ? change(one) : one));
-      const changed = find(store.products.value, ({ id }) => id === productId) as Product;
-      const quantity = quantityOf(changed);
-      store.lines.value = store.lines.value.map((line) =>
-        line.productId === productId ? { ...lineInUnit(line, changed), quantity } : line,
+      store.products.value = store.products.value.map((one) =>
+        one.id === productId ? { ...one, ...unitPatch(one, now) } : one,
       );
+      const changed = store.products.value.find(({ id }) => id === productId) as Product;
+      store.lines.value = store.lines.value.map((line) => {
+        if (line.productId !== productId) return line;
+        const quantity = isBack ? before.quantity : quantityOf(line, changed);
+        return { ...lineInUnit(line, changed), quantity };
+      });
     });
-  };
-  void changeSaleUnit({
-    ...{ product, to },
-    show: (now, isBack) => {
-      const quantity = quantityNow();
-      show(now, (changed) =>
-        isBack ? before : quantityInSteps(quantity, changed, store.data.settings.unitSteps),
-      );
-    },
-  });
+  void changeSaleUnit({ product, to, show });
 };

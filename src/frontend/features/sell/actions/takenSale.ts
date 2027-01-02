@@ -18,12 +18,12 @@ export interface TakenSale {
   failed: FailedCharge;
 }
 
-// In the unit shown (RF-VE-18): how much it brings, the server knows.
-const lineSent = (store: Sell, line: SaleLine): ChargeLine => {
-  const sent = { ...line, unit: store.productOf(line).unit, unitPrice: store.unitPrice(line) as number };
-  delete sent.content;
-  return sent;
-};
+// In the unit shown (RF-VE-18). How much it brings is only for this device, while the sale waits on it (soldHere): the server knows it by itself.
+const lineSent = (store: Sell, line: SaleLine): ChargeLine => ({
+  ...line,
+  unit: store.productOf(line).unit,
+  unitPrice: store.unitPrice(line) as number,
+});
 
 export const takeSale = (store: Sell): TakenSale => {
   const { value: total } = store.total;

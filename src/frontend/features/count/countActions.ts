@@ -33,9 +33,12 @@ const press = (store: Count, key: string): void => {
 
 // RF-IN-06, RF-IN-07: where it is and its minimum, saved as Ficha de producto does.
 const savePlace = (store: Count, productId: string, place: StockPlace): void => {
-  const unit = store.products.value.find(({ id }) => id === productId)?.unit ?? null;
+  // The minimum, in the unit its window showed (RF-VE-18).
+  const { location, minStock, unit = null } = place;
   store.places.value = { ...store.places.value, [productId]: place };
-  void saveProductChange("la ubicación y el mínimo", () => saveStockPlace(productId, place, unit));
+  void saveProductChange("la ubicación y el mínimo", () =>
+    saveStockPlace(productId, { location, minStock }, unit),
+  );
 };
 
 // RF-IN-08, ADR-0027 §3: sent 5 s later; «Deshacer» drops it and puts the units back.

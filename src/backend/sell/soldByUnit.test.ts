@@ -3,20 +3,12 @@
 import { describe, expect, it } from "vitest";
 import { postJson } from "@backend/app/postJson";
 import type { TestApp } from "@backend/app/testApp";
-import { bag, bagApp, codeOf, later, rowOfProduct, sellBy, withBag } from "@backend/app/saleUnitFixtures";
-import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
-import { listPrices } from "@shared/sell/listPrices";
+import { bag, bagApp, codeOf, later, rowOfProduct, sellBy } from "@backend/app/saleUnitFixtures";
 import type { ChargeLine, PriceCheck, SaleUnit } from "@shared/sell/types";
+import { bagLine } from "./bagLineFixtures";
 import { ids, line, sale } from "./sellFixtures";
-import { anomalies, sendSale, setUp } from "./offlineSaleFixtures";
+import { anomalies } from "./offlineSaleFixtures";
 
-// The bag as a device shows it, in its unit.
-const bagLine = (given: Partial<ChargeLine>, content: number | null = null): ChargeLine => {
-  const facts = { id: bag, listIncludesVat: false, vatRate: 21, lastOrderDiscount: null };
-  const intent = { productId: bag, quantity: 1, markup: 100, manualPrice: null, supplierDiscount: null };
-  const one = { ...intent, ...given };
-  return { ...one, unitPrice: lineUnitPrice(one, { ...facts, ...listPrices(50_000, content) }) ?? 0 };
-};
 const charge = (app: TestApp, lines: ChargeLine[], approval?: string): Promise<Response> => {
   later(app);
   return app.request("/api/sell/charge", postJson({ ...sale(lines), approval }));
@@ -136,30 +128,19 @@ describe("what was being sold in the unit of before", () => {
     ]);
   });
 
+  it("RF-PR-13: the prices approved are of their unit: $ 2.000 approved for a kilo is no price for a bag", async () => {
+    const app = await bagApp();
+    await sellBy(app, ["kg", 25]);
+    const kilo = bagLine({ unit: "kg" }, 25);
+    const { approval } = await check(app, [kilo]);
+    const asBag = { ...kilo, unit: null };
+    expect(await codeOf(await charge(app, [asBag], String(approval)))).toEqual([409, "price_changed"]);
+    expect((await charge(app, [kilo], String(approval))).status).toBe(200);
+  });
+
   it("RF-VE-18: in a unit it never had, nothing is charged", async () => {
     const app = await bagApp();
     expect(await codeOf(await charge(app, [bagLine({ unit: "l" }, 1)]))).toEqual([409, "unit_changed"]);
     expect((await rowOfProduct(app)).stock_milli).toBe(4000);
-  });
-});
-
-describe("a sale that arrives later (CU-25)", () => {
-  it("RF-SC-15: a bag sold in a cut, before it was sold by the kilo, is that bag", async () => {
-    const { app, device } = await setUp();
-    await withBag(app);
-    await sellBy(app, ["kg", 25]);
-    const sent = { lines: [bagLine({ unit: null })], total: 121_000 };
-    expect(await sendSale(device, sent)).toMatchObject({ result: "recorded" });
-    expect((await rowOfProduct(app)).stock_milli).toBe(75_000);
-    expect(await anomalies(app)).toEqual([]);
-  });
-
-  it("RF-SC-16: in a unit it never had, somebody decides", async () => {
-    const { app, device } = await setUp();
-    await withBag(app);
-    const wrong = { ...line(ids.wrench), unit: "l" as const };
-    expect(await sendSale(device, { lines: [wrong] })).toMatchObject({ result: "review" });
-    const [waiting] = await anomalies(app);
-    expect(JSON.stringify(waiting?.data)).toContain("unit_changed");
   });
 });

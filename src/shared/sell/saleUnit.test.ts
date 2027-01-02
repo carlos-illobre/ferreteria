@@ -105,6 +105,16 @@ describe("RF-VE-18: on the screen", () => {
     });
   });
 
+  it("what it brings, again: the price by what it brings now; the stock, only if it was wrong", () => {
+    const inKilos = { ...product, ...unitPatch(product, { unit: "kg", content: 25 }), minStock: 50 };
+    const now = { unit: "kg", content: 50 } as const;
+    expect(unitPatch(inKilos, now)).toMatchObject({
+      ...{ listPrice: 1000, stock: 100, minStock: 50, supplierSuggestedPrice: 1500 },
+      lastManualPrice: { price: 2400 },
+    });
+    expect(unitPatch(inKilos, { ...now, isCorrection: true })).toMatchObject({ stock: 200, minStock: 100 });
+  });
+
   it("the line of a product changed elsewhere is the same goods for the same money", () => {
     const line: SaleLine = {
       ...{ productId: "p", quantity: 2, markup: 100, manualPrice: 60_000, supplierDiscount: null },

@@ -36,6 +36,8 @@ export interface Product {
   // RF-VE-18: with a unit chosen by a person, how much of it what the list says brings, and the price of that.
   content?: number | undefined;
   listedPrice?: number | undefined;
+  // And its minimum, if it has one (RF-IN-07): what it brings cannot be changed without asking for it.
+  minStock?: number;
   listIncludesVat: boolean;
   // When the list in use was imported, as «Más datos» says it («importada hoy, 09:12»).
   listDate: string;

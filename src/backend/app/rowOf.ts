@@ -51,6 +51,13 @@ const pricesOf = (
   };
 };
 
+// RF-VE-18: only of what a person chose the unit of, to ask about it when what it brings changes; the others', each screen asks the server.
+const minOf = ({
+  unit_content_milli,
+  min_stock_milli: min,
+}: RowFacts["product"]): Pick<CatalogRow, "minStock"> =>
+  unit_content_milli === null || min === null ? {} : { minStock: min / 1000 };
+
 export const rowOf = ({ product, supplier, listedAt, barcodes, lastDiscount }: RowFacts): CatalogRow => ({
   id: product.id,
   name: product.name,
@@ -59,6 +66,7 @@ export const rowOf = ({ product, supplier, listedAt, barcodes, lastDiscount }: R
   barcode: barcodes[0] ?? null,
   barcodes,
   ...pricesOf(product),
+  ...minOf(product),
   listIncludesVat: product.is_list_with_vat === 1,
   listDate: `del ${dayMonth(businessDay(new Date(listedAt)))}`,
   quantityNote: product.quantity_note,

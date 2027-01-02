@@ -34,6 +34,8 @@ export const saleUnitSchema = v.pipe(
     productId: idSchema,
     unit: v.nullable(v.picklist(["m", "kg", "l"])),
     content: v.nullable(v.pipe(v.number(), v.minValue(0.001), v.maxValue(saleContentMost))),
+    // In the same unit, with something in stock or a minimum: whether what it brought was wrong, or it is another quantity now.
+    isCorrection: v.optional(v.boolean()),
   }),
   v.check(({ unit, content }) => (unit === null) === (content === null)),
 );

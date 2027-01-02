@@ -51,8 +51,9 @@ redondearse a 2000. Los fraccionables se venden en pasos (100 g, 0,5 m): 0,1 + 0
      comparan lo escrito con el producto de hoy: en la misma unidad, uno a uno; en otra, por lo que trae cada una.
    - **El dispositivo dice en qué unidad mostró la cantidad, nunca cuánto trae:** eso lo sabe el servidor, del producto o del libro de stock (movimiento
      `unit`). Una unidad que el producto nunca tuvo se rechaza (`unit_changed`).
-   - **Al cambiar, el saldo y el mínimo se multiplican** y se llevan a milésimos. Si se vuelve atrás sin movimientos en el medio, el saldo es exactamente
-     el de antes.
+   - **Al cambiar, el saldo y el mínimo se multiplican** y se llevan a milésimos. Si se vuelve atrás sin cambios en el medio, los dos son exactamente
+     los de antes (el movimiento `unit` guarda el mínimo que había). En la misma unidad con otro contenido, quien lo cambia dice si estaba mal (`isCorrection`): si
+     falta y hay stock o mínimo, se rechaza (`stock_unsaid`).
    - `units_per_pack` es otra cosa: cuántas unidades de la lista vienen por caja. Lo pisa cada lista; lo que eligió una persona, no. Al recibir se
      multiplican.
    - **Si un lector empieza a dar la unidad,** hay que decidir antes qué pasa con el stock y las ventas de los productos ya convertidos: hoy la de la lista

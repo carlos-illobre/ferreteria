@@ -21,6 +21,15 @@
     background: var(--brand-soft);
     color: var(--brand);
   }
+  /* A sentence: it folds. */
+  .what {
+    gap: var(--s2);
+    padding-block: var(--s2);
+    border: 1px solid var(--border-strong);
+    font-size: var(--t14);
+    line-height: var(--l18);
+    text-align: left;
+  }
   .sum {
     margin: 0;
     font: 600 var(--t18)/var(--l24) var(--font-display);

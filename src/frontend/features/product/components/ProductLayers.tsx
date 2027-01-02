@@ -16,7 +16,7 @@ export const ProductLayers = (): JSX.Element => {
       {record.isPlacing.value && (
         <StockPlaceDialog
           product={product}
-          place={{ location, minStock }}
+          place={{ location, minStock, unit: product.unit, content: product.content }}
           onSave={record.savePlace}
           onClose={() => (record.isPlacing.value = false)}
         />

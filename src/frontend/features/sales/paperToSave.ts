@@ -2,7 +2,6 @@
 import type { PaperSales } from "@shared/sales/types";
 import type { Paper, PaperLine, PaperSale } from "./createPaper";
 import { paperReadText } from "./paperReadText";
-import { soldUnitNow } from "./soldUnitNow";
 import { parseAmount } from "./parseAmount";
 
 const isEmpty = (sale: PaperSale): boolean => sale.lines.every(({ product }) => !product.trim());
@@ -26,8 +25,8 @@ export const paperToSave = (paper: Paper): PaperSales => {
             quantity: parseAmount(line.quantity),
             price: parseAmount(line.price),
             noted: notedOf(line),
-            // The one its box shows (RF-VE-18).
-            unit: soldUnitNow(line.productId),
+            // The one its box shows: the server converts it if it is another by now (RF-VE-18).
+            unit: line.unit,
           })),
         ...{ paymentMethod, invoiceType, customerId },
       })),

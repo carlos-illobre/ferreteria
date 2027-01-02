@@ -43,6 +43,7 @@ const texts: Readonly<Record<string, string>> = {
   money_back_unsaid: "Faltaba decir si se devolvió la plata.",
   price_changed: "El precio cambió mientras tanto.",
   unit_changed: "Un producto nunca se vendió en esa unidad.",
+  stock_unsaid: "Faltó decir si lo que traía estaba mal cargado.",
   unit_of_list: "La unidad del producto la da la lista.",
   line_without_price: "Un producto no tenía precio.",
   not_for_sale: "Un producto no estaba a la venta.",

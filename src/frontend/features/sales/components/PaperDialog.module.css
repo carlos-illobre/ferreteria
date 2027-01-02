@@ -23,7 +23,7 @@
   .head,
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 64px 112px 168px 186px 72px 32px 32px;
+    grid-template-columns: minmax(0, 1fr) 92px 112px 168px 186px 72px 32px 32px;
     gap: var(--s2);
     align-items: center;
   }
@@ -34,6 +34,13 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 0 2px;
+  }
+  /* RF-VE-18: «1000 m» whole, in a narrow box. */
+  .quantity > :is(input, span) {
+    padding-inline: 6px 4px;
+  }
+  .quantity > span {
+    padding-inline: 0 10px;
   }
   .r {
     text-align: right;
@@ -176,7 +183,7 @@
   }
   @media (min-width: 900px) {
     html[data-text="large"] :is(.head, .row) {
-      grid-template-columns: minmax(0, 1fr) 88px 150px 200px 244px 84px 40px 40px;
+      grid-template-columns: minmax(0, 1fr) 128px 150px 200px 244px 84px 40px 40px;
     }
     html[data-text="large"] .day {
       width: 230px;
@@ -188,7 +195,7 @@
       display: none;
     }
     html[data-text="large"] .row {
-      grid-template-columns: 88px 150px 200px minmax(0, 1fr) 40px 40px;
+      grid-template-columns: 128px 150px 200px minmax(0, 1fr) 40px 40px;
     }
     html[data-text="large"] .product {
       grid-column: 1 / 5;

@@ -24,7 +24,7 @@ export const processWrite = async <T>(
   const { db, clock, session } = c.var;
   const done = await db.transaction().execute(async (trx) => {
     const params = await readParams(trx);
-    const limits = processLimits(fromE4(params[versionsKeptParam]) as number);
+    const limits = processLimits(fromE4(params[versionsKeptParam]));
     const write: BpmnWrite = {
       db: trx as unknown as Transaction<BpmnTables>,
       limits,

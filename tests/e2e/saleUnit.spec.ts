@@ -1,58 +1,19 @@
 // CU-09 CU-07 RF-VE-18 RF-VE-07: a product its supplier sells by the tin, sold by the kilo: chosen in Vender, on the computer and on the phone, with what it
 // brings asked once; 0,3 kg charged and out of the stock; and back to units from its page, with «Deshacer».
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { apiVersion } from "../../src/shared/api-version";
 import { chargeSale } from "./confirmCharge";
 import { add } from "./chargeSteps";
 import { e2eCarefulToken, e2ePhoneToken } from "./e2eSession";
 import { chooseMarkup } from "./markupSteps";
 import { phoneContext } from "./phoneContext";
+import { asItWas, box, name, pick, question, row, unitButton } from "./saleUnitSteps";
 import { signedIn } from "./signedIn";
 
 test.describe.configure({ mode: "serial" });
 
-const name = /Cemento de contacto/;
-const unitButton = (page: Page): Locator => page.getByRole("button", { name: /^Se vende por/ });
-const question = (page: Page): Locator =>
-  page.getByRole("dialog", { name: "¿Cuánto trae lo que dice la lista?" });
-const box = (page: Page): Locator => question(page).getByRole("textbox");
 const quantity = (page: Page): Locator => page.locator('tbody [data-shortcut="sell.quantity"]');
 const price = (page: Page): Locator => page.locator('tbody [data-shortcut="sell.manualPrice"]');
 const pesos = async (shown: Locator): Promise<number> => Number((await shown.innerText()).replace(/\D/g, ""));
-const pick = async (page: Page, unit: string): Promise<void> => {
-  await unitButton(page).click();
-  await page.getByRole("radio", { name: unit }).click();
-};
-
-interface Row {
-  id: string;
-  name: string;
-  unit: string | null;
-  stock: number | null;
-}
-const row = async (page: Page): Promise<Row> => {
-  const answer = await page.request.get("/api/catalog/changes?since=0");
-  const { rows } = (await answer.json()) as { rows: Row[] };
-  return rows.find((one) => name.test(one.name)) as Row;
-};
-const post = async (page: Page, path: string, data: object): Promise<void> => {
-  const { baseURL } = test.info().project.use;
-  const answer = await page.request.post(path, {
-    data,
-    headers: {
-      "Idempotency-Key": crypto.randomUUID(),
-      "X-Api-Version": String(apiVersion),
-      Origin: String(baseURL),
-    },
-  });
-  expect(answer.ok()).toBe(true);
-};
-// By units, and 7 of them, as every other test finds it.
-const asItWas = async (page: Page): Promise<void> => {
-  const { id } = await row(page);
-  await post(page, "/api/product/unit", { productId: id, unit: null, content: null });
-  await post(page, "/api/count/save", { productId: id, quantity: 7, unit: null });
-};
 
 test.beforeEach(async ({ page }) => {
   await signedIn(page, "/sell");
