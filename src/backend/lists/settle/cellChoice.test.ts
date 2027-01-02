@@ -55,6 +55,13 @@ describe("the cell a person pointed at (RF-LP-21)", () => {
   });
 });
 
+it("RF-LP-21: the very cell a price by the pack was read from is divided all the same", () => {
+  const price = { cells: [{ tab: "Lista", row: 2, column: 2 }], scale: 0.1 };
+  const byPack: Product = { ...product, place: { row: 2, price, offer: null, columns: {}, far: {} } };
+  const choice = { datum: "price" as const, choice: at("Precio") };
+  expect(withCell(settling({ 2: "500" }), byPack, choice)?.listPriceE4).toBe(500_000);
+});
+
 it("RF-LP-21: a datum that nobody is asked the cell of may only be left out: the product does not have it", () => {
   const rows: Cells = [
     ["Código", "Detalle", "Precio", "Sugerido"],
