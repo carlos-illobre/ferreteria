@@ -22,7 +22,7 @@ const item = (id: string, seq: number): ActivityItem => ({
 
 const storeOf = (items: ActivityItem[], hasMore = false) => {
   const store = createActivity({ items, hasMore }, { today: "2026-12-11", people: [], targets: [] });
-  return { ...store, ...activityActions(store) };
+  return { ...store, ...activityActions(store), notices: [] };
 };
 
 beforeEach(() => vi.clearAllMocks());

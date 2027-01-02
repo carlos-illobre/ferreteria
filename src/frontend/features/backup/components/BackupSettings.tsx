@@ -48,7 +48,7 @@ export const SettingsFoot = (): JSX.Element => {
       <DiscardButton
         variant="plain"
         offWhy={count ? null : "No hay cambios para descartar."}
-        data-shortcut="admin.discardBackup"
+        data-shortcut="backups.discard"
         hasChanges={count > 0}
         onDiscard={store.discard}
       >

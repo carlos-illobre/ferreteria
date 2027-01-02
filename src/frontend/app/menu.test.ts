@@ -55,10 +55,10 @@ describe("menu", () => {
     expect(tabs).toEqual([
       ["Anomalías", "anomalies.view"],
       ["Parámetros", "params.business"],
-      ["Horario del local", "params.business"],
       ["Usuarios", "users.manage"],
       ["Roles", "roles.manage"],
       ["Actividad", "audit.manage"],
+      ["Copias de seguridad", "backups.view"],
       ["Claves de servicios", "secrets.manage"],
     ]);
     expect(section?.isMore).toBe(true);

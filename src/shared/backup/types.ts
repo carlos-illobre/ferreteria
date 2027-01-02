@@ -18,7 +18,7 @@ export type BackupRunStatus = "running" | "done" | "unchanged" | "failed";
 // CU-20); noCopies: its environment makes no copies (preproduction, RF-CF-23); disconnected: no Drive token.
 export type BackupConnection = "unconfigured" | "noCopies" | "disconnected" | "connected";
 
-// How «Conectar Google Drive» came back from Google (CU-20, §3): the browser ends on /admin?drive=<result>.
+// How «Conectar Google Drive» came back from Google (CU-20, §3): the browser ends on /backups?drive=<result>.
 export type DriveConnectResult = "connected" | "otherAccount" | "notConnected";
 
 // One line of the record of the operations (RF-CF-20).

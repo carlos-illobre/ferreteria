@@ -1,5 +1,4 @@
-/* How long the activity is kept (CU-21): two tiles as the parameters of Administración, the foot to save and the
-   question before lowering the years. */
+/* How long the activity is kept (CU-21): two tiles as the parameters of Administración, one beside the other, in their window. */
 @layer components {
   .cell {
     display: flex;
@@ -28,32 +27,6 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--s3);
-  }
-  .line {
-    display: flex;
-    align-items: center;
-    gap: var(--s5);
-  }
-  .fact {
-    display: grid;
-    gap: 2px;
-  }
-  .label {
-    font-size: var(--t12-5);
-    color: var(--text-2);
-  }
-  .value {
-    font: 600 var(--t16) var(--font-display);
-  }
-  .change {
-    margin-left: auto;
-  }
-  .lowering {
-    margin-top: calc(-1 * var(--s2));
-    font-size: var(--t12-5);
-    font-weight: 650;
-    line-height: 1.35;
-    color: var(--urgent-text);
   }
   .dialog {
     display: grid;
@@ -98,18 +71,6 @@
   @media (max-width: 899px) {
     .cell {
       padding: 10px 12px;
-    }
-  }
-  @container screen (min-width: 1px) {
-    .line {
-      flex-wrap: wrap;
-      gap: var(--s2) var(--s4);
-    }
-    .fact {
-      white-space: nowrap;
-    }
-    .change {
-      margin-left: 0;
     }
   }
 }

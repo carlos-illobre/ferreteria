@@ -4,10 +4,9 @@ import type { JSX } from "preact";
 import { Button, ErrorText, Input } from "@modules/ui-kit/client/ui/index";
 import type { AuditKeepingNumber } from "@shared/audit/keepingTypes";
 import { textLimits } from "@shared/bounds/textLimits";
-import { boxIds } from "../boxIds";
 import { keepingLooks } from "../keepingLooks";
 import { keepingValue } from "../keepingValue";
-import styles from "./AuditKeepingCard.module.css";
+import styles from "./AuditKeeping.module.css";
 
 export interface KeepingFieldProps {
   id: keyof typeof keepingLooks;
@@ -44,7 +43,7 @@ export const KeepingField = (props: KeepingFieldProps): JSX.Element => {
       <span class={styles.name}>{look.name}</span>
       <div class={styles.fieldFoot}>
         <Input
-          id={boxIds.keeping(id)}
+          id={`keeping-${id}`}
           value={typed}
           label={look.name}
           maxLength={textLimits.number}
@@ -58,7 +57,7 @@ export const KeepingField = (props: KeepingFieldProps): JSX.Element => {
         <Foot {...props} />
         {!isValid && (
           <ErrorText
-            id={`${boxIds.keeping(id)}-problem`}
+            id={`keeping-${id}-problem`}
           >{`Tiene que estar entre ${number.min} y ${number.max}`}</ErrorText>
         )}
       </div>

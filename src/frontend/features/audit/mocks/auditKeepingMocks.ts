@@ -1,9 +1,8 @@
-// The mock backend of how long the activity is kept (RF-AU-15 RF-AU-16, ADR-0046): invented numbers, shown to whoever
-// has «Actividad». /admin?audit=lowered starts with the years lowered to 3, waiting their 7 days, and its notice.
+// The mock backend of how long the activity is kept (RF-AU-15 RF-AU-16, ADR-0046): invented numbers, in
+// Actividad. /audit?audit=lowered starts with the years lowered to 3, waiting their 7 days, and its notice.
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
-import { canDo } from "@domain/Access/canDo";
 import type { PermissionNotice } from "@shared/notices/types";
 import { auditSettings } from "@shared/audit/auditSettings";
 import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
@@ -21,18 +20,14 @@ const state = keptMock<AuditKeeping>(() => ({
   ...(isLowered() ? { lowering: { years: 3, from: from() } } : {}),
 }));
 
-export const getAuditKeeping = async (): Promise<AuditKeeping | null> =>
-  canDo("audit.manage") ? state.get() : null;
+export const getAuditKeeping = async (): Promise<AuditKeeping> => state.get();
 
 // Lowered, it waits a week (and one raised again before then cancels it); raised, it applies at once.
 // key: as the real one takes it; one save in memory has nothing to repeat.
-export const saveAuditKeeping = async (
-  changed: AuditKeepingChange,
-  key?: string,
-): Promise<AuditKeeping | null> => {
+export const saveAuditKeeping = async (changed: AuditKeepingChange, key?: string): Promise<AuditKeeping> => {
   void key;
   const now = state.get();
-  // /admin?audit=stale: someone changed them since the card was shown (S4 UI-6, UI-7).
+  // /audit?audit=stale: someone changed them since the window was opened (S4 UI-6, UI-7).
   if (new URLSearchParams(globalThis.location?.search).get("audit") === "stale")
     throw new HttpError({ kind: "saveFailed", status: 409, code: "keeping_changed", message: "changed" });
   const years = changed.years ?? now.years.value;
@@ -46,7 +41,7 @@ export const saveAuditKeeping = async (
   return mockDelay(700, state.get());
 };
 
-// ADR-0050 §7: the notice of a lowering, for everyone with «Actividad», above the card.
+// ADR-0050 §7: the notice of a lowering, for everyone with «Actividad», on top of Actividad.
 export const auditKeepingNotices = (): PermissionNotice[] =>
   isLowered()
     ? [

@@ -5,7 +5,7 @@ import type { Anomaly } from "@shared/anomalies/types";
 // What the app does by itself shows as Ferrebress (ADR-0052 §4); a screen error keeps nobody (§5).
 const app = "Ferrebress";
 
-const toAdmin = { fix: "Marcar revisada", alt: "Ver las copias", origin: "/admin" };
+const toAdmin = { fix: "Marcar revisada", alt: "Ver las copias", origin: "/backups" };
 const toAccounts = { fix: "Marcar revisada", alt: "Ver las cuentas", origin: "/users" };
 const onlyReview = { fix: "Marcar revisada", alt: "", origin: "" };
 

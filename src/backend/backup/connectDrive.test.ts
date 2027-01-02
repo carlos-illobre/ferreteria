@@ -1,6 +1,6 @@
 // CU-20 «conectar», RF-CF-08, ADR-0048 §3 (plan C8): connecting Google Drive with the owner's account keeps the
 // refresh token in data/secrets/, makes the folder with its description and mark once, reuses it on reconnecting and
-// tells everyone with backups.manage.
+// tells everyone with backups.view.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { noticesOf } from "@backend/app/noticesOf";
 import { connectTestApp, backupNotices, savedToken } from "./connectTestApp";
@@ -47,7 +47,7 @@ describe("connecting Google Drive", () => {
     const { test, google, secretsDir } = await connectTestApp();
     const { callback } = await connectThroughGoogle(test, google);
     expect(callback.status).toBe(302);
-    expect(callback.headers.get("Location")).toBe("/admin?drive=connected");
+    expect(callback.headers.get("Location")).toBe("/backups?drive=connected");
     expect(google.traded.map((body) => body.get("code_verifier"))).toEqual([expect.any(String)]);
     expect(await savedToken(secretsDir)).toBe(fakeRefreshToken);
     const env = {
@@ -86,7 +86,7 @@ describe("connecting Google Drive", () => {
     });
   });
 
-  it("RF-CF-13: everyone with backups.manage sees who connected it, and nobody else", async () => {
+  it("RF-CF-13: everyone with backups.view sees who connected it, and nobody else", async () => {
     const { test, google } = await connectTestApp();
     await connectThroughGoogle(test, google);
     expect(await backupNotices(test.db)).toEqual(["Usuario de prueba conectó Google Drive para las copias."]);
@@ -108,7 +108,7 @@ describe("connecting Google Drive", () => {
     await connectThroughGoogle(test, google);
     const first = await test.db.selectFrom("backup_drive").selectAll().execute();
     const again = await connectThroughGoogle(test, google);
-    expect(again.callback.headers.get("Location")).toBe("/admin?drive=connected");
+    expect(again.callback.headers.get("Location")).toBe("/backups?drive=connected");
     expect(await test.db.selectFrom("backup_drive").selectAll().execute()).toEqual(first);
     expect(google.drive.files.size).toBe(2);
   });

@@ -1,5 +1,5 @@
 // The mock backend of «Copias de seguridad» (ADR-0046, CU-20): what api.ts exports, answered in memory. The state
-// comes from /admin?backup=<scenario> (backupMockData) and, back from Google, from ?drive=<result>.
+// comes from /backups?backup=<scenario> (backupMockData) and, back from Google, from ?drive=<result>.
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { BackupData, BackupRunShown, CopyNowAnswer, SaveBackupSettings } from "@shared/backup/types";
@@ -67,10 +67,10 @@ export const saveCopyNow: (key: string) => Promise<CopyNowAnswer> = async () => 
   return { isAlreadyRunning };
 };
 
-// ADR-0048 §3: the browser goes to Google and comes back to Administración (?drive=<result>).
+// ADR-0048 §3: the browser goes to Google and comes back to Copias de seguridad (?drive=<result>).
 export const getDriveConnect = async (): Promise<never> => {
   await mockDelay(700);
-  location.assign("/admin?drive=connected");
+  location.assign("/backups?drive=connected");
   return new Promise(() => undefined);
 };
 

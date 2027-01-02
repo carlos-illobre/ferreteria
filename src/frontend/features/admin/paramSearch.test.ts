@@ -37,8 +37,11 @@ describe("paramSearch", () => {
   });
 
   it("RF-CF-04: a new section or parameter says its icon and its other words", () => {
-    expect(Object.keys(sectionIcons)).toEqual([...paramGroups.map(({ id }) => id), "public"]);
+    expect(Object.keys(sectionIcons)).toEqual([
+      ...paramGroups.slice(0, -1).map(({ id }) => id),
+      ...["hours", "processes", "public"],
+    ]);
     const ids = paramGroups.flatMap(({ blocks }) => blocks.map(blockIdOf));
-    expect(Object.keys(otherWords).sort()).toEqual([...ids, "public"].sort());
+    expect(Object.keys(otherWords).sort()).toEqual([...ids, "hours", "public"].sort());
   });
 });

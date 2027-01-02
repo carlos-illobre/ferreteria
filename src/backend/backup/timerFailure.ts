@@ -1,7 +1,7 @@
 // The timer of the copies failed (S5 SRV-6): a reading that arms it, or a copy that could not even start. It goes to the
 // service's log and to Anomalías as any unexpected failure (RF-AN-05); and once it has failed for as long as the
 // setting «Avisar si hay cambios sin copiar», with something done in the app since the last good copy (its audit),
-// it opens «Hay cambios sin copiar» for whoever holds backups.manage (RF-CF-13). It never throws.
+// it opens «Hay cambios sin copiar» for whoever holds backups.view (RF-CF-13). It never throws.
 import type { Kysely } from "kysely";
 import type { BackupEnvironment } from "@shared/backup/backupEnvironment";
 import { recordFailure } from "@backend/app/recordFailure";

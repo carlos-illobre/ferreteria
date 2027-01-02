@@ -1,5 +1,5 @@
 // CU-20 «desconectar», ADR-0048 §3 (plan C8): disconnecting gives the refresh token back to Google, deletes its file so
-// no copy goes to Drive any more, leaves what is in Drive and tells everyone with backups.manage who did it; it asks
+// no copy goes to Drive any more, leaves what is in Drive and tells everyone with backups.view who did it; it asks
 // for the permission and a confirmation.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
@@ -30,7 +30,7 @@ describe("disconnecting Google Drive", () => {
     await expect(opening).rejects.toMatchObject({ reason: "notConnected" });
   });
 
-  it("RF-CF-13: everyone with backups.manage sees who disconnected it", async () => {
+  it("RF-CF-13: everyone with backups.view sees who disconnected it", async () => {
     const { test, google } = await connectTestApp();
     await connectThroughGoogle(test, google);
     test.setNow("2026-12-16T15:01:00.000Z");
@@ -71,15 +71,15 @@ describe("disconnecting Google Drive", () => {
     expect(await savedToken(secretsDir)).toBeUndefined();
   });
 
-  it("RF-US-19, RF-US-29: it asks for backups.manage, and for a confirmation", async () => {
+  it("RF-US-19, RF-US-29: it asks for backups.drives, and for a confirmation", async () => {
     const { test, google, secretsDir } = await connectTestApp();
     await connectThroughGoogle(test, google);
     await test.db.updateTable("session").set({ confirmed_until: null }).execute();
     const unconfirmed = await test.request("/api/backup/drive/disconnect", disconnect);
-    expect(await unconfirmed.json()).toMatchObject({ code: "confirm_needed", permission: "backups.manage" });
+    expect(await unconfirmed.json()).toMatchObject({ code: "confirm_needed", permission: "backups.drives" });
     await holdOnly(test, ["params.edit"]);
     const forbidden = await test.request("/api/backup/drive/disconnect", disconnect);
-    expect(await forbidden.json()).toMatchObject({ code: "no_permission", permission: "backups.manage" });
+    expect(await forbidden.json()).toMatchObject({ code: "no_permission", permission: "backups.drives" });
     expect(await savedToken(secretsDir)).toBe(fakeRefreshToken);
   });
 

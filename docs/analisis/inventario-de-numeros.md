@@ -193,7 +193,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 
 | Números | Quién los crea |
 |---|---|
-| Los 17 ajustes de las copias de seguridad (ADR-0048 §8) y los demás números de las copias (reintentos, esperas, partes de la subida) | Lo crea C5 (`src/shared/backup/`, `backups.manage`); siguen en Administración, con su permiso exclusivo y su confirmación; su mínimo y su máximo van al archivo (F1) |
+| Los 17 ajustes de las copias de seguridad (ADR-0048 §8) y los demás números de las copias (reintentos, esperas, partes de la subida) | Lo crea C5 (`src/shared/backup/`, `backups.settings`); se cambian en Copias de seguridad, con su permiso y su confirmación; su mínimo y su máximo van al archivo (F1) |
 | Vigencia del estado de conectar Drive, hora de la copia de cierre sin horario | De seguridad: los suma C5 al archivo |
 | Horario del local | Lo crea C6 |
 | Tiempo máximo de la prueba de un secreto | Lo crea T1: `src/shared/secrets/secretSettings.ts` (`secretTestSeconds`), 10 s, entre 2 y 30; su campo es de «Todo número se configura en Administración» |

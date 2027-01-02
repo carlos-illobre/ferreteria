@@ -1,5 +1,5 @@
 // CU-20, RF-CF-13, RF-AN-03, RF-AN-04, ADR-0048 §11.10: the anomalies of the copies: seen and reviewed only with
-// backups.manage, once per case, how each reads, and that none may carry a token, an id of Drive or a path.
+// backups.view, once per case, how each reads, and that none may carry a token, an id of Drive or a path.
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import { anomalySeerOf } from "../anomalies/anomalyCatalog";
@@ -23,14 +23,14 @@ const samples: { [T in Kind]: [data: AnomalyData<T>, text: string] } = {
 };
 
 describe("the anomalies of the copies", () => {
-  it("RF-AN-04: each is seen and reviewed with backups.manage, exclusive and with confirm, once per case", () => {
+  it("RF-AN-04: each is seen with backups.view and reviewed with backups.settings, which confirms, once per case", () => {
     for (const [id, kind] of Object.entries(backupAnomalyKinds)) {
       expect(kind).toMatchObject({
-        ...{ id, seeWith: "backups.manage", reviewWith: "backups.manage", repeat: "once" },
+        ...{ id, seeWith: "backups.view", reviewWith: "backups.settings", repeat: "once" },
       });
-      expect(anomalySeerOf(id as Kind)).toBe("backups.manage");
+      expect(anomalySeerOf(id as Kind)).toBe("backups.view");
     }
-    expect(permissionCatalog.confirm.has("backups.manage")).toBe(true);
+    expect(permissionCatalog.confirm.has("backups.settings")).toBe(true);
   });
 
   it.each(Object.entries(samples))("ADR-0052 §1: %s reads from what it stores", (id, [data, text]) => {

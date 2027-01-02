@@ -17,7 +17,6 @@ import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 import type { ChangedDay } from "@shared/shopHours/types";
 import type { UserAccess } from "@shared/userAccess/types";
-import { auditKeepingNotices } from "./auditKeepingMocks";
 import { authorizedUsers } from "@domain/mocks/authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -64,7 +63,6 @@ const exclusive = [...permissionCatalog.exclusive];
 // ADR-0047 §9 RF-US-21: this morning's start gave the sample account SuperAdministrador back.
 const ownerRoles = noticeKinds.ownerRoles;
 const notices: PermissionNotice[] = [
-  ...auditKeepingNotices(),
   {
     id: "notice-1",
     place: ownerRoles.place,
@@ -181,5 +179,3 @@ export const saveRoleSteps = async (
 };
 
 export const deleteAiExamples: (key: string) => Promise<unknown> = async () => mockDelay(400, {});
-
-export { getAuditKeeping, saveAuditKeeping } from "./auditKeepingMocks";

@@ -1,5 +1,5 @@
 // The notices of the retention (RF-CF-13, ADR-0048 §7 and §11.6), through Avisos por permiso, for everyone who holds
-// backups.manage: an annual copy deleted within the notice days of the settings, told once, looked for on every
+// backups.view: an annual copy deleted within the notice days of the settings, told once, looked for on every
 // scheduled copy (also the ones skipped for having no changes); and each new monthly or annual copy, to copy by hand
 // to resguardo-<ambiente>/.
 import type { BackupSettingValues } from "@shared/backup/backupSettings";

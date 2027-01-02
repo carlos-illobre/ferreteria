@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
-- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, CU-20,
+- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
   ADR-0050 (auditoría)
@@ -137,19 +137,19 @@
       tipo (`frecuente`, `diaria`, `semanal`, `mensual`, `anual`, `manual`), y su `.json` al lado. Uno que termina en
       otro lado sigue diciendo de dónde es; el script de restauración lo comprueba.
 
-3. **Conectar Google Drive** (Administración, permiso exclusivo «Copias de seguridad», `backups.manage`, con
+3. **Conectar Google Drive** (pestaña Copias de seguridad, permiso `backups.drives`, con
    confirmación, ADR-0047 §8):
    1. «Conectar Google Drive» lleva al consentimiento de Google con el cliente del ingreso, `openid`, `email` y
       `drive.file`, `access_type=offline` y `prompt=consent`. El estado de la ida queda atado a la sesión, sirve una
       vez y vence en pocos minutos. Google vuelve a `/api/backup/drive/callback`, otra dirección de vuelta del mismo
-      cliente, y la vuelta termina en Administración con `?drive=connected`, `otherAccount` o `notConnected`.
+      cliente, y la vuelta termina en `/backups` con `?drive=connected`, `otherAccount` o `notConnected`.
    2. El **servidor** canjea el código directo con Google: nadie ve ni escribe el token de refresco. Solo acepta si
       el correo verificado del token de identidad es `OWNER_EMAIL`; si no, revoca lo recibido, no guarda nada y
       muestra «Esa cuenta de Google no es la de las copias. Entrá con la del SuperAdministrador
       que se eligió al instalar Ferrebress.», sin decir cuál es. Una sesión robada no puede mandar las copias a otro Drive.
    3. El token se guarda en `data/secrets/drive-token` (600, fuera de la base, ADR-0049): nunca entra en una copia.
    4. Sin carpeta, la crea en la raíz de Mi unidad como `<ambiente>`, con la descripción «Copias de `<app>`
-      `<ambiente>`: moverla a copias-de-seguridad/`<app>`/», escribe la marca y guarda el id. Administración pide
+      `<ambiente>`: moverla a copias-de-seguridad/`<app>`/», escribe la marca y guarda el id. La pestaña pide
       «Mové la carpeta `<ambiente>` a copias-de-seguridad/`<app>`/ en tu Drive», con un enlace, hasta la primera
       copia buena. Moverla no le quita el acceso: `drive.file` es por archivo, no por lugar (la sonda lo comprobó, §13).
    5. Reconectar usa la carpeta guardada si la ve con su marca correcta; no crea otra.
@@ -282,7 +282,7 @@
      a pedir la misma, el doble cada vez, hasta un día, y queda en Anomalías como un error inesperado.
    - **Aviso antes de borrar una anual:** en cada copia programada (también en las que se saltean por no tener
      cambios) la aplicación mira si alguna anual vence dentro de N días (§8, inicial 30). Si es así, abre una sola vez
-     un aviso de «Avisos por permiso», arriba de «Copias de seguridad» y para todos los que tienen `backups.manage`:
+     un aviso de «Avisos por permiso», en la pestaña Copias de seguridad y para todos los que tienen `backups.view`:
      «Dentro de N días se borra la copia anual de `<año>`. Si la necesitás, guardala a mano.» Aunque el aviso
      desaparezca antes (`noticeDays`), el estado de la pantalla muestra la próxima anual que se borra y cuándo.
    - **Qué se pierde al borrar una anual:** poco. La base viva guarda toda la historia (ventas, movimientos y precios
@@ -292,7 +292,7 @@
    - **Pruebas también hace copias,** con retención corta y sin anuales: así se prueba el camino de producción sin
      juntar años de datos inventados.
 
-8. **Ajustes en Administración** (RF-CF-04): permiso exclusivo `backups.manage`, confirmación y un aviso de «Avisos por
+8. **Ajustes en Administración** (RF-CF-04): permiso `backups.settings`, confirmación y un aviso de «Avisos por
    permiso» en cada cambio (§11.10). Los mínimos y máximos son de seguridad: viven en el archivo de configuración de
    seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17, ADR-0049 §6), cada uno con su nombre y una línea de
    para qué sirve, y se cambian por PR. Cada servidor tiene su base; el inicial
@@ -317,7 +317,7 @@
    | Aviso si una copia cambia de tamaño más que | 50 % | 50 % | 10 % | 500 % |
    | Aviso si hay cambios sin copiar hace más de (horas) | 4 | 24 | 1 | 24 |
    - El horario del local se cambia en su propio ajuste (RF-CF-04) y su cambio también deja aviso a quienes tienen
-     `backups.manage`. La prueba de restauración siempre queda después de la copia de cierre.
+     `backups.view`. La prueba de restauración siempre queda después de la copia de cierre.
    - Los máximos y mínimos de seguridad: con cambios, al menos una copia cada 8 horas dentro del horario y una cada
      día (la de cierre corre todos los días aunque el horario quede vacío o se apague la copia de cierre: entonces
      corre a las 23:00), al menos una diaria, anuales al menos 10
@@ -353,7 +353,7 @@
     después de todos los cambios de esquema desde que se hizo, y una migración que falla con datos viejos se ve
     antes de una restauración real. Mide cuánto tardaron las dos juntas (el umbral de §8 es para las dos) y borra lo
     bajado. Si una falla, abre una anomalía para quienes tienen
-    `backups.manage` que dice cuál y por qué en palabras simples («La copia anual de 2027 no se pudo poner al día con
+    `backups.view` que dice cuál y por qué en palabras simples («La copia anual de 2027 no se pudo poner al día con
     la versión de hoy»); si tardan más que el umbral, otra (§11.10). El resultado se ve en Administración. Es la prueba
     de que una copia sirve: una copia nunca restaurada no es una copia.
 
@@ -412,10 +412,10 @@
        - **La restauración por SSH** no pasa por un pedido de la aplicación y no se audita (ADR-0050 §12): el script
          deja en `backup_run` una fila de restauración marcada «sin avisar» (qué copia, la base de antes, cuándo y que
          fue por la terminal del servidor). Al arrancar, la aplicación abre el aviso de §11.10 y la marca avisada.
-    10. **Monitoreo: anomalías y avisos dentro de la aplicación**, para **todos** los que tienen `backups.manage`,
+    10. **Monitoreo: anomalías y avisos dentro de la aplicación**, para **todos** los que tienen `backups.view`,
         no solo para quien hizo algo: así los demás ven lo que hace una sesión robada.
         - **Anomalías** (lo que falló o no debió pasar), tipos de «Anomalías por permiso» ([ADR-0052](0052-anomalias-por-permiso.md)) que se ven con
-          `backups.manage`: una copia que falla (también por la marca o por falta de espacio); cambios sin copiar hace
+          `backups.view`: una copia que falla (también por la marca o por falta de espacio); cambios sin copiar hace
           más que el umbral (§8); el tamaño de una copia que salta, sobre todo si **achica** (datos perdidos o
           cifrados por un ataque); una copia que desapareció de Drive sin que la aplicación la sacara; Drive
           desconectado por Google (`invalid_grant`); la prueba de restauración que falla o tarda. Una anomalía queda
@@ -425,8 +425,7 @@
             registro de operaciones.
           - Abrir la anomalía nunca frena ni cambia el resultado de la copia.
         - **«Avisos por permiso»** (lo informativo; ADR-0047 §9, tabla `permission_notice`, tipos en
-          `src/shared/notices/noticeKinds.ts` con el permiso `backups.manage` y la parte «Copias de seguridad» de
-          Administración, abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
+          `src/shared/notices/noticeKinds.ts` con el permiso `backups.view`, abiertos con `openNotice`): una copia anual que se borra pronto; el recordatorio mensual para
           `resguardo-produccion/`; un ajuste cambiado (con quién y el valor anterior y el nuevo, también del horario
           del local); Drive conectado o desconectado por una persona; la restauración hecha por SSH. Aparecen arriba
           de esa pantalla y desaparecen solos a los `noticeDays` días (inicial 7, entre 1 y 60), sin botón.
@@ -462,7 +461,7 @@
       al lado (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en
       `backup_run` «sin avisar» (§11.9), arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Por
       SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso «Se restauró la copia `<nombre>`» (con
-      cuántos cambios de roles y permisos quedaron como en la copia) para quienes tienen `backups.manage`.
+      cuántos cambios de roles y permisos quedaron como en la copia) para quienes tienen `backups.view`.
     - `--instalacion <nombre> desde-archivo <archivo.db.gz>`: lo mismo con una copia bajada a mano (por ejemplo,
       desde `resguardo-…/`), pasada por `scp` con su `.json` al lado, o traída con `bajar` (ADR-0057 §5).
     - **Si cambió el esquema:** las migraciones son solo hacia adelante (ADR-0021 §3).
@@ -490,7 +489,14 @@
     `drive.file`; copiar `src/backend/backup/`, poner `APP_RESTORE_COMMAND` e instalar con `--ambiente`; conectar Drive
     en la aplicación y mover la carpeta del ambiente; crear `resguardo-<ambiente>/` a mano.
 
-15. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
+15. **Un permiso por cada cosa** (RF-CF-30): `backups.view` (estado, lista, avisos y anomalías), `backups.copy`, `backups.settings` (también marcar
+    revisadas las anomalías) y `backups.drives`. Los de copiar y ajustar necesitan el de ver y llevan `confirm`; los tres, `provenGiving`: ponerlos en
+    un rol que alguien tiene, o dar un rol que los tiene, pide la huella. No son exclusivos, así se le puede dar «Ver las copias» a otra persona,
+    pero de fábrica los tiene solo el SuperAdministrador, por código (`superAdministratorPermissions`). `backups.drives` sí es exclusivo: quien
+    conecta un Drive decide quién recibe todos los datos del negocio, y un Administrador puede darse cualquier permiso que no lo sea (ADR-0064 §3).
+    El permiso de antes (`backups.manage`) era exclusivo, sin filas en la base: partirlo no necesita migración, y volver a la versión anterior,
+    tampoco (ignora los que no conoce).
+16. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
     un dato suprimido puede quedar en ellas hasta que venzan (texto aprobado en CU-20). Cambiarlo es una tarea de construcción.
 
 ## Justificación

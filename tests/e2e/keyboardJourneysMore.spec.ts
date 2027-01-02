@@ -55,7 +55,7 @@ test("Anomalías: one opens beside the list", async ({ page }) => {
 });
 
 test("Administración: a person's roles", async ({ page }) => {
-  await goTo(page, { letter: "d", path: "/users", tabs: 3 });
+  await goTo(page, { letter: "d", path: "/users", tabs: 2 });
   await markRow(page, "usuario2@ejemplo.com");
   await openMore(page);
   await press(page, "Enter");
@@ -65,7 +65,7 @@ test("Administración: a person's roles", async ({ page }) => {
 });
 
 test("Roles: one opens beside the list", async ({ page }) => {
-  await goTo(page, { letter: "d", path: "/roles", tabs: 4 });
+  await goTo(page, { letter: "d", path: "/roles", tabs: 3 });
   await markRow(page, "Mostrador");
   await press(page, "Enter");
   await expect(page.getByRole("textbox", { name: "Nombre" })).toHaveValue("Mostrador");
@@ -85,10 +85,10 @@ test("Procesos: a diagram opens; the cursor goes into its drawing with Enter and
   await expect(drawing).not.toBeFocused();
 });
 
-test("Horario del local and Claves de servicios, tabs of Administración, Sugerencias and Configuración: opened from the menu", async ({
+test("Copias de seguridad and Claves de servicios, tabs of Administración, Sugerencias and Configuración: opened from the menu", async ({
   page,
 }) => {
-  await goTo(page, { letter: "d", path: "/shop-hours", tabs: 2 });
+  await goTo(page, { letter: "d", path: "/backups", tabs: 5 });
   await goTo(page, { letter: "d", path: "/secrets", tabs: 6 });
   await goTo(page, { letter: "s", path: "/feedback" });
   await goTo(page, { letter: "g", path: "/settings" });
@@ -109,7 +109,7 @@ test("Actividad: «Ver más antiguas» takes the mark to the first of the older 
         Origin: String(baseURL),
       },
     });
-  await goTo(page, { letter: "d", path: "/audit", tabs: 5 });
+  await goTo(page, { letter: "d", path: "/audit", tabs: 4 });
   const rows = page.locator("section [data-mark]");
   await button(page, "Ver más antiguas").waitFor();
   const before = await rows.count();

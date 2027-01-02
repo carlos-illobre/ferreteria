@@ -1,6 +1,6 @@
-// RF-AU-15, RF-AU-16 (CU-21, ADR-0050 §7): Administración says from which day lowered years apply, and saving how
+// RF-AU-15, RF-AU-16 (CU-21, ADR-0050 §7): Actividad says from which day lowered years apply, and saving how
 // long the activity is kept keeps what was typed when it fails, with «Reintentar» under the same key; a change made
-// from numbers someone changed since is not saved, and the card reads them again (S4 UI-6, UI-7).
+// from numbers someone changed since is not saved, and the window closes (S4 UI-6, UI-7).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@lib/http/HttpError";
 import { httpFailure } from "@lib/http/httpFailure";
@@ -25,7 +25,7 @@ const kept = {
 const change = { years: 3, seen: { years: 10, checkDays: 7 } };
 const handlers = () => ({ onSaved: vi.fn(), onStale: vi.fn() });
 
-describe("how long the activity is kept, from Administración", () => {
+describe("how long the activity is kept, from Actividad", () => {
   it("RF-AU-15: lowered years apply a week from today, on the shop's calendar", () => {
     expect(loweringDay(new Date("2026-12-11T13:00:00.000Z"))).toBe("18 de diciembre");
     expect(loweringDay(new Date("2026-12-25T02:00:00.000Z"))).toBe("31 de diciembre");
@@ -57,7 +57,7 @@ describe("how long the activity is kept, from Administración", () => {
     },
   );
 
-  it("S4 UI-6 UI-7: changed meanwhile, nothing is saved; it says so and the card reads them again", async () => {
+  it("S4 UI-6 UI-7: changed meanwhile, nothing is saved; it says so and the window closes", async () => {
     const stale = new HttpError({
       kind: "saveFailed",
       status: 409,
@@ -71,12 +71,5 @@ describe("how long the activity is kept, from Administración", () => {
     expect(lastToast()?.text).toBe(
       "Otra persona cambió cuánto se guarda la actividad: mirá los números de nuevo.",
     );
-  });
-
-  it("RF-AU-16: without «Actividad» there is nothing to save", async () => {
-    vi.mocked(api.saveAuditKeeping).mockResolvedValueOnce(null);
-    const on = handlers();
-    await saveKeeping(change, on);
-    expect(on.onSaved).not.toHaveBeenCalled();
   });
 });

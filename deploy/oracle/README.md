@@ -735,7 +735,7 @@ falla. Los datos, el ambiente `pruebas` y sus secretos no cambian.
 ### Restaurar una copia de Drive
 
 Solo por SSH y con esta guía a mano (ADR-0048 §12, RF-CF-14): ninguna pantalla restaura. Hace falta Drive conectado
-en Administración (en una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la
+en Copias de seguridad (en una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la
 cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta).
 
 1. **Elegir la copia:**
@@ -769,7 +769,7 @@ cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta)
      Privacidad) y volver a borrar desde la aplicación a esas personas. La copia no lleva una lista de supresiones:
      si no se hace, sus datos vuelven a estar en el sistema.
 4. Todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves no viajan en la copia). En
-   Administración, «Copias de seguridad» muestra el aviso «Se restauró la copia…» a quienes tienen ese permiso.
+   «Copias de seguridad» muestra el aviso «Se restauró la copia…» a quienes tienen ese permiso.
    La restauración no queda en la auditoría: no la hizo nadie desde la aplicación.
 
 **El simulacro**, recomendado cada 6 meses: `sudo <clon>/deploy/backup-restore.sh probar <copia>` hace las mismas

@@ -53,7 +53,7 @@ describe("connecting Google Drive, refused", () => {
   ])("RF-CF-08: %s connects nothing and saves nothing", async (_, consent, { result, given }) => {
     const connect = await connectTestApp(consent);
     const { callback } = await connectThroughGoogle(connect.test, connect.google);
-    expect(callback.headers.get("Location")).toBe(`/admin?drive=${result}`);
+    expect(callback.headers.get("Location")).toBe(`/backups?drive=${result}`);
     expect(connect.google.revoked).toEqual(given);
     await nothingKept(connect);
   });
@@ -61,7 +61,7 @@ describe("connecting Google Drive, refused", () => {
   it("RF-CF-08: the owner's account is the one of OWNER_EMAIL, whatever its capitals", async () => {
     const connect = await connectTestApp({ email: "Usuario1@Ejemplo.com" });
     const { callback } = await connectThroughGoogle(connect.test, connect.google);
-    expect(callback.headers.get("Location")).toBe("/admin?drive=connected");
+    expect(callback.headers.get("Location")).toBe("/backups?drive=connected");
   });
 
   it("CU-20: cancelling at Google connects nothing, and Google is not asked for anything", async () => {
@@ -69,7 +69,7 @@ describe("connecting Google Drive, refused", () => {
     const { consent } = await startConnect(connect.test, connect.google);
     const state = consent.searchParams.get("state");
     const callback = await backFromGoogle(connect.test, consent, `error=access_denied&state=${state}`);
-    expect(callback.headers.get("Location")).toBe("/admin?drive=notConnected");
+    expect(callback.headers.get("Location")).toBe("/backups?drive=notConnected");
     expect(connect.google.traded).toEqual([]);
     await nothingKept(connect);
   });
@@ -79,7 +79,7 @@ describe("connecting Google Drive, refused", () => {
     const { consent } = await startConnect(connect.test, connect.google);
     const state = consent.searchParams.get("state");
     const callback = await backFromGoogle(connect.test, consent, `code=otro-codigo&state=${state}`);
-    expect(callback.headers.get("Location")).toBe("/admin?drive=notConnected");
+    expect(callback.headers.get("Location")).toBe("/backups?drive=notConnected");
     await nothingKept(connect);
   });
 
@@ -87,7 +87,7 @@ describe("connecting Google Drive, refused", () => {
     const connect = await connectTestApp();
     connect.google.drive.fail(403, { on: "/drive/v3/files" });
     const { callback } = await connectThroughGoogle(connect.test, connect.google);
-    expect(callback.headers.get("Location")).toBe("/admin?drive=notConnected");
+    expect(callback.headers.get("Location")).toBe("/backups?drive=notConnected");
     expect(connect.google.revoked).toEqual([]);
     expect(await savedToken(connect.secretsDir)).toBeUndefined();
     expect(await backupNotices(connect.test.db)).toEqual([]);
@@ -99,7 +99,7 @@ describe("connecting Google Drive, refused", () => {
     const before = await connect.test.db.selectFrom("backup_drive").selectAll().execute();
     connect.google.drive.fail(403, { on: "/drive/v3/files/" });
     const { callback } = await connectThroughGoogle(connect.test, connect.google);
-    expect(callback.headers.get("Location")).toBe("/admin?drive=notConnected");
+    expect(callback.headers.get("Location")).toBe("/backups?drive=notConnected");
     expect(connect.google.revoked).toEqual([]);
     expect(await savedToken(connect.secretsDir)).toBe(fakeRefreshToken);
     expect(await connect.test.db.selectFrom("backup_drive").selectAll().execute()).toEqual(before);

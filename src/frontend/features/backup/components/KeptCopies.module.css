@@ -1,14 +1,14 @@
-/* What is kept in Drive: a box per kind, three by row, and the total across. */
+/* What is kept in Drive: a box per kind, all in a row (three on the phone or with little room), and the total across. */
 @layer components {
   .kept {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--s2);
   }
   .kind {
     display: grid;
     gap: 1px;
-    padding: 8px 12px;
+    padding: 8px 10px;
     border-radius: var(--radius-sm);
     background: var(--sunken);
   }
@@ -37,6 +37,16 @@
   .total b {
     font: 600 var(--t16) var(--font-display);
     color: var(--text);
+  }
+  @media (max-width: 899px) {
+    .kept {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container tight (max-width: 66em) {
+    .kept {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   .none {
     margin: 0;

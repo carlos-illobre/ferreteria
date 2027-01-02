@@ -1,7 +1,7 @@
-// RF-AU-15, RF-AU-16, RF-GE-02: how long the activity is kept, saved from Administración. If it cannot be saved (no
+// RF-AU-15, RF-AU-16, RF-GE-02: how long the activity is kept, saved from Actividad. If it cannot be saved (no
 // connection, the session ended), the numbers typed stay in the window and the notice offers «Reintentar», with the
 // same Idempotency-Key, so a save whose answer was lost is done once (S4 UI-6). If someone changed the numbers since
-// they were shown, nothing is saved: the card shows them again and says so (S4 UI-6, UI-7). If the person chose not to
+// they were shown, nothing is saved: the window closes and says so (S4 UI-6, UI-7). If the person chose not to
 // confirm who acts, nothing failed and nothing is said (RF-US-29).
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page.
 import { HttpError } from "@lib/http/HttpError";
@@ -12,7 +12,7 @@ import { saveAuditKeeping } from "./api";
 
 export interface KeepingSaved {
   onSaved: (saved: AuditKeeping) => void;
-  // Someone changed them meanwhile: show what is saved now.
+  // Someone changed them meanwhile: opened again, the window shows what is saved now.
   onStale: () => void;
 }
 

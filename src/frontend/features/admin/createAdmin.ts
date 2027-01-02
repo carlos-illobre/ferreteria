@@ -32,8 +32,8 @@ export interface Admin extends PublicDataSignals {
   roles: RoleChoice[] | null;
   // RF-US-38: how many times somebody's roles were saved from here: what they can do is asked again.
   roleSaves: Signal<number>;
-  // ADR-0047 §3: each part only for whoever may see it: the parameters and who may sign in.
-  hasParams: boolean;
+  // ADR-0047 §3: each part only for whoever may see it: the shop's hours and who may sign in.
+  hasHours: boolean;
   hasUsers: boolean;
   // ADR-0047 §9: the notices by permission the server sent this person (RF-US-21).
   notices: PermissionNotice[];
@@ -119,7 +119,7 @@ export const createAdmin = (data: AdminParts): Admin => {
     ...partsOf(data),
     roleSaves: signal(0),
     ...shownOf(data),
-    hasParams: Boolean(data.values),
+    hasHours: Boolean(data.shopHours),
     hasUsers: Boolean(data.users),
     ...publicDataSignals(data.publicData),
   } as Admin;

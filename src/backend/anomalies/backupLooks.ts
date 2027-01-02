@@ -1,4 +1,4 @@
-// CU-03, CU-20, RF-CF-13, ADR-0048 §11.10: how the anomalies of the copies show, for whoever holds backups.manage: a
+// CU-03, CU-20, RF-CF-13, ADR-0048 §11.10: how the anomalies of the copies show, for whoever holds backups.view: a
 // copy that failed, changes left uncopied, a size that jumped, a copy gone from Drive and Drive cut by Google; those
 // of the restore test, in backupTestLooks. All only marked reviewed.
 import { countText } from "@modules/es-ar/shared/countText";

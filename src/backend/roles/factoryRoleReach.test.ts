@@ -10,12 +10,19 @@ import { holdOnly } from "@backend/app/permissionFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { withNeeds } from "@modules/access/shared/withNeeds";
 import type { PermissionId } from "@modules/access/shared/types";
-import { administratorPermissions, businessRoles } from "@shared/roles/factoryRoles";
+import {
+  administratorPermissions,
+  businessRoles,
+  superAdministratorPermissions,
+} from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 
 const roles = [
   { name: "Administrador", permissions: administratorPermissions },
-  { name: "SuperAdministrador", permissions: [...administratorPermissions, ...permissionCatalog.exclusive] },
+  {
+    name: "SuperAdministrador",
+    permissions: [...superAdministratorPermissions, ...permissionCatalog.exclusive],
+  },
   ...businessRoles,
 ];
 // The reads that take nothing in their address: what a screen asks for when it opens.
@@ -39,9 +46,9 @@ const expected = (held: ReadonlySet<PermissionId>): string[] =>
     .sort();
 
 const hold = async (app: TestApp, permissions: readonly PermissionId[]): Promise<void> => {
-  const common = permissions.filter((id) => !permissionCatalog.exclusive.has(id));
-  await holdOnly(app, common);
-  if (common.length < permissions.length)
+  const isSuper = permissions.some((id) => permissionCatalog.exclusive.has(id));
+  await holdOnly(app, isSuper ? [] : [...permissions]);
+  if (isSuper)
     await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
 };
 

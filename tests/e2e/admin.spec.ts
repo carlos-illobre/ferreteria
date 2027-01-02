@@ -1,4 +1,4 @@
-// RF-CF-02, RF-US-01, RF-US-11, CU-02: Parámetros, Horario del local and Usuarios against the real backend: a parameter saved for everyone and
+// RF-CF-02, RF-US-01, RF-US-11, CU-02: Parámetros and Usuarios against the real backend: a parameter saved for everyone and
 // the shop's hours (RF-CF-04), «Datos públicos» that Privacidad shows (RF-CF-16) and an account authorized and removed, still so after reloading; and the notice by permission of the start (RF-US-21).
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { pressSection } from "./paramSections";
@@ -62,10 +62,10 @@ test("RF-GE-14 RF-GE-13: un valor inválido dice cuál es y dónde, y «Guardar�
   await expect(late).toBeFocused();
   await expect(late).toBeInViewport();
   expect(isSent).toBe(false);
-  await page.getByRole("tab", { name: "Horario del local" }).click();
+  await page.getByRole("tab", { name: "Usuarios" }).click();
   const question = page.getByRole("dialog", { name: "¿Descartar los cambios?" });
   await question.getByRole("button", { name: "Descartar" }).click();
-  await expect(page).toHaveURL(/\/shop-hours$/);
+  await expect(page).toHaveURL(/\/users$/);
 });
 
 test("RF-US-01: autorizar y quitar un correo; el propio no se puede quitar", async ({ page }) => {

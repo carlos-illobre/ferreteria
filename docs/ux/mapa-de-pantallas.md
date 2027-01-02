@@ -22,9 +22,9 @@
   Administración · Configuración.
 - **Costos:** los costos fijos, sin pestañas. Lo que se pagó de sueldos se sigue anotando ahí.
 - **RRHH:** Recibos · Empleados · Comercio · Escala.
-- **Administración:** Anomalías (con cuántas hay abiertas, también en el menú) · Parámetros · Horario del local · Usuarios · Roles · Actividad · Claves de servicios, cada pestaña con
+- **Administración:** Anomalías (con cuántas hay abiertas, también en el menú) · Parámetros · Usuarios · Roles · Actividad · Copias de seguridad · Claves de servicios, cada pestaña con
   sus permisos. Se abre en la primera que la persona puede ver; con una sola, sin pestañas. La dirección de Parámetros
-  (`/admin`) lleva a Usuarios a quien solo puede ver Usuarios.
+  (`/admin`) lleva a Usuarios, a Copias de seguridad o a Actividad a quien solo puede ver esas; `/shop-hours`, al Horario del local abierto en Parámetros.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
@@ -68,8 +68,7 @@
 | P-13b | Facturas de proveedores | Mercadería | CU-15 |
 | P-14 | Reportes | Más | CU-16 |
 | P-15 | Anomalías | Administración | CU-03 |
-| P-16 | Parámetros | Administración | CU-02, CU-20, CU-21 |
-| P-16b | Horario del local | Administración | CU-02 |
+| P-16 | Parámetros, con el Horario del local | Administración | CU-02 |
 | P-16c | Usuarios | Administración | CU-01, CU-19 |
 | P-17 | Configuración | Más | CU-02 |
 | P-18 | Sugerencias | Más | CU-17 |
@@ -84,6 +83,7 @@
 | P-28 | Recibo de sueldo | Costos | CU-26, CU-28 |
 | P-29 | Empleados, Comercio y Escala | Costos | CU-26 |
 | P-30 | Mi recibo de sueldo (la abre el empleado en su celular) | — (pública, desde el correo o el QR) | CU-26 |
+| P-31 | Copias de seguridad | Administración | CU-20 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
@@ -258,36 +258,22 @@
 
 ### P-16 Parámetros
 - **Muestra:** en una sola tarjeta, un buscador y una sección plegable por módulo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos,
-  Procesos y Datos públicos) que plegada resume sus valores de hoy y abierta tiene cada uno, con su inicial cuando es otro (las dos últimas con «Parámetros del sistema»; las demás, con
-  «Parámetros del negocio»); al costado (en el celular, abajo), una tarjeta
-  con Copias de seguridad y Actividad. Cada parte, solo con su permiso: con solo los del SuperAdministrador, nada más que
-  esa tarjeta.
-- **Acciones:** buscar un parámetro (también ofrece lo que está en otra parte de Administración, a quien puede abrirlo); cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
+  Horario del local, Procesos y Datos públicos) que plegada resume sus valores de hoy y abierta tiene cada uno, con su inicial cuando es
+  otro (las dos últimas con «Parámetros del sistema»; las demás, con «Parámetros del negocio»).
+- **Acciones:** buscar un parámetro (también ofrece lo que está en otra pestaña de Administración, a quien puede abrirla); cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
   inválido, «Guardar cambios» no guarda: dice qué valor es y en qué sección, la abre y lleva a él (RF-GE-14). `/admin?section=exp` llega con Costos fijos abierta. Irse con cambios
   sin guardar pregunta antes (RF-GE-13). Si una parte no se pudo guardar, el aviso dice cuál («Quedó sin guardar: los
   datos públicos. Lo demás se guardó.»).
+- **Horario del local** (RF-CF-04): plegado dice «Lunes a viernes de 9 a 17»; abierto, cada día, si abre y de qué hora a qué hora. Se abre o
+  se cierra un día, se corre una hora de a media hora y se vuelve al inicial. Un día que cierra antes de abrir no se guarda y lo dice. Se
+  guardan solo los días que cambiaron. Se encuentra por «horario», «abre», «cierra», «feriado» o un día.
 - **Fotos para la prueba de IA** (RF-GE-10, solo con «Parámetros del sistema», cuando están guardadas): su aviso («Ya
-  están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin las copias, y en el celular siempre,
-  arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por
+  están las fotos para la prueba de IA…») y una tarjeta arriba de los parámetros con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por
   clase, cada una con su foto y lo que se cargó, y «Borrar las fotos de ejemplo», que pregunta antes.
-- **Copias de seguridad** (CU-20, solo con `backups.manage`): cómo están conectadas («Drive conectado», «Sin
-  conectar», «Sin configurar»; nunca el correo), la última copia y la próxima, «Mové la carpeta…» hasta la primera
-  copia buena, «Hay cambios sin copiar…», «Hacer una copia ahora» (o «Conectar Google Drive») y «Ver todo» con
-  cuántos avisos hay. «Ver todo» abre la parte entera al costado (en el celular, una página): sus avisos arriba,
-  el estado (última y próxima copia y prueba, la próxima anual que se borra, la copia para resguardar y
-  «Desconectar», que pregunta antes), lo que se guarda en Drive de cada tipo, las últimas operaciones y los ajustes
-  de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, que se guardan desde el pie.
-- **Actividad** (solo con «Actividad»): cuánto se guarda; ver P-21.
 - **Procesos** (CU-22, RF-PN-07): «Versiones anteriores que se guardan», de cada diagrama, entre 0 y 50. El tamaño, los
   elementos y el lugar de los diagramas son números de seguridad: no se cambian acá.
 - **Datos públicos** (RF-CF-16, ADR-0049 §4): el correo de Privacidad; sin cargar, dice qué pasa; un valor inválido dice
   cómo se escribe. Remite a «Claves de servicios», donde van las claves y el proyecto de GitHub de los pedidos.
-
-### P-16b Horario del local
-- **Muestra** (con «Parámetros del negocio», RF-CF-04): cada día, si abre y de qué hora a qué hora, y el horario inicial.
-- **Acciones:** abrir o cerrar un día · correr una hora de a media hora · «Volver a» el inicial · guardar o descartar,
-  con su propia barra. Un día que cierra antes de abrir no se guarda y lo dice. Se guardan solo los días
-  que cambiaron.
 
 ### P-16c Usuarios
 - **Muestra:** quién puede entrar, cada correo con la última vez que entró y sus roles; arriba, el aviso de los roles que
@@ -328,11 +314,22 @@
 - **Estados:** todavía sin actividad · «No hay actividad con esos filtros.» · revisando el registro · registro
   completo · registro cambiado por fuera · campo que no se muestra · destino que cambió de nombre o se borró ·
   resumen de lo que cambió el sistema · hora según el dispositivo · acción que no se hizo y por qué.
-- **En Parámetros (P-16):** la parte «Actividad», debajo de las copias (solo con «Actividad»), con
-  cuántos años se guarda y cada cuántos días se revisa el registro; «Actualizar» los abre, cada uno con «Entre … y …»
-  y su valor inicial. Bajar los años dice antes «Se borrará la actividad de más de 3 años a partir del…» y que
-  hasta ese día se puede volver atrás; guardar pide confirmar que es uno (RF-US-29). Mientras no rige, esa parte
-  dice «Rige desde el…» y el aviso de arriba lo cuenta a todos los que ven la actividad (RF-AU-15, RF-AU-16).
+- **«Cuánto se guarda»** (botón de la cabecera): los años que se guarda la actividad y cada cuántos días se revisa el registro, cada uno con
+  «Entre … y …» y su valor inicial. Bajar los años dice antes «Se borrará la actividad de más de 3 años a partir del…» y que
+  hasta ese día se puede volver atrás; guardar pide confirmar que es uno (RF-US-29). Mientras no rige, la ventana
+  dice «Rige desde el…» y el aviso de arriba de la lista lo cuenta a todos los que ven la actividad (RF-AU-15, RF-AU-16).
+
+### P-31 Copias de seguridad
+- **Muestra** (CU-20, con «Ver las copias»), de lo primero que importa a lo último:
+  - lo que pide algo ahora: qué pasó al volver de Google, «Hay cambios sin copiar…»;
+  - el estado: la última y la próxima copia, la última y la próxima prueba de restauración;
+  - Google Drive: conectado (nunca el correo), «Mové la carpeta…» hasta la primera copia buena. Sin conectar, esta tarjeta va primera;
+  - las copias guardadas de cada tipo y lo que ocupan, la próxima anual que se borra y la copia para resguardar;
+  - al costado (en el celular, los avisos arriba y lo demás abajo), los avisos de las copias y las últimas operaciones.
+- **Acciones,** cada una con su permiso (RF-CF-30): «Hacer una copia ahora» · «Ajustes», que se abren al costado (en el celular, una página) con
+  cada número de ADR-0048 §8, «Entre … y …» y su valor inicial, y se guardan desde el pie · «Conectar Google Drive» ·
+  «Desconectar», que pregunta antes.
+- **Estados:** sin configurar · sin copias (preproducción) · sin conectar · haciendo la copia · la última falló, con el motivo.
 
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
@@ -422,7 +419,7 @@ Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Confi
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16c, P-19) · CU-02 (P-16, P-16b, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16c) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora) · CU-25 (P-04, P-01, P-15, P-17) · CU-26 (P-27, P-28, P-29, P-20) · CU-27 (P-26, P-12) · CU-28 (P-23, P-28).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16c) · CU-20 (P-31) · CU-21 (P-21) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora) · CU-25 (P-04, P-01, P-15, P-17) · CU-26 (P-27, P-28, P-29, P-20) · CU-27 (P-26, P-12) · CU-28 (P-23, P-28).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
@@ -446,8 +443,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-38 | P-16c | «Qué puede hacer», al tocar a una persona: sus roles, «Puede» y «No puede» |
 | RF-US-36 | P-20 | «Quiénes lo tienen» en el rol abierto, «Dárselo a alguien» y «Quitar», que pregunta antes |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
-| RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
-| RF-RS-01 a RF-RS-74 | P-27, P-28, P-29, P-30, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
+| RF-AU-15, RF-AU-16, RF-AU-18, RF-AU-19 | P-21 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; cuánto se guarda |
+| RF-RS-01 a RF-RS-74 | P-27, P-28, P-29, P-30, P-20, P-31 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
 | RF-CR-01 a RF-CR-14 | P-23, P-28 | El Gmail del negocio; «Mandar por correo» y sus estados |
 | RF-PN-01 a RF-PN-12, RF-PN-16 a RF-PN-18 | P-24 | Lista, visor y editor de diagramas; versiones, bajar y traer; en el celular, con gestos |
 | RF-PN-13 | P-16 | Números de los diagramas en los parámetros |
@@ -515,10 +512,10 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-TE-20 a RF-TE-25 | Todas, en la computadora | Alt y una letra; las letras sobre los botones con Alt apretado |
 | RF-TE-26 | P-25, P-17 | Lista de atajos: cambiar, cambiar de lugar y volver a como viene; su tarjeta en Configuración |
 | RF-CF-28 | P-17 | «Letra grande», por usuario; solo en la computadora |
-| RF-CF-02 a RF-CF-04, RF-AN-10 | P-16, P-16b | Parámetros por sección; el horario del local |
+| RF-CF-02 a RF-CF-04, RF-AN-10 | P-16 | Parámetros por sección; el horario del local |
 | RF-CF-29 | P-23 | El modelo de IA, la clave de su proveedor y cada cuánto falla la lectura |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
-| RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
+| RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20, RF-CF-30 | P-31 | Conexión, estado, avisos, registro y ajustes de las copias; cada cosa con su permiso |
 | RF-EM-01 a RF-EM-04 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
 | RNF-07 | Todas | Nada se imprime |

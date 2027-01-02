@@ -5,6 +5,5 @@ import type { ParamId } from "@shared/admin/types";
 export const boxIds = {
   param: (id: ParamId): string => `param-${id}`,
   publicData: (id: AdminPublicId): string => `public-${id}`,
-  keeping: (id: "years" | "checkDays"): string => `keeping-${id}`,
   day: (day: number): string => `day-${day}`,
 };

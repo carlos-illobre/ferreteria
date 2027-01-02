@@ -166,7 +166,7 @@ export const securityLimits = {
   offlineKeptDays: 180,
 
   // ADR-0048 §8: the backup settings of Administración may only move within these bounds, so a stolen session
-  // with backups.manage cannot leave the system without copies. One entry per setting, each { min, max }.
+  // with backups.settings cannot leave the system without copies. One entry per setting, each { min, max }.
   backupSettings: {
     // Hours between copies within the shop's hours (the most data that can be lost).
     everyHours: { min: 1, max: 8 },

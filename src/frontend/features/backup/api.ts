@@ -13,7 +13,7 @@ export const saveBackupSettings = (body: SaveBackupSettings): Promise<BackupData
 // CU-20 «hacer una copia ahora»: it answers once the copy started, or that another one is running.
 export const saveCopyNow = (key: string): Promise<CopyNowAnswer> => http.post("/api/backup/copyNow", {}, key);
 
-// ADR-0048 §3: the browser goes to Google and comes back to Administración (?drive=<result>).
+// ADR-0048 §3: the browser goes to Google and comes back to Copias de seguridad (?drive=<result>).
 export const getDriveConnect = async (): Promise<never> => {
   const { url } = await http.post<{ url: string }>("/api/backup/drive/connect", {});
   location.assign(url);

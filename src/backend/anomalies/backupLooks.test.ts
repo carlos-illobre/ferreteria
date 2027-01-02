@@ -5,7 +5,7 @@ import { seededApp } from "@backend/app/seededApp";
 import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { addAnomaly, lookOf, type LookCase } from "./anomaliesFixtures";
 
-const look = { kind: "backup", fix: "Marcar revisada", alt: "Ver las copias", origin: "/admin" } as const;
+const look = { kind: "backup", fix: "Marcar revisada", alt: "Ver las copias", origin: "/backups" } as const;
 const facts = (note: string, rows: [string, string][]): AnomalyDetail => ({
   type: "facts",
   note,

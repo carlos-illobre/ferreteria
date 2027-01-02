@@ -1,19 +1,13 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04: every parameter in one card: the search, a section that folds for each module, and the
 // bar that saves them all, in sight whatever the section (docs/ux/lineamientos.md «Dos niveles»).
-import { Fragment, type JSX } from "preact";
+import type { JSX } from "preact";
 import { useEffect, useMemo } from "preact/hooks";
 import { focusBox } from "@modules/ui-kit/client/ui/FormCheck/focusBox";
 import { Card, HeadActions, MoreBelow, useViewport } from "@modules/ui-kit/client/ui/index";
-import { paramGroupsHere } from "../shownParamGroups";
-import { canDo } from "@domain/Access/canDo";
 import { useAdmin } from "../useAdmin";
-import { otherPlaces } from "../otherPlaces";
-import { createParamFolds, type ParamFolds } from "../paramFolds";
-import { foundBlocks, isPublicDataFound } from "../paramSearch";
-import { OtherPlaces } from "./OtherPlaces";
-import { ParamSection, type ParamSectionProps } from "./ParamSection";
-import { NothingFound, ParamsFind } from "./ParamsFind";
-import { PublicDataBlock } from "./PublicDataBlock";
+import { createParamFolds } from "../paramFolds";
+import { ParamSections } from "./ParamSections";
+import { ParamsFind } from "./ParamsFind";
 import { SaveBar } from "./SaveBar";
 import styles from "./ParamsCard.module.css";
 
@@ -44,36 +38,6 @@ const ParamsHelp = (): JSX.Element => (
   />
 );
 
-// What the search leaves of each section, only of those this person may change.
-const foundGroups = (query: string): Pick<ParamSectionProps, "group" | "blocks">[] =>
-  paramGroupsHere
-    .filter(({ permission }) => canDo(permission))
-    .map((group) => ({ group, blocks: foundBlocks(group, query) }))
-    .filter(({ blocks }) => blocks.length);
-
-const Sections = ({ folds }: { folds: ParamFolds }): JSX.Element => {
-  const { hasPublic } = useAdmin();
-  const query = folds.query.value;
-  const found = foundGroups(query);
-  const places = otherPlaces(query);
-  const isPublicFound = hasPublic && isPublicDataFound(query);
-  if (!(found.length + places.length + Number(isPublicFound)))
-    return <NothingFound query={query} onSearch={folds.search} />;
-  const foldOf = (id: string): Pick<ParamSectionProps, "isOpen" | "onToggle"> => ({
-    isOpen: folds.isOpen(id),
-    onToggle: (isOpen) => folds.toggle(id, isOpen),
-  });
-  return (
-    <Fragment key={String(Boolean(query.trim()))}>
-      {found.map(({ group, blocks }) => (
-        <ParamSection key={group.id} group={group} blocks={blocks} {...foldOf(group.id)} />
-      ))}
-      {isPublicFound && <PublicDataBlock {...foldOf("public")} />}
-      <OtherPlaces places={places} />
-    </Fragment>
-  );
-};
-
 export const ParamsCard = (): JSX.Element => {
   const admin = useAdmin();
   const folds = useMemo(() => createParamFolds(admin, location.search), [admin]);
@@ -93,7 +57,7 @@ export const ParamsCard = (): JSX.Element => {
       <ParamsHelp />
       <ParamsFind query={folds.query.value} onSearch={folds.search} />
       <div class={isPhone ? styles.list : `${styles.list} ${styles.body}`} data-params>
-        <Sections folds={folds} />
+        <ParamSections folds={folds} />
       </div>
       <MoreBelow />
       <SaveBar saveShortcut="admin.save" discardShortcut="admin.discard" onTry={showWrong} />

@@ -10,14 +10,14 @@ import { loweringDay } from "../loweringDay";
 import { saveKeeping } from "../saveKeeping";
 import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
 import { KeepingField } from "./KeepingField";
-import styles from "./AuditKeepingCard.module.css";
+import styles from "./AuditKeeping.module.css";
 
 type Typed = Record<"years" | "checkDays", string>;
 
 export interface AuditKeepingDialogProps {
   data: AuditKeeping;
   onSaved: (saved: AuditKeeping) => void;
-  // Someone changed the numbers meanwhile: the card reads them again.
+  // Someone changed the numbers meanwhile: opened again, it reads them.
   onStale: () => void;
   onClose: () => void;
 }
@@ -33,6 +33,14 @@ const changeOf = (data: AuditKeeping, typed: Typed): AuditKeepingChange | null =
   const seen = { years: data.years.value, checkDays: data.checkDays.value };
   return Object.keys(change).length ? { ...change, seen } : null;
 };
+
+// Lowered before and waiting its days.
+const Waiting = ({ lowering }: { lowering: AuditKeeping["lowering"] | undefined }): JSX.Element | null =>
+  lowering ? (
+    <Notice tone="urgent" icon="clock" isInline>
+      {`Rige desde el ${lowering.from}. Hasta ese día podés volver atrás sin perder nada.`}
+    </Notice>
+  ) : null;
 
 const Lowering = ({ years }: { years: number }): JSX.Element => (
   <Notice tone="urgent" icon="eraser" isInline>
@@ -122,7 +130,7 @@ export const AuditKeepingDialog = ({
     >
       <div class={styles.dialog}>
         <Fields data={data} typed={typed} onType={setTyped} />
-        {lowered !== null && <Lowering years={lowered} />}
+        {lowered === null ? <Waiting lowering={data.lowering} /> : <Lowering years={lowered} />}
         <Notice tone="info" icon="fingerprint" isInline>
           Para este cambio te pedimos que confirmes que sos vos.
         </Notice>

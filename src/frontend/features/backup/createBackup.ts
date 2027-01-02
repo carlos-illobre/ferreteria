@@ -11,11 +11,11 @@ export interface Backup {
   isSaving: Signal<boolean>;
   isStarting: Signal<boolean>;
   isDisconnecting: Signal<boolean>;
-  // The whole part, at the side (computer) or as a page (phone).
+  // The settings, at the side (computer) or as a page (phone).
   isOpen: Signal<boolean>;
   // «Desconectar» asks first.
   isAsking: Signal<boolean>;
-  // ADR-0048 §3: what Google's consent ended in, once, back on Administración.
+  // ADR-0048 §3: what Google's consent ended in, once, back on the screen.
   driveReturn: DriveConnectResult | null;
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
   changed: ReadonlySignal<BackupSettingShown[]>;

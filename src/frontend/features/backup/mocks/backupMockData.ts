@@ -1,5 +1,5 @@
 // The invented states of «Copias de seguridad» (CU-20, RF-CF-12, RF-CF-13, RF-CF-20) for the mock backend: one per
-// scenario of /admin?backup=<scenario> (pnpm dev, the previews and the visual tests). Friday 11/12 at 10:00, the
+// scenario of /backups?backup=<scenario> (pnpm dev, the previews and the visual tests). Friday 11/12 at 10:00, the
 // shop open Monday to Friday from 9 to 17, a copy every 2 hours and the restore test every 7 days.
 import { backupReasons, type BackupReason } from "@shared/backup/backupReasons";
 import { backupSettingNames, type NamedBackupSettingId } from "@shared/backup/backupSettingNames";

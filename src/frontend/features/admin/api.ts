@@ -2,12 +2,10 @@
 // same exports.
 import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
-import { canDo } from "@domain/Access/canDo";
 import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
 import type { ShopHours } from "@shared/shopHours/shopHours";
 import type { ChangedDay } from "@shared/shopHours/types";
 import type { UserAccess } from "@shared/userAccess/types";
-import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
 
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
@@ -65,12 +63,3 @@ export const saveRoleSteps = (
 // RF-CF-16 ADR-0049 §4: «Datos públicos» changed, for everyone; it answers both in use.
 export const savePublicData = (changed: Partial<PublicData>): Promise<PublicData> =>
   http.post("/api/admin/publicData", changed);
-
-// RF-AU-15 RF-AU-16: how long the activity is kept and how often it is checked, only for whoever has «Actividad»
-// (others get no card, and the server would answer 403); saving asks to confirm who acts.
-export const getAuditKeeping = async (): Promise<AuditKeeping | null> =>
-  canDo("audit.manage") ? http.get("/api/audit/keeping") : null;
-
-// key: the same on every retry of one save, so a save whose answer was lost is not done twice (S4 UI-6).
-export const saveAuditKeeping = (changed: AuditKeepingChange, key?: string): Promise<AuditKeeping | null> =>
-  http.post("/api/audit/keeping", changed, key);

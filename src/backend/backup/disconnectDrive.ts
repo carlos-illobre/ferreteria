@@ -1,5 +1,5 @@
 // «Desconectar» (CU-20 «desconectar», ADR-0048 §3): the refresh token is given back to Google and its file deleted, so
-// no copy goes to Drive any more; what is already in Drive stays. Everyone with backups.manage sees who did it. With
+// no copy goes to Drive any more; what is already in Drive stays. Everyone with backups.view sees who did it. With
 // nothing connected there is nothing to do nor to tell.
 import type { Kysely } from "kysely";
 import type { BackupConnection } from "@shared/backup/types";

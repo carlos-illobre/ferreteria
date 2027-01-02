@@ -3,10 +3,10 @@
 **Objetivo:** que los datos propios del negocio (ventas, caja, cuentas corrientes, pedidos, stock, precios,
 clientes, usuarios, roles) no se pierdan si se pierde el servidor: copias de la base en el Google Drive del
 responsable, probadas solas, que se configuran y se miran desde Administración.
-**Actores:** quien tiene el permiso exclusivo «Copias de seguridad» (`backups.manage`, del SuperAdministrador); el
+**Actores:** quien tiene los permisos de las copias (`backups.*`, de fábrica solo el SuperAdministrador); el
 sistema, en el horario del local y al cierre; el responsable, por SSH, para restaurar.
 **Requisitos:** RF-CF-05, RF-CF-06, RF-CF-07, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-11, RF-CF-12, RF-CF-13, RF-CF-14,
-RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
+RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30; los ajustes en RF-CF-04; diseño en
 [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
 **Dependencias:** CU-19 (dura: permiso exclusivo y confirmación, RF-US-29); CU-02 (blanda: parámetros).
 
@@ -16,21 +16,16 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 2. El cliente de Google del ambiente (el del ingreso, uno por ambiente y en su propio proyecto de Google Cloud)
    suma el alcance `drive.file` (paso a paso en la guía de operación del servidor).
 
-## La parte «Copias de seguridad» de Parámetros
-- **La tarjeta**, al costado de los parámetros (en el celular, debajo), con cuánto se guarda la actividad: cómo
-  están conectadas las copias («Drive conectado», «Sin conectar» o «Sin configurar», nunca el correo), la última
-  copia y la próxima, lo que pide algo ahora («Mové la carpeta…», «Hay cambios sin copiar…»), «Hacer una copia
-  ahora» (o «Conectar Google Drive») y «Ver todo», con cuántos avisos hay.
-- **«Ver todo»** abre la parte entera al costado (en el celular, una página): los avisos arriba, el estado, lo que se
-  guarda en Drive, las últimas operaciones y los ajustes, que se guardan desde el pie.
+## La pestaña «Copias de seguridad» (P-31)
+De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora» y «Ajustes», Google Drive y las copias guardadas; al costado
+(en el celular, los avisos arriba y lo demás abajo), los avisos y las últimas operaciones. Cada botón, solo a quien tiene su permiso (RF-CF-30).
 
-## Flujo principal — conectar Google Drive (Administración, pestaña Parámetros)
-1. El usuario abre **Parámetros** y ve la parte «Copias de seguridad»: «Las copias no están conectadas.»
+## Flujo principal — conectar Google Drive
+1. El usuario abre **Copias de seguridad** y ve «Las copias no están conectadas.»
 2. Toca «Conectar Google Drive». El sistema pide confirmar que es él (RF-US-29): con la huella de su celular.
 3. Se abre la pantalla de Google, que pide permiso para que Ferrebress guarde archivos en su Drive. Elige la cuenta
    del responsable y acepta.
-4. Vuelve a Parámetros: «Listo: Google Drive conectado.», en la tarjeta. Todos los que tienen el permiso ven el
-   aviso arriba de la parte «Copias de seguridad».
+4. Vuelve a la pestaña: «Listo: Google Drive conectado.» Todos los que ven las copias ven el aviso.
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
    hasta que la primera copia sale bien.
@@ -41,8 +36,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
   configuradas en el servidor. Hay que hacerlo por la terminal.», sin el botón.
 
 ## Flujo — ver el estado
-1. En Parámetros, la tarjeta muestra la conexión y la última y la próxima copia; «Ver todo» muestra la parte
-   entera:
+1. La pestaña muestra:
    - «Google Drive: Conectado» (sin el correo, RF-CF-08);
    - la última copia: cuándo, cuánto pesa y si salió bien; si falló, por qué en palabras simples («No se pudo
      llegar a Google Drive», «La carpeta de Drive no es la de este sistema», «No hay lugar en el servidor para
@@ -65,21 +59,20 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 - Si falla, el estado dice por qué y queda una anomalía para todos los que tienen el permiso (RF-CF-13).
 
 ## Flujo — cambiar los ajustes
-1. En los ajustes de la parte «Copias de seguridad» cambia cada cuántas horas se hace una copia en el horario del
+1. En «Ajustes» cambia cada cuántas horas se hace una copia en el horario del
    local, si se hace la copia de cierre y cuántos minutos después del cierre, si se saltea una copia cuando no hubo
    cambios, cuántas se guardan de cada tipo, los años de las anuales y los días de aviso antes de borrar una, cada
    cuántos días se prueba la restauración y cuántos minutos después del cierre, el espacio libre mínimo y los
    umbrales de los avisos, y confirma que es él. Cada valor tiene su mínimo y su máximo y su valor inicial («Entre 1
    y 8 · Inicial 2»); lo cambiado se resalta y ofrece «Volver a» su valor inicial, y uno fuera de sus límites dice
-   «Tiene que estar entre 1 y 8» y no deja guardar. El horario del local se cambia en su propio ajuste de
-   Administración.
+   «Tiene que estar entre 1 y 8» y no deja guardar. El horario del local se cambia en Parámetros.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
    quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría
    ([CU-21](CU-21-auditoria.md)).
 
 ## Flujo — desconectar
-1. En «Ver todo», toca «Desconectar», confirma la pregunta («Se dejan de hacer copias en Drive. Las que están
+1. Toca «Desconectar», confirma la pregunta («Se dejan de hacer copias en Drive. Las que están
    quedan.») y confirma que es él.
 2. «Google Drive desconectado.» Todos los que tienen el permiso ven el aviso.
 - Si el responsable saca el acceso de Ferrebress desde su cuenta de Google, el sistema se da cuenta en la copia
@@ -119,7 +112,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 
 ## Flujo — resguardar una copia (el responsable, en Drive)
 Recomendado al responsable; el sistema solo lo recuerda.
-1. Arriba de la parte «Copias de seguridad» ve «Hay una copia mensual nueva: copiala a resguardo-produccion»; el
+1. En la pestaña ve «Hay una copia mensual nueva: copiala a resguardo-produccion»; el
    estado también muestra la última mensual o anual para resguardar, con el enlace que la abre en Drive.
 2. En el Drive del responsable, sobre esa copia, «Hacer una copia» y la mueve a
    `copias-de-seguridad/ferrebress/resguardo-produccion/`. Esa copia no la puede borrar el sistema, ni quien le robe
@@ -156,17 +149,15 @@ Aprobado por el responsable. Para sumar a la página `/privacidad` en la constru
 > borren tus datos, se borran del sistema; en las copias de seguridad pueden quedar hasta que esas copias venzan.»
 
 ## Anomalías y avisos
-Los ven **cada** persona con `backups.manage`, no solo quien hizo algo. Se ven recién al abrir la aplicación.
+Los ve **cada** persona con `backups.view`, no solo quien hizo algo. Se ven recién al abrir la aplicación.
 - **Anomalías** (lo que falló o no debió pasar; «Anomalías por permiso» ([ADR-0052](../adr/0052-anomalias-por-permiso.md))): una copia que falla, cambios sin copiar hace
   más que el umbral, un tamaño que salta, una copia que falta en Drive, Drive cortado por Google y la prueba de
   restauración que falla o tarda. Quedan hasta que alguien con el permiso las marca revisadas.
 - **«Avisos por permiso»** (lo informativo, ADR-0047 §9): una copia anual que se borra pronto, el recordatorio
   mensual del resguardo, un ajuste cambiado, Drive conectado o desconectado por una persona y la restauración hecha
-  por la terminal (su aviso aparece al arrancar el servidor). Aparecen arriba de la parte «Copias de seguridad» de
-  Administración (la tarjeta dice cuántos hay en «Ver todo») y desaparecen solos a los `noticeDays` días (inicial
+  por la terminal (su aviso aparece al arrancar el servidor). Aparecen en la pestaña y desaparecen solos a los `noticeDays` días (inicial
   7), sin botón.
 
 ## Reglas
 - Drive es solo la copia: ninguna pantalla espera a Google (RF-CF-05).
-- Todas las acciones de esta parte piden el permiso exclusivo y confirmar justo antes; ver el estado pide el
-  permiso, sin confirmar.
+- Cada acción pide su permiso y confirmar justo antes; ver el estado pide «Ver las copias», sin confirmar.

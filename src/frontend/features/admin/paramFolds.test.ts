@@ -2,13 +2,15 @@
 import { describe, expect, it } from "vitest";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamValues } from "@shared/admin/types";
+import { initialShopHours } from "@shared/shopHours/shopHours";
 import { createAdmin, type Admin } from "./createAdmin";
 import { createParamFolds } from "./paramFolds";
 
 const values = Object.fromEntries(
   Object.entries(paramCatalog).map(([id, { initial }]) => [id, initial]),
 ) as ParamValues;
-const newStore = (): Admin => createAdmin({ values, publicData: { contactEmail: "consultas@ejemplo.com" } });
+const newStore = (): Admin =>
+  createAdmin({ values, shopHours: initialShopHours, publicData: { contactEmail: "consultas@ejemplo.com" } });
 
 describe("paramFolds", () => {
   it("CU-02: all start folded; each one opens and folds by itself", () => {
@@ -43,6 +45,12 @@ describe("paramFolds", () => {
     store.typedPublic.value = { contactEmail: "consultas" };
     expect(folds.openWrong()).toBe("public-contactEmail");
     expect(folds.isOpen("public")).toBe(true);
+    // RF-CF-04: a day that closes before it opens.
+    store.typedHours.value = initialShopHours.map((day, at) =>
+      at === 2 ? { opens: 600, closes: 540 } : day,
+    );
+    expect(folds.openWrong()).toBe("day-2");
+    expect(folds.isOpen("hours")).toBe(true);
     store.typed.value = { ...store.typed.value, late: "-4" };
     folds.search("recargo");
     expect(folds.openWrong()).toBe("param-late");

@@ -3,7 +3,7 @@
 // refresh token. Another account's tokens are given back to Google; with the owner's account, a grant that cannot be
 // used is only dropped, since giving it back would end the owner's whole grant, the connection already kept
 // included. Either way nothing is saved and everything stays as it was. Then the folder, the token in
-// data/secrets/drive-token (out of the database, so never in a copy) and the notice for everyone with backups.manage.
+// data/secrets/drive-token (out of the database, so never in a copy) and the notice for everyone with backups.view.
 import type { Kysely } from "kysely";
 import type { DriveConnectResult } from "@shared/backup/types";
 import { openNotice } from "@backend/app/openNotice";

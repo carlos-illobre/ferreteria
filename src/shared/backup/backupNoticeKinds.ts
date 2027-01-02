@@ -1,12 +1,12 @@
 // Avisos por permiso of Copias de seguridad (ADR-0048 §11.10, RF-CF-13, ADR-0047 §9, ADR-0056 §2): the kinds of notice
-// this area leaves, for everyone who holds backups.manage, shown at the place «backups», joined with the other areas'
+// this area leaves, for everyone who holds backups.view, shown at the place «backups», joined with the other areas'
 // in @shared/notices/noticeKinds. Their parameters are plain text, never an email nor a datum of the business.
 import * as v from "valibot";
 import { declareNoticeKind } from "@modules/notices/shared/declareNoticeKind";
 import type { NoticePlace } from "@shared/notices/types";
 import { backupEnvironments } from "./backupEnvironment";
 
-const shown = { permission: "backups.manage", place: "backups" } as const satisfies {
+const shown = { permission: "backups.view", place: "backups" } as const satisfies {
   permission: string;
   place: NoticePlace;
 };

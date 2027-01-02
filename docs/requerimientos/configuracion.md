@@ -13,8 +13,8 @@
   - Las pantallas se acomodan para que todo entre: ningún texto cortado, ninguna barra horizontal. También con el zoom del
     navegador en 110, 125 y 150 %.
   - No cambia nada con la opción apagada, ni en el celular, aunque la cuenta la tenga prendida. Tampoco lo que se imprime.
-- **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios, en sus pestañas Parámetros, Horario del
-  local y Usuarios.
+- **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios, en su pestaña Parámetros, con el
+  horario del local como una sección más. `[SI]` Las copias de seguridad no son parámetros: tienen su propia pestaña.
 - **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número del negocio que afecta a la aplicación
   (precios, porcentajes, umbrales, uso de IA, horarios y frecuencias…) se modifica desde Administración, dentro de su
   mínimo y su máximo. `[SI]` Los números de seguridad no se modifican desde Administración (RF-CF-17), y lo que vive
@@ -43,7 +43,7 @@
   | Usuarios autorizados | Administración | RF-US-01 |
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
   | Horario del local: días y horas de apertura y cierre (inicial lunes a viernes de 9 a 17); las copias lo siguen y la ventana de servicio es este horario con su margen | Administración | RNF-16, RF-CF-09 |
-  | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Administración, con el permiso «Copias de seguridad» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
+  | Copias de seguridad: cada cuántas horas, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio, tamaño y cambios sin copiar (valores y límites en ADR-0048 §8) | Copias de seguridad, con «Ajustes de las copias» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18 |
   | Diagramas de procesos: versiones anteriores que se guardan (valor y límites en RF-PN-13; los tamaños son de seguridad y no se editan, RF-CF-17) | Administración | RF-PN-13 |
 
 ## Copias de seguridad (ampliación, CU-20)
@@ -88,7 +88,7 @@ Diseño técnico:
   y no las puede ver ni tocar otra aplicación ni otro ambiente. Cada ambiente restaura solo las suyas, salvo
   preproducción, que restaura solo las de producción (RF-CF-24). Antes de subir, el sistema comprueba que la carpeta
   es la suya; si no, no sube y abre una anomalía. El nombre de cada copia dice aplicación, ambiente, fecha y tipo.
-- **RF-CF-12** `[OK]` **Estado en Administración:** la cuenta conectada (sin el correo), la última copia (cuándo,
+- **RF-CF-12** `[OK]` **Estado, en la pestaña Copias de seguridad:** la cuenta conectada (sin el correo), la última copia (cuándo,
   tamaño, en KB si no llega a 1 MB, si salió bien y, si no, por qué en palabras simples), la última prueba de restauración, cuántas se guardan
   de cada tipo, cuánto ocupan en Drive, la próxima copia, el registro de las operaciones, «Hacer una copia ahora» y
   «Desconectar».
@@ -98,7 +98,7 @@ Diseño técnico:
     cambios sin copiar hace más que el umbral, cuando su tamaño salta (sobre todo si achica), cuando falta en Drive
     una copia que el sistema no sacó, cuando Google corta el acceso a Drive y cuando la prueba de restauración falla
     o tarda;
-  - **«Avisos por permiso»** (ADR-0047 §9), arriba de la parte «Copias de seguridad» de Administración, que desaparecen solos a los
+  - **«Avisos por permiso»** (ADR-0047 §9), en la pestaña Copias de seguridad, que desaparecen solos a los
     `noticeDays` días: N días antes de borrar una copia anual, cuando hay una copia mensual o anual nueva para
     copiar al resguardo, al cambiar un ajuste, al conectar o desconectar Drive a mano y después de una restauración
     por la terminal.
@@ -112,6 +112,11 @@ Diseño técnico:
   datos del negocio. Mitigaciones: verificación en dos pasos en la cuenta, la carpeta sin compartir y el aviso en
   Privacidad (RF-US-13). En tránsito, siempre cifrado (HTTPS). El cifrado en reposo con la passkey del responsable
   queda para una versión futura (ADR-0048).
+- **RF-CF-30** `[SI]` **Cada cosa de las copias, con su permiso** ([permisos.md](permisos.md)): ver cómo andan («Ver las copias»), hacer una
+  copia, cambiar los ajustes y conectar o desconectar Google Drive. Los tres últimos piden la huella. `[OK]` Conectar y desconectar es solo del
+  SuperAdministrador: quien conecta un Drive decide quién recibe todos los datos. Los otros vienen solo con él, que los tiene siempre, y se
+  le pueden dar a un rol, con la huella (RF-US-29); hacer una copia y los ajustes necesitan el de ver. Los avisos y las anomalías de
+  las copias los ve quien ve las copias; las marca revisadas quien cambia los ajustes. La pestaña aparece con cualquiera; cada botón, solo a quien puede usarlo.
 - **RF-CF-18** `[SI]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30),
   después del cierre, el sistema prueba dos copias: la última buena y la más vieja que se guarda (una sola vez si
   son la misma). A cada una la baja de Drive, comprueba su suma de control, que esté sana y que tenga las filas que

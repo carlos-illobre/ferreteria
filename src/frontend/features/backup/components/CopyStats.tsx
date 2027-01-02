@@ -66,7 +66,7 @@ export const LastTestStat = (): JSX.Element => {
   const test = useBackup().data.value.lastTest;
   const took = test?.durationMs ? `Tardó ${durationText(test.durationMs)}` : null;
   return (
-    <RunStat label="Última prueba de restauración">
+    <RunStat label="Última prueba">
       {test ? <Result run={test} extra={took} /> : <Nothing text="Todavía no hay" />}
     </RunStat>
   );

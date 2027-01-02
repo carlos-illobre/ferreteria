@@ -1,7 +1,7 @@
 // «Conectar Google Drive» and «Desconectar» on the request (CU-20, ADR-0048 §3.1 and §3.2, RF-US-29): the start, an action
 // that asks to confirm who acts, answers Google's address and keeps its state with this session; the return comes
 // from Google with the same session (its cookie is SameSite=Lax) to /api/backup/drive/callback, a return address of
-// the sign-in's client, and ends on /admin?drive=<result>. Without the copies configured there is no start nor disconnecting (the screen
+// the sign-in's client, and ends on /backups?drive=<result>. Without the copies configured there is no start nor disconnecting (the screen
 // offers neither); where the copies are closed, disconnecting only forgets a token left there (S7 SRV-3).
 import type { Context } from "hono";
 import type { BackupConnection, DriveConnectResult } from "@shared/backup/types";

@@ -4,7 +4,7 @@ Los permisos fijos de RF-US-15, agrupados por pantalla. El **id** es el nombre e
 y lo que declara cada pedido al servidor, [ADR-0047](../adr/0047-roles-y-permisos.md)); el **nombre** y **qué deja
 hacer** son los textos que muestra la pantalla Roles, tal cual; la **pantalla** es el grupo en el que los muestra.
 Los marcados **exclusivo** son solo del rol SuperAdministrador, que tiene además todos los de Administrador; ningún otro
-rol puede tenerlos (RF-US-17). **De fábrica** dice con qué empieza cada rol que viene con la instalación (RF-US-37): Encargado,
+rol puede tenerlos (RF-US-17). Ver las copias, hacerlas y cambiar sus ajustes son suyos de fábrica, pero se le pueden dar a un rol (RF-CF-30). **De fábrica** dice con qué empieza cada rol que viene con la instalación (RF-US-37): Encargado,
 Gerente, Contador y RRHH se cambian, se renombran o se borran como cualquiera. Todo lo exclusivo, y lo marcado **confirma**, pide confirmar en el dispositivo
 justo antes (RF-US-29). Una persona puede hacer exactamente la suma de los permisos de sus roles: ninguno quita, y nada
 pregunta qué rol tiene ([ADR-0064](../adr/0064-el-permiso-es-la-unidad.md)). En el código, cada funcionalidad declara los suyos en un archivo de
@@ -12,7 +12,7 @@ su carpeta; esta tabla es la suma de esos archivos y tiene que coincidir con ell
 
 **Los que administran personas o roles** son cuatro: `users.manage`, `users.roles`, `users.rolesSelf` y `roles.manage`. Un rol que
 tiene alguno lo arma, lo cambia, lo borra, lo da y lo quita solo un SuperAdministrador, como a Administrador (RF-US-17).
-**Dar un permiso de sueldos** (`payroll.*`: dar un rol que tiene alguno, o sumárselo a un rol que alguien ya tiene) pide la huella
+**Dar un permiso de sueldos o de las copias** (`payroll.*`, `backups.*`: dar un rol que tiene alguno, o sumárselo a un rol que alguien ya tiene) pide la huella
 justo antes; quitarlo, no (RF-US-29).
 
 **Necesita:** los permisos que se marcan solos al marcar este, y que no se pueden desmarcar mientras este siga
@@ -58,12 +58,15 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `fixed.giveAdmin` | Dar o quitar Administrador | Dar o quitar el rol Administrador, y cualquiera que administre personas o roles, también a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.giveSuperAdmin` | Dar o quitar SuperAdministrador | Dar el rol SuperAdministrador a otra persona, o quitárselo; nunca a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.removeAccount` | Quitar cuentas con rol fijo | Quitar el correo de alguien que tiene Administrador, SuperAdministrador u otro rol que administra personas o roles (nunca el propio). | — | exclusivo | CU-01 |
-| | `backups.manage` | Copias de seguridad | Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar sus ajustes (cada cuántas horas, copia de cierre, cuántas se guardan, prueba de restauración y avisos). | — | exclusivo | CU-20 |
 | | `users.access` | Ver qué puede hacer cada persona | Elegir a una persona en Usuarios y ver sus roles, todo lo que puede hacer, lo que no, y qué rol le da cada cosa. | — | exclusivo | CU-19 |
 | Claves de servicios (P-23) | `secrets.manage` | Claves de servicios | Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos), y elegir el modelo de IA que lee las fotos y ver cómo anda. Las claves nunca se ven. | — | exclusivo | — |
 | Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a cualquiera menos los que administran personas o roles. Para sumar uno que no se tiene hacen falta también «Dar roles» y «Darse roles». | — | Administrador | CU-19 |
 | | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo), y crear, cambiar o borrar los roles que administran personas o roles. | — | exclusivo | CU-19 |
 | Actividad (P-21) | `audit.manage` | Actividad | Ver qué hizo cada persona en la aplicación, revisar que nadie haya cambiado ese registro y elegir cuántos años se guarda. | — | exclusivo | CU-21 |
+| Copias de seguridad (P-31) | `backups.view` | Ver las copias | Ver cómo andan las copias de seguridad: la última y la próxima, las que se guardan, las operaciones, sus avisos y sus anomalías. | — | SuperAdministrador | CU-20 |
+| | `backups.copy` | Hacer una copia | Hacer una copia de seguridad en el momento. | `backups.view` | SuperAdministrador; confirma | CU-20 |
+| | `backups.settings` | Ajustes de las copias | Cambiar cada cuánto se copia, cuántas copias se guardan, la prueba de restauración y cuándo avisa, y marcar revisadas las anomalías de las copias. | `backups.view` | SuperAdministrador; confirma | CU-20 |
+| | `backups.drives` | Conectar Google Drive | Conectar y desconectar el Google Drive donde se guardan las copias. | — | exclusivo | CU-20 |
 | Procesos (P-24) | `processes.view` | Ver procesos | Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o imagen. | — | Encargado, Gerente | CU-22 |
 | | `processes.edit` | Cambiar procesos | Crear diagramas, cambiarlos, traerlos de un archivo, cambiarles el nombre y volver a una versión anterior. | `processes.view` | Encargado, Gerente | CU-22 |
 | | `processes.delete` | Borrar procesos | Borrar diagramas con todas sus versiones. | `processes.view` | Encargado, Gerente | CU-22 |
@@ -87,14 +90,13 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 |---|---|
 | El catálogo del dispositivo y sus cambios (buscador), con los más vendidos en orden y sin cantidades (RF-VE-14) | `products.view`, `sell.charge`, `count.save`, `orders.manage` o `receive.save` |
 | Los clientes que ofrece Vender, con su deuda | `sell.charge` |
-| La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security`, `backups.manage`, `secrets.manage` o `payroll.manage` |
+| La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security`, `backups.view`, `secrets.manage` o `payroll.manage` |
 | Parámetros (P-16): cada parámetro, solo con el suyo | `params.business` o `params.edit` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |
 | Pedirle una foto al celular, mandarla y recibirla en la laptop (RF-GE-19) | El permiso de la pantalla que la usa: `products.edit`, `receive.save`, `invoices.manage`, `sales.paper` o `expenses.manage` |
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
 | La lista de correos de Usuarios (P-16c), con los roles de cada uno, y «Quiénes lo tienen» de cada rol en Roles (RF-US-36) | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo |
 | Todo lo que puede y lo que no puede una persona, y qué rol se lo da, en Usuarios (RF-US-38) | `users.access` |
-| El estado de las copias de seguridad en Parámetros (P-16), que se abre también con este permiso (y con `audit.manage`, por cuánto se guarda la actividad) (cuenta conectada sin el correo, última copia, cuántas se guardan) | `backups.manage` |
 | La lista de roles en Usuarios | `users.roles`, `users.rolesSelf`, `roles.manage` o un permiso exclusivo |
 | Un archivo guardado (foto leída, captura de Sugerencias, planilla, foto de producto, logo de cliente) | El permiso de la pantalla que lo muestra |
 | Quién puede dar un permiso que falta: los roles que lo tienen y el nombre de quienes pueden darlos (RF-US-28) | Cualquiera que entra |

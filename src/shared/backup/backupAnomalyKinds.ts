@@ -1,13 +1,13 @@
 // CU-20, RF-CF-13, RF-AN-03, ADR-0048 §11.10: the anomalies of the copies, with what each stores: instants, sizes,
 // counts, the kind of a copy and a reason of backupReasons; never a token, an id of Drive, a path nor a datum of the
-// business. Only who holds backups.manage sees them, and reviewing one asks to confirm who acts (RF-US-29); how
+// business. Only who holds backups.view sees them, and reviewing one asks to confirm who acts (RF-US-29); how
 // Anomalías draws them: backend/anomalies/backupLooks.ts and backupTestLooks.ts.
 import * as v from "valibot";
 import { declareKind } from "@modules/anomalies/shared/declareKind";
 import { copyKindNames } from "./copyKindNames";
 import type { BackupCopyKind } from "./types";
 
-const backupKind = { seeWith: "backups.manage", reviewWith: "backups.manage", repeat: "once" } as const;
+const backupKind = { seeWith: "backups.view", reviewWith: "backups.settings", repeat: "once" } as const;
 
 const instant = v.pipe(v.string(), v.isoTimestamp());
 const count = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000));

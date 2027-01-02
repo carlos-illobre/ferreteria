@@ -1,4 +1,4 @@
-// CU-02 Parámetros (/admin), Horario del local (/shop-hours) and Usuarios (/users): the approved look of the screens, their
+// CU-02 Parámetros (/admin), with the shop's hours, and Usuarios (/users): the approved look of the screens, their
 // layers and states.
 import { test, type Page } from "@playwright/test";
 import { centre } from "./centre";
@@ -26,7 +26,7 @@ for (const mode of ["light", "dark"] as const) {
   });
 
   test(`shop hours, ${mode}`, async ({ page }) => {
-    await open(page, "/shop-hours", { mode, ready: "Días y horas de atención" });
+    await open(page, "/admin?section=hours", { mode, ready: "Lunes" });
     await shot(page, "shop-hours-default");
   });
 
@@ -35,15 +35,6 @@ for (const mode of ["light", "dark"] as const) {
     await shot(page, "users-default");
   });
 }
-
-// ADR-0047 §3: only the copies and the activity, without the parameters.
-test("without the parameters", async ({ page }) => {
-  await page.addInitScript(() =>
-    sessionStorage.setItem("/|mock-permissions", '["backups.manage","audit.manage"]'),
-  );
-  await open(page, "/admin", { ready: "Copias de seguridad" });
-  await shot(page, "admin-without-params");
-});
 
 // A section open: Ventas for the payment methods, Avisos for its field without a unit (RF-AN-10), Datos públicos for the end of the
 // screen.

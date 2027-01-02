@@ -1,5 +1,5 @@
 // CU-20 «cambiar los ajustes», RF-CF-04, RF-US-29, ADR-0048 §8 (plan C16): the settings of the copies are saved for
-// everyone within the range of this server's environment, each real change tells everyone with backups.manage who
+// everyone within the range of this server's environment, each real change tells everyone with backups.view who
 // made it and the value before and after, and the copies' timer arms again with them.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
@@ -92,11 +92,14 @@ describe("saving the settings of the copies", () => {
     expect(await backupNotices(test.db)).toEqual([]);
   });
 
-  it("RF-US-19, RF-US-29: it asks for backups.manage, and for a confirmation", async () => {
+  it("RF-US-19, RF-US-29: it asks for backups.settings, and for a confirmation", async () => {
     const { test } = await connectTestApp();
     await test.db.updateTable("session").set({ confirmed_until: null }).execute();
     const unconfirmed = await test.request("/api/backup/settings", save({ backupEveryHours: 4 }));
-    expect(await unconfirmed.json()).toMatchObject({ code: "confirm_needed", permission: "backups.manage" });
+    expect(await unconfirmed.json()).toMatchObject({
+      code: "confirm_needed",
+      permission: "backups.settings",
+    });
     await holdOnly(test, ["params.edit"]);
     const forbidden = await test.request("/api/backup/settings", save({ backupEveryHours: 4 }));
     expect(forbidden.status).toBe(403);

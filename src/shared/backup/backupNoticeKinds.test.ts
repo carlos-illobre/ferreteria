@@ -1,16 +1,14 @@
-// RF-CF-13, ADR-0048 §11.10: the notices of the copies are for everyone who holds backups.manage, at the top of
+// RF-CF-13, ADR-0048 §11.10: the notices of the copies are for everyone who holds backups.view, at the top of
 // «Copias de seguridad», in plain words without emails nor data of the business.
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { backupNoticeKinds } from "./backupNoticeKinds";
 
 const kinds = Object.values(backupNoticeKinds);
 
 describe("backupNoticeKinds", () => {
-  it("RF-CF-13: every kind asks for backups.manage, exclusive, and shows at the place «backups»", () => {
-    expect(new Set(kinds.map(({ permission }) => permission))).toEqual(new Set(["backups.manage"]));
-    expect(permissionCatalog.exclusive.has("backups.manage")).toBe(true);
+  it("RF-CF-13: every kind asks for backups.view and shows at the place «backups»", () => {
+    expect(new Set(kinds.map(({ permission }) => permission))).toEqual(new Set(["backups.view"]));
     expect(new Set(kinds.map(({ place }) => place))).toEqual(new Set(["backups"]));
   });
 

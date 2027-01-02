@@ -1,5 +1,5 @@
 // ADR-0048 §3.1, RF-US-29, CU-20 (plan C8): the state of «Conectar Google Drive» belongs to the session that started
-// it, works once and lasts driveConnectStateMinutes; starting asks for backups.manage and a confirmation; without the
+// it, works once and lasts driveConnectStateMinutes; starting asks for backups.drives and a confirmation; without the
 // copies configured on the server there is nothing to start.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { confirmedNow } from "@backend/app/confirmFixtures";
@@ -24,9 +24,9 @@ describe("the state of connecting Google Drive", () => {
     const { consent } = await startConnect(test, google);
     const back = `/api/backup/drive/callback?code=${fakeCode}&state=${consent.searchParams.get("state")}`;
     const stolen = await test.request(back, { headers: other });
-    expect(stolen.headers.get("Location")).toBe("/admin?drive=notConnected");
+    expect(stolen.headers.get("Location")).toBe("/backups?drive=notConnected");
     const own = await backFromGoogle(test, consent);
-    expect(own.headers.get("Location")).toBe("/admin?drive=notConnected");
+    expect(own.headers.get("Location")).toBe("/backups?drive=notConnected");
     expect(google.traded).toEqual([]);
     expect(await savedToken(secretsDir)).toBeUndefined();
   });
@@ -35,7 +35,7 @@ describe("the state of connecting Google Drive", () => {
     const { test, google } = await connectTestApp();
     const { consent } = await connectThroughGoogle(test, google);
     const again = await backFromGoogle(test, consent);
-    expect(again.headers.get("Location")).toBe("/admin?drive=notConnected");
+    expect(again.headers.get("Location")).toBe("/backups?drive=notConnected");
     expect(google.traded).toHaveLength(1);
   });
 
@@ -47,7 +47,7 @@ describe("the state of connecting Google Drive", () => {
     const { consent } = await startConnect(test, google);
     test.setNow(minutesLater(minutes));
     const back = await backFromGoogle(test, consent);
-    expect(back.headers.get("Location")).toBe(`/admin?drive=${result}`);
+    expect(back.headers.get("Location")).toBe(`/backups?drive=${result}`);
   });
 
   it("ADR-0048 §3.1: starting again leaves the earlier start alive until its minutes", async () => {
@@ -56,7 +56,7 @@ describe("the state of connecting Google Drive", () => {
     await startConnect(test, google);
     google.nonce = String(first.consent.searchParams.get("nonce"));
     const back = await backFromGoogle(test, first.consent);
-    expect(back.headers.get("Location")).toBe("/admin?drive=connected");
+    expect(back.headers.get("Location")).toBe("/backups?drive=connected");
   });
 
   it("ADR-0048 §3.1: a state nobody started, or none, connects nothing", async () => {
@@ -64,7 +64,7 @@ describe("the state of connecting Google Drive", () => {
     const { consent } = await startConnect(test, google);
     for (const query of [`code=${fakeCode}&state=inventado`, `code=${fakeCode}`]) {
       const back = await backFromGoogle(test, consent, query);
-      expect(back.headers.get("Location")).toBe("/admin?drive=notConnected");
+      expect(back.headers.get("Location")).toBe("/backups?drive=notConnected");
     }
     expect(google.traded).toEqual([]);
   });
@@ -75,19 +75,19 @@ describe("the state of connecting Google Drive", () => {
     test.setNow(minutesLater(securityLimits.driveConnectStateMinutes + 1));
     await confirmedNow(test, minutesLater(securityLimits.driveConnectStateMinutes + 5));
     const second = await connectThroughGoogle(test, google);
-    expect(second.callback.headers.get("Location")).toBe("/admin?drive=connected");
+    expect(second.callback.headers.get("Location")).toBe("/backups?drive=connected");
     const back = await backFromGoogle(test, first.consent);
-    expect(back.headers.get("Location")).toBe("/admin?drive=notConnected");
+    expect(back.headers.get("Location")).toBe("/backups?drive=notConnected");
   });
 });
 
 describe("who may connect Google Drive", () => {
-  it("RF-US-19, RF-US-24: without backups.manage, no start; losing it meanwhile, the return connects nothing", async () => {
+  it("RF-US-19, RF-US-24: without backups.drives, no start; losing it meanwhile, the return connects nothing", async () => {
     const { test, google, secretsDir } = await connectTestApp();
     const { consent } = await startConnect(test, google);
     await holdOnly(test, ["params.edit"]);
     const start = await test.request("/api/backup/drive/connect", { method: "POST" });
-    expect(await start.json()).toMatchObject({ code: "no_permission", permission: "backups.manage" });
+    expect(await start.json()).toMatchObject({ code: "no_permission", permission: "backups.drives" });
     expect((await backFromGoogle(test, consent)).status).toBe(403);
     expect(google.traded).toEqual([]);
     expect(await savedToken(secretsDir)).toBeUndefined();
@@ -98,7 +98,7 @@ describe("who may connect Google Drive", () => {
     await test.db.updateTable("session").set({ confirmed_until: null }).execute();
     const start = await test.request("/api/backup/drive/connect", { method: "POST" });
     expect(start.status).toBe(403);
-    expect(await start.json()).toMatchObject({ code: "confirm_needed", permission: "backups.manage" });
+    expect(await start.json()).toMatchObject({ code: "confirm_needed", permission: "backups.drives" });
   });
 
   it.each(["BACKUP_APP", "BACKUP_ENVIRONMENT", "OWNER_EMAIL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"])(
@@ -114,7 +114,7 @@ describe("who may connect Google Drive", () => {
         message: "The copies are not configured on this server.",
       });
       const back = await backFromGoogle(test, consent);
-      expect(back.headers.get("Location")).toBe("/admin?drive=notConnected");
+      expect(back.headers.get("Location")).toBe("/backups?drive=notConnected");
     },
   );
 });

@@ -13,7 +13,9 @@ import { commonIds } from "./commonIds";
 const ofAdmin = new Set(["params.edit", "users.manage", "users.roles", "users.rolesSelf", "roles.manage"]);
 const business = permissionCatalog.permissions
   .map(({ id }) => id)
-  .filter((id) => !permissionCatalog.exclusive.has(id) && !id.startsWith("payroll.") && !ofAdmin.has(id));
+  .filter(
+    (id) => !permissionCatalog.exclusive.has(id) && !/^(payroll|backups)\./.test(id) && !ofAdmin.has(id),
+  );
 
 const roles: { id: string; name: string; permissions: PermissionId[] }[] = [
   { id: commonIds.roles.business, name: "Todo el negocio", permissions: business },

@@ -11,6 +11,10 @@ afterEach(() => (myPermissions.value = null));
 it.each([
   [["users.manage"], "/users"],
   [["fixed.giveSuperAdmin"], "/users"],
+  // CU-20 RF-AU-15: the copies and how long the activity is kept were there.
+  [["backups.view"], "/backups"],
+  [["audit.manage"], "/audit"],
+  [["audit.manage", "fixed.giveAdmin"], "/users"],
   // Parámetros is still there: nothing to move.
   [["params.edit", "users.manage"], null],
   [["params.edit"], null],

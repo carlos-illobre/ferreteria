@@ -1,4 +1,4 @@
-// Tests only (plan C8): a test app whose person holds backups.manage and confirmed who acts (RF-US-29), named
+// Tests only (plan C8): a test app whose person holds backups.view and confirmed who acts (RF-US-29), named
 // «Usuario de prueba», with Google and the server's env invented, and where its secrets are kept (the app's own
 // data/secrets/, so tests never share a token).
 import type { Kysely } from "kysely";
@@ -29,11 +29,11 @@ export const connectTestApp = async (
 export const savedToken = (secretsDir: string): Promise<string | undefined> =>
   readSecret(secretsDir, "drive-token", {});
 
-// What everyone with backups.manage sees above «Copias de seguridad».
+// What everyone with backups.view sees above «Copias de seguridad».
 export const backupNotices = async (
   db: Kysely<Database>,
   now = new Date("2026-12-16T15:00:00Z"),
 ): Promise<string[]> =>
-  (await noticesOf(db, { permissions: new Set(["backups.manage"]), now, places: ["backups"] })).map(
+  (await noticesOf(db, { permissions: new Set(["backups.view"]), now, places: ["backups"] })).map(
     ({ text }) => text,
   );

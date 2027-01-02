@@ -43,7 +43,7 @@ describe("a copy brought from production to preproduction", () => {
       lines: [
         "Siguen sacadas las cuentas que se sacaron después de la copia: Usuario de prueba B.",
         "Estos cambios de roles y permisos son de después de la copia y quedan como estaban en ella; revisalos en Administración:",
-        "- El rol «Copias» vuelve a tener el permiso «Copias de seguridad».",
+        "- El rol «Copias» vuelve a tener el permiso «Ver las copias».",
         "- Usuario de prueba C deja de tener el rol «Copias».",
         "- El rol «Copias» deja de tener el permiso «permiso.viejo».",
         "- El rol «Copias» deja de tener el permiso «Claves de servicios».",

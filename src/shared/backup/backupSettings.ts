@@ -1,5 +1,5 @@
 // The backup settings of Administración (RF-CF-04, RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18, ADR-0048 §8), stored in
-// param like every parameter (value_e4, ten-thousandths of the unit) and changed with backups.manage, confirming
+// param like every parameter (value_e4, ten-thousandths of the unit) and changed with backups.settings, confirming
 // first. The initial value depends on the environment; the minimum and maximum of the 15 numbers are security
 // floors and ceilings, read from securityLimits.ts. The two switches are 1 (yes) or 0 (no).
 import { securityLimits } from "../security/securityLimits";
