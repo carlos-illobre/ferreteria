@@ -26,7 +26,7 @@ describe("a product's own screen (CU-06, CU-07, CU-08)", () => {
       barcodes: [{ code: "7798456777991", isFromList: true }],
       location: null,
       minStock: null,
-      product: { supplier: "ERPA", code: "PZA AJ P6", listPrice: 9420.1, stock: 3, isCounted: true },
+      product: { supplier: "ERPA", code: "LLV AJ P6", listPrice: 9420.1, stock: 3, isCounted: true },
     });
     expect(markups).toEqual([300, 200, 100, 50, 25]);
   });

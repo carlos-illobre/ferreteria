@@ -36,8 +36,8 @@ const withSales = async (): Promise<TestApp> => {
 describe("the screen of Inventario", () => {
   it("RF-IN-10: without sales the progress is 0 %, with the counted products and their value", async () => {
     const data = await screen(await seededApp());
-    // Cement 7 × 2759.44 + wrench 3 × 9420.10 + glue 0 + silicone 12 × 3136.60 + cable 85.5 × 890.
-    expect(data.progress).toEqual({ days: 30, percent: 0, counted: 5, value: 161_311 });
+    // Cement 7 × 2815.2 + wrench 3 × 9420.10 + glue 0 + silicone 12 × 3180.5 + cable 85.5 × 890.
+    expect(data.progress).toEqual({ days: 30, percent: 0, counted: 5, value: 162_228 });
     expect([data.suggestions, data.countDiff, data.unitSteps]).toEqual([[], 1, { m: 0.5, kg: 0.1, l: 0.5 }]);
   });
 
@@ -78,7 +78,7 @@ describe("the screen of Inventario", () => {
       .execute();
     const { progress } = await screen(app);
     // Only the sale of the 15th is in the last 3 days; the wrench is worth 10 % less.
-    expect(progress).toEqual({ days: 3, percent: 0, counted: 5, value: 161_311 - 2826 });
+    expect(progress).toEqual({ days: 3, percent: 0, counted: 5, value: 162_228 - 2826 });
   });
 
   it("RF-IN-13: the best sellers not counted yet, by sales, with the part of the shop they are in", async () => {

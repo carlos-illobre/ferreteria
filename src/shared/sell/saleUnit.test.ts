@@ -37,7 +37,7 @@ describe("RF-VE-18: the price per unit of sale", () => {
   it.each([
     [50_000, 3],
     [10_000, 7],
-    [7399.9021, 300],
+    [7250.4183, 300],
     [1000, 0.3],
     [41.3, 0.007],
   ])("ADR-0023: $ %s of %s, sold whole, is the same to the cent", (listed, content) => {
@@ -48,9 +48,9 @@ describe("RF-VE-18: the price per unit of sale", () => {
   });
 
   it("RF-PR-13: what was written in another unit is priced in that one, to the last digit", () => {
-    const now = facts(7399.9021, 3);
-    expect(priceFactsFor(byList, now)).toEqual({ ...facts(7399.9021, null), unit: "kg" });
-    expect(priceFactsFor({ unit: "l", content: 20 }, now).listPrice).toBe(7399.9021 / 20);
+    const now = facts(7250.4183, 3);
+    expect(priceFactsFor(byList, now)).toEqual({ ...facts(7250.4183, null), unit: "kg" });
+    expect(priceFactsFor({ unit: "l", content: 20 }, now).listPrice).toBe(7250.4183 / 20);
     expect(priceFactsFor({ unit: "kg", content: 25 }, now)).toBe(now);
     expect(priceFactsFor(bagOf25, facts(100, null)).listPrice).toBe(4);
   });

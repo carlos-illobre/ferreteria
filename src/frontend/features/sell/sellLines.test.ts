@@ -65,8 +65,8 @@ describe("the lines of the sale", () => {
 
   it("RF-PR-06: the total adds the exact unit prices and is rounded up once", async () => {
     const store = await loadedSell();
-    // 15 387,73 + 12,5 × 3 230,70 + 2 × 7 590,57 + 3 × 7 979,65 = 94 891,57 → 95 000.
-    expect(store.subtotal.value).toBeCloseTo(94_891.57, 2);
+    // 15 387,73 + 12,5 × 3 230,70 + 2 × 7 696,81 + 3 × 7 807,22 = 94 586,77 → 95 000.
+    expect(store.subtotal.value).toBeCloseTo(94_586.77, 2);
     expect(store.total.value).toBe(95_000);
     store.choosePayment("credit");
     expect(store.total.value).toBe(105_000);

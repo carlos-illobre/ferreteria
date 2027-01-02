@@ -35,7 +35,7 @@ describe("the eye closed, in a supplier's sheet", () => {
   it("RF-VP-15: nor cut in pieces", () => {
     for (const pieces of [
       "119<mark>06,44</mark>",
-      "11906,<mark>44</mark>",
+      "11665,<mark>92</mark>",
       "$ 1.<mark>234</mark>,50",
       "1<mark>.2</mark>34",
     ])

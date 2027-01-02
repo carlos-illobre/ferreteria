@@ -77,10 +77,10 @@ test("RF-PR-15: una lista con IVA no lo suma, y lo dice; otra alícuota, en su p
 
   await add(page, "silicona", /Silicona/);
   await chooseMarkup(page, 100);
-  // 3.136,60 less its 5 %, × 1,105; × 2 = 6.585,29; of it, × 10,5 / 110,5.
-  await expect(page.getByText("Costo $ 3.293 con IVA")).toBeVisible();
+  // 3.180,50 less its 5 %, × 1,105; × 2 = 6.677,46; of it, × 10,5 / 110,5.
+  await expect(page.getByText("Costo $ 3.339 con IVA")).toBeVisible();
   await expect(page.getByText("IVA 21 % incluido: $ 278")).toBeVisible();
-  await expect(page.getByText("IVA 10,5 % incluido: $ 626")).toBeVisible();
+  await expect(page.getByText("IVA 10,5 % incluido: $ 635")).toBeVisible();
 });
 
 test("RF-PR-16: cambiar el IVA cambia el precio en Vender, también en el celular que estaba abierto; el que dice la lista queda", async ({
@@ -111,7 +111,7 @@ test("RF-PR-16: cambiar el IVA cambia el precio en Vender, también en el celula
   await expect(page.getByText("IVA 10,5 % incluido: $ 168")).toBeVisible();
   await add(page, "silicona", /Silicona/);
   // IXNOVA's list says 21 % for each product.
-  await expect(page.getByText("Costo $ 3.606 con IVA")).toBeVisible();
+  await expect(page.getByText("Costo $ 3.656 con IVA")).toBeVisible();
 
   // Back as it was, for the other tests.
   await saveVat(page, "21");

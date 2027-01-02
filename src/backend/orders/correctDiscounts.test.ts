@@ -25,7 +25,7 @@ describe("correcting the discounts of a sent order", () => {
     expect(order).toMatchObject({ status: "sent", discounts: [1000, 500], discount: 14.5 });
     expect(order.lines.map(({ listPrice, discounts }) => [listPrice, discounts])).toEqual([
       [9420.1, [1000, 200]],
-      [7399.9, [1500]],
+      [7250.4, [1500]],
     ]);
     // 9420,10 × 6 × 0,882 + 6500 × 12 × 0,85
     expect(order.sentTotal).toEqual({ net: 116_151.17, lines: 2 });

@@ -79,7 +79,7 @@ describe("seedFile", () => {
     await db.destroy();
     expect(tape).toEqual({
       is_counted: 0,
-      search_text: "cinta aisladora 3m temflex 1550 azul 20 m 3m 3melaiuh0464 rollo 20 m",
+      search_text: "cinta aisladora 3m temflex 1550 azul 20 m 3m 3maislaz0020 rollo 20 m",
     });
   });
 

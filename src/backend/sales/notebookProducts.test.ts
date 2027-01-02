@@ -29,14 +29,14 @@ describe("several products alike (RF-VE-16)", () => {
     const line = await readOne(app, { product: "silicona acetica" });
     expect(line).toMatchObject({ productId: null, product: "silicona acetica", match: null });
     const [silicone, white] = line.options;
-    // 3.136,60 + 21 % + 100 %.
+    // 3.180,50 + 21 % + 100 %.
     expect(silicone).toMatchObject({
       id: ids.silicone,
       brand: "Fixnova",
       supplier: "IXNOVA",
       isDiscontinued: false,
     });
-    expect(silicone?.price).toBeCloseTo(7590.57, 2);
+    expect(silicone?.price).toBeCloseTo(7696.81, 2);
     expect(white).toMatchObject({ id: "white", brand: "", price: null });
   });
 

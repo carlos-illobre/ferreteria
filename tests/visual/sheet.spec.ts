@@ -114,7 +114,7 @@ for (const mode of ["light", "dark"] as const) {
   test(`the product of a row, ${mode}`, async ({ page }) => {
     await openSheet(page, "ixnova", mode);
     await search(page, "silicona fixnova");
-    await openRow(page, "0010280/1");
+    await openRow(page, "0080280/1");
     await page.getByText("Precio de venta").waitFor();
     await shot(page, "sheet-product");
   });
@@ -147,12 +147,12 @@ test("no price can be read with the eye closed", async ({ page }) => {
   expect(await digitsOfPrices(page)).toEqual([]);
   await search(page, "4.980");
   expect(await digitsOfPrices(page)).toEqual([]);
-  await openRow(page, "0010280/1");
+  await openRow(page, "0080280/1");
   expect(await digitsOfPrices(page)).toEqual([]);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Mostrar los importes" }).click();
   await expect(page.getByRole("grid").getByText("4.980").first()).toBeVisible();
-  await expect(page.getByRole("row").filter({ hasText: "0010280/1" })).toContainText("$ 4.980,50");
+  await expect(page.getByRole("row").filter({ hasText: "0080280/1" })).toContainText("$ 4.980,50");
 });
 
 // RF-VP-26: the row the arrows are at.

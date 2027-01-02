@@ -13,12 +13,12 @@ const imputations = (app: TestApp) =>
     .orderBy("amount_cents")
     .execute();
 
-// Ruiz owes $ 44.614 of the 01/11 purchase (paid $ 20.000 of it) and $ 34.332,30 of the 11/11 one.
+// Ruiz owes $ 44.614 of the 01/11 purchase (paid $ 20.000 of it) and $ 34.130,95 of the 11/11 one.
 describe("a payment to an account (POST /api/customers/charge)", () => {
   it("RF-CC-05: a part pays the oldest purchase first; it stays owed in part", async () => {
     const app = await customersApp();
     const paid = await answer(await charge(app, 10000));
-    expect([paid.customer.debt, paid.paidInPart, paid.lines.length]).toEqual([68946, { "01/11": 30000 }, 3]);
+    expect([paid.customer.debt, paid.paidInPart, paid.lines.length]).toEqual([68745, { "01/11": 30000 }, 3]);
     expect(paid.payments[0]).toEqual({
       date: "16/12",
       amount: 10000,
@@ -31,7 +31,7 @@ describe("a payment to an account (POST /api/customers/charge)", () => {
     const app = await customersApp();
     const paid = await answer(await charge(app, 50000));
     expect([paid.customer.debt, paid.paidInPart, paid.lines.map(({ date }) => date)]).toEqual([
-      28946,
+      28745,
       { "11/11": 5386 },
       ["11/11", "11/11"],
     ]);
@@ -47,14 +47,14 @@ describe("a payment to an account (POST /api/customers/charge)", () => {
 
   it("RF-CC-03: all it owes: up to date, and the month's collected adds it", async () => {
     const app = await customersApp();
-    const paid = await answer(await charge(app, 78946));
+    const paid = await answer(await charge(app, 78745));
     expect([paid.customer.debt, paid.lines, paid.paidInPart, paid.customer.daysWithoutPaying]).toEqual([
       0,
       [],
       {},
       null,
     ]);
-    expect((await listOf(app)).collected.at(-1)).toEqual({ month: "Dic", amount: 98946 });
+    expect((await listOf(app)).collected.at(-1)).toEqual({ month: "Dic", amount: 98745 });
   });
 
   it("RF-CC-04: a price that rose since the purchase is charged at today's", async () => {
@@ -66,25 +66,25 @@ describe("a payment to an account (POST /api/customers/charge)", () => {
       .execute();
     const data = await accountOf(app, customerIds.ruiz);
     // 30 m × $ 1.000 × 2 × 1,21 − $ 20.000, + the 11/11 purchase.
-    expect(data?.account.customer.debt).toBe(Math.round(72600 - 20000 + 34332.298));
+    expect(data?.account.customer.debt).toBe(Math.round(72600 - 20000 + 34130.954));
   });
 
   it("RF-CC-03: more than what is owed today is refused, and nothing is written", async () => {
     const app = await customersApp();
-    const refused = await charge(app, 78_947);
+    const refused = await charge(app, 78_746);
     expect([refused.status, ((await refused.json()) as { code: string }).code]).toEqual([
       409,
       "debt_changed",
     ]);
     const data = await accountOf(app, customerIds.ruiz);
-    expect([data?.account.customer.debt, data?.account.payments.length]).toEqual([78_946, 1]);
+    expect([data?.account.customer.debt, data?.account.payments.length]).toEqual([78_745, 1]);
   });
 
   it("ADR-0028 §6: repeated with the same Idempotency-Key, it is paid once", async () => {
     const app = await customersApp();
     await charge(app, 10000, "pay-1");
     const again = await answer(await charge(app, 10000, "pay-1"));
-    expect([again.customer.debt, again.payments.length]).toEqual([68946, 2]);
+    expect([again.customer.debt, again.payments.length]).toEqual([68745, 2]);
   });
 
   it.each([
