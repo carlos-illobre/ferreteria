@@ -30,7 +30,8 @@ clone() {
     sed -i -e "s#=/home/#=$FAKE/home/#; s#=/usr/local/lib/#=$FAKE/lib/#; s#=/run/#=$FAKE/run/#; s#=/etc/#=$FAKE/etc/#; s#=/var/lib\$#=$FAKE/disks#; s#=/usr/share/#=$FAKE/keys/#" \
       -e "s#== /etc/caddy#== $FAKE/etc/caddy#; s#\[\[ \$EUID -eq 0 \]\]#true#; s#/run/user/#$FAKE/user/#; s#=\\\\(/run/#=\\\\($FAKE/run/#" "$file"
   done
-  printf '#!/usr/bin/env bash\n' >"$copy/signature.sh"
+  # shellcheck disable=SC2016 # expanded by the fake
+  printf '#!/usr/bin/env bash\n[[ $1 != approval ]] || cat "$FAKE/approved"\n' >"$copy/signature.sh"
   echo "$copy"
 }
 
@@ -90,9 +91,10 @@ E
 last=${*: -1} tag=${*: -1}
 case $1 in
   version) echo 4.9.3 ;;
+  pull) [[ $tag != *:estable || -f $FAKE/approved ]] ;;
   image)
     tag=${tag##*:}
-    [[ $tag != main ]] || tag=$NEW
+    [[ $tag != main && $tag != estable ]] || tag=$NEW
     if [[ $* == *Labels* ]]; then echo "${tag:0:40}"; else echo "sha256:${tag:0:40}$(printf '0%.0s' {1..24})"; fi ;;
 esac
 E
@@ -168,8 +170,8 @@ test_production_lives_next_to_the_test_environment() {
   quadlet=$FAKE/home/$name/.config/containers/systemd/$name.container
   check "its own user, container, socket, root's folder, site and environment; its copies keep the app's name" \
     "$([[ -f $FAKE/users/$name && -d $FAKE/lib/$name-deploy ]] && echo yes) $(grep -cxF -e "ContainerName=$name" -e "Volume=$FAKE/run/$name-web:/run/web" -e "Environment=BACKUP_APP=$APP_NAME" -e "Environment=BACKUP_ENVIRONMENT=produccion" "$quadlet") $(head -20 "$FAKE/etc/caddy/$name.caddy" | grep -cxF 'produccion.test {')" "yes 4 1"
-  check "RNF-18: it runs the version it was given and follows nothing: no topic, no listener, no deploy at boot" \
-    "$(cat "$FAKE/run/$name") $([[ -e $FAKE/home/$name/ntfy-topic ]] && echo topic) $(find "$FAKE/home/$name/.config/systemd" "$FAKE/lib/$name-deploy" -name '*listen*' -o -name '*-deploy.service' 2>/dev/null | wc -l)" "$OLD  0"
+  check "RNF-18: it runs the version it was given; it listens to its own notices, and no deploy starts with the machine" \
+    "$(cat "$FAKE/run/$name") $(wc -c <"$FAKE/home/$name/ntfy-topic") $(grep -c "enable $name-listen.service" "$FAKE/calls") $(grep -c "enable $name-deploy.service" "$FAKE/calls" || true)" "$OLD 65 1 0"
   : >"$FAKE/calls"
   check "the installer again, without a version: it stays" \
     "$(installer "$PROD" --domain produccion.test --ambiente produccion) $(cat "$FAKE/run/$name") $(grep -c 'podman pull' "$FAKE/calls" || true)" "0 $OLD 0"
@@ -186,9 +188,10 @@ test_changing_the_version_of_one_leaves_the_other() {
   check "going back" "$(order "$PROD/switch.sh" --instalacion "$name" "$OLD") $(cat "$FAKE/run/$name")" "0 $OLD"
   untouched "going back"
   check "RF-CF-24: production's clone does not take test's name, nor an order without one" \
-    "$(order "$PROD/switch.sh" --instalacion "$APP_NAME" "$NEW") $(order "$PROD/switch.sh" "$NEW") $(order "$PROD/switch.sh") $(cat "$FAKE/run/$name")" "1 1 1 $OLD"
+    "$(order "$PROD/switch.sh" --instalacion "$APP_NAME" "$NEW") $(order "$PROD/switch.sh" "$NEW") $(cat "$FAKE/run/$name")" "1 1 $OLD"
   state "$name" >"$FAKE/production"
   rm -f "$FAKE/home/$APP_NAME/.local/state/$APP_NAME-deploy/last-switch"
+  check "RNF-18: a version of main reaches production by no way: nothing approved, it stays" "$(order "$PROD/switch.sh") $(cat "$FAKE/run/$name")" "0 $OLD"
   : >"$FAKE/calls"
   check "the test environment goes on by itself" "$(order "$TEST/switch.sh") $(cat "$FAKE/run/$APP_NAME")" "0 $NEW"
   check "  and production stays" "$(state "$name" | diff - "$FAKE/production" >/dev/null && echo same) $(grep -c "$name" "$FAKE/calls" || true)" "same 0"
@@ -223,9 +226,14 @@ test_a_second_installation_needs_its_own_clone_address_and_version() {
   installer "$TEST" --domain pruebas.test --ambiente pruebas >/dev/null
   check "test's own clone: it stops" "$(installer "$TEST" --domain produccion.test --ambiente produccion --commit "$OLD") $(said 'otro clon')" "1 1"
   check "test's address: it stops" "$(installer "$PROD" --domain pruebas.test --ambiente produccion --commit "$OLD") $(said 'otra instalación de esta máquina')" "1 1"
-  check "no version: it stops, and says that only the test one follows main" \
-    "$(installer "$PROD" --domain produccion.test --ambiente produccion) $(said 'pide --commit')" "1 1"
   check "nothing was made" "$(ls "$FAKE/home") $([[ -e $PROD/ambiente ]] && echo file)" "$APP_NAME "
+  check "preproduction without a version: it stops" \
+    "$(installer "$PROD" --domain pre.test --ambiente preproduccion) $(said 'pide --commit') $(ls "$FAKE/home")" "1 1 $APP_NAME"
+  check "production without a version and none approved: it says where to approve one" \
+    "$(installer "$PROD" --domain produccion.test --ambiente produccion) $(said 'Pasar a producción')" "1 1"
+  echo 5000 >"$FAKE/approved"
+  check "  and once approved, the same command installs that one" \
+    "$(installer "$PROD" --domain produccion.test --ambiente produccion) $(cat "$FAKE/run/$APP_NAME-produccion")" "0 $NEW"
 }
 
 test_a_production_with_the_plain_name_keeps_it() {
@@ -233,7 +241,7 @@ test_a_production_with_the_plain_name_keeps_it() {
   installer "$TEST" --domain p.test --ambiente pruebas >/dev/null
   sed -i 's/^Environment=BACKUP_ENVIRONMENT=.*/Environment=BACKUP_ENVIRONMENT=produccion/' "$FAKE/home/$APP_NAME/.config/containers/systemd/$APP_NAME.container"
   check "one installed before production had its own name is still that one" \
-    "$(installer "$TEST" --domain p.test --ambiente produccion) $(ls "$FAKE/home") $(said 'Sin despliegue automático')" "0 $APP_NAME 1"
+    "$(installer "$TEST" --domain p.test --ambiente produccion) $(ls "$FAKE/home") $(grep -c "disable $APP_NAME-deploy.service" "$FAKE/calls")" "0 $APP_NAME 1"
 }
 
 test_there_must_be_room_for_both() {

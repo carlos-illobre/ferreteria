@@ -29,6 +29,11 @@ const steps = [
     run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/image-sha.test.mjs"],
   },
   {
+    name: "pruebas de tools/ci/approval-summary.mjs",
+    tools: ["git"],
+    run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/approval-summary.test.mjs"],
+  },
+  {
     name: "pruebas de tools/ci/url-dependencies.mjs",
     tools: [],
     run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/url-dependencies.test.mjs"],

@@ -32,6 +32,22 @@ describe("migrations", () => {
     await expect(migrate(db, migrationFiles)).resolves.toBeUndefined();
   });
 
+  it("ADR-0041 §4: an older version does not open a database a newer one migrated, even if it only added", async () => {
+    const db = await migrated();
+    const newer = {
+      ...migrationFiles,
+      "999912310000_probe_added": {
+        up: async (probe: Kysely<unknown>) => {
+          await probe.schema.createTable("probe_added").addColumn("id", "text").execute();
+        },
+      },
+    };
+    await migrate(db, newer);
+    await expect(migrate(db, migrationFiles)).rejects.toThrow(
+      "previously executed migration 999912310000_probe_added is missing",
+    );
+  });
+
   it("ADR-0041 §2: a failing migration stops the start and leaves none of the pending ones", async () => {
     const db = openDatabase(":memory:");
     const failing = {

@@ -267,13 +267,12 @@ de pruebas. El subdominio, sin el nombre de nadie: los términos de DuckDNS pide
 ```sh
 # 1. Hay lugar: hacen falta 2 GB de memoria disponible y 15 GB de disco, y que quede libre el 10 %. El instalador lo vuelve a mirar.
 free -m; df -h /var/lib
-# 2. La versión que corre en pruebas: los 40 caracteres.
-curl -s https://<subdominio>/api/health; echo
+# 2. Antes, aprobar en GitHub la versión que corre en pruebas («Pasar una versión a producción», abajo).
 # 3. El clon de producción.
 git clone https://github.com/<dueño>/<repositorio>.git <clon de producción>
 # 4. Instalar. Se puede repetir igual si se corta.
 sudo <clon de producción>/deploy/oracle/install.sh --domain <subdominio de producción> --email <correo> --email-again <correo> \
-  --ambiente produccion --commit <los 40 caracteres> --caddy-sites-dir <carpeta de sitios>
+  --ambiente produccion --caddy-sites-dir <carpeta de sitios>
 # 5. El cliente de Google y el correo del dueño, como en A6, paso 7, en el env de producción.
 SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress-produccion /home/ferrebress-produccion/env
 fbr systemctl --user restart ferrebress-produccion
@@ -281,14 +280,45 @@ fbr systemctl --user restart ferrebress-produccion
 curl -s https://<subdominio>/api/health; echo; curl -s https://<subdominio de producción>/api/health; echo
 ```
 
-Sin carpeta de sitios, sin `--caddy-sites-dir`. Si la versión de pruebas se construyó en el servidor, no tiene imagen firmada:
-instalar con la última que la tenga y después `sudo <clon de producción>/deploy/build-here.sh`.
+Sin carpeta de sitios, sin `--caddy-sites-dir`. **Si GitHub no da máquinas** no hay botón para aprobar: agregar `--commit <commit>`, el de
+la última versión con imagen firmada, y después `sudo <clon de producción>/deploy/build-here.sh`.
 
 **Para distinguirlas:** la dirección, y el nombre en cada comando. **Todavía ninguna de las dos muestra una franja:** la única que
 existe es la de preproducción.
 
-**Cómo queda:** el instalador de producción dice «Sin despliegue automático». Ni un merge, ni un reinicio de la máquina, ni
-volver a correr el instalador cambian su versión.
+**Cómo queda:** ni un merge, ni un reinicio de la máquina, ni volver a correr el instalador cambian la versión de producción.
+
+## Pasar una versión a producción
+
+**Una sola vez, en GitHub:** *Settings* → *Environments* → *New environment* → `produccion`:
+1. *Required reviewers*: tildar y poner tu cuenta, sola. *Prevent self-review*: sin tildar (si no, no te podés aprobar a vos).
+2. *Allow administrators to bypass configured protection rules*: sin tildar. *Save protection rules*.
+3. *Deployment branches and tags* → *Selected branches and tags* → `main`.
+4. *Environment secrets*, los dos de [A5](#4-conectar-github-con-el-servidor-a5) con los valores de producción: `DEPLOY_URL`
+   (`https://<subdominio de producción>`) y `DEPLOY_NTFY_TOPIC` (`sudo cat /home/ferrebress-produccion/ntfy-topic`, en tu terminal). Antes de
+   instalar no existen: se cargan después.
+
+**Cada vez**, con el local cerrado:
+1. *Actions* → «Pasar a producción» → *Run workflow* → *Run workflow*.
+2. En un minuto, la página de la corrida dice qué trae, en palabras, y si cambia la base. Es la versión que corre en pruebas.
+3. *Review deployments* → tildar *produccion* → *Approve and deploy*. O *Reject*, y no pasa nada.
+4. Termina en verde: «Producción ya corre esta versión». En rojo, no arrancó y volvió sola a la de antes, con sus datos. Para
+   probar de nuevo, aprobarla otra vez.
+
+Las pantallas abiertas siguen andando; cada una toma la versión nueva al volver a abrirse. Lo vendido en los segundos del corte
+queda en la computadora y sale solo, con «Seguir vendiendo sin internet» prendido.
+Si GitHub no anda: `build-here.sh` ([abajo](#si-github-no-construye-poner-la-versión-a-mano)).
+
+**Volver a la de antes:**
+
+```sh
+sudo <clon de producción>/deploy/switch.sh --instalacion ferrebress-produccion --volver
+```
+
+Dice cuál es y de cuándo. Si la versión nueva **no cambió la base**, vuelve con los datos de ahora. Si la **cambió**, frena y avisa: la
+anterior no la puede abrir, y solo se vuelve con la copia de ese momento, **perdiendo lo hecho después**. Con eso claro, el mismo
+comando con `--con-copia`; la base de ahora queda guardada en `backups/`. Antes, que las
+computadoras manden lo vendido sin internet: con la copia, lo que falte mandar puede quedar esperando en ellas.
 
 ## Mudar producción a su propio servidor
 
@@ -683,6 +713,9 @@ sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --em
 
 ### Volver atrás
 
+A la versión de antes del último cambio, sin buscar su commit: `--volver`
+([cómo anda](#pasar-una-versión-a-producción)). A otra:
+
 Con el commit completo (40 caracteres, copiado de GitHub) de una versión que pasó por `main` y tiene imagen
 ([comprobarlo](#2-esperar-la-imagen)):
 
@@ -695,8 +728,9 @@ de tocar nada. Copia la base (si al disco no le queda lugar para el doble de lo 
 si hubo un despliegue hace menos de un minuto. Una versión [construida en el servidor](#si-github-no-construye-poner-la-versión-a-mano)
 no tiene imagen en GitHub: para volver a ella, `build-here.sh --commit <commit>`. Es transitorio: el próximo merge que publique imagen, el próximo
 arranque de la máquina o un `switch.sh` sin argumentos vuelven a `:main`; para que dure, revertir el cambio en
-git. Después de una migración que borra o cambia columnas, la versión vieja puede no arrancar con la base actual
-(ADR-0041 §4): en ese caso, restaurar la copia de antes de esa migración.
+git. Después de cualquier migración, la versión vieja no arranca con la base actual
+(ADR-0041 §4) y vuelve sola la que corría: para eso está `--volver --con-copia`. En producción la versión puesta a mano queda, hasta
+que se apruebe otra.
 
 ### Copias de la base
 

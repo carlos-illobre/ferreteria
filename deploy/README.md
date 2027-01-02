@@ -32,9 +32,9 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `app-user.sh` | Lo usan los scripts: lee `app.conf` y el archivo del ambiente del clon ([abajo](#varias-instalaciones-en-una-máquina)), dice a qué instalación hablan, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
-| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh --instalacion <nombre> <commit>` para volver atrás (en preproducción, la única forma); solo una imagen firmada | Genérico |
+| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh --instalacion <nombre> <commit>` para volver atrás (en preproducción, la única forma), o `--volver` para la de antes; en producción, sin argumentos, la aprobada (`:estable`); solo una imagen firmada | Genérico |
 | `build-here.sh` | Sin GitHub Actions: construye en el servidor una versión de `main` y la pone con `switch.sh` ([abajo](#construir-en-el-servidor-cuando-github-no-construye)) | Genérico |
-| `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
+| `signature.sh` | Las firmas de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit, y la aprobación para producción, de `publicar.yml` | Genérico |
 | `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina; importar pide `--instalacion <nombre>` (RF-CF-24) | Genérico |
 | `backup-restore.sh` | Restaura una copia de Google Drive por SSH, o hace el simulacro, con la orden de la aplicación (`APP_RESTORE_COMMAND`); deja la base de antes al lado; baja una copia a una carpeta de root para llevarla a preproducción ([abajo](#copias-de-seguridad-en-google-drive)) | Genérico |
@@ -42,6 +42,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
 | `../.github/workflows/imagen.yml` | Construye la imagen al lado de la revisión de `main` (la llama `revision.yml`), comprueba su peso y la deja en un artefacto, con su SHA-256 en el registro del trabajo, sin publicar; lee `app.conf` | Genérico |
 | `../.github/workflows/deploy.yml` | «Despliegue»: si la revisión pasó, publica la imagen del artefacto (solo con el SHA-256 de ese registro, `tools/ci/image-sha.mjs`), la firma, avisa y espera la salud; lee `app.conf` | Genérico |
+| `../.github/workflows/publicar.yml` | «Pasar a producción»: a mano y con la aprobación del responsable, la versión que corre en pruebas pasa a `:estable` (`tools/ci/approval-summary.mjs` escribe qué trae) | Genérico |
 | `../.github/workflows/revision.yml` (trabajo `cambios`), `../tools/ci/` | Decide qué corre un cambio: `changes.mjs` (documentación o código; si cambió la imagen), `docs-only.sh`, `main-image-commit.sh` (el commit de `:main`, solo si está firmada); `url-dependencies.mjs` audita las dependencias instaladas desde una dirección; `image-sha.mjs` compara la imagen bajada con el SHA-256 del registro que la construyó | Genérico; las carpetas de código de `changes.mjs` se ajustan si el proyecto tiene otra estructura |
 
 ## app.conf
@@ -115,7 +116,7 @@ su dirección. No comparten nada más que la máquina y Caddy.
 | | Nombre | Cómo cambia de versión |
 | --- | --- | --- |
 | Pruebas (`--ambiente pruebas`) | `<APP_NAME>` | Sola, con cada merge a `main` |
-| Producción (`--ambiente produccion`) | `<APP_NAME>-produccion` | Cuando lo pide el responsable |
+| Producción (`--ambiente produccion`) | `<APP_NAME>-produccion` | Cuando el responsable aprueba en GitHub la que corre en pruebas ([guía](oracle/README.md#pasar-una-versión-a-producción)) |
 | Preproducción (`--ambiente preproduccion`) | `<APP_NAME>-preproduccion` | Cuando lo pide el responsable |
 
 - El instalador deja el ambiente en `deploy/ambiente` de ese clon (de root, fuera de git), y todos sus scripts hablan con
@@ -220,6 +221,10 @@ unidades del despliegue automático. Las dos instalaciones comparten solo el Cad
    anterior. Con un commit (`sudo deploy/switch.sh --instalacion <nombre> <commit>`): la imagen de ese commit,
    también firmada; nada si la salud ya lo informa. Sin lugar en el disco para el doble de la base, no copia ni
    despliega.
+
+**En producción** (ADR-0041 §6) `switch.sh` sin argumentos toma `:estable` en vez de `:main`, y solo si `signature.sh approval`
+encuentra la firma de `publicar.yml` en `main` para ese commit, dada después del último cambio de versión hecho en ese servidor
+(`~/.local/state/<app>-deploy/approved`, en segundos). Su `<app>-deploy.service` no arranca con la máquina: solo con un aviso.
 
 Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh`, las unidades,
 cosign y el sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue
@@ -478,6 +483,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 
 ### 4. Ajustes de GitHub
 
+- **Ambiente `produccion`** limitado a `main`, con el responsable como revisor obligatorio y sus dos secretos
+  ([paso a paso](oracle/README.md#pasar-una-versión-a-producción)).
 - **Ambiente `pruebas`** limitado a la rama `main`, con los secretos `DEPLOY_NTFY_TOPIC` y `DEPLOY_URL`
   (paso a paso: [oracle/README.md](oracle/README.md#4-conectar-github-con-el-servidor-a5)).
 - **Paquete público** en GHCR después de la primera publicación (paso a paso:

@@ -10,8 +10,9 @@
 # BACKUP_ENVIRONMENT in the Quadlet (ADR-0048 §2 capa 2). On a machine where the installation already exists, the
 # command names it: --ambiente (by itself in a preproduction clone) and its --domain; otherwise it stops. --ambiente produccion or
 # preproduccion gives the clone an installation of its own (ADR-0032 §12, ADR-0057 §2): it writes deploy/ambiente and
-# every name gets -<ambiente>, so several live on one machine. Only --ambiente pruebas follows main by itself: any other
-# needs --commit the first time and changes version by hand (switch.sh). Without Caddy on the machine, it installs it.
+# every name gets -<ambiente>, so several live on one machine. Only --ambiente pruebas follows main by itself;
+# produccion takes the version the owner approves (RNF-18, switch.sh); any other needs --commit the first time and
+# changes version by hand. Without Caddy on the machine, it installs it.
 # --domain-viejo and --viejo: changing the address (install-address.sh). Run from a clone of the repository:
 #   sudo deploy/install-common.sh --domain <name> [--ambiente produccion|pruebas|preproduccion] [--commit <sha of main>] \
 #     [--domain-viejo <name>|ninguno] [--viejo sirve|redirige] \
@@ -74,9 +75,11 @@ choose_environment() {
   installation_names
 }
 
-# Only the test environment takes each version of main by itself. Production (RNF-18), preproduction (ADR-0057 §4) and an
-# installation that does not say what it is wait for a command.
+# Only the test environment takes each version of main by itself. Production takes the one the owner approved (the tag
+# :estable, RNF-18), when its notice arrives. Preproduction (ADR-0057 §4) and an installation that does not say what it is
+# wait for a command.
 follows_main() { [[ $ENVIRONMENT == pruebas ]]; }
+listens() { follows_main || [[ $ENVIRONMENT == produccion ]]; }
 
 write_clone_environment() {
   local new=$CLONE_ENVIRONMENT_FILE.new
@@ -87,12 +90,12 @@ write_clone_environment() {
   mv -f -- "$new" "$CLONE_ENVIRONMENT_FILE"
 }
 
-# One that does not follow main names the commit to run in its first install; later ones without --commit keep the one
-# that runs (pull_image).
+# One that listens to nothing names the commit to run in its first install; later ones without --commit keep the one that
+# runs (pull_image).
 check_first_commit() {
-  if follows_main || [[ -n $COMMIT ]]; then return 0; fi
+  if listens || [[ -n $COMMIT ]]; then return 0; fi
   if ! id "$APP_USER" &>/dev/null || ! as_app test -f "$(quadlet)"; then
-    fail "La primera instalación de $APP_NAME pide --commit <commit de main>, la versión que va a correr: solo la de pruebas (--ambiente pruebas) sigue main sola. No cambió nada."
+    fail "La primera instalación de $APP_NAME pide --commit <commit de main>, la versión que va a correr. No cambió nada."
   fi
 }
 
@@ -213,7 +216,7 @@ create_user() {
 # data/ and backups/ 700 with their files 600; env 600 with the names of env.example (read on stdin): empty
 # values are filled (a <random> one with a new secret, never shown), existing values are never touched; the ntfy
 # topic in its own file (600), which the container does not get, taken from env if an older install left it there;
-# with $1 no-topic (an installation that does not follow main) no topic, and one an earlier run left goes. Run as the app's user:
+# with $1 no-topic (an installation that listens to nothing) no topic, and one an earlier run left goes. Run as the app's user:
 # its home is its own (ADR-0032 §6).
 fill_files() {
   local env=$HOME/env topic=$HOME/ntfy-topic name value
@@ -264,7 +267,7 @@ prepare_socket() {
 
 prepare_files() {
   local topic=topic
-  follows_main || topic=no-topic
+  listens || topic=no-topic
   # shellcheck disable=SC2016 # expanded by that bash
   as_app bash -euo pipefail -c "$(declare -f fill_files); fill_files \"\$1\"" _ "$topic" <"$DEPLOY_DIR/env.example"
 }
@@ -300,7 +303,7 @@ pull_image() {
     keep_built_image "$installed"
     return 0
   fi
-  if ! follows_main && [[ -z $COMMIT ]]; then
+  if ! follows_main && [[ -z $COMMIT && -n $installed ]]; then
     IMAGE=$installed
     [[ $IMAGE =~ ^ghcr\.io/[a-z0-9-]+/[a-z0-9._-]+@sha256:[0-9a-f]{64}$ ]] ||
       fail "La línea Image= de $(quadlet) no es una imagen fijada por digest: pasá --commit <commit>."
@@ -312,6 +315,10 @@ pull_image() {
   slug=$(repository_slug)
   image=ghcr.io/${slug,,}
   tag=$COMMIT
+  if [[ -z $tag && $ENVIRONMENT == produccion ]]; then
+    approved_image "$image"
+    return 0
+  fi
   if [[ -z $tag ]]; then
     tag=main
     as_app podman pull -q "$image:main" >/dev/null 2>&1 || tag=$(git ls-remote "https://github.com/$slug.git" refs/heads/main | cut -f1)
@@ -322,6 +329,18 @@ pull_image() {
   commit=$tag
   [[ $tag != main ]] || commit=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$image:main")
   as_app "$DEPLOY_HOME/signature.sh" verify "$IMAGE" "$commit"
+}
+
+# Production's first version: the last one the owner approved.
+approved_image() {
+  local image=$1 commit
+  as_app podman pull -q "$image:estable" >/dev/null 2>&1 ||
+    fail "Todavía no hay una versión aprobada para producción: aprobala en GitHub (Actions → «Pasar a producción») y volvé a correr este comando, o pasá --commit <commit de main>."
+  IMAGE=$image@$(as_app podman image inspect --format '{{.Digest}}' "$image:estable")
+  commit=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$image:estable")
+  as_app "$DEPLOY_HOME/signature.sh" verify "$IMAGE" "$commit"
+  as_app "$DEPLOY_HOME/signature.sh" approval "$IMAGE" "$commit" >/dev/null
+  echo "La versión aprobada para producción: $commit."
 }
 
 # The Quadlet carries the copies' names (ADR-0048 §2 capa 2), from --ambiente: BACKUP_APP, app.conf's APP_NAME (also
@@ -348,7 +367,7 @@ install_switch() {
   install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$DEPLOY_DIR/app-user.sh" "$DEPLOY_HOME/"
 }
 
-# The server's copies of switch.sh, signature.sh, ntfy-listen.sh (only if it follows main; one an
+# The server's copies of switch.sh, signature.sh, ntfy-listen.sh (only if it listens; one an
 # earlier run left goes), app.conf, app-user.sh and the environment file, if the clone has one
 # (switch.sh takes the same names from them), root's and read-only for the user, in DEPLOY_HOME, outside the user's
 # home; the folder an older install used inside it goes, and so does the script of
@@ -364,7 +383,7 @@ install_scripts() {
   else
     rm -f -- "$DEPLOY_HOME/ambiente"
   fi
-  if follows_main; then
+  if listens; then
     install -m 755 -o root -g root "$DEPLOY_DIR/ntfy-listen.sh" "$DEPLOY_HOME/"
   else
     rm -f -- "$DEPLOY_HOME/ntfy-listen.sh"
@@ -375,7 +394,8 @@ install_scripts() {
 }
 
 # The automatic deploy (ADR-0032 §4–5): the listener (one outgoing connection, no port) and the deploy service as
-# units of the user, both enabled (the deploy one runs once when the machine starts). The sandboxing that needs
+# units of the user, both enabled where main is followed (the deploy one runs once when the machine starts). In
+# production only a notice starts it, and only an approval given after this moment changes the version (switch.sh). The sandboxing that needs
 # user namespaces goes in a drop-in only if a test unit with it runs here (Ubuntu's AppArmor may forbid it).
 install_deploy() {
   local units=$APP_HOME/.config/systemd/user unit
@@ -389,7 +409,14 @@ install_deploy() {
   as_app grep -qx '[0-9a-f]\{32,64\}' "$APP_HOME/ntfy-topic" || fail "Falta el tema de ntfy en $APP_HOME/ntfy-topic."
   sandbox_listener "$units/$APP_NAME-listen.service.d"
   as_app systemctl --user daemon-reload
-  as_app systemctl --user enable "$APP_NAME-deploy.service"
+  if follows_main; then
+    as_app systemctl --user enable "$APP_NAME-deploy.service"
+  else
+    as_app systemctl --user disable "$APP_NAME-deploy.service" >/dev/null 2>&1 || true
+    as_app install -d -m 700 "$APP_HOME/.local/state/$APP_NAME-deploy"
+    as_app test -f "$APP_HOME/.local/state/$APP_NAME-deploy/approved" ||
+      date +%s | write_as_app "$APP_HOME/.local/state/$APP_NAME-deploy/approved"
+  fi
   as_app systemctl --user enable "$APP_NAME-listen.service"
   as_app systemctl --user restart "$APP_NAME-listen.service"
   sleep 5
@@ -409,7 +436,7 @@ old_notices() {
     "$APP_HOME/.local/state/$APP_NAME-notice" "$APP_HOME/data/notices"
 }
 
-# No automatic deploy for one that does not follow main: no listener and no deploy when the machine starts; what an
+# No automatic deploy for one that listens to nothing: no listener and no deploy when the machine starts; what an
 # earlier run left goes, by the app's user.
 remove_deploy() {
   local units=$APP_HOME/.config/systemd/user
@@ -421,7 +448,7 @@ remove_deploy() {
 }
 
 deploy_units() {
-  if follows_main; then install_deploy; else remove_deploy; fi
+  if listens; then install_deploy; else remove_deploy; fi
 }
 
 sandbox_listener() {

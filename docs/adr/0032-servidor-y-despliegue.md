@@ -194,8 +194,9 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
       conserva. En un servidor propio se llama igual: los comandos y la mudanza no cambian. `BACKUP_APP` sigue siendo `APP_NAME`.
     - **Un clon por instalación, una dirección por instalación, y nada compartido** salvo la máquina y Caddy. La única vez que una
       toca a la otra es el reinicio de Caddy al sumar su grupo (§6): unos segundos.
-    - **Solo pruebas sigue `main` sola.** Las demás piden la versión al instalar y no tienen tema de ntfy, ni quien lo
-      escuche, ni despliegue al arrancar.
+    - **Solo pruebas sigue `main` sola.** Producción cambia cuando el responsable aprueba una versión (ADR-0041 §6): tiene su
+      propio tema de ntfy, pero no despliega al arrancar, y volver a correr el instalador deja la que corre. Preproducción no
+      escucha nada.
     - **Lugar, antes de instalar.** Memoria disponible: el tope de cada instalación de la máquina (768 MB) más 512 MB para el
       sistema; con dos, 2.048 MB. Disco: 15 GB para producción (5 para otra) y que después quede libre el 10 %, nunca menos
       de 5 GB. Si no alcanza, frena con los números.

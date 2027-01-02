@@ -19,6 +19,11 @@ anterior (se actualizan al abrir, ADR-0036).
 | Cliente viejo | **Número de API compatible hacia atrás una versión** | Los cambios aditivos no molestan; solo un cambio que rompe obliga a recargar | Hay que acordarse de subir el número |
 | | Recargar siempre que cambie el build | Simple | Recargas sin necesidad, a veces en medio de una venta |
 | Versiones | **El commit desplegado, y a la vista `v0.<número>`** (el número cuenta los commits de `main`, RF-GE-12) | Nada que mantener; se ve de un vistazo qué versión tiene cada página | El número dice el orden, no qué cambió: para eso, el commit |
+| Qué llega a producción | **La versión que corre en pruebas, cuando el responsable la aprueba en GitHub** (ambiente con revisor) | La misma imagen probada; ve qué trae antes de aprobar; GitHub no corre nada sin él | Dos toques por versión |
+| | Cada merge, como pruebas | Nada que hacer | Lo descartó el responsable |
+| | Por SSH | Sin GitHub | Pide terminal para algo de todas las semanas. Queda como salida si GitHub no anda |
+| Volver a una versión que no conoce la base | **Con la copia de antes del cambio, a pedido y avisando qué se pierde** | Siempre anda; nada se pierde sin decirlo | Lo cargado después se pierde |
+| | Que el código viejo ignore las migraciones que no conoce | Sin perder datos | Correría sobre una base que no entiende: con una migración que no solo agrega, escribiría mal en silencio |
 | | Versiones semánticas con *releases* | Conocido | Trabajo sin usuarios externos que lo pidan |
 
 ## Decisión
@@ -66,10 +71,17 @@ anterior (se actualizan al abrir, ADR-0036).
    `sessionStorage`, recarga y la recupera (RF-GE-04, ADR-0036). Regla de PR: un cambio que rompe el
    contrato sube el número, de a dos si la versión anterior no puede seguir andando; se prefiere agregar campos opcionales.
    Subirlo de a dos se despliega con el local cerrado: lo que una pantalla abierta de antes quiera guardar, se rechaza.
-4. **Volver atrás:** el administrador corre `deploy/switch.sh --instalacion <nombre> <commit>` por SSH (el aviso de despliegue
-   nunca elige la versión, ADR-0032). En producción el código viejo corre sobre el esquema nuevo (migraciones aditivas
-   en la ventana); en pruebas, después de una migración destructiva puede no correr (se acepta: los datos
-   son de prueba).
+4. **Volver atrás:** el administrador corre `deploy/switch.sh --instalacion <nombre> --volver` por SSH (el aviso de despliegue
+   nunca elige la versión, ADR-0032).
+   - **Una versión no arranca con una base que tiene una migración que no conoce,** aunque solo agregue: Kysely se niega
+     («corrupted migrations: previously executed migration … is missing») y `allowUnorderedMigrations` no lo cambia. Es lo que
+     conviene: no escribe en una base que no entiende. Una versión vieja **que ya está corriendo** sí sigue andando sobre una
+     migración aditiva, que es lo que usa el cambio sin corte de ADR-0021.
+   - Por eso `--volver` compara la base de hoy con la copia que se hizo justo antes del cambio (§2). **Si ninguna
+     migración corrió en el medio,** vuelve con los datos de ahora. **Si corrió,** frena, dice desde cuándo se perdería todo, y solo
+     con `--con-copia` vuelve, con esa copia en lugar de la base; la de hoy queda guardada al lado.
+   - `switch.sh --instalacion <nombre> <commit>` sigue sirviendo para cualquier versión; si no abre la base, vuelve sola a la que
+     corría.
 5. **Publicación:** en la VPS, el frontend de `main` lo sirve la instancia, detrás de Caddy (ADR-0032).
 6. **Imagen y workflow de despliegue:**
    - `deploy/Dockerfile`: imagen base **la más chica que sirva** para Node LTS (se comparan al escribirlo;
@@ -127,6 +139,17 @@ anterior (se actualizan al abrir, ADR-0036).
      servidor con `deploy/build-here.sh` (ADR-0032 §11), con este mismo `Dockerfile` y los mismos argumentos
      (`VERSION`, `BUILD_NUMBER`, `PUBLIC_DEMO_URL`): si cambian en `imagen.yml`, cambian también ahí. Esa imagen no se
      publica ni se firma, y la regla de la firma no cambia para ninguna otra.
+   - **Producción: el canal `:estable`** (`.github/workflows/publicar.yml`, «Pasar a producción»; RNF-18). Lo arranca el
+     responsable a mano:
+     1. toma la versión que **corre en pruebas en ese momento** (se la pregunta), comprueba su firma y escribe qué agrega a la última
+        aprobada: los títulos de los cambios y si cambia la base;
+     2. el ambiente `produccion` de GitHub espera la **aprobación de su revisor**. Sin ella no corre nada ni se entregan los
+        secretos; si el ambiente no tiene revisor, el paso 1 falla;
+     3. aprobada, firma **el mismo digest** con la identidad de este workflow en `main` (anotaciones `commit`, `canal=estable` y
+        `orden`, la hora), mueve `:estable`, avisa a producción por su propio tema y espera su salud.
+     No construye nada. El servidor exige **las dos firmas**, así que mover la etiqueta, o publicar desde otra rama, no alcanza; y
+     que la aprobación sea **posterior al último cambio de versión hecho ahí**, así que ni un reinicio, ni un aviso repetido, ni una
+     aprobación vieja mueven nada. Una versión aprobada que no arranca vuelve sola y no se reintenta: se aprueba de nuevo.
    - Las pruebas y dónde corre cada una: ADR-0046.
 
 ## Justificación
@@ -138,6 +161,9 @@ anterior (se actualizan al abrir, ADR-0036).
 
 ## Lo que se pierde
 - El proceso de actualización es complejo.
+- Volver a antes de una migración pierde lo cargado desde entonces. La página de la aprobación lo avisa antes.
+- **Quien administra el repositorio puede aprobar, sacar el revisor o cambiar `main`:** la aprobación vale lo que vale esa cuenta, con su
+  verificación en dos pasos.
 - Un cambio que rompe el contrato y no sube el número se descubre en uso; lo cubre la revisión del PR.
 
 ## Se revisa si

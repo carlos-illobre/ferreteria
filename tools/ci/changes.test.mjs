@@ -338,6 +338,6 @@ describe("workflows", () => {
         );
         assert.ok(install !== -1 && install < reads, `${name}: ${job.split("\n")[0].trim()}`);
       }
-    assert.equal(readers, 3);
+    assert.equal(readers, 4);
   });
 });

@@ -60,7 +60,7 @@ EOF
 echo "podman $*" >>"$FAKE/calls"
 tag=${*: -1:1}
 tag=${tag##*:}
-[[ $tag != main ]] || tag=$(cat "$FAKE/main")
+[[ $tag != main && $tag != estable ]] || tag=$(cat "$FAKE/$tag" 2>/dev/null)
 case $1 in
   pull) [[ ! -f $FAKE/ghcr-down && -n $tag ]] && grep -qx "$tag" "$FAKE/published" ;;
   image) if [[ $* == *Labels* ]]; then cat "$FAKE/label" 2>/dev/null || echo "$tag"; else echo "sha256:$tag"; fi ;;
@@ -75,16 +75,19 @@ echo "cosign $*" >>"$FAKE/calls"
 image=${*: -1:1} commit="" identity="" issuer=""
 while [[ $# -gt 0 ]]; do
   case $1 in
-    -a) commit=${2#commit=} ;;
+    -a) case $2 in commit=*) commit=${2#commit=} ;; *) canal=$2 ;; esac ;;
     --certificate-identity-regexp) identity=$2 ;;
     --certificate-oidc-issuer) issuer=$2 ;;
   esac
   shift
 done
 [[ $issuer == https://token.actions.githubusercontent.com ]] || exit 1
-while read -r digest signed san; do
-  [[ $digest == "${image#*@}" && $signed == "$commit" ]] && grep -qP "$identity" <<<"$san" && exit 0
+found=""
+while read -r digest signed san when; do
+  [[ $digest == "${image#*@}" && $signed == "$commit" ]] && grep -qP "$identity" <<<"$san" || continue
+  found+="{\"optional\":{\"canal\":\"estable\",\"commit\":\"$signed\",\"orden\":\"$when\"}}"
 done <"$FAKE/signed"
+[[ -z $found ]] || { [[ ${canal:-canal=estable} == canal=estable ]] && echo "[$found]" && exit 0; }
 echo "Error: no matching signatures" >&2
 exit 10
 EOF
@@ -441,6 +444,97 @@ test_preproduction_takes_only_a_signed_commit() {
   bash "$DIR/switch.sh" --construida "sha256:$OTHER" "$(image_line)" >"$FAKE/said" 2>&1 || status=$?
   check "RF-CF-25: nor one built here" "$status $(grep -c 'solo acepta imágenes firmadas' "$FAKE/said") $(image_line)" "1 1 $REPO@sha256:$MAIN"
   rm -rf "$copy"
+}
+
+APPROVER=https://github.com/owner/ferreteria/.github/workflows/publicar.yml@refs/heads/main
+# The owner approved that commit for production then: publicar.yml on main signed it and moved :estable.
+approve() {
+  echo "$1" >"$FAKE/estable"
+  sign "$1" "$1" "${3:-$APPROVER} $2"
+}
+
+# A production install, whose version runs since second 1000.
+production() {
+  copy=$(deploy_copy)
+  echo produccion >"$copy/ambiente"
+  DIR=$copy APP_NAME=$APP_NAME-produccion
+  setup
+  mkdir -p "$HOME/.local/state/$APP_NAME-deploy"
+  echo 1000 >"$HOME/.local/state/$APP_NAME-deploy/approved"
+}
+said_status() {
+  local status=0
+  rm -f "$HOME/.local/state/$APP_NAME-deploy/last-switch"
+  bash "$DIR/switch.sh" "$@" >"$FAKE/said" 2>&1 || status=$?
+  echo "$status"
+}
+
+test_production_takes_only_what_the_owner_approved() {
+  local copy
+  production
+  check "RNF-18: nothing approved yet: the version stays, no error" "$(said_status) $(image_line)" "0 $REPO@sha256:$OLD"
+  echo "$MAIN" >"$FAKE/estable"
+  check "RNF-18: someone moved the tag to a version of main, signed by deploy.yml but not approved: refused" \
+    "$(said_status) $(image_line) $(grep -c 'no tiene la aprobación' "$FAKE/said")" "1 $REPO@sha256:$OLD 1"
+  approve "$MAIN" 2000 "https://github.com/owner/ferreteria/.github/workflows/publicar.yml@refs/heads/other"
+  check "RNF-18: approved from another branch: refused" "$(said_status) $(image_line)" "1 $REPO@sha256:$OLD"
+  approve "$MAIN" 900
+  check "RNF-18: an approval from before the last change (a notice sent again): it stays, no restart" \
+    "$(said_status) $(image_line) $(grep -c systemctl "$FAKE/calls" || true)" "0 $REPO@sha256:$OLD 0"
+  approve "$MAIN" 2000
+  check "RNF-18: approved: a copy of the database, and that version; :main is never asked for" \
+    "$(said_status) $(image_line) $(backups | wc -l) $(grep -c ":main" "$FAKE/calls" || true)" "0 $REPO@sha256:$MAIN 1 0"
+  check "RNF-18: back by hand, the same approval does not put it again" \
+    "$(said_status --instalacion "$APP_NAME" "$OLD") $(said_status) $(image_line)" "0 0 $REPO@sha256:$OLD"
+  rm -rf "$copy"
+}
+
+test_production_goes_back_by_itself_and_does_not_try_again() {
+  local copy
+  production
+  approve "$MAIN" 2000
+  echo "$MAIN" >"$FAKE/broken"
+  check "RNF-18: an approved version that does not answer: back to the one before" "$(said_status) $(image_line)" "1 $REPO@sha256:$OLD"
+  : >"$FAKE/calls"
+  check "RNF-18: and another notice does not try it again" "$(said_status) $(image_line) $(grep -c systemctl "$FAKE/calls" || true)" "0 $REPO@sha256:$OLD 0"
+  approve "$MAIN" 3000
+  # A copy's name has the second: never two in one, with the minute between switches.
+  rm -r "$FAKE/broken" "${HOME:?}/backups"
+  check "RNF-18: approved again, it does" "$(said_status) $(image_line)" "0 $REPO@sha256:$MAIN"
+  rm -rf "$copy"
+}
+
+sales() { python3 -I -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("select count(*) from sale").fetchone()[0])' "$FAKE_DB"; }
+sell() { python3 -I -c 'import sqlite3, sys
+db = sqlite3.connect(sys.argv[1]); db.execute("insert into sale values (2)"); db.commit()' "$FAKE_DB"; }
+
+test_going_back_to_the_version_before() {
+  setup
+  check "nothing to go back to: it says so" "$(said_status --instalacion "$APP_NAME" --volver) $(image_line)" "1 $REPO@sha256:$OLD"
+  said_status >/dev/null
+  sell
+  check "ADR-0041 §4: the database has the same shape: back with today's data" \
+    "$(said_status --instalacion "$APP_NAME" --volver) $(image_line) $(sales) $(grep -c 'sin perder nada' "$FAKE/said")" "0 $REPO@sha256:$OLD 2 1"
+  rm -rf "$FAKE"
+  setup
+  echo "$MAIN" >"$FAKE/migrates"
+  said_status >/dev/null
+  sell
+  : >"$FAKE/calls"
+  check "ADR-0041 §4: the version changed the database: it stops before anything and says what would be lost" \
+    "$(said_status --instalacion "$APP_NAME" --volver) $(image_line) $(grep -c 'SE PIERDE TODO LO HECHO DESPUÉS' "$FAKE/said") $(grep -c systemctl "$FAKE/calls" || true) $(sales)" "1 $REPO@sha256:$MAIN 1 0 2"
+  check "ADR-0041 §4: with --con-copia, the version before with the database of then; today's stays as a copy" \
+    "$(said_status --instalacion "$APP_NAME" --volver --con-copia) $(image_line) $(sales) $(tables "$FAKE_DB") $(backups | wc -l) $(tables "$(find "$HOME/backups" -name "*-$MAIN.db")")" \
+    "0 $REPO@sha256:$OLD 1 sale 2 migrated sale"
+  rm -rf "$FAKE"
+  setup
+  echo "$MAIN" >"$FAKE/migrates"
+  said_status >/dev/null
+  sell
+  echo "$OLD" >"$FAKE/broken"
+  check "the one before does not answer either: the version and the data of now stay" \
+    "$(said_status --instalacion "$APP_NAME" --volver --con-copia) $(image_line) $(sales) $(tables "$FAKE_DB")" "1 $REPO@sha256:$MAIN 2 migrated sale"
+  check "it names the installation, like every order that changes the database" "$(said_status --volver) $(image_line)" "1 $REPO@sha256:$MAIN"
 }
 
 # An image built here by build-here.sh (ADR-0032 §11), of commit $1 with the history after it, noted by root next to a copy

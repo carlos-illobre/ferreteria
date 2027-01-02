@@ -1,0 +1,160 @@
+# «Pasar a producción» (RNF-18, ADR-0041 §6): el único camino por el que una versión llega a producción. Arranca a mano, y
+# solo sigue si el responsable lo aprueba.
+#   1. «Qué trae»: toma la versión que corre AHORA en pruebas (la pregunta a su salud), comprueba que sea una imagen
+#      publicada y firmada por «Despliegue», y escribe en la página de la corrida qué agrega a la de producción, con los
+#      títulos de cada cambio, y si cambia la base.
+#   2. «Aprobar»: el ambiente `produccion` de GitHub pide la aprobación de su revisor, el responsable. Sin ella no corre
+#      nada, ni se entregan los secretos. Aprobado, firma ese mismo digest con la identidad de este workflow (una segunda
+#      firma, con la hora), mueve la etiqueta `:estable` y avisa a producción, que cambia sola (deploy/switch.sh).
+# No construye nada: es la misma imagen que se probó. El servidor solo acepta una versión con las dos firmas: mover la
+# etiqueta o publicar desde otra rama no alcanza. Si el ambiente no tiene revisor, el paso 1 falla.
+# Acciones de terceros fijadas por el SHA de su commit. Genérico: lo propio de la aplicación sale de deploy/app.conf.
+name: Pasar a producción
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+jobs:
+  resumen:
+    name: Qué trae
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: pruebas
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      commit: ${{ steps.version.outputs.commit }}
+      digest: ${{ steps.version.outputs.digest }}
+      app: ${{ steps.version.outputs.app }}
+      salud: ${{ steps.version.outputs.salud }}
+      campo: ${{ steps.version.outputs.campo }}
+    steps:
+      # Con la historia: los cambios desde la versión de producción.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Sin un revisor, GitHub correría el paso 2 sin preguntar: la aprobación no existiría.
+      - name: ¿Producción pide la aprobación del responsable?
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          reviewers=$(curl -fsS -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/environments/produccion" |
+            jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length') || reviewers=0
+          [[ $reviewers =~ ^[1-9][0-9]*$ ]] ||
+            { echo "::error::El ambiente «produccion» no existe o no tiene un revisor obligatorio: armalo primero (deploy/oracle/README.md, «Pasar una versión a producción»)."; exit 1; }
+      - name: cosign
+        run: |
+          deploy/signature.sh install "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # Sin -S en curl: un error mostraría la dirección en el registro público.
+      - name: La versión que corre en pruebas
+        id: version
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+        run: |
+          source deploy/app.conf
+          [[ -n $DEPLOY_URL ]] || { echo "::error::Falta el secreto DEPLOY_URL del ambiente pruebas."; exit 1; }
+          body=$(curl -s --max-time 20 "${DEPLOY_URL%/}$APP_HEALTH_PATH") || true
+          [[ $body =~ \"$APP_VERSION_FIELD\":\"([0-9a-f]{40})\" ]] ||
+            { echo "::error::Pruebas no contesta qué versión corre: no hay nada probado para pasar."; exit 1; }
+          commit=${BASH_REMATCH[1]}
+          repo=ghcr.io/${GITHUB_REPOSITORY,,}
+          digest=$(docker buildx imagetools inspect "$repo:$commit" --format '{{json .Manifest}}' 2>/dev/null | jq -r .digest) || true
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] ||
+            { echo "::error::La versión que corre en pruebas ($commit) no está publicada en GitHub: la construyó el servidor."; exit 1; }
+          deploy/signature.sh verify "$repo@$digest" "$commit"
+          {
+            echo "commit=$commit"
+            echo "digest=$digest"
+            echo "app=$APP_NAME"
+            echo "salud=$APP_HEALTH_PATH"
+            echo "campo=$APP_VERSION_FIELD"
+          } >> "$GITHUB_OUTPUT"
+      - name: Qué agrega
+        env:
+          COMMIT: ${{ steps.version.outputs.commit }}
+        run: |
+          current=$(tools/ci/main-image-commit.sh estable)
+          {
+            node tools/ci/approval-summary.mjs "$current" "$COMMIT"
+            echo "**Ya corre en pruebas.** Para ponerla en producción: *Review deployments* → *produccion* → *Approve and deploy*."
+            echo "Hacelo **con el local cerrado**: la aplicación se corta unos segundos."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  aprobar:
+    name: Aprobar
+    needs: resumen
+    runs-on: ubuntu-24.04
+    environment: produccion
+    timeout-minutes: 20
+    # id-token: el certificado de un solo uso con el que cosign firma la aprobación; ningún secreto.
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      COMMIT: ${{ needs.resumen.outputs.commit }}
+      DIGEST: ${{ needs.resumen.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: cosign
+        run: |
+          deploy/signature.sh install "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # La aprobación se firma antes de mover `:estable`, así el servidor nunca ve la etiqueta sin ella.
+      - name: Firmar la aprobación y mover :estable
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repo=ghcr.io/${GITHUB_REPOSITORY,,}
+          deploy/signature.sh verify "$repo@$DIGEST" "$COMMIT"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          now=$(date +%s)
+          cosign sign --yes -a "commit=$COMMIT" -a canal=estable -a "orden=$now" "$repo@$DIGEST"
+          for try in 1 2 3 4 5 6; do
+            [[ $(deploy/signature.sh approval "$repo@$DIGEST" "$COMMIT") == "$now" ]] && break
+            [[ $try -lt 6 ]] || { echo "::error::La aprobación no aparece en GHCR después de un minuto: no se mueve :estable."; exit 1; }
+            sleep 10
+          done
+          docker buildx imagetools create --prefer-index=false --tag "$repo:estable" "$repo@$DIGEST"
+          moved=$(docker buildx imagetools inspect "$repo:estable" --format '{{json .Manifest}}' | jq -r .digest)
+          docker logout ghcr.io
+          [[ $moved == "$DIGEST" ]] || { echo "::error:::estable no quedó en la imagen aprobada."; exit 1; }
+          echo "Aprobada $COMMIT ($DIGEST)." | tee -a "$GITHUB_STEP_SUMMARY"
+      # Un mensaje vacío al tema de producción: el servidor no lee su contenido.
+      - name: Avisar a producción y esperar
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+          DEPLOY_NTFY_TOPIC: ${{ secrets.DEPLOY_NTFY_TOPIC }}
+          APP_NAME: ${{ needs.resumen.outputs.app }}
+          HEALTH_PATH: ${{ needs.resumen.outputs.salud }}
+          VERSION_FIELD: ${{ needs.resumen.outputs.campo }}
+        run: |
+          if [[ -z $DEPLOY_URL || -z $DEPLOY_NTFY_TOPIC ]]; then
+            echo "::notice title=Aprobada, sin servidor::Faltan los secretos del ambiente produccion: la versión queda aprobada para cuando se instale."
+            exit 0
+          fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST --data-binary '' "https://ntfy.sh/$DEPLOY_NTFY_TOPIC") || true
+          [[ $code == 200 ]] || { echo "::error::ntfy no aceptó el aviso ($code): en el servidor, sudo <clon>/deploy/switch.sh."; exit 1; }
+          for _ in $(seq 60); do
+            version=$(curl -s --max-time 10 "${DEPLOY_URL%/}$HEALTH_PATH") || true
+            if [[ $version =~ \"$VERSION_FIELD\":\"([^\"]*)\" && ${BASH_REMATCH[1]} == "$COMMIT" ]]; then
+              echo "**Producción ya corre esta versión.**" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Producción no pasó a esta versión. Si no arrancó, volvió sola a la de antes con sus datos: ver sudo journalctl --user-unit $APP_NAME-produccion-deploy."
+          exit 1
