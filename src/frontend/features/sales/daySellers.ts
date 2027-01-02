@@ -2,7 +2,10 @@
 import type { DaySale, Seller } from "@shared/sales/types";
 
 export const daySellers = (sales: DaySale[]): Seller[] => {
-  const sellers = new Map(sales.flatMap(({ seller }) => (seller ? [[seller.id, seller]] : [])));
+  // A voided one sold nothing, as in Reportes.
+  const sellers = new Map(
+    sales.flatMap(({ seller, voidNote }) => (seller && !voidNote ? [[seller.id, seller]] : [])),
+  );
   if (sellers.size < 2) return [];
   return [...sellers.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
 };

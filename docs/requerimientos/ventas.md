@@ -192,6 +192,6 @@
   - `[OK]` Se ve en la ventana de la venta: «Vendió Ana Pérez», con el nombre de su cuenta de Google y nunca el correo (RF-US-28). Lo ve quien
     ve las ventas. Una cuenta quitada conserva su nombre en lo que vendió.
   - `[OK]` Las ventas de antes lo toman de Actividad, solo si ahí consta; las demás no dicen nada.
-- **RF-VE-20** `[OK]` **Las ventas de cada uno:** solo en un día en que vendió más de una persona, Ventas del día dice en cada renglón quién
+- **RF-VE-20** `[OK]` **Las ventas de cada uno:** solo en un día en que vendió más de una persona (sin contar lo anulado), Ventas del día dice en cada renglón quién
   vendió y ofrece «Todos los vendedores ▾». Al elegir a uno se ven sus ventas, y lo vendido, el efectivo, lo digital y lo que va a cuenta son
   los suyos; los filtros por medio de pago siguen valiendo. **La caja es siempre la de todo el local.** Otro día empieza con todos.

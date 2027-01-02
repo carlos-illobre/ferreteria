@@ -4,5 +4,5 @@ import type { DaySale } from "@shared/sales/types";
 
 export const whoText = ({ seller, loadedBy }: Pick<DaySale, "seller" | "loadedBy">): string | null => {
   if (seller) return `Vendió ${seller.name}`;
-  return loadedBy === null ? null : `Cargó ${loadedBy}`;
+  return loadedBy ? `Cargó ${loadedBy}` : null;
 };

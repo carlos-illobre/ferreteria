@@ -25,6 +25,11 @@ describe("RF-VE-20: who sold that day", () => {
   it("not with one, nor with none", () => {
     expect([daySellers([soldBy("1", "Ana"), soldBy(null)]), daySellers([soldBy(null)])]).toEqual([[], []]);
   });
+
+  it("a voided sale is nobody's sale", () => {
+    const voided = { ...soldBy("2", "Beto"), voidNote: "Se cargó dos veces" };
+    expect(daySellers([soldBy("1", "Ana"), voided])).toEqual([]);
+  });
 });
 
 describe("RF-VE-20: the sales of one person", () => {
