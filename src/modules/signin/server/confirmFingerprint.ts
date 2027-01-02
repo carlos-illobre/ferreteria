@@ -6,6 +6,7 @@ import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/server";
+import { confirmedStep } from "./confirmedStep";
 import { confirmSession } from "./confirmSession";
 import { fingerprintCheck } from "./fingerprintCheck";
 import { SigninError } from "./signinError";
@@ -18,10 +19,13 @@ const keyOf = (c: Context): string => `confirm:${tokenHashOf(c)}`;
 export const confirmOptions = async <E extends SigninEnv>(
   { setup, challenges }: SigninState<E>,
   c: Context<E>,
+  step: string | null,
 ): Promise<PublicKeyCredentialRequestOptionsJSON> => {
   const options = await fingerprintCheck.request(setup, c, c.var.session.userId);
   if (!options) throw new SigninError(409, "no_fingerprint", "This device has no fingerprint registered.");
-  challenges.put(keyOf(c), options.challenge, setup.clockOf(c));
+  const now = setup.clockOf(c);
+  challenges.put(keyOf(c), options.challenge, now);
+  confirmedStep.asked(challenges, { tokenHash: tokenHashOf(c), now }, step);
   return options;
 };
 
@@ -34,6 +38,7 @@ export const confirmByFingerprint = async <E extends SigninEnv>(
     throw new SigninError(429, "too_many_attempts", "Too many attempts: wait a while.");
   const now = setup.clockOf(c);
   const challenge = challenges.take(keyOf(c), now);
+  const step = confirmedStep.askedFor(challenges, { tokenHash: tokenHashOf(c), now });
   const userId = c.var.session.userId;
   const counter = await fingerprintCheck.verify({ setup, c }, { userId, response }, challenge);
   if (counter === undefined) {
@@ -49,5 +54,6 @@ export const confirmByFingerprint = async <E extends SigninEnv>(
       await trx.updateTable("passkey").set({ counter }).where("id", "=", response.id).execute();
       await confirmSession(trx, setup.limits, confirmed);
     });
+  confirmedStep.given(challenges, confirmed, step);
   return { isConfirmed: true };
 };

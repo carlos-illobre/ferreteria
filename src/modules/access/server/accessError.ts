@@ -8,6 +8,8 @@ export interface AccessRefusal {
   code: string;
   message: string;
   permission?: PermissionId;
+  // 403 confirm_needed for one step only: the confirmation has to say it is for it.
+  step?: string;
 }
 
 export class AccessError extends Error {

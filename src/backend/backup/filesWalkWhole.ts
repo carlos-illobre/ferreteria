@@ -2,7 +2,7 @@
 // (wholeCopy checks its sum); and, once nobody touched them by hand since the last good copy, every copy that counts as
 // kept is offered. Looked at with a client of its own: what fails at the invented Google is for the server.
 import { tempFolder } from "@backend/app/tempFolder";
-import { isIncremental, wholeNameOf } from "./copyNames";
+import { isIncremental, manifestNameOf, wholeNameOf } from "./copyNames";
 import { driveClient, type DriveClient } from "./drive/driveClient";
 import type { DriveFile } from "./drive/driveFile";
 import { fakeDrive, fakeDriveDeps, type FakeDrive } from "./drive/driveFixtures";
@@ -49,7 +49,11 @@ const badIn = async (
   for (const place of places) bad.push(...(await problemOf({ drive, files }, place)));
   const names = new Set(offered.map(({ name }) => name));
   const kept = (await keptCopies(walk.db)).filter((copy) => copy.slot === slot);
-  const notOffered = kept.map(({ fileName }) => fileName).filter((name) => !names.has(wholeNameOf(name)));
+  // One whose .json never got there is taken for a copy after a restore, until the retention takes it out.
+  const isSent = (name: string): boolean => files.some((file) => file.name === manifestNameOf(name));
+  const notOffered = kept
+    .map(({ fileName }) => fileName)
+    .filter((name) => isSent(name) && !names.has(wholeNameOf(name)));
   return [...bad, ...(isSettled ? notOffered : [])];
 };
 

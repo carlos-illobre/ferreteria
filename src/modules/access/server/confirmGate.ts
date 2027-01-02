@@ -19,11 +19,13 @@ export const pendingOf = (
 ): ReadonlySet<PermissionId> =>
   isRead(c) || isConfirmed ? new Set() : new Set([...held].filter((id) => catalog.confirm.has(id)));
 
-export const confirmNeeded = (permission: PermissionId): AccessError =>
+// step: only a confirmation given for it will do (signin.takeConfirmedStep).
+export const confirmNeeded = (permission: PermissionId, step?: string): AccessError =>
   new AccessError(403, {
     code: "confirm_needed",
     message: "Confirm who you are to do this.",
     permission,
+    ...(step !== undefined && { step }),
   });
 
 // A refusal for a permission held but pending, from the handler after the guard: it asks to confirm instead.

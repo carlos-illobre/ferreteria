@@ -11,6 +11,7 @@ import { drillRestore } from "./drillRestore";
 import { prepareRestore } from "./prepareRestore";
 import { copyLines } from "./restoreCopies";
 import { restoreOrderOf, restoreUsage, usesDrive, type RestoreOrder } from "./restoreOrder";
+import { wholeDirOf } from "./wholeCopy";
 import { driveCopiesOf, refuse, type RestoreContext, type RestoreRun } from "./restoreRun";
 
 const list = async (run: RestoreRun): Promise<boolean> => {
@@ -54,7 +55,7 @@ export const restoreCommand = async (args: readonly string[], context: RestoreCo
     );
     return 1;
   }
-  const run = { ...context, target };
+  const run = { ...context, target, wholeDir: wholeDirOf(context.filesDir, "terminal") };
   const isDone = await runOrder(run, order).catch((error: unknown) => failed(run, error));
   return isDone ? 0 : 1;
 };

@@ -8,14 +8,18 @@ import { placeCopy } from "./copyPlaces";
 import { alertSizeJump } from "./copyProblems";
 import { endRun, type CopyRun, type RunEnd } from "./copyRun";
 import type { GoodCopy } from "./lastGoodCopy";
-import { DrivesFailed, onEachDrive, type MissedDrive, type openDrives, type ReadyDrive } from "./openDrives";
+import {
+  DrivesFailed,
+  onEachDrive,
+  type MissedDrive,
+  type OpenedDrives,
+  type ReadyDrive,
+} from "./openDrives";
 import type { PackedCopy } from "./prepareCopy";
 import { keepOf, type Keep } from "./retention";
 import { sendCopy, type CopyIdentity } from "./sendCopy";
 import { tellMissed } from "./tellMissed";
 import { tidyDrive } from "./tidyDrive";
-
-export type OpenedDrives = Awaited<ReturnType<typeof openDrives>>;
 
 export interface Making {
   settings: BackupSettingValues;

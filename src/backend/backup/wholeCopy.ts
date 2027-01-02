@@ -115,4 +115,9 @@ export const wholeCopy = async (taking: Taking): Promise<GivenCopy | CopyCheckFa
   return isIncremental(taking.copy.name) ? incremental(taking, copy) : copy;
 };
 
-export const workDirOf = (filesDir: string): string => join(dirname(filesDir), "backup-whole");
+// The server and the terminal, each its own: one may be restoring while the other is.
+export const wholeDirOf = (filesDir: string, by: "server" | "terminal"): string =>
+  join(dirname(filesDir), by === "server" ? "backup-whole" : "backup-whole-terminal");
+
+// What a cut left there: as big as the database. One at a time works in each.
+export const emptyWholeDir = (folder: string): Promise<void> => rm(folder, { recursive: true, force: true });

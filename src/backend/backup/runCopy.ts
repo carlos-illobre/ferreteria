@@ -15,7 +15,7 @@ import { copyTargetOf } from "./copyTarget";
 import { keptCopies } from "./keptCopies";
 import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { leftRuns } from "./leftRuns";
-import { openDrives, type ReadyDrive } from "./openDrives";
+import { openDrives, type OpenedDrives, type ReadyDrive } from "./openDrives";
 import { loseIncrementals } from "./loseIncrementals";
 import { packIncremental } from "./packIncremental";
 import { packCopy, takeCopySnapshot, type PackedCopy, type TakenSnapshot } from "./prepareCopy";
@@ -25,7 +25,7 @@ import { baseFor, baseNamed, type Base, type BaseFound } from "./baseFor";
 import { keepBase } from "./keepBase";
 import { neededFiles, noteNeeded } from "./neededFiles";
 import { sendFiles } from "./sendFiles";
-import { completeLast, makeNew, type OpenedDrives } from "./sendToDrives";
+import { completeLast, makeNew } from "./sendToDrives";
 import { startBackupRun } from "./startBackupRun";
 import { tellMissed } from "./tellMissed";
 
@@ -58,9 +58,9 @@ interface Made {
 // found: what an incremental one would be made against. Without it, or with it gone, a full one; the incremental ones that
 // needed the one gone stop counting.
 const makeOne = async (run: FilingRun, made: Made, found?: BaseFound): Promise<"done"> => {
-  const { settings, opened, snapshot, last } = made;
+  const { settings, snapshot, last } = made;
   await made.note(run.startedAt.toISOString());
-  const { base, lostIn, lostName } = found ?? (await baseFor(run, settings, opened.ready));
+  const { base, lostIn, lostName, opened } = found ?? (await baseFor(run, settings, made.opened));
   if (lostIn !== null && lostName) await loseIncrementals(run, { slot: lostIn, baseName: lostName });
   const copy = await packed(snapshot, base);
   const outcome = await makeNew(run, opened, { settings, last, copy, lostIn });
@@ -84,9 +84,11 @@ const endUnchanged = async (run: FilingRun, { opened }: Made): Promise<"unchange
 
 // Nothing changed since the last one: only to the Drives that do not have it. An incremental one whose full one is no longer
 // right somewhere does not serve: a full one is made.
-const sendLast = async (run: FilingRun, made: Made, last: GoodCopy): Promise<"done" | "unchanged"> => {
-  const { settings, opened, snapshot } = made;
-  const found = await baseNamed(run, opened.ready, last.baseName);
+const sendLast = async (run: FilingRun, all: Made, last: GoodCopy): Promise<"done" | "unchanged"> => {
+  const { settings, snapshot } = all;
+  const found = await baseNamed(run, all.opened, last.baseName);
+  const { opened } = found;
+  const made = { ...all, opened };
   if (found.lostName) return makeOne(run, made, found);
   await made.note(last.startedAt);
   const lacking = await lackingLast(run, made, last);

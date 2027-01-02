@@ -9,6 +9,8 @@ import { stillLasts } from "./stillLasts";
 export interface CodeSession {
   tokenHash: string;
   userId: string;
+  // What for, when it is one step only (confirmedStep.ts).
+  step: string | null;
 }
 
 export interface Code {

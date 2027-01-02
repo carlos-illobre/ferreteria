@@ -7,6 +7,7 @@ import { confirmedNow } from "@backend/app/confirmFixtures";
 import { nameAsLogo, nameAsProductPhoto } from "@backend/app/fileOwnerFixtures";
 import { postJson } from "@backend/app/postJson";
 import { holdOnlySuperAdmin } from "@backend/app/roleFixtures";
+import { confirmByCode, confirmHere, registeredFingerprint } from "@backend/app/fingerprintFixtures";
 import { serverRestart } from "@backend/app/serverRestart";
 import { tempFolder } from "@backend/app/tempFolder";
 import { testApp, type TestApp } from "@backend/app/testApp";
@@ -46,6 +47,7 @@ const ask = async <Answer>(app: TestApp, path: string, body?: object): Promise<[
 it("RF-CF-33: it lists, prepares, asks for the word and ends the process", async () => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   const app = await server();
+  const key = await registeredFingerprint(app);
   const exit = vi.fn();
   const ended = new Promise<number>((done) => exit.mockImplementation(done));
   serverRestart.use({ close: () => app.db.destroy(), exit });
@@ -65,13 +67,23 @@ it("RF-CF-33: it lists, prepares, asks for the word and ends the process", async
   expect((await ask<RecoverState>(app, ""))[1].plan).toMatchObject({ id, missingFiles: 1 });
   // The confirmation of a moment ago does not serve, nor one that came before being asked.
   const go = { id, word: "RECUPERAR" };
-  expect((await ask<{ code: string }>(app, "/confirm", go))[1].code).toBe("confirm_needed");
-  expect((await ask<{ code: string }>(app, "/confirm", go))[1].code).toBe("confirm_needed");
-  await confirmedNow(app);
+  const refused = async (): Promise<string | undefined> => {
+    const [, { code, step }] = await ask<{ code: string; step?: string }>(app, "/confirm", go);
+    expect(code).toBe("confirm_needed");
+    return step;
+  };
+  const before = await refused();
+  const step = await refused();
+  // Nor one given after being asked, but for something else, or for a step asked before.
+  await confirmHere(app, key);
+  const again = await refused();
+  await confirmHere(app, key, before);
+  const last = await refused();
+  expect(new Set([before, step, again, last]).size).toBe(4);
+  await confirmHere(app, key, last);
   expect((await ask(app, "/confirm", { id, word: "recuperar" }))[0]).toBe(400);
   // Used once, also for an action that was refused.
-  expect((await ask<{ code: string }>(app, "/confirm", go))[1].code).toBe("confirm_needed");
-  await confirmedNow(app);
+  await confirmHere(app, key, await refused());
   await nameAsLogo(app, "e".repeat(64));
   expect((await ask<RecoverState>(app, "/confirm", go))[1]).toMatchObject({
     ...{ stage: "ready", plan: { hasChanged: true, lost: ["1 cliente nuevo"] } },
@@ -82,8 +94,8 @@ it("RF-CF-33: it lists, prepares, asks for the word and ends the process", async
     .where("type", "=", "backup.recovered")
     .execute();
   expect(logged).toContainEqual({ outcome_code: "recover_changed" });
-  expect((await ask<{ code: string }>(app, "/confirm", go))[1].code).toBe("confirm_needed");
-  await confirmedNow(app);
+  // With the phone that reads the computer's code.
+  await confirmByCode(app, key, await refused());
   expect((await ask<RecoverState>(app, "/confirm", go))[1].stage).toBe("recovering");
   expect(await ended).toBe(75);
 });

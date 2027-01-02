@@ -798,6 +798,10 @@ git. Después de cualquier migración, la versión vieja no arranca con la base 
 (ADR-0041 §4) y vuelve sola la que corría: para eso está `--volver --con-copia`. En producción la versión puesta a mano queda, hasta
 que se apruebe otra.
 
+**Con copias incrementales elegidas** (Copias de seguridad), antes de volver a una versión que no las conoce: «Hacer una copia ahora», que es
+siempre completa. Esa versión no sabe restaurar las incrementales y su retención puede sacar la completa que necesitan; las completas siguen
+sirviendo. Al poner de nuevo una que las conoce, las que quedaron sin su completa van solas a la papelera de Drive.
+
 ### Copias de la base
 
 Antes de cada cambio de versión, `switch.sh` deja una copia consistente en

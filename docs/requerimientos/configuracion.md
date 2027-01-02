@@ -154,7 +154,7 @@ Diseño técnico:
   - Una incremental lleva solo lo que cambió desde la última completa: ocupa menos, y para recuperarla hace falta también esa completa.
   - `[OK]` Cada N días (inicial 7, entre 1 y 30) se hace una completa. Solo las frecuentes y las diarias son incrementales; las semanales, mensuales, anuales y hechas a mano, siempre completas.
   - `[OK]` Cada incremental se arma de nuevo y se compara antes de darla por buena; si no da igual, se hace completa.
-  - `[OK]` Si su completa falta o cambió en un Google Drive, las que la necesitan dejan de contar ahí, se avisa y se hace una completa. La retención no borra una completa que una
+  - `[OK]` Si su completa falta o cambió en un Google Drive, las que la necesitan dejan de contar ahí y van a la papelera, se avisa y se hace una completa. La retención no borra una completa que una
     incremental guardada necesita, y solo se ofrece recuperar lo que se puede recuperar. Cambiar de una forma a la otra no toca las copias que ya están.
   - **«Volver a los valores recomendados»** pone todos los ajustes de las copias en su valor inicial (cada cuánto, cuántas se guardan, qué va, completas, el tiempo que se puede perder), no los
     Google Drive conectados ni otra cosa. Antes muestra qué cambiaría («De 1 hora a 2 horas»); después se guarda o se descarta como cualquier cambio.

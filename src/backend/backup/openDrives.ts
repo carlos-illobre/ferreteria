@@ -56,6 +56,11 @@ export const onEachDrive = async <In extends { slot: number }, Out>(
   return { done, missed };
 };
 
+export interface OpenedDrives {
+  ready: ReadyDrive[];
+  missed: MissedDrive[];
+}
+
 const openOne = async (run: CopyRun, settings: BackupSettingValues, slot: number): Promise<ReadyDrive> => {
   const row = await driveRowOf(run.db, slot);
   if (row?.userId && !(await mayKeepCopies(run.db, row.userId))) throw new DriveError("accountOut");
@@ -70,10 +75,7 @@ const openOne = async (run: CopyRun, settings: BackupSettingValues, slot: number
   return { slot, drive, folder: await checkedFolder(run, { drive, row }) };
 };
 
-export const openDrives = async (
-  run: CopyRun,
-  settings: BackupSettingValues,
-): Promise<{ ready: ReadyDrive[]; missed: MissedDrive[] }> => {
+export const openDrives = async (run: CopyRun, settings: BackupSettingValues): Promise<OpenedDrives> => {
   const slots = await connectedSlots(run.filesDir);
   if (slots.length === 0) throw new DriveError("notConnected");
   const drives = slots.map((slot) => ({ slot }));

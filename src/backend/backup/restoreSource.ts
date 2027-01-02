@@ -15,7 +15,7 @@ import { manifestNameOf } from "./copyNames";
 import { failureText } from "./restoreProblem";
 import type { RestoreSource } from "./restoreOrder";
 import { driveCopiesOf, type RestoreRun } from "./restoreRun";
-import { wholeCopy, workDirOf } from "./wholeCopy";
+import { emptyWholeDir, wholeCopy } from "./wholeCopy";
 
 export interface FetchedCopy {
   name: string;
@@ -56,7 +56,8 @@ const fromDrive = async (run: RestoreRun, name: string): Promise<FetchedCopy | s
   const take = async ({ drive, files }: OpenedFolder, place: (typeof found.places)[number]) => {
     const { copy, manifest } = place;
     const taking = { drive, files, copy, manifest, sha256: await recordedIn(run, copy.name, copy.id) };
-    const workDir = workDirOf(run.filesDir);
+    const workDir = run.wholeDir;
+    await emptyWholeDir(workDir);
     const whole = await wholeCopy({ ...taking, workDir, maxBytes: run.restoreBytes });
     if (typeof whole === "string") {
       broken ??= whole;

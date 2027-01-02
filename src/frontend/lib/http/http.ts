@@ -53,10 +53,10 @@ const tellApp = (kind: HttpErrorKind, code: string | null): void => {
 // The server answers `{ code, message }`; a proxy in between (a 502 page) may not.
 const failure = async (response: Response, method: Sent["method"]): Promise<HttpError> => {
   const sent: unknown = await response.json().catch(() => null);
-  const { code = null, message = response.statusText } = (sent ?? {}) as Partial<ErrorBody>;
+  const { code = null, message = response.statusText, step } = (sent ?? {}) as Partial<ErrorBody>;
   const kind = kindOf(response.status, method);
   tellApp(kind, code);
-  return new HttpError({ kind, status: response.status, code, message });
+  return new HttpError({ kind, status: response.status, code, message, step });
 };
 
 const commonHeaders = (): Record<string, string> => {
@@ -114,14 +114,14 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
 
 // RF-US-29: whether the person confirmed who acts; null when there was nobody to ask (a file, a key, before the app
 // says how).
-const confirmAnswer = async ({ mayConfirm }: Sent): Promise<boolean | null> => {
+const confirmAnswer = async ({ mayConfirm }: Sent, { step }: HttpError): Promise<boolean | null> => {
   const ask = httpSettings.confirmAgain;
-  return mayConfirm && ask ? ask() : null;
+  return mayConfirm && ask ? ask(step) : null;
 };
 
 // Confirmed, the same request goes again; cancelled, it fails as «cancelled»: nothing was done, nothing failed.
 const afterConfirm = async <T>(path: string, sent: Sent, error: HttpError): Promise<T> => {
-  const answer = await confirmAnswer(sent);
+  const answer = await confirmAnswer(sent, error);
   if (answer) return request<T>(path, sent);
   if (answer === null) throw error;
   throw new HttpError({ kind: "cancelled", status: error.status, code: error.code, message: error.message });

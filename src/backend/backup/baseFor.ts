@@ -7,7 +7,13 @@ import type { DriveFile } from "./drive/driveFile";
 import { keptCopies } from "./keptCopies";
 import { latestDate } from "./latestDate";
 import { localBase } from "./localBase";
-import type { ReadyDrive } from "./openDrives";
+import {
+  DrivesFailed,
+  onEachDrive,
+  type MissedDrive,
+  type OpenedDrives,
+  type ReadyDrive,
+} from "./openDrives";
 
 export interface Base {
   name: string;
@@ -47,55 +53,55 @@ const isIn = async (run: CopyRun, { slot, drive, folder }: ReadyDrive, full: Ful
   return isAsSent(await drive.file(kept.driveFileId), full);
 };
 
-// The first Drive where that full copy is not as it was sent; null: it is in all of them.
-const lackingIn = async (
-  run: CopyRun,
-  ready: readonly ReadyDrive[],
-  full: FullCopy,
-): Promise<number | null> => {
-  for (const drive of ready) if (!(await isIn(run, drive, full))) return drive.slot;
-  return null;
-};
-
 export interface BaseFound {
   base: Base | null;
   // The Drive where the full one the last copies need is gone or changed.
   lostIn: number | null;
   lostName: string | null;
+  // The Drives that answered when asked for it, for the copy; the ones that did not miss it (RF-CF-31).
+  opened: OpenedDrives;
 }
 
-const none: BaseFound = { base: null, lostIn: null, lostName: null };
+const none = (opened: OpenedDrives): BaseFound => ({ base: null, lostIn: null, lostName: null, opened });
 
-const foundFor = async (run: CopyRun, ready: readonly ReadyDrive[], full: FullCopy): Promise<BaseFound> => {
-  const lostIn = await lackingIn(run, ready, full);
-  if (lostIn !== null) return { base: null, lostIn, lostName: full.name };
+const foundFor = async (
+  run: CopyRun,
+  { ready, missed }: OpenedDrives,
+  full: FullCopy,
+): Promise<BaseFound> => {
+  const asked = await onEachDrive(ready, async (drive) => ({ drive, isThere: await isIn(run, drive, full) }));
+  const notNow = [...missed, ...asked.missed];
+  if (asked.done.length === 0) throw new DrivesFailed(notNow as [MissedDrive, ...MissedDrive[]]);
+  const nothing = none({ ready: asked.done.map(({ drive }) => drive), missed: notNow });
+  const lacking = asked.done.find(({ isThere }) => !isThere);
+  if (lacking) return { ...nothing, lostIn: lacking.drive.slot, lostName: full.name };
   const local = await localBase.read(run.filesDir, full.sha256);
-  return local ? { ...none, base: { name: full.name, sha256: full.sha256, ...local } } : none;
+  return local ? { ...nothing, base: { name: full.name, sha256: full.sha256, ...local } } : nothing;
 };
 
 // For a new copy.
 export const baseFor = async (
   run: CopyRun,
   settings: BackupSettingValues,
-  ready: readonly ReadyDrive[],
+  opened: OpenedDrives,
 ): Promise<BaseFound> => {
   const mayBe = settings.backupIncremental === 1 && ["frecuente", "diaria"].includes(run.kind);
-  if (!mayBe) return none;
+  if (!mayBe) return none(opened);
   const since = new Date(run.startedAt.getTime() - settings.backupFullEveryDays * dayMs).toISOString();
   const full = await fullCopies(run).where("started_at", ">", since).limit(1).executeTakeFirst();
-  return full ? foundFor(run, ready, full) : none;
+  return full ? foundFor(run, opened, full) : none(opened);
 };
 
 // The one an incremental copy already made needs (name), which a full one does not (null); not even known, it is as gone.
 export const baseNamed = async (
   run: CopyRun,
-  ready: readonly ReadyDrive[],
+  opened: OpenedDrives,
   name: string | null,
 ): Promise<BaseFound> => {
-  if (name === null) return none;
+  if (name === null) return none(opened);
   const full = await fullCopies(run).where("file_name", "=", name).limit(1).executeTakeFirst();
-  if (full) return foundFor(run, ready, full);
+  if (full) return foundFor(run, opened, full);
   // There is at least one open, or there would be no copy.
-  const [{ slot }] = ready as [ReadyDrive];
-  return { base: null, lostIn: slot, lostName: name };
+  const [{ slot }] = opened.ready as [ReadyDrive];
+  return { ...none(opened), lostIn: slot, lostName: name };
 };

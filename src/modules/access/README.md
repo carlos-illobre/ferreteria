@@ -65,7 +65,7 @@ server/   kysely and hono; only the host's backend imports it
   accessWrite.ts    AccessWrite { db: Transaction, setup, actor }: what every operation that writes gets
   accessError.ts    AccessError(status, refusal): refusal is the answer's body { code, message, permission? }
   createAllow.ts    createAllow({ setup, dbOf, userIdOf, isConfirmedOf }) → { allow, isAllowGuard, guardIds }
-  confirmGate.ts    pendingOf, confirmNeeded, askedToConfirm: the permissions waiting for a confirmation
+  confirmGate.ts    pendingOf, confirmNeeded (with a `step`, only one given for it will do), askedToConfirm: the permissions waiting for a confirmation
   permissionsOf.ts  permissionsOf(db, userId, setup) → Set of permissions
   accessOf.ts       accessOf(db, userId, setup) → { roleIds, permissions: { id, roleIds }[] }: what a user can do and which of
                     their roles gives each, to show it; by the same steps as permissionsOf

@@ -37,7 +37,8 @@ setup() {
   export FAKE FAKE_HOME=$FAKE/home
   DATA=$FAKE_HOME/data
   mkdir -p "$FAKE/bin" "$(dirname "$DATA/$APP_DB_FILE")" "$DATA/secrets" "$DATA/.restore/in" "$DATA/backups" \
-    "$DATA/files" "$DATA/backup-tmp" "$DATA/restore-test" "$DATA/restore-drill"
+    "$DATA/files" "$DATA/backup-tmp" "$DATA/backup-base" "$DATA/backup-whole" \
+    "$DATA/backup-whole-terminal" "$DATA/restore-test" "$DATA/restore-drill"
   python3 -I -c 'import sqlite3, sys
 db = sqlite3.connect(sys.argv[1])
 db.execute("create table t (v text)")
@@ -48,7 +49,9 @@ db.close()' "$DATA/$APP_DB_FILE"
   echo old-token >"$DATA/secrets/github-issues-token"
   echo copy >"$DATA/.restore/in/copy.db.gz"
   local work
-  for work in backup-tmp restore-test restore-drill; do echo customers >"$DATA/$work/copy.db"; done
+  for work in backup-tmp backup-base backup-whole backup-whole-terminal restore-test restore-drill; do
+    echo customers >"$DATA/$work/copy.db"
+  done
   echo old >"$DATA/backups/old.db"
   echo photo >"$DATA/files/document1"
   echo receipt >"$DATA/files/receipt1"

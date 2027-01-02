@@ -1,11 +1,12 @@
 // Tests only (RF-CF-32, RF-CF-34): more steps of the random walk (filesWalkSteps): the incremental copies, what somebody does by hand in a Google Drive
 // and what makes the server forget what it knew.
 import type { Kysely } from "kysely";
+import { expect } from "vitest";
 import type { Database } from "@backend/db/schema";
 import { photo } from "./copyFilesFixtures";
 import type { FakeDrive } from "./drive/driveFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
-import { anyDrive, copyOf, newPhoto, type Steps, type Walk } from "./filesWalkSteps";
+import { anyDrive, copyOf, newPhoto, well, type Steps, type Walk } from "./filesWalkSteps";
 import { chooseIncremental } from "./incrementalFixtures";
 import { localBase } from "./localBase";
 import { tableKinds } from "./tableKinds";
@@ -23,9 +24,17 @@ const anyFull = (walk: Walk, drive: FakeDrive): FakeDriveFile[] => {
   return fulls.slice(at, at + 1);
 };
 
-const changedCopy = async (walk: Walk): Promise<void> => {
+const changedCopy = async (walk: Walk): Promise<string> => {
   await newPhoto(walk);
-  await copyOf("frequent")(walk);
+  return copyOf("frequent")(walk);
+};
+
+// RF-CF-31: a Drive that does not answer when asked for its full ones never stops the copy to the other one, which is well.
+const unanswered = async (walk: Walk): Promise<void> => {
+  well(walk);
+  walk.silent.add(anyDrive(walk));
+  const outcome = await changedCopy(walk).finally(() => walk.silent.clear());
+  expect([walk.isCalm, outcome]).not.toEqual([true, "failed"]);
 };
 
 export const incrementalSteps: Steps = {
@@ -38,6 +47,7 @@ export const incrementalSteps: Steps = {
   "incremental ones again": (walk) => chooseIncremental(walk, 1),
   "incremental ones, once more": (walk) => chooseIncremental(walk, 1),
   "full ones": (walk) => chooseIncremental(walk, 0),
+  "a full one not answered": unanswered,
   "the full one on the server is lost": (walk) => localBase.forget(walk.context.filesDir),
 };
 

@@ -15,6 +15,8 @@ export const nobodysAccount = "nobody";
 export interface ErrorBody {
   code: string;
   message: string;
+  // 403 confirm_needed: what the confirmation has to be for, when only one of it will do (the host's).
+  step?: string;
 }
 
 // The codes this module answers; their statuses are in the README.

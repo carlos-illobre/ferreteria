@@ -545,14 +545,14 @@
     restaurar depende de dos archivos sanos. El responsable decidió que se pueda elegir.
     - **Qué es** (`pageDelta`): las páginas de 4096 bytes de la toma que no están en la última completa, y de dónde sale cada una; comprimido. Siempre contra una completa, nunca contra
       otra incremental: para restaurar hacen falta dos archivos, no una cadena. Se llama `<nombre>.inc.gz`, con su `.json` de formato 2 que nombra a su completa y la suma de control de
-      la toma; `appProperties` lleva `base` y `baseSha256`, y `backup_run.base_name` su nombre. Si se vuelve a una versión anterior de la aplicación, no las sabe restaurar ni probar; hace completas y esas sí.
+      la toma; `appProperties` lleva `base` y `baseSha256`, y `backup_run.base_name` su nombre. Si se vuelve a una versión anterior de la aplicación, no las sabe restaurar ni probar, y su retención puede sacar la completa que necesitan: antes de volver, «Hacer una copia ahora» deja una completa (`deploy/oracle/README.md`, «Volver atrás»).
     - **Cuándo** (`baseFor`): solo una frecuente o una diaria, con una completa de menos de N días que esté igual a como se mandó en todos los Drive a los que va (se pregunta a cada uno)
-      y en el servidor (`data/backup-base/`, una sola, solo con las incrementales elegidas). Si no, es completa; también si ocupa más de la mitad.
+      y en el servidor (`data/backup-base/`, una sola, solo con las incrementales elegidas; si no se puede guardar, la copia es buena igual, se avisa y la que sigue es completa). Un Drive que no contesta al preguntarle se pierde esa copia y los otros la reciben. Si no, es completa; también si ocupa más de la mitad.
     - **Antes de subirla** se arma con su completa y se compara la suma de control con la de la toma: si no da igual, no sale y va una completa.
     - **Si su completa falta, está en la papelera o cambió** en un Drive (se mira después de cada copia, `checkFulls`, y antes de hacer otra): las que la necesitan dejan de contar como
-      guardadas ahí, con una anomalía, y la que sigue es completa y dice por qué. Sus archivos quedan: si la completa vuelve de la papelera, sirven.
+      guardadas ahí, con una anomalía, y la que sigue es completa y dice por qué. Sus archivos van a la papelera de Drive ahí mismo, así no quedan para siempre con las fotos que necesitan: durante 30 días se pueden traer de vuelta junto con su completa.
     - **Retención** (`trimCopies`): una completa que sobra se queda mientras la necesite una incremental que se queda, mirando también lo que dice la lista de Drive.
-    - **Restaurar, probar, bajar y recuperar** pasan por `wholeCopy`: baja las dos, comprueba cada una y entrega una `.db.gz` completa con su `.json`. De ahí en más nadie distingue una de
+    - **Restaurar, probar, bajar y recuperar** pasan por `wholeCopy`: baja las dos, comprueba cada una (en `data/backup-whole/`, que se vacía al arrancar y antes de cada una; la terminal, en la suya) y entrega una `.db.gz` completa con su `.json`. De ahí en más nadie distingue una de
       otra, y se nombran siempre `.db.gz`. Solo se listan las que tienen su completa al lado.
     - **El cálculo:** las completas del ciclo, una más que las últimas todavía necesitan, y el resto con el promedio de las incrementales hechas; antes de la primera, 15 % de una completa, y lo dice.
     - **Lo prueba** el mismo paseo al azar de los archivos (`filesWalk`): con cualquier orden de fallas, cambios de una forma a la otra y completas borradas a mano, lo que se ofrece se arma igual.
@@ -563,7 +563,7 @@
 20. **Recuperar desde la pantalla** (RF-CF-33; permiso exclusivo `backups.restore`, con huella en cada paso y una palabra escrita para el último):
     - **Preparar** usa lo mismo que la terminal (`prepareRestore`: suma de control, `integrity_check`, claves foráneas, migraciones, espacio libre, cuentas sacadas, archivos) y deja
       la base en `data/.recover/ready.db`. Qué se pierde sale de comparar las dos bases por id.
-    - **El último paso pide una huella propia** (`ownConfirmation`): la de hace un momento, para preparar o para cualquier otro cambio, no sirve; vale una vez y solo para esa copia.
+    - **El último paso pide una huella propia** (`ownConfirmation`): la de hace un momento, para preparar o para cualquier otro cambio, no sirve, ni una puesta después pero para otra cosa: cada pedido lleva un paso propio (ADR-0047 §8) y solo vale la huella dada para ese; una vez y solo para esa copia.
     - **Lo que pasa mientras tanto:** al confirmar se dejan de aceptar cambios, también los GET que escriben (`/api/offline/key`, las vueltas de Google); se espera a los que ya habían
       entrado (hasta 15 s) y se vuelve a contar qué se pierde. Si cambió, no se recupera: se muestra de nuevo. La copia a Google Drive tiene 60 s en total; si no llega, sigue.
     - **Poner en lugar:** el proceso no puede cambiar la base que tiene abierta. Al confirmar se rechazan los cambios (`maintenance`, 503 `recovering`), se hace una copia frecuente

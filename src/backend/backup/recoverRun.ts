@@ -8,6 +8,7 @@ import { securityLimits } from "@shared/security/securityLimits";
 import { restoreTargetOf } from "./copyTarget";
 import { diskBytes, freeSpacePercent } from "./freeSpace";
 import type { RestoreRun } from "./restoreRun";
+import { wholeDirOf } from "./wholeCopy";
 
 // lines: what it tells, for the screen.
 export const recoverRun = (c: Context<AppEnv>, lines: string[] = []): RestoreRun => {
@@ -19,6 +20,7 @@ export const recoverRun = (c: Context<AppEnv>, lines: string[] = []): RestoreRun
     ...{ db, clock, filesDir, target, env: process.env, migrations: migrationFiles },
     google: { fetch: (...args: Parameters<typeof fetch>) => fetch(...args) },
     ...{ freeSpace: freeSpacePercent, disk: diskBytes, restoreBytes: securityLimits.restoreDatabaseBytes },
+    wholeDir: wholeDirOf(filesDir, "server"),
     print: (line) => void lines.push(line),
   };
 };

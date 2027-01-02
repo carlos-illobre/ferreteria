@@ -1,6 +1,6 @@
 // RF-CF-34, RF-CF-13, ADR-0048 §18: with its full copy gone or changed in a Google Drive, no incremental one that needs it can be restored from
-// there: from then on they no longer count as kept, and it is told once. Their files stay: if the full one comes back from
-// Drive's trash, whoever restores finds them.
+// there: from then on they no longer count as kept, and it is told once. Their files go to
+// the trash with the next good copy there (checkFulls).
 import { leavePlace } from "./copyPlaces";
 import type { CopyRun } from "./copyRun";
 import { keptCopies } from "./keptCopies";

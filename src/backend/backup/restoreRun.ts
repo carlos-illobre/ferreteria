@@ -21,6 +21,8 @@ export interface RestoreContext extends CopyContext {
 
 export interface RestoreRun extends RestoreContext {
   target: RestoreTarget;
+  // Where an incremental copy is put together (wholeDirOf).
+  wholeDir: string;
 }
 
 export const driveCopiesOf = async (
