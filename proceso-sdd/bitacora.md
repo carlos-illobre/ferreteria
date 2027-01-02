@@ -1049,3 +1049,29 @@ Las entradas no hablan del producto, solo del proceso.
 - **Lo que le sirvió:** una pregunta por vez con recomendación. «Construir así» y «Preguntarlo una vez» alcanzaron para diseños enteros.
 - **Lo que salió mal en el proceso:** un agente subió, sin darse cuenta, versiones viejas de archivos que otro ya había cambiado, y borró pruebas y documentación. Se vio recién al mirar la diferencia después de unir. Desde entonces se les pide revisar qué archivos suben, y al unir se compara contra lo que ya estaba.
 - **Lo que salió bien:** la revisión de otro agente encontró fallas en los puntos donde se juntaban dos trabajos, no dentro de cada uno: el remito nuevo con el proveedor del anterior, el precio de antes del descuento que se perdía, dos registros con el mismo ícono que no dejaban arrancar el servidor.
+
+## Entrada 81 — La precisión de los precios por encima de todo
+
+**Publicado:** vender por kilo, metro y litro, quién vendió, buscar por voz, instalación fácil, copias de seguridad con varios Drive y recuperación desde la pantalla, y la aplicación sin depender de Caddy.
+
+**Lo que decidió el dueño**
+- Las listas se leen con recetas hechas de datos, nunca con código guardado en la base. Los lectores viejos quedan de control hasta que él avise.
+- «Cualquier mínima falla es catastrófica y hace inútil toda la aplicación»: ante la duda, la lista espera. Si las recetas no llegan a ese nivel, se busca otra forma.
+- La perfección se alcanza con preguntas al empleado, no dejando que la IA invente.
+- Idea suya, adoptada: reconstruir la planilla con lo leído y compararla con la original. Encontró así un control mejor que varios que ya estaban pedidos.
+- Idea suya, adoptada: mostrar la fila de la planilla en el detalle del producto.
+- El segundo programa que abre cada planilla, en Python, para asegurarse de que no comparta librerías con el primero.
+- No quiso que confirmaran dos personas: complicaba el proceso.
+- La 1.0.0 nace el día que él pida armar producción, no antes.
+- Las frases de Privacidad se cambian sin esperar su aprobación; las lee al final.
+
+**Correcciones del dueño al agente**
+- El agente dijo que las recetas servían para la mayoría de los proveedores sin haberlo probado. Hizo falta un ensayo para saberlo.
+- El agente contestó tres veces sobre los riesgos de una fila mezclando errores del proveedor con errores de la aplicación. El dueño tuvo que acotar la pregunta cada vez.
+- Preguntó si había controles repetidos en la lista: había uno de más y dos que se podían juntar.
+- Notó que correr comandos en el servidor por una regla del navegador no tenía sentido; de ahí salió que la aplicación no dependa de Caddy.
+
+**Lo que sirvió**
+- Revisar con otro agente y arruinar planillas a propósito: con las listas reales dio cero errores, y con las arruinadas aparecieron fallas que ninguna prueba mostraba.
+- Seguir hasta el fondo una prueba de la caja que fallaba: era la prueba, y el primer arreglo del agente, en la aplicación, estaba mal. Lo mostró otra prueba que ya existía.
+- El dueño pide el porcentaje y lo que falta en cada aviso.
