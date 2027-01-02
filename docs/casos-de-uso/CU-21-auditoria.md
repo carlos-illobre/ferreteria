@@ -95,7 +95,7 @@ Se suma a la página de Privacidad (RF-US-13):
 - El registro está en la base y entra en las copias; al restaurar, vuelve al momento de la copia (RF-AU-17).
 - Quien es administrador del servidor puede cambiar el registro. La cadena lo muestra si no la rehízo; comparar con una
   copia anterior lo muestra igual.
-- Los cinco casos que ya guardan quién (ADR-0023 §6) y la lista de operaciones de copia siguen en sus pantallas.
+- Los seis casos que ya guardan quién (ADR-0023 §6) y la lista de operaciones de copia siguen en sus pantallas.
 
 ## Anomalías que genera
 - **Pedido que la pantalla no ofrece:** una por cuenta, tipo y día, con cuántas veces pasó.

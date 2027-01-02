@@ -186,4 +186,12 @@
   - `[SI]` **Se puede apagar** en Configuración, «Confirmar antes de cobrar» («Muestra el total y cómo paga antes de
     cobrar.»). Viene prendida. Es de cada persona y la sigue a cualquier dispositivo; en un corte vale lo último que
     eligió. Apagada, «Cobrar» cobra en el momento, con las demás protecciones.
-
+- **RF-VE-19** `[SI]` **Quién vendió:** cada venta guarda quién la cobró.
+  - `[OK]` Sin internet, quien la cobró en ese momento (RF-SC-20). Con «Registrar igual», quien la hizo, no quien decide (RF-SC-16).
+  - `[OK]` **De una en papel no se sabe quién vendió:** guarda quién la cargó, dice «Cargó Ana Pérez» y no cuenta como vendida por nadie.
+  - `[OK]` Se ve en la ventana de la venta: «Vendió Ana Pérez», con el nombre de su cuenta de Google y nunca el correo (RF-US-28). Lo ve quien
+    ve las ventas. Una cuenta quitada conserva su nombre en lo que vendió.
+  - `[OK]` Las ventas de antes lo toman de Actividad, solo si ahí consta; las demás no dicen nada.
+- **RF-VE-20** `[OK]` **Las ventas de cada uno:** solo en un día en que vendió más de una persona, Ventas del día dice en cada renglón quién
+  vendió y ofrece «Todos los vendedores ▾». Al elegir a uno se ven sus ventas, y lo vendido, el efectivo, lo digital y lo que va a cuenta son
+  los suyos; los filtros por medio de pago siguen valiendo. **La caja es siempre la de todo el local.** Otro día empieza con todos.

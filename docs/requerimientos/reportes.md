@@ -17,3 +17,7 @@
 - **RF-RE-05** `[OK]` Gráficos e indicadores de apoyo: ventas por hora del día, cobrado por mes, los
   clientes que más deben, el total por recibir de los pedidos enviados y la comparación de cada
   indicador con el período anterior.
+- **RF-RE-06** `[SI]` **Lo que vendió cada uno** en el período (RF-VE-19). `[OK]` En «El negocio», «Por quién vendió»: importe, cuántas ventas,
+  promedio y ganancia, primero quien más vendió. Solo si vendió más de una persona. Lo anulado y lo devuelto se le descuenta a quien vendió, no a
+  quien lo anuló. Lo que no se sabe quién vendió (en papel, o de antes) se dice aparte, con su importe. Con el permiso «Reportes», que ya
+  muestra la ganancia.

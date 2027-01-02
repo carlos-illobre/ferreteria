@@ -2,7 +2,7 @@
 
 **Objetivo:** registrar una venta más rápido que en el cuaderno.
 **Actores:** vendedor.
-**Requisitos:** RF-VE-02, RF-VE-03, RF-VE-04 (salvo cuenta corriente), RF-VE-06, RF-VE-07, RF-VE-15, RF-VE-18, RF-PR-05, RF-PR-06, RF-PR-10, RF-PR-13.
+**Requisitos:** RF-VE-02, RF-VE-03, RF-VE-04 (salvo cuenta corriente), RF-VE-06, RF-VE-07, RF-VE-15, RF-VE-18, RF-VE-19, RF-PR-05, RF-PR-06, RF-PR-10, RF-PR-13.
 **Dependencias:** CU-06, CU-07, CU-08 (duras); CU-03 (dura).
 
 ## Flujo principal
@@ -14,7 +14,7 @@
    carga ahí mismo y queda elegido, sin salir de la venta. Elige **un** medio de pago (cuenta corriente,
    solo con un cliente que puede llevar a cuenta). La factura viene elegida (B; A si el cliente es responsable inscripto
    con CUIT, RF-VE-03) y se puede cambiar.
-5. Toca «Cobrar», revisa la ventana «¿Cobrar $ 95.000?» y confirma (RF-VE-15): se registra la venta, se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez. La primera venta del día, antes,
+5. Toca «Cobrar», revisa la ventana «¿Cobrar $ 95.000?» y confirma (RF-VE-15): se registra la venta con quién la cobró (RF-VE-19), se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez. La primera venta del día, antes,
    cierra la caja que haya quedado abierta y abre la de hoy (RF-VE-13).
 
 ## Flujos alternativos
