@@ -2,6 +2,7 @@
 // change what a product costs and is not understood is a RowError, never a guess.
 import type { SaleUnit } from "@shared/sell/types";
 import { cellText } from "../cellText";
+import { isFilled } from "./cleanCell";
 import { foldCell } from "./foldText";
 import { amountOrNull } from "./readAmount";
 import type { RecipeRow } from "./reading";
@@ -25,8 +26,13 @@ export const vatRateOf = (given: PercentSpec | undefined, row: RecipeRow): numbe
 };
 
 export const unitsOf = (source: Source | undefined, row: RecipeRow): number | null => {
-  const units = source === undefined ? null : amountOrNull(readSource(source, row), row.decimal);
-  return units !== null && Number.isInteger(units) && units > 0 ? units : null;
+  const cell = source === undefined ? null : readSource(source, row);
+  if (!isFilled(cell)) return null;
+  const units = amountOrNull(cell, row.decimal);
+  if (units === 0) return null;
+  if (units === null || units < 0 || !Number.isInteger(units))
+    throw new RowError(`«${cellText(cell)}» no dice cuántas unidades trae`);
+  return units;
 };
 
 // Two codes in one cell are two codes; a text that is no list of them stays as written.

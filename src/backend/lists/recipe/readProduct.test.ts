@@ -18,9 +18,7 @@ describe("the price (RF-LP-11, RF-LP-12)", () => {
     const byPack = { unitsPerPack: "U", price: { from: "Precio", perPack: true } };
     expect(read(byPack, ["1", "A", 500, 10])).toMatchObject({ listPriceE4: 500_000, unitsPerPack: 10 });
     // The price of a pack of «varios» says nothing of each one.
-    expect(reasonOf(byPack, ["1", "A", 500, "varios"])).toBe(
-      "price: es por bulto y la fila no dice cuántas unidades trae",
-    );
+    expect(reasonOf(byPack, ["1", "A", 500, "varios"])).toBe("«varios» no dice cuántas unidades trae");
   });
 
   it("RF-LP-12: in dollars only with the rate the sheet gives", () => {

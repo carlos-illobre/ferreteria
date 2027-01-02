@@ -27,8 +27,9 @@ const secondOf = ({ book, fileName }: SheetJob, { second, formatId }: JobRecipe)
 function listWith(recipe: Recipe, book: SheetBook, fileName: string): ParsedList | null {
   try {
     const { list, unread } = runRecipe(recipe, book, fileName);
-    // What the second one can not read is not in it: a difference.
-    return list.products.length || unread.length ? list : null;
+    // What it could not read of a product is a difference, unless a person already said it.
+    const products = [...list.products, ...unread.flatMap(({ product }) => product ?? [])];
+    return products.length ? { ...list, products } : null;
   } catch (error) {
     if (error instanceof RecipeError) return null;
     throw error;

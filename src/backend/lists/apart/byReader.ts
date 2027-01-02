@@ -33,9 +33,14 @@ const placeIn = (seen: SeenBook, product: Product, row: number): ProductPlace | 
   );
   if (!codeCell || !priceCell) return null;
   const place = { tab, row, column: priceCell.column };
+  // Its name may be put together from several.
+  const texts = cells.filter((cell) => cell !== codeCell && !cell.isNumber);
   return {
     ...{ row, price: { cells: [place], scale: 1 }, offer: null, far: {} },
-    columns: { code: [codeCell.column], price: [priceCell.column] },
+    columns: {
+      ...{ code: [codeCell.column], price: [priceCell.column] },
+      name: texts.map(({ column }) => column),
+    },
   };
 };
 

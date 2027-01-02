@@ -83,7 +83,8 @@ const imported = async (c: Context<AppEnv>, sheetId: string): Promise<ImportAnsw
 
 const answerOf = async (c: Context<AppEnv>, sheetId: string, { kind }: ShownStep): Promise<ImportAnswer> => {
   if (kind === "imported") return imported(c, sheetId);
-  auditSummary({ type: kind === "question" ? "lists.leftWaiting" : "lists.leftPending" });
+  if (kind === "question") auditSummary({ type: "lists.leftWaiting" });
+  else auditSummary({ type: "lists.leftPending" });
   const { db, clock } = c.var;
   return {
     kind: "received",

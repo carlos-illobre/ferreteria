@@ -77,7 +77,8 @@ const datumCauses = (settling: Settling, { datum, value, other }: Compared): num
 
 // A product only one of them found.
 const presenceCauses = (settling: Settling, other: Map<string, Product>): number => {
-  const known = new Set([...settling.products.keys(), ...settling.kept]);
+  // A person already said what to do with the ones settled.
+  const known = new Set([...settling.products.keys(), ...settling.settled.keys()]);
   const mine = unsettled(settling, "product").filter(({ code }) => !other.has(code));
   const theirs = [...other.values()].filter(({ code }) => !known.has(code));
   const reason = "Una de las dos lecturas de la planilla no encontró este producto.";

@@ -68,12 +68,12 @@ const goOnAll = async (start: StartContext): Promise<void> => {
     .execute();
   const awaiting: AwaitingParser[] = [];
   for (const sheet of waiting) awaiting.push(...(await goOnOrDrop(start, sheet)));
-  await deleteUnnamed(start);
   writerQueue.wake(start);
   await askGithubLater(start, awaiting)();
 };
 
 export const onStart = async (start: StartContext): Promise<AfterListen> => {
   await rememberShipped(start.db, shippedRecipes, start.clock());
+  await deleteUnnamed(start);
   return () => goOnAll(start);
 };
