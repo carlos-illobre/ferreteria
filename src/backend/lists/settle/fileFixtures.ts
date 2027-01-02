@@ -90,6 +90,7 @@ export const settleFile = (
 };
 
 export const inForceOf = ({ products, isWithVat }: SettledSheet): InForce => ({
+  ...{ importId: "i", uploadedAt: "2026-12-01T12:00:00.000Z" },
   ...{ day: null, importedAt: "2026-12-01T12:00:00.000Z", isWithVat: isWithVat ?? false },
   ...{ fileHash: null, symbolicE4: 10_000 },
   products: products.map((product) => ({

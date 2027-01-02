@@ -48,6 +48,7 @@ const recipeOf = ({ fields = {}, second = fields, recipe = {} }: Asking): JobRec
 
 // The same list, as if it were in force.
 export const inForceOfProducts = (products: Product[], more: Partial<InForce> = {}): InForce => ({
+  ...{ importId: "i", uploadedAt: "2026-12-01T12:00:00.000Z" },
   ...{ day: null, importedAt: "2026-12-01T12:00:00.000Z", isWithVat: false, fileHash: null },
   symbolicE4: 10_000,
   products: products.map(({ code, name, brand, sheet, place, ...rest }) => ({

@@ -3,7 +3,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { ReadSheet } from "../apart/jobTypes";
-import { importList } from "../importList";
+import { importList, ListMoved } from "../importList";
 import type { NewRecipe } from "../recipeStore";
 import type { SheetFacts } from "../replaceSheet";
 import { isRemembered } from "../settle/causeTypes";
@@ -38,8 +38,8 @@ const newRecipeOf = ({ work, sheet }: PathRun, { supplier }: ReadSheet): NewReci
     ...{ told: work.told, model: work.draft.model },
   };
 
-// null: nobody knows whether its prices include VAT.
-export const importRead = async (run: PathRun, read: ReadSheet): Promise<ShownStep | null> => {
+// null: nobody knows whether its prices include VAT; moved: the list in force is another one by now.
+export const importRead = async (run: PathRun, read: ReadSheet): Promise<ShownStep | "moved" | null> => {
   const { db, filesDir, clock, sheet, work, userId } = run;
   const vat = await vatOf(run, read);
   if (!vat) return null;
@@ -47,9 +47,14 @@ export const importRead = async (run: PathRun, read: ReadSheet): Promise<ShownSt
   const importId = await importList({
     ...{ db, filesDir, userId, now: clock(), read, vat, newRecipe },
     rulings: newRecipe ? [] : work.rulings,
+    against: work.against,
     sheet: {
       ...{ id: sheet.id, fileHash: sheet.file_hash, fileName: sheet.file_name },
     },
+  }).catch((error: unknown) => {
+    if (error instanceof ListMoved) return null;
+    throw error;
   });
+  if (importId === null) return "moved";
   return { kind: "imported", result: await resultOf(run, importId) };
 };

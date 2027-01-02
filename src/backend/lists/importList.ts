@@ -18,7 +18,12 @@ import { saveImport } from "./saveImport";
 import { saveVatAnswer } from "./saveVatAnswer";
 import type { Ruling } from "./settle/causeTypes";
 
+// The list in force is not the one this was compared with: nothing was written.
+export class ListMoved extends Error {}
+
 export interface Importing {
+  // The import it was compared with; null: its supplier had none.
+  against: string | null;
   db: Kysely<Database>;
   filesDir: string;
   // null: at start, by itself.
@@ -52,13 +57,30 @@ const settlePending = async (trx: Transaction<Database>, pendingId: string, now:
     .execute();
 };
 
+// Two lists of the same supplier may have been read at once: only one is written over the list both were compared with.
+const checkAgainst = async (
+  trx: Transaction<Database>,
+  supplierId: string,
+  against: string | null,
+): Promise<void> => {
+  const last = await trx
+    .selectFrom("list_import")
+    .select("id")
+    .where("supplier_id", "=", supplierId)
+    .orderBy("imported_at", "desc")
+    .orderBy("id", "desc")
+    .executeTakeFirst();
+  if ((last?.id ?? null) !== against) throw new ListMoved();
+};
+
 // The list itself: its products, checked, and the import with its history.
 const writeList = async (
   trx: Transaction<Database>,
-  { read, sheet, vat, now, userId }: Importing,
+  { read, sheet, vat, now, userId, against }: Importing,
 ): Promise<{ supplierId: string; importId: string; version: number | null; cellCount: number }> => {
   const { supplier, products, kept } = read;
   const supplierId = await supplierOf(trx, supplier, now);
+  await checkAgainst(trx, supplierId, against);
   const params = await readParams(trx);
   const { isWithVat } = vat;
   const terms = { isWithVat, generalVatE2: params.vat / 100, symbolicE4: params.symbolic };

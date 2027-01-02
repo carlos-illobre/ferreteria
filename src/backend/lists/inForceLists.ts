@@ -14,9 +14,13 @@ const lastImports = async (db: Kysely<Database>) => {
   const rows = await db
     .selectFrom("list_import")
     .innerJoin("supplier", "supplier.id", "list_import.supplier_id")
-    .select(["supplier.id", "supplier.name", "file_name", "imported_at", "is_with_vat"])
-    .select(["file_hash", "list_day"])
-    .orderBy("imported_at")
+    .leftJoin("supplier_sheet as sheet", (join) =>
+      join.onRef("sheet.supplier_id", "=", "supplier.id").on("sheet.state", "=", "current"),
+    )
+    .select(["supplier.id", "supplier.name", "list_import.id as import_id", "list_import.file_name"])
+    .select(["list_import.imported_at", "list_import.is_with_vat", "list_import.file_hash", "list_day"])
+    .select("sheet.uploaded_at")
+    .orderBy("list_import.imported_at")
     .orderBy("list_import.id")
     .execute();
   return new Map(rows.map((row) => [row.id, row]));
@@ -53,6 +57,7 @@ export const inForceLists = async (db: Kysely<Database>): Promise<Record<string,
     [...imports].map(([id, last]) => [
       last.name,
       {
+        ...{ importId: last.import_id, uploadedAt: last.uploaded_at ?? last.imported_at },
         ...{ day: last.list_day ?? dayInName(last.file_name), importedAt: last.imported_at },
         ...{ isWithVat: last.is_with_vat === 1, fileHash: last.file_hash, symbolicE4: symbolic },
         products: products.filter(({ supplierId }) => supplierId === id).map(({ product }) => product),

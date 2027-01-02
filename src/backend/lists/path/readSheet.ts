@@ -8,6 +8,7 @@ import { inForceLists } from "../inForceLists";
 import { keptReading } from "../otherReader/keptReading";
 import { otherReading, type OtherReading } from "../otherReader/otherReading";
 import { currentRecipes } from "../recipeStore";
+import { isComparing } from "../settle/causeTypes";
 import type { InForce } from "../settle/inForce";
 import type { Draft, PathRun, PathWork, SheetRow } from "./pathTypes";
 
@@ -33,15 +34,24 @@ const draftRecipe = ({ recipe, second }: Draft, { work, sheet }: PathRun) => {
   };
 };
 
+// What was said comparing with a list that is no longer in force is asked again, against the one there is.
+const forgetOthers = (work: PathWork, inForce: Record<string, InForce>): void => {
+  const now = (work.readAs !== null && inForce[work.readAs]?.importId) || null;
+  if (work.against === now) return;
+  work.rulings = work.rulings.filter(({ kind }) => !isComparing(kind));
+};
+
 export const readSheet = async (run: PathRun): Promise<SheetRead> => {
   const { db, filesDir, sheet, work } = run;
   const [bytes, { file_kind: kind, file_hash: hash }] = [await bytesOf(filesDir, sheet), sheet];
   const other = await keptReading(hash, () => otherReading(bytes, kind));
   const inForce = await inForceLists(db);
+  forgetOthers(work, inForce);
   const recipes = work.draft ? [draftRecipe(work.draft, run)] : await currentRecipes(db);
   const answer = await readApart(bytes, kind, {
     ...{ fileName: sheet.file_name, recipes, inForce, rulings: work.rulings },
     ...{ isByReader: work.isByReader, isDraft: work.draft !== null, other },
   });
+  if (answer.kind === "read") work.against = inForce[answer.sheet.supplier]?.importId ?? null;
   return { answer, unopened: other.kind === "failed" ? other : null, inForce };
 };

@@ -1,7 +1,7 @@
 // RF-LP-21 ADR-0067 §8: a doubt over some products, with the same cause: if a person already said it, it is done as they said; if
 // not, it is a question, and those products wait.
 import type { ProductDatum } from "../parsedList";
-import type { Cause, CauseCase, Choice, Product } from "./causeTypes";
+import type { Cause, CauseCase, Choice, Product, Ruling } from "./causeTypes";
 import { withCell } from "./cellChoice";
 import { placedAs } from "./datumPlace";
 import { caseOf, leave, rulingOf, settle, type Settling } from "./settling";
@@ -79,10 +79,12 @@ const ask = (settling: Settling, { products, shown, ...doubt }: Doubt): void => 
   settling.causes.push({ key, kind, reason, datum, cases, titles: [] });
 };
 
-// The rows its answer does not reach are another question.
-const answer = (settling: Settling, doubt: Doubt, choice: Choice): void => {
+// It is for the rows that person saw and no other: the ones it does not reach are another question.
+const answer = (settling: Settling, doubt: Doubt, ruling: Ruling): void => {
+  const seen = new Set(ruling.rowKeys);
   const rest = doubt.products.filter((product) => {
-    const said = answered(settling, doubt, [choice, product]);
+    if (!seen.has(caseOf(settling, product).rowKey)) return true;
+    const said = answered(settling, doubt, [ruling.choice, product]);
     if (said === null) return true;
     settle(settling, product.code, doubt.datum);
     if (said === "leave") leave(settling, product.code);
@@ -95,7 +97,7 @@ const answer = (settling: Settling, doubt: Doubt, choice: Choice): void => {
 export function raise(settling: Settling, doubt: Doubt): void {
   if (!doubt.products.length) return;
   const ruling = rulingOf(settling, doubt.key);
-  if (ruling) answer(settling, doubt, ruling.choice);
+  if (ruling) answer(settling, doubt, ruling);
   else ask(settling, doubt);
 }
 

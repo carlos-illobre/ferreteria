@@ -46,7 +46,7 @@ export const currentRecipes = async (db: Kysely<Database>): Promise<StoredRecipe
   return rows.flatMap((row) => {
     const recipe = recipeOf(row.recipe);
     const second = row.second === null ? null : recipeOf(row.second);
-    const rulings = JSON.parse(row.rulings) as Ruling[];
+    const rulings = (JSON.parse(row.rulings) as Ruling[]).filter(isRemembered);
     return recipe ? [{ id: row.id, formatId: row.format_id, recipe, second, rulings }] : [];
   });
 };

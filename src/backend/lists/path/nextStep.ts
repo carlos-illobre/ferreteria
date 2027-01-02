@@ -70,18 +70,21 @@ const states: {
   refused: () => refused,
   notUnderstood: () => notUnderstood,
   asks: askedStep,
-  sure: async (run, sheet) => (await importRead(run, sheet)) ?? question("cause", vatQuestionStep()),
+  sure: async (run, sheet) => {
+    const shown = await importRead(run, sheet);
+    // Another list of its supplier came in while this one was being read: it is read again, against that one.
+    if (shown === "moved") return nextStep(run);
+    return shown ?? question("cause", vatQuestionStep());
+  },
 };
 
 const settled = async (run: PathRun, sheet: ReadSheet, read: SheetRead): Promise<ShownStep> => {
   run.work.readAs = sheet.supplier;
   const unchecked = uncheckedStep(sheet.readers);
   if (unchecked) return unchecked;
-  const older = run.work.isOlderSure
-    ? null
-    : await olderSheet(run.db, run.sheet, {
-        ...{ inForce: read.inForce[sheet.supplier], supplier: sheet.supplier },
-      });
+  const inForce = read.inForce[sheet.supplier];
+  const isSure = inForce !== undefined && run.work.olderSureOf === inForce.importId;
+  const older = isSure ? null : await olderSheet(run.db, run.sheet, { inForce, supplier: sheet.supplier });
   if (older) return { kind: "older", older };
   return states[sheet.state](run, sheet);
 };
@@ -114,7 +117,7 @@ const beforeReading = async (run: PathRun): Promise<ShownStep | null> => {
   return work.supplier === null ? question("supplier", await supplierQuestion(db, sheet)) : null;
 };
 
-export const nextStep = async (run: PathRun): Promise<ShownStep> => {
+export async function nextStep(run: PathRun): Promise<ShownStep> {
   const before = await beforeReading(run);
   if (before) return before;
   const { work } = run;
@@ -124,4 +127,4 @@ export const nextStep = async (run: PathRun): Promise<ShownStep> => {
   const unchecked = read.unopened && uncheckedStep(read.unopened);
   Object.assign(work, { sizes: answer.sizes, twoFormats: [], isUnopened: unchecked !== null });
   return unchecked ?? answers[answer.kind](run, answer as never, read);
-};
+}

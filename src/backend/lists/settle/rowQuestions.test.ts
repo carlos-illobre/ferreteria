@@ -2,7 +2,7 @@
 // a cell of the row, one of the two readings, or leaves the product with its price of before.
 import { describe, expect, it } from "vitest";
 import { inForceOfProducts, pricesOf, readAsking, rulingFor, talk, type Cells } from "./askingFixtures";
-import type { Product } from "./causeTypes";
+import { isRemembered, type Product } from "./causeTypes";
 
 const head = ["Código", "Detalle", "Precio", "Contado"];
 const known = (rows: Cells, asking = {}): Product[] => readAsking(rows, asking).products;
@@ -53,15 +53,16 @@ describe("a price that can not be read (RF-LP-21)", () => {
     expect(pricesOf(sheet)).toEqual({ A1: 90, A3: 300 });
   });
 
-  it("RF-LP-21: a column the supplier moved is found by its title; one without title, by its place", () => {
-    const asked = readAsking(broken, { ...both, inForce: before });
-    const ruling = rulingFor(asked, "Contado");
-    const moved: Cells = broken.map(
-      ([code, name, price, cash]) => [code, name, cash, price] as Cells[number],
-    );
-    expect(pricesOf(readAsking(moved, { ...both, inForce: before }, [ruling]))["A1"]).toBe(90);
-    const gone: Cells = broken.map((row, at) => (at ? row : ["Código", "Detalle", "Precio", "Otro"]));
-    expect(readAsking(gone, { inForce: before }, [ruling]).state).toBe("asks");
+  it("RF-LP-21: an answer is only for the rows that were seen: of another sheet, or of one more row, it is asked again", () => {
+    const ruling = rulingFor(readAsking(broken, { ...both, inForce: before }), "Contado");
+    expect(isRemembered(ruling)).toBe(false);
+    const more: Cells = [...broken.slice(0, 2), ["A2", "Pinza", "consultar", 180], ...rows.slice(3)];
+    const sheet = readAsking(more, { ...both, inForce: before }, [ruling]);
+    expect(sheet).toMatchObject({ state: "asks", asked: { rowKeys: [expect.stringContaining("pinza")] } });
+    expect(sheet.products.find(({ code }) => code === "A1")?.listPriceE4).toBe(900_000);
+  });
+
+  it("RF-LP-21: a column without a title is taken by its place", () => {
     const nameless: Cells = broken.map((row, at) => (at ? row : ["Código", "Detalle", "Precio"]));
     const talked = talk(nameless, { inForce: before }, ["ninguna", "Columna sin título"]);
     expect(talked.sheet.state).toBe("sure");

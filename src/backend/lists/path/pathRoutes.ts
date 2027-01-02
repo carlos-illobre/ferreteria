@@ -57,7 +57,7 @@ export const decideSheet = (c: Context<AppEnv>, { sheetId, decision }: DecideShe
     if (!can(path.shown, decision))
       throw new ApiError(409, "sheet_moved_on", "The sheet is in another step now.");
     const run = runOf(c, path);
-    if (decision === "import") run.work.isOlderSure = true;
+    if (decision === "import") run.work.olderSureOf = run.work.against;
     if (decision === "reader") run.work.isByReader = true;
     if (decision === "redo") Object.assign(run.work, { calls: 0, rulings: [] });
     auditSummary({ targets: [{ kind: "listQuestion", id: sheetId, name: decisionNames[decision] }] });
@@ -77,7 +77,7 @@ export const redoRecipe = async (c: Context<AppEnv>, { sheetId }: SheetToRedo): 
   const sheet = await db
     .selectFrom("supplier_sheet")
     .innerJoin("supplier", "supplier.id", "supplier_sheet.supplier_id")
-    .select(["file_hash", "file_kind", "file_name", "parser_id", "supplier.name as supplier"])
+    .select(["file_hash", "file_kind", "file_name", "parser_id", "uploaded_at", "supplier.name as supplier"])
     .where("supplier_sheet.id", "=", sheetId)
     .where("state", "=", "current")
     .where("file_hash", "is not", null)
@@ -88,14 +88,15 @@ export const redoRecipe = async (c: Context<AppEnv>, { sheetId }: SheetToRedo): 
   await db
     .insertInto("supplier_sheet")
     .values({
-      ...{ ...file, id, state: "pending", uploaded_at: clock().toISOString(), supplier_id: null },
+      // It is as old as the one it is a copy of.
+      ...{ ...file, id, state: "pending", supplier_id: null },
       ...{ parser_id: null, imported_at: null, product_count: 0, offer_count: 0, is_with_vat: null },
       ...{ vat_source: null, parser_requested_at: null, parser_request_state: null },
       parser_issue_number: null,
     })
     .execute();
   const row = { ...sheet, id } as unknown as PathRun["sheet"];
-  const work = { ...newWork(), redoOf: parser_id, supplier, isOlderSure: true };
+  const work = { ...newWork(), redoOf: parser_id, supplier };
   const run = runOf(c, { sheet: { ...row, state: "pending" }, work } as StoredPath);
   await movePath(run);
   return shownNow(c, id);

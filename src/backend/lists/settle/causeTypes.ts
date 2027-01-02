@@ -77,10 +77,13 @@ export interface Ruling {
   place: { tab: string; row: number | null } | null;
 }
 
-// What the next month's sheet does not ask again: the same column, sheet or row; or the same datum in the same columns.
+// The ones that come from comparing with the list in force.
+const comparing = new Set<CauseKind>(["vat", "gone", "down", "slide", "jump"]);
+export const isComparing = (kind: CauseKind): boolean => comparing.has(kind);
+
+// What the next month's sheet does not ask again: the same column, sheet or row, which is not needed. Of a product nothing is: a value that
+// can not be read, or two readings that differ, are another doubt each time.
 const byWhat = new Set<CauseKind>(["currency", "sheet", "columns", "titles", "rows"]);
-const byKey = new Set<CauseKind>(["fault", "difference"]);
 
 export const isRemembered = ({ kind, choice }: Ruling): boolean =>
-  (byWhat.has(kind) && choice.kind === "notNeeded") ||
-  (byKey.has(kind) && ["cell", "first", "second", "none"].includes(choice.kind));
+  byWhat.has(kind) && choice.kind === "notNeeded";

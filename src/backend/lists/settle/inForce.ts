@@ -13,6 +13,10 @@ export interface InForceProduct {
 }
 
 export interface InForce {
+  // Of its import: another one is another list.
+  importId: string;
+  // When its sheet was uploaded; the import's moment, if its sheet is not kept.
+  uploadedAt: string;
   // The day its file says, and when it was imported.
   day: string | null;
   importedAt: string;
