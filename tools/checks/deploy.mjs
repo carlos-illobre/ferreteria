@@ -78,6 +78,7 @@ const steps = [
     tools: ["bash", "git", "python3", "flock"],
     run: ["bash", "deploy/build-here-safe_test.sh"],
   },
+  { name: "pruebas de google.sh y google-keys.sh", tools: ["bash"], run: ["bash", "deploy/google_test.sh"] },
   { name: "pruebas de signature.sh", tools: ["bash"], run: ["bash", "deploy/signature_test.sh"] },
   { name: "pruebas de data-copy.sh", tools: ["bash", "python3"], run: ["bash", "deploy/data-copy_test.sh"] },
   {

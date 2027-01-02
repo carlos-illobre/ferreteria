@@ -273,9 +273,8 @@ git clone https://github.com/<dueño>/<repositorio>.git <clon de producción>
 # 4. Instalar. Se puede repetir igual si se corta.
 sudo <clon de producción>/deploy/oracle/install.sh --domain <subdominio de producción> --email <correo> --email-again <correo> \
   --ambiente produccion --caddy-sites-dir <carpeta de sitios>
-# 5. El cliente de Google y el correo del dueño, como en A6, paso 7, en el env de producción.
-SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress-produccion /home/ferrebress-produccion/env
-fbr systemctl --user restart ferrebress-produccion
+# 5. El cliente de Google de producción y el correo del dueño: los pide, los prueba y los guarda.
+sudo <clon de producción>/deploy/google-keys.sh
 # 6. Las dos contestan, cada una en su dirección.
 curl -s https://<subdominio>/api/health; echo; curl -s https://<subdominio de producción>/api/health; echo
 ```
@@ -374,7 +373,8 @@ A qué está atada, y qué pasa con cada cosa:
 | Certificado | Caddy lo pide solo cuando la dirección apunta al servidor |
 | Cabeceras de seguridad y control de origen | Nada: salen de la dirección con que se entra |
 
-1. **Antes, en Google**, sin borrar lo viejo. Google dice que puede tardar de 5 minutos a unas horas:
+1. **Antes, en Google**, sin borrar lo viejo (`deploy/google.sh … --domain-viejo <vieja>` lo guía). Google dice que puede tardar de 5
+   minutos a unas horas:
    - proyecto del ingreso: *Branding* → *Authorized domains* (sumar) y las dos páginas (cambiar); *Clients* → el cliente → sumar
      `https://<nueva>/api/login/google/callback` y `https://<nueva>/api/backup/drive/callback`;
    - proyecto del Gmail: *Clients* → el cliente → sumar `https://<nueva>/api/mail/callback`.
@@ -427,6 +427,35 @@ La app de Google se **publica** («In production»), sin usuarios de prueba, par
 funcione igual que producción (ADR-0031 §1). Quién entra lo decide solo la lista de correos autorizados de
 Ferrebress (el primero lo cargó el instalador; los demás, desde la aplicación).
 
+### Con el script (recomendado)
+
+Google no deja hacer todo por comando: la pantalla de consentimiento y el cliente web se cargan solo en su consola (la única
+interfaz que los creaba, la de IAP, [se apagó el 19 de marzo de 2026](https://docs.cloud.google.com/iap/docs/programmatic-oauth-clients);
+`gcloud iam oauth-clients` es [solo para otro tipo de cuentas](https://docs.cloud.google.com/iam/docs/workforce-manage-oauth-app)). El script hace lo que se puede y, para lo demás, da la página
+exacta y cada valor listo para copiar. Un MCP de Google Cloud no agrega nada: usa el mismo `gcloud`.
+
+1. Con la cuenta del dueño, abrir [shell.cloud.google.com](https://shell.cloud.google.com) (una terminal en el navegador, sin instalar nada):
+   ```sh
+   git clone https://github.com/<dueño>/<repositorio>.git && cd <repositorio>
+   bash deploy/google.sh --parte ingreso --domain <dirección> --ensayo     # solo muestra lo que haría
+   bash deploy/google.sh --parte ingreso --domain <dirección>
+   ```
+   Google pide *Authorize* la primera vez. Crea el proyecto (pregunta antes; no cuesta ni pide tarjeta), prende Google Drive y va
+   página por página. Se puede cortar y repetir: encuentra su proyecto. Para pruebas o preproducción, `--ambiente`.
+2. Con el cuadro del secreto todavía abierto, en [tu terminal](#tu-terminal-por-ssh) del servidor:
+   ```sh
+   sudo <clon>/deploy/google-keys.sh
+   ```
+   Pide el *Client ID* y el *Client secret* (no se ve al pegarlo), los prueba con Google, los guarda en `env`, reinicia y dice si Google
+   tiene las dos direcciones de vuelta. Si `OWNER_EMAIL` está vacío, lo pide dos veces. Enter deja lo que ya estaba.
+3. **El correo**, cuando se quiera, igual, entrando a Cloud Shell **con el Gmail del negocio**: `--parte correo`. Sus claves se cargan en la
+   aplicación.
+4. **Al cambiar la dirección:** `--domain <nueva> --domain-viejo <vieja>`, las dos partes; muestra solo lo que cambia.
+
+El correo de Privacidad (`CONTACT_EMAIL`) se carga en Administración → «Parámetros» → «Datos públicos».
+
+### A mano
+
 En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta de Google del responsable:
 
 1. **Proyecto:** arriba, el selector de proyectos → *New project* → nombre (por ejemplo `Ferrebress`) →
@@ -446,8 +475,8 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    cuadro** que muestra el *Client ID* y el *Client secret* hasta cargarlos en el paso 7: Google puede no volver a
    mostrar el secreto. Si se pierde, en ese mismo cliente → *Add secret* y usar el nuevo.
 6. **Audience** → *Publish app* → *Confirm*. Queda «In production».
-7. **Cargarlos en el servidor**, en [tu terminal](#tu-terminal-por-ssh), con el editor que no deja copias
-   ([por qué](#tu-terminal-por-ssh)):
+7. **Cargarlos en el servidor** con `sudo <clon>/deploy/google-keys.sh` o, en [tu terminal](#tu-terminal-por-ssh), con el editor que
+   no deja copias ([por qué](#tu-terminal-por-ssh)):
    ```sh
    SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress /home/ferrebress/env
    ```
